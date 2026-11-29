@@ -71,3 +71,9 @@ html[data-theme="dark"] .back-btn:hover{ background:#C898A9; color:#1B2659; }
   .hn-link:hover{ background:#2667C4; color:#fff; }
   html[data-theme="dark"] .hn-link:hover{ background:#C898A9; color:#1B2659; }
 }
+
+/* Your Destiny banner: TRY IT and the prototype window's round close button get
+   the same hover (destiny-toast.css is added later by JS, hence one more class) */
+.dz-toast .dz-try:hover, .dz-modal .dz-card__close:hover{ background:#2667C4; color:#fff; }
+html[data-theme="dark"] .dz-toast .dz-try:hover,
+html[data-theme="dark"] .dz-modal .dz-card__close:hover{ background:#C898A9; color:#1B2659; }
