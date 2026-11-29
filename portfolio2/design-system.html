@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design System — Samples — Jacek Waz</title>
+  <meta name="description" content="Design System samples by Jacek Waz — a multi-brand design system with primitives, brand and semantic tokens across light and dark modes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=ADLaM+Display&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Space+Grotesk:wght@400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       Fintech Dashboards — Case Study — vertical gallery page
+       Desktop · Light mode · 1440px design frame scaled to fit
+       (mirrors index.html / styles.css so the header never jumps)
+       ========================================================= */
+
+    :root{
+      --page-bg:      #F2EFEF;
+      --card-white:   #FFFFFF;   /* main container colour */
+      --card-gray:    #E8E8E8;
+      --ink:          #1A1A1A;
+      --ink-body:     #484848;
+      --border-soft:  #D4D4D4;
+      --blue:         #007AFF;
+      --radius:       14px;
+    }
+
+    *{ box-sizing:border-box; }
+
+    html,body{
+      margin:0;
+      padding:0;
+      background:var(--page-bg);
+      font-family:"Inter","Helvetica Neue",Arial,sans-serif;
+      color:var(--ink);
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+      overflow-x:hidden;     /* guard against sub-pixel rounding on the scaled frame */
+    }
+
+    /* ---------- Responsive scaling (mirrors the homepage) ---------- */
+    .stage{ min-height:100vh; }
+
+    /* The wrapper reserves the SCALED size of the frame (so a scaled-down layout
+       doesn't leave empty space): width via CSS, height set by fit() in JS.
+       Centered on the FULL viewport width (vw includes the scrollbar) so the
+       gallery's vertical scrollbar never shifts it vs the non-scrolling homepage.
+       50vw - 720px*s == the homepage's (100vw - 1440px*s)/2. */
+    .wrap{
+      --s:1;
+      width:calc(1440px * var(--s));
+      margin-top:24px;                        /* homepage stage top padding */
+      margin-bottom:24px;                     /* 24px gap at the end of the page */
+      margin-left:calc(50vw - 720px * var(--s));
+    }
+
+    /* The 1440px design frame: 1382px interface centered inside (29px each side),
+       nav band 40px down — identical geometry to the homepage canvas, then scaled
+       by --s to fit the viewport. */
+    .frame{
+      width:1440px;
+      padding:28px 29px 0;             /* header bottom stays at 123px, like the homepage */
+      transform:scale(var(--s));
+      transform-origin:top left;
+    }
+
+    /* ---------- Top navigation bar (desktop: Figma "Header New", same as homepage header) ----------
+       No gray card on desktop; subpage-mobile.css (≤759px) restores its own card, height and padding. */
+    .topnav{
+      height:95px;                     /* homepage header height (no jump) */
+      display:flex;
+      justify-content:space-between;   /* intro left · contact right */
+      align-items:flex-end;
+    }
+    .topnav__intro{ display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
+    .topnav__intro p{ margin:0; }
+    .topnav__title{ display:flex; align-items:baseline; gap:8px; }
+    .topnav__name{
+      font-family:"ADLaM Display", system-ui, sans-serif;
+      font-weight:400; font-size:24px; line-height:31px; color:#1a1a1a;
+    }
+    .topnav__loc{ font-size:16px; font-weight:400; line-height:17px; color:#4a4a4a; }
+    .topnav__roles{ display:flex; gap:8px; margin:0; padding:0; list-style:none; }
+    .topnav__pill{
+      height:28px; padding:0 12px; border-radius:14px; background:#fff;
+      display:flex; align-items:center;
+      font-size:13px; font-weight:400; line-height:16px; color:#1a1a1a; white-space:nowrap;
+    }
+    .topnav__tags{ font-size:13px; font-weight:400; line-height:16px; color:#333; white-space:nowrap; }
+    .topnav__contact{ display:flex; flex-direction:column; gap:8px; align-items:flex-end; padding-bottom:1px; }
+    .topnav__link{
+      display:flex; align-items:center; gap:12px;
+      font-size:13px; line-height:16px; color:#1a1a1a; white-space:nowrap;
+      text-decoration:underline; text-underline-offset:2px;
+      transition:color .18s ease;
+    }
+    .topnav__link:hover,
+    .topnav__link:focus-visible{ color:var(--blue); outline:none; }
+    .topnav__icon{ display:block; flex:none; margin:-.75px; }  /* SVG stroke overflows its 15px Figma slot */
+    /* Email / LinkedIn links — identical style + behavior to the homepage */
+    .text-link{
+      color:#2c2c2c;
+      text-decoration:underline;
+      text-underline-offset:2px;
+      transition:color .18s ease;
+    }
+    .text-link:hover,
+    .text-link:focus-visible{
+      color:var(--blue);
+      text-decoration:underline;
+      outline:none;
+    }
+
+    /* ---------- Content panel: title band + gallery as one panel ---------- */
+    .content{
+      width:100%;                      /* full interface width (1382px) */
+      margin-top:24px;                 /* gap below the gray nav bar */
+      background:var(--card-white);    /* single panel (no seam inside) */
+      border-radius:var(--radius);
+      padding:0 24px 24px;             /* 24px sides + bottom; header band supplies the top */
+    }
+
+    /* ---------- Header band (title level, inside the panel) ---------- */
+    .pagehead{
+      height:80px;                     /* 80px header space above the first image */
+      display:flex;
+      align-items:center;              /* align elements left → right */
+    }
+
+    /* Back button — pill with circular arrow + label, links to the homepage */
+    .back-btn{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      height:40px;
+      padding:0 16px 0 12px;
+      border:1px solid var(--border-soft);
+      border-radius:10px;
+      background:transparent;
+      color:var(--ink-body);
+      text-decoration:none;
+      transition:background-color .18s ease, border-color .18s ease, color .18s ease;
+    }
+    .back-btn__icon{ display:inline-flex; width:20px; height:20px; flex:0 0 20px; }
+    .back-btn__icon svg{ width:20px; height:20px; display:block; }
+    .back-btn__icon svg path{
+      fill:none;
+      stroke:currentColor;
+      stroke-width:1.8;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+    .back-btn__label{ font-size:15px; font-weight:600; line-height:1; color:inherit; }
+    .back-btn:hover{ color:var(--blue); background:#FAFAFA; }
+    .back-btn:focus-visible{
+      outline:none;
+      color:var(--ink-body);
+      border-color:var(--blue);
+      box-shadow:0 0 0 1px var(--blue);
+    }
+
+    /* 24px gap after the back button */
+    .pagehead__title{ margin-left:24px; }
+
+    /* Page title */
+    .pagehead__title{
+      margin-top:0;
+      margin-bottom:0;
+      font-family:"ADLaM Display", system-ui, sans-serif;
+      font-weight:400;
+      font-size:24px;
+      line-height:1.11;                /* 111% */
+      letter-spacing:-0.01em;          /* -1% */
+      color:#000000;
+      white-space:nowrap;
+    }
+
+    /* 8px gap after the page title */
+    .pagehead__desc{ margin-left:8px; }
+
+    /* Page description — same family/style as homepage descriptions (Inter) */
+    .pagehead__desc{
+      margin-top:0;
+      margin-bottom:0;
+      font-size:14px;
+      color:#484848;
+      line-height:1.4;
+    }
+
+    /* ---------- Vertical image gallery (inside the panel) ---------- */
+    .gallery{
+      display:flex;
+      flex-direction:column;
+      gap:8px;                         /* 8px vertical gap between images */
+    }
+    .gallery__img{
+      display:block;
+      width:100%;                      /* scale proportionally to the gallery */
+      height:auto;
+      border-radius:12px;              /* each screen carries its own #F5F5F5 background */
+    }
+    /* Mobile-only markup stays hidden on desktop; subpage-mobile.css reveals it. */
+    .m-only{ display:none; }
+
+    /* =========================================================
+       NEW HEADER (homepage "portfolio-layout-new").
+       Shared styles apply at every width; the desktop-only block
+       places it like the homepage canvas. Mobile layout lives in
+       subpage-mobile.css (≤759px).
+       ========================================================= */
+    .hn-title{ margin:0; display:flex; align-items:baseline; white-space:nowrap; }
+    .hn-name{ font-family:"Space Grotesk", system-ui, sans-serif; font-weight:400; font-size:32px; line-height:normal; color:#1F2E25; }
+    .hn-loc{ margin-left:11.8px; font-family:"JetBrains Mono", ui-monospace, monospace; font-size:12px; line-height:normal; color:#1A1A1A; }
+    .hn-roles, .hn-tags{ display:flex; gap:8px; margin:0; padding:0; list-style:none; }
+    .hn-pill{
+      display:flex; align-items:center; height:28px; padding:0 13px; border-radius:14px;
+      background:#fff; font-family:"JetBrains Mono", ui-monospace, monospace;
+      font-size:12px; color:#1A1A1A; white-space:nowrap;
+    }
+    .hn-pill--sage{ background:#BCD5B6; }
+    .hn-pill--violet{ background:#C6B6E4; }
+    .hn-pill--lg{ height:30px; padding:0 12px; border-radius:15px; color:#1F2E25; }
+    .hn-link{
+      display:inline-flex; align-items:center; gap:9px;
+      font-family:"JetBrains Mono", ui-monospace, monospace;
+      font-size:12px; line-height:16px; color:#1F2E25; white-space:nowrap;
+      text-decoration:underline; text-decoration-color:transparent;
+      text-underline-offset:3px; text-decoration-thickness:1px; border-radius:4px;
+      transition:color .18s ease, text-decoration-color .18s ease, opacity .18s ease;
+    }
+    .hn-link:hover{ color:#8A5A44; text-decoration-color:currentColor; }
+    .hn-link:active{ color:#2E4637; text-decoration-thickness:2px; opacity:.72; }
+    .hn-link:focus-visible{ outline:2px solid #2E4637; outline-offset:3px; }
+    .hn-link--mail{ gap:8.65px; }
+    .hn-icon-mail{ display:block; width:12.7938px; height:9.6px; margin:-0.8px; }
+    .hn-icon-ext{ display:block; width:12.8px; height:12.8px; margin:-0.9px; }
+    .hn-m-icon{ display:none; }                 /* mobile icon buttons, see subpage-mobile.css */
+
+    /* Title band: Back · title over subtitle (card typography of the homepage) */
+    .pagehead__title{
+      margin:0; font-family:"Space Grotesk", system-ui, sans-serif; font-weight:400;
+      font-size:22px; line-height:26.39px; letter-spacing:0; color:#1F2E25; white-space:nowrap;
+    }
+    .pagehead__desc{
+      margin:5px 0 0; font-family:"JetBrains Mono", ui-monospace, monospace;
+      font-size:11px; line-height:14.52px; color:#8A5A44; white-space:nowrap;
+    }
+
+    /* Back — the homepage VIEW button mirrored: arrow on the left */
+    .back-btn{
+      display:inline-flex; align-items:center; gap:14.65px;
+      height:44px; padding:0 16px 0 18px; border:0; border-radius:22px;
+      background:#E4E8E2; color:#1F2E25;
+      font-family:"JetBrains Mono", ui-monospace, monospace;
+      text-decoration:none; white-space:nowrap; cursor:pointer; user-select:none;
+      transition:background-color .18s ease, color .18s ease, transform .12s ease, box-shadow .18s ease;
+    }
+    .back-btn__arrow{
+      display:block; width:8px; height:8px; margin:-1px;
+      transform:scaleX(-1);
+      transition:transform .18s ease, filter .18s ease;
+    }
+    .back-btn__label{ font-family:inherit; font-size:11px; font-weight:400; line-height:14.52px; text-transform:uppercase; }
+    .back-btn:hover{ background:#8A5A44; color:#fff; }
+    .back-btn:hover .back-btn__arrow{ transform:translate(-1.5px,-1.5px) scaleX(-1); filter:brightness(0) invert(1); }
+    .back-btn:active{
+      background:#2E4637; color:#fff; transform:scale(.96);
+      box-shadow:inset 0 2px 4px rgba(0,0,0,.18);
+    }
+    .back-btn:active .back-btn__arrow{ filter:brightness(0) invert(1); }
+    .back-btn:focus-visible{ outline:2px solid #2E4637; outline-offset:2px; border-color:transparent; box-shadow:none; color:#1F2E25; }
+
+    @media (min-width:760px){
+      .frame{ padding-top:30px; }                 /* header box 30→107, like the homepage */
+      .topnav{ height:77px; align-items:center; }
+      .content{ margin-top:17px; }                /* panel starts at 124, like the homepage cards */
+      .hn-intro{ flex:none; height:87px; display:flex; flex-direction:column; align-items:flex-start; }
+      .hn-roles{ margin-top:8px; }
+      .hn-right{ display:flex; flex-direction:column; align-items:flex-end; }
+      .hn-contact{ display:flex; align-items:center; gap:19px; height:31.645px; padding-right:3px; }
+      .hn-tags{ margin-top:6.19px; }
+      .pagehead__text{ margin-left:24px; }
+    }
+  </style>
+  <!-- Mobile layout (≤759px), shared by all subpages -->
+  <link rel="stylesheet" href="subpage-mobile.css?v=20261115d" media="(max-width: 759px)" />
+  <!-- motion layer (assets/motion-demo/) -->
+  <link rel="icon" href="assets/motion-demo/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/motion-demo/motion-demo.css" />
+  <script src="assets/motion-demo/boot.js"></script>
+</head>
+<body>
+  <div class="stage">
+   <div class="wrap">
+    <div class="frame">
+
+      <!-- ============ TOP NAVIGATION BAR (matches homepage header) ============ -->
+      <nav class="topnav" aria-label="Site header">
+        <div class="hn-intro">
+          <p class="hn-title"><span class="hn-name">Jacek Waz</span> <span class="hn-loc">Kraków, PL</span></p>
+          <ul class="hn-roles" aria-label="Roles">
+            <li class="hn-pill hn-pill--sage">UX/UI Designer</li>
+            <li class="hn-pill">Product Designer</li>
+            <li class="hn-pill">Interaction Designer</li>
+          </ul>
+        </div>
+        <div class="hn-right">
+          <div class="hn-contact">
+            <a class="hn-link hn-link--mail" href="mailto:prochow@gmail.com" aria-label="Email: prochow@gmail.com">
+              <span class="hn-m-icon hn-m-icon--mail" aria-hidden="true"></span>
+              <img class="hn-icon-mail" src="assets/new-layout/group1.svg" width="12.7938" height="9.6" alt="" />
+              <span>prochow@gmail.com</span>
+            </a>
+            <a class="hn-link" href="https://www.linkedin.com/in/jacek-waz-77a4801/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn: jacek-waz-77a4801, opens in a new tab">
+              <span class="hn-m-icon hn-m-icon--linkedin" aria-hidden="true"></span>
+              <span>linkedin.com/in/jacek-waz-77a4801</span>
+              <img class="hn-icon-ext" src="assets/new-layout/ext-header.svg" width="12.8" height="12.8" alt="" />
+            </a>
+          </div>
+          <ul class="hn-tags" aria-label="Focus areas">
+            <li class="hn-pill hn-pill--lg hn-pill--sage">Enterprise B2B SaaS Fintech dashboards</li>
+            <li class="hn-pill hn-pill--lg">Design systems</li>
+            <li class="hn-pill hn-pill--lg">Mobile design</li>
+            <li class="hn-pill hn-pill--lg hn-pill--violet">AI-native design</li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- ============ PANEL: HEADER + GALLERY (one continuous panel) ============ -->
+      <main class="content">
+
+        <!-- Header band (title level) -->
+        <header class="pagehead">
+          <a class="back-btn" href="./#design-system" data-confetti aria-label="Back to homepage">
+            <img class="back-btn__arrow" src="assets/new-layout/group6.svg" width="8" height="8" alt="" />
+            <span class="back-btn__label">Back</span>
+          </a>
+          <div class="pagehead__text">
+            <h1 class="pagehead__title">Design System</h1>
+            <p class="pagehead__desc">Tokens &amp; samples</p>
+          </div>
+        </header>
+
+        <!-- Vertical image gallery -->
+        <div class="gallery" id="gallery" role="region" aria-label="Design System samples gallery">
+          <!-- Images are injected here by the script below -->
+        </div>
+
+      </main>
+
+    </div>
+   </div>
+  </div>
+
+  <script>
+    /* -----------------------------------------------------------------
+       Gallery images.
+       The images live in the local folder "DESIGN SYSTEM SAMPLES".
+       Browsers can't list a directory, so the filenames are defined here.
+       They are rendered sequentially by numeric filename (top to bottom).
+       --> To add/remove images, just edit the IMAGES array below. <--
+    ----------------------------------------------------------------- */
+    var IMAGE_DIR = './DESIGN SYSTEM SAMPLES/';
+
+    var IMAGES = [
+      {"file": "1.png", "alt": "Multi-brand design system primitives: slate, blue, emerald, violet, amber, rose and sky colour ramps from 50 to 950 in light and dark mode, 155 variables across 3 collections"},
+      {"file": "2.png", "alt": "Token architecture in four layers, primitives, brand, semantic and component, with semantic background, text, border and status tokens mapped for light and dark mode"},
+      {"file": "3.png", "alt": "One Upgrade to Pro card component rendered for three brands, blue, green and violet, in light and dark themes using the same tokens as in Figma"},
+      {"file": "4.png", "alt": "Figma variables: semantic colour tokens with light and dark values, and brand primary and accent ramps for Brand A, B and C"},
+      {"file": "5.png", "alt": "Component documentation for the Card Info component: purpose, functional requirements for structure, flexibility, states and responsiveness, plus do's and don'ts"},
+      {"file": "6.png", "alt": "Card component annotated with the variables applied to each element: font, size, weight, corner radius, padding, fill and stroke tokens"}
+    ];
+
+    /* -----------------------------------------------------------------
+       Responsive scaling — mirrors the homepage's fit() exactly so the
+       shared gray header bar sits at the identical position and size on
+       both pages at every viewport size. A 1440px design frame is scaled
+       by s = min(availW/1440, availH/837, 1); the wrapper is sized to the
+       SCALED frame (width via CSS, height here) and the tall gallery
+       scrolls vertically below.
+    ----------------------------------------------------------------- */
+    // Mobile breakpoint — must match the media attribute on subpage-mobile.css.
+    var MOBILE = window.matchMedia('(max-width: 759px)');
+    var fit = (function(){
+      var DESIGN_W = 1440, DESIGN_H = 837, MARGIN = 24;
+      var wrap = document.querySelector('.wrap');
+      var frame = document.querySelector('.frame');
+      return function fit(){
+        // Mobile: no scaling — the frame flows at real size (subpage-mobile.css)
+        if (MOBILE.matches) {
+          wrap.style.removeProperty('--s');
+          wrap.style.width = '';
+          wrap.style.height = '';
+          return;
+        }
+        var availW = window.innerWidth  - MARGIN * 2;
+        var availH = window.innerHeight - MARGIN * 2 - 1;
+        var s = Math.min(availW / DESIGN_W, availH / DESIGN_H, 1);
+        wrap.style.setProperty('--s', s);
+        wrap.style.width  = (DESIGN_W * s) + 'px';
+        wrap.style.height = (frame.offsetHeight * s) + 'px';  // reserve scaled height
+      };
+    })();
+
+    (function renderGallery(){
+      var gallery = document.getElementById('gallery');
+      var frag = document.createDocumentFragment();
+
+      IMAGES.forEach(function (item, i){
+        var img = document.createElement('img');
+        img.className = 'gallery__img';
+        img.src = IMAGE_DIR + item.file;
+        img.alt = item.alt;
+        img.decoding = 'async';
+        // Each image grows the frame height, so re-fit once it has loaded.
+        img.addEventListener('load', fit);
+        frag.appendChild(img);
+      });
+
+      gallery.appendChild(frag);
+    })();
+
+    fit();
+    window.addEventListener('resize', fit);
+    if (MOBILE.addEventListener) MOBILE.addEventListener('change', fit);
+    window.addEventListener('load', fit);
+  </script>
+  <link rel="stylesheet" href="confetti.css" />
+  <script>
+    // Confetti only on the Back button (the handoff spec has a decorative element with class "cta").
+    window.CONFETTI_SELECTOR = '.back-btn[data-confetti]';
+  </script>
+  <script src="confetti.js?v=20261115" defer></script>
+  <script src="assets/motion-demo/motion-demo.js" defer></script>
+</body>
+</html>

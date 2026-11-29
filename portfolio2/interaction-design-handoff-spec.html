@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interaction Design. Handoff Specification — Jacek Waz</title>
+  <meta name="description" content="Interaction design handoff specification by Jacek Waz — FOREX onboarding triggers, states, motion and accessibility." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=ADLaM+Display&family=Inter:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Space+Grotesk:wght@400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       Interaction Design - Handoff Specification — vertical gallery page
+       Desktop · Light mode · 1440px design frame scaled to fit
+       (mirrors index.html / styles.css so the header never jumps)
+       ========================================================= */
+
+    :root{
+      --page-bg:      #F2EFEF;
+      --card-white:   #FFFFFF;   /* main container colour */
+      --card-gray:    #E8E8E8;
+      --ink:          #1A1A1A;
+      --ink-body:     #484848;
+      --border-soft:  #D4D4D4;
+      --blue:         #007AFF;
+      --radius:       14px;
+    }
+
+    *{ box-sizing:border-box; }
+
+    html,body{
+      margin:0;
+      padding:0;
+      background:var(--page-bg);
+      font-family:"Inter","Helvetica Neue",Arial,sans-serif;
+      color:var(--ink);
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+      overflow-x:hidden;     /* guard against sub-pixel rounding on the scaled frame */
+    }
+
+    /* ---------- Responsive scaling (mirrors the homepage) ---------- */
+    .stage{ min-height:100vh; }
+
+    /* The wrapper reserves the SCALED size of the frame (so a scaled-down layout
+       doesn't leave empty space): width via CSS, height set by fit() in JS.
+       Centered on the FULL viewport width (vw includes the scrollbar) so the
+       gallery's vertical scrollbar never shifts it vs the non-scrolling homepage.
+       50vw - 720px*s == the homepage's (100vw - 1440px*s)/2. */
+    .wrap{
+      --s:1;
+      width:calc(1440px * var(--s));
+      margin-top:24px;                        /* homepage stage top padding */
+      margin-bottom:24px;                     /* 24px gap at the end of the page */
+      margin-left:calc(50vw - 720px * var(--s));
+    }
+
+    /* The 1440px design frame: 1382px interface centered inside (29px each side),
+       nav band 40px down — identical geometry to the homepage canvas, then scaled
+       by --s to fit the viewport. */
+    .frame{
+      width:1440px;
+      padding:28px 29px 0;             /* header bottom stays at 123px, like the homepage */
+      transform:scale(var(--s));
+      transform-origin:top left;
+    }
+
+    /* ---------- Top navigation bar (desktop: Figma "Header New", same as homepage header) ----------
+       No gray card on desktop; subpage-mobile.css (≤759px) restores its own card, height and padding. */
+    .topnav{
+      height:95px;                     /* homepage header height (no jump) */
+      display:flex;
+      justify-content:space-between;   /* intro left · contact right */
+      align-items:flex-end;
+    }
+    .topnav__intro{ display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
+    .topnav__intro p{ margin:0; }
+    .topnav__title{ display:flex; align-items:baseline; gap:8px; }
+    .topnav__name{
+      font-family:"ADLaM Display", system-ui, sans-serif;
+      font-weight:400; font-size:24px; line-height:31px; color:#1a1a1a;
+    }
+    .topnav__loc{ font-size:16px; font-weight:400; line-height:17px; color:#4a4a4a; }
+    .topnav__roles{ display:flex; gap:8px; margin:0; padding:0; list-style:none; }
+    .topnav__pill{
+      height:28px; padding:0 12px; border-radius:14px; background:#fff;
+      display:flex; align-items:center;
+      font-size:13px; font-weight:400; line-height:16px; color:#1a1a1a; white-space:nowrap;
+    }
+    .topnav__tags{ font-size:13px; font-weight:400; line-height:16px; color:#333; white-space:nowrap; }
+    .topnav__contact{ display:flex; flex-direction:column; gap:8px; align-items:flex-end; padding-bottom:1px; }
+    .topnav__link{
+      display:flex; align-items:center; gap:12px;
+      font-size:13px; line-height:16px; color:#1a1a1a; white-space:nowrap;
+      text-decoration:underline; text-underline-offset:2px;
+      transition:color .18s ease;
+    }
+    .topnav__link:hover,
+    .topnav__link:focus-visible{ color:var(--blue); outline:none; }
+    .topnav__icon{ display:block; flex:none; margin:-.75px; }  /* SVG stroke overflows its 15px Figma slot */
+    /* Email / LinkedIn links — identical style + behavior to the homepage */
+    .text-link{
+      color:#2c2c2c;
+      text-decoration:underline;
+      text-underline-offset:2px;
+      transition:color .18s ease;
+    }
+    .text-link:hover,
+    .text-link:focus-visible{
+      color:var(--blue);
+      text-decoration:underline;
+      outline:none;
+    }
+
+    /* ---------- Content panel: title band + gallery as one panel ---------- */
+    .content{
+      width:100%;                      /* full interface width (1382px) */
+      margin-top:24px;                 /* gap below the gray nav bar */
+      background:var(--card-white);    /* single panel (no seam inside) */
+      border-radius:var(--radius);
+      padding:0 24px 24px;             /* 24px sides + bottom; header band supplies the top */
+    }
+
+    /* ---------- Header band (title level, inside the panel) ---------- */
+    .pagehead{
+      height:80px;                     /* 80px header space above the first image */
+      display:flex;
+      align-items:center;              /* align elements left → right */
+    }
+
+    /* Back button — pill with circular arrow + label, links to the homepage */
+    .back-btn{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      height:40px;
+      padding:0 16px 0 12px;
+      border:1px solid var(--border-soft);
+      border-radius:10px;
+      background:transparent;
+      color:var(--ink-body);
+      text-decoration:none;
+      transition:background-color .18s ease, border-color .18s ease, color .18s ease;
+    }
+    .back-btn__icon{ display:inline-flex; width:20px; height:20px; flex:0 0 20px; }
+    .back-btn__icon svg{ width:20px; height:20px; display:block; }
+    .back-btn__icon svg path{
+      fill:none;
+      stroke:currentColor;
+      stroke-width:1.8;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+    .back-btn__label{ font-size:15px; font-weight:600; line-height:1; color:inherit; }
+    .back-btn:hover{ color:var(--blue); background:#FAFAFA; }
+    .back-btn:focus-visible{
+      outline:none;
+      color:var(--ink-body);
+      border-color:var(--blue);
+      box-shadow:0 0 0 1px var(--blue);
+    }
+
+    /* 24px gap after the back button */
+    .pagehead__title{ margin-left:24px; }
+
+    /* Page title */
+    .pagehead__title{
+      margin-top:0;
+      margin-bottom:0;
+      font-family:"ADLaM Display", system-ui, sans-serif;
+      font-weight:400;
+      font-size:24px;
+      line-height:1.11;                /* 111% */
+      letter-spacing:-0.01em;          /* -1% */
+      color:#000000;
+      white-space:nowrap;
+    }
+
+    /* 8px gap after the page title */
+    .pagehead__desc{ margin-left:8px; }
+
+    /* Page description — same family/style as homepage descriptions (Inter) */
+    .pagehead__desc{
+      margin-top:0;
+      margin-bottom:0;
+      font-size:14px;
+      color:#484848;
+      line-height:1.4;
+    }
+
+    /* ---------- Vertical image gallery (inside the panel) ---------- */
+    .gallery{
+      display:flex;
+      flex-direction:column;
+      gap:16px;                        /* 16px vertical gap between PDF pages */
+    }
+    .gallery__img{
+      display:block;
+      width:100%;                      /* scale proportionally to the gallery */
+      height:auto;
+      border-radius:12px;
+      border:1px solid #E7E7E5;        /* white PDF pages on a white panel */
+    }
+
+    /* ---------- Cover: clickable Contents rows over the image ---------- */
+    .gallery__cover{ position:relative; }
+    .toc-link{
+      position:absolute;
+      left:61%;                        /* Contents rows, as % of the cover image */
+      width:30.8%;
+      height:4.1%;
+      border-radius:6px;
+      transition:background-color .18s ease;
+    }
+    .toc-link:hover{ background:rgba(255,255,255,.08); }
+    .toc-link:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
+
+    /* ---------- Live page: B · Easing curves (animated, replaces 4.png) ----------
+       Laid out at the print page size (297 × 210 mm = 1122.5 × 793.7 px) with the
+       spec's own styles, then scaled to the gallery width like the PNG pages. */
+    .mip-wrap{
+      position:relative;
+      width:100%;
+      aspect-ratio:2668 / 1886;
+      overflow:hidden;
+      border-radius:12px;
+      border:1px solid #E7E7E5;
+      background:#FFFFFF;
+    }
+    .mip{
+      --fg:#111827; --muted:#5B6472; --line:#E1E5EB; --surface:#FFFFFF; --surface-2:#F1F3F6;
+      --navy:#12225C; --brand:#10803F; --brand-soft:#E8F5EE; --warn:#B45309; --warn-soft:#FFF7E6;
+      --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+      --slow:1;
+      --ease-enter:cubic-bezier(0.2, 0, 0, 1);
+      --ease-exit:cubic-bezier(0.3, 0, 1, 1);
+      --ease-standard:cubic-bezier(0.4, 0, 0.2, 1);
+      --ease-success:cubic-bezier(0.34, 1.56, 0.64, 1);
+      position:absolute; top:0; left:0;
+      width:1122.5px; height:793.7px;
+      transform:scale(var(--k, 1)); transform-origin:top left;
+      padding:49px 57px 0;
+      display:flex; flex-direction:column;
+      font-family:"DM Sans", ui-sans-serif, system-ui, sans-serif;
+      font-size:12px; line-height:1.45; color:var(--fg);
+      -webkit-font-smoothing:antialiased;
+    }
+    .mip code{ font-family:var(--mono); font-size:.88em; }
+    .mip-ph{ display:flex; flex-direction:column; gap:4px; margin-bottom:22px; }
+    .mip-eyebrow{ font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--brand); }
+    .mip h2{ margin:0; font-size:26px; line-height:1.15; letter-spacing:-.01em; font-weight:700; }
+    .mip h2 .mip-tag{ font-family:var(--mono); font-size:15px; font-weight:500; color:var(--brand); margin-right:10px; vertical-align:3px; }
+    .mip-lede{ margin:2px 0 0; color:var(--muted); font-size:13px; max-width:756px; }
+
+    .mip-bar{ display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:14px; }
+    .mip-bar p{ margin:0; color:var(--muted); font-size:12.5px; max-width:640px; }
+    .mip-slowmo{ display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .mip-slowmo input{ width:15px; height:15px; margin:0; accent-color:var(--brand); cursor:pointer; }
+
+    .mip-curves{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:19px; }
+    .mip-curve{ display:flex; flex-direction:column; min-width:0; border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+    .mip-curve > svg{ display:block; height:150px; width:auto; align-self:flex-start; margin-bottom:10px; overflow:visible; }
+    .mip-curve h3{ margin:0 0 2px; font-size:15px; }
+    .mip-curve > p{ margin:0; font-size:11px; color:var(--muted); white-space:nowrap; }
+
+    .mip-demo{ margin:12px 0 0; }
+    .mip-screen{ position:relative; height:180px; border-radius:12px; background:var(--surface-2); border:1px solid var(--line); overflow:hidden; }
+    .mip-ghost, .mip-content{ position:absolute; top:12px; left:12px; right:12px; display:grid; gap:7px; }
+    .mip-ghost i, .mip-content i{ display:block; height:7px; border-radius:4px; background:#DDE1E7; }
+    .mip-ghost i.field, .mip-content i.field{ height:22px; border-radius:6px; background:var(--surface); border:1px solid var(--line); }
+    .mip-content i.cta{ height:22px; border-radius:999px; background:var(--brand); margin-top:2px; }
+    .mip-ghost i.otp{ height:26px; background:none; display:grid; grid-template-columns:repeat(6, 1fr); gap:4px; }
+    .mip-ghost i.otp s{ border-radius:5px; background:var(--surface); border:1px solid var(--line); }
+
+    .mip-scrim{ position:absolute; inset:0; background:rgba(17,24,39,.4); opacity:0; }
+    .mip-sheet{ position:absolute; left:0; right:0; bottom:0; display:grid; gap:2px; padding:6px 10px 8px; background:var(--surface); border-radius:14px 14px 0 0; box-shadow:0 -6px 18px rgba(0,0,0,.15); font-size:11px; transform:translateY(100%); }
+    .mip-grab{ width:26px; height:3px; border-radius:2px; background:var(--line); justify-self:center; margin-bottom:3px; }
+    .mip-sheet b{ font-size:11.5px; margin-bottom:2px; }
+    .mip-row{ display:flex; align-items:center; gap:6px; padding:3px 5px; border-radius:7px; }
+    .mip-row.sel{ background:var(--brand-soft); font-weight:600; }
+    .mip-row em{ font-style:normal; font-size:8px; font-weight:700; color:var(--muted); width:17px; height:17px; border-radius:50%; background:var(--surface-2); display:grid; place-items:center; flex:none; }
+    .mip-row small{ margin-left:auto; color:var(--muted); font-size:11px; }
+    .mip-demo.play .mip-scrim{ opacity:1; transition:opacity calc(320ms * var(--slow)) var(--ease-enter); }
+    .mip-demo.play .mip-sheet{ transform:none; transition:transform calc(320ms * var(--slow)) var(--ease-enter); }
+
+    .mip-toast{ position:absolute; left:9px; right:9px; bottom:9px; display:flex; align-items:center; gap:7px; padding:8px 10px; background:#111827; color:#fff; border-radius:10px; font-size:11px; box-shadow:0 6px 16px rgba(0,0,0,.25); }
+    .mip-toast .info{ width:13px; height:13px; border-radius:50%; background:#70747D; flex:none; display:grid; place-items:center; }
+    .mip-toast .info svg{ width:9px; height:9px; display:block; }
+    .mip-demo.play .mip-toast{ transform:translateY(calc(100% + 20px)); opacity:0; transition:transform calc(250ms * var(--slow)) var(--ease-exit), opacity calc(250ms * var(--slow)) var(--ease-exit); }
+
+    .mip-banner{ position:absolute; top:0; left:0; right:0; height:28px; display:flex; align-items:center; gap:7px; padding:0 10px; background:var(--warn-soft); color:var(--warn); font-size:11px; font-weight:600; transform:translateY(-100%); }
+    .mip-wifi{ width:9px; height:9px; border-radius:50%; border:2px solid currentColor; flex:none; }
+    .mip-demo.play .mip-banner{ transform:none; transition:transform calc(250ms * var(--slow)) var(--ease-standard); }
+    .mip-demo.play .mip-content{ transform:translateY(28px); transition:transform calc(250ms * var(--slow)) var(--ease-standard); }
+
+    .mip-screen.center{ display:grid; place-items:center; align-content:center; gap:8px; }
+    .mip-check{ width:52px; height:52px; opacity:0; transform:scale(.6); }
+    .mip-check circle{ fill:var(--brand); }
+    .mip-check path{ fill:none; stroke:#fff; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:40; stroke-dashoffset:40; }
+    .mip-done{ font-size:13px; opacity:0; }
+    .mip-demo.play .mip-check{ opacity:1; transform:none; transition:transform calc(400ms * var(--slow)) var(--ease-success), opacity calc(150ms * var(--slow)) linear; }
+    .mip-demo.play .mip-check path{ stroke-dashoffset:0; transition:stroke-dashoffset calc(300ms * var(--slow)) var(--ease-enter) calc(150ms * var(--slow)); }
+    .mip-demo.play .mip-done{ opacity:1; transition:opacity calc(200ms * var(--slow)) linear calc(250ms * var(--slow)); }
+
+    .mip-demo figcaption{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; font-size:11px; color:var(--muted); }
+    .mip-replay{ font:inherit; font-size:11px; font-weight:600; color:var(--brand); background:none; border:1px solid var(--line); border-radius:999px; padding:3px 10px; cursor:pointer; white-space:nowrap; transition:background-color .18s ease; }
+    .mip-replay:hover{ background:var(--brand-soft); }
+    .mip-replay:focus-visible, .mip-slowmo input:focus-visible{ outline:2px solid #0955B5; outline-offset:2px; }
+
+    .mip-pf{ flex:none; height:45px; margin-top:auto; display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--line); font-size:10px; color:var(--muted); }
+    .mip-pf b{ color:var(--fg); font-weight:600; }
+    /* Mobile-only markup stays hidden on desktop; subpage-mobile.css reveals it. */
+    .m-only{ display:none; }
+
+    /* =========================================================
+       NEW HEADER (homepage "portfolio-layout-new").
+       Shared styles apply at every width; the desktop-only block
+       places it like the homepage canvas. Mobile layout lives in
+       subpage-mobile.css (≤759px).
+       ========================================================= */
+    .hn-title{ margin:0; display:flex; align-items:baseline; white-space:nowrap; }
+    .hn-name{ font-family:"Space Grotesk", system-ui, sans-serif; font-weight:400; font-size:32px; line-height:normal; color:#1F2E25; }
+    .hn-loc{ margin-left:11.8px; font-family:"JetBrains Mono", ui-monospace, monospace; font-size:12px; line-height:normal; color:#1A1A1A; }
+    .hn-roles, .hn-tags{ display:flex; gap:8px; margin:0; padding:0; list-style:none; }
+    .hn-pill{
+      display:flex; align-items:center; height:28px; padding:0 13px; border-radius:14px;
+      background:#fff; font-family:"JetBrains Mono", ui-monospace, monospace;
+      font-size:12px; color:#1A1A1A; white-space:nowrap;
+    }
+    .hn-pill--sage{ background:#BCD5B6; }
+    .hn-pill--violet{ background:#C6B6E4; }
+    .hn-pill--lg{ height:30px; padding:0 12px; border-radius:15px; color:#1F2E25; }
+    .hn-link{
+      display:inline-flex; align-items:center; gap:9px;
+      font-family:"JetBrains Mono", ui-monospace, monospace;
+      font-size:12px; line-height:16px; color:#1F2E25; white-space:nowrap;
+      text-decoration:underline; text-decoration-color:transparent;
+      text-underline-offset:3px; text-decoration-thickness:1px; border-radius:4px;
+      transition:color .18s ease, text-decoration-color .18s ease, opacity .18s ease;
+    }
+    .hn-link:hover{ color:#8A5A44; text-decoration-color:currentColor; }
+    .hn-link:active{ color:#2E4637; text-decoration-thickness:2px; opacity:.72; }
+    .hn-link:focus-visible{ outline:2px solid #2E4637; outline-offset:3px; }
+    .hn-link--mail{ gap:8.65px; }
+    .hn-icon-mail{ display:block; width:12.7938px; height:9.6px; margin:-0.8px; }
+    .hn-icon-ext{ display:block; width:12.8px; height:12.8px; margin:-0.9px; }
+    .hn-m-icon{ display:none; }                 /* mobile icon buttons, see subpage-mobile.css */
+
+    /* Title band: Back · title over subtitle (card typography of the homepage) */
+    .pagehead__title{
+      margin:0; font-family:"Space Grotesk", system-ui, sans-serif; font-weight:400;
+      font-size:22px; line-height:26.39px; letter-spacing:0; color:#1F2E25; white-space:nowrap;
+    }
+    .pagehead__desc{
+      margin:5px 0 0; font-family:"JetBrains Mono", ui-monospace, monospace;
+      font-size:11px; line-height:14.52px; color:#8A5A44; white-space:nowrap;
+    }
+
+    /* Back — the homepage VIEW button mirrored: arrow on the left */
+    .back-btn{
+      display:inline-flex; align-items:center; gap:14.65px;
+      height:44px; padding:0 16px 0 18px; border:0; border-radius:22px;
+      background:#E4E8E2; color:#1F2E25;
+      font-family:"JetBrains Mono", ui-monospace, monospace;
+      text-decoration:none; white-space:nowrap; cursor:pointer; user-select:none;
+      transition:background-color .18s ease, color .18s ease, transform .12s ease, box-shadow .18s ease;
+    }
+    .back-btn__arrow{
+      display:block; width:8px; height:8px; margin:-1px;
+      transform:scaleX(-1);
+      transition:transform .18s ease, filter .18s ease;
+    }
+    .back-btn__label{ font-family:inherit; font-size:11px; font-weight:400; line-height:14.52px; text-transform:uppercase; }
+    .back-btn:hover{ background:#8A5A44; color:#fff; }
+    .back-btn:hover .back-btn__arrow{ transform:translate(-1.5px,-1.5px) scaleX(-1); filter:brightness(0) invert(1); }
+    .back-btn:active{
+      background:#2E4637; color:#fff; transform:scale(.96);
+      box-shadow:inset 0 2px 4px rgba(0,0,0,.18);
+    }
+    .back-btn:active .back-btn__arrow{ filter:brightness(0) invert(1); }
+    .back-btn:focus-visible{ outline:2px solid #2E4637; outline-offset:2px; border-color:transparent; box-shadow:none; color:#1F2E25; }
+
+    @media (min-width:760px){
+      .frame{ padding-top:30px; }                 /* header box 30→107, like the homepage */
+      .topnav{ height:77px; align-items:center; }
+      .content{ margin-top:17px; }                /* panel starts at 124, like the homepage cards */
+      .hn-intro{ flex:none; height:87px; display:flex; flex-direction:column; align-items:flex-start; }
+      .hn-roles{ margin-top:8px; }
+      .hn-right{ display:flex; flex-direction:column; align-items:flex-end; }
+      .hn-contact{ display:flex; align-items:center; gap:19px; height:31.645px; padding-right:3px; }
+      .hn-tags{ margin-top:6.19px; }
+      .pagehead__text{ margin-left:24px; }
+    }
+  </style>
+  <!-- Mobile layout (≤759px), shared by all subpages -->
+  <link rel="stylesheet" href="subpage-mobile.css?v=20261115d" media="(max-width: 759px)" />
+  <!-- motion layer (assets/motion-demo/) -->
+  <link rel="icon" href="assets/motion-demo/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/motion-demo/motion-demo.css" />
+  <script src="assets/motion-demo/boot.js"></script>
+</head>
+<body>
+  <div class="stage">
+   <div class="wrap">
+    <div class="frame">
+
+      <!-- ============ TOP NAVIGATION BAR (matches homepage header) ============ -->
+      <nav class="topnav" aria-label="Site header">
+        <div class="hn-intro">
+          <p class="hn-title"><span class="hn-name">Jacek Waz</span> <span class="hn-loc">Kraków, PL</span></p>
+          <ul class="hn-roles" aria-label="Roles">
+            <li class="hn-pill hn-pill--sage">UX/UI Designer</li>
+            <li class="hn-pill">Product Designer</li>
+            <li class="hn-pill">Interaction Designer</li>
+          </ul>
+        </div>
+        <div class="hn-right">
+          <div class="hn-contact">
+            <a class="hn-link hn-link--mail" href="mailto:prochow@gmail.com" aria-label="Email: prochow@gmail.com">
+              <span class="hn-m-icon hn-m-icon--mail" aria-hidden="true"></span>
+              <img class="hn-icon-mail" src="assets/new-layout/group1.svg" width="12.7938" height="9.6" alt="" />
+              <span>prochow@gmail.com</span>
+            </a>
+            <a class="hn-link" href="https://www.linkedin.com/in/jacek-waz-77a4801/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn: jacek-waz-77a4801, opens in a new tab">
+              <span class="hn-m-icon hn-m-icon--linkedin" aria-hidden="true"></span>
+              <span>linkedin.com/in/jacek-waz-77a4801</span>
+              <img class="hn-icon-ext" src="assets/new-layout/ext-header.svg" width="12.8" height="12.8" alt="" />
+            </a>
+          </div>
+          <ul class="hn-tags" aria-label="Focus areas">
+            <li class="hn-pill hn-pill--lg hn-pill--sage">Enterprise B2B SaaS Fintech dashboards</li>
+            <li class="hn-pill hn-pill--lg">Design systems</li>
+            <li class="hn-pill hn-pill--lg">Mobile design</li>
+            <li class="hn-pill hn-pill--lg hn-pill--violet">AI-native design</li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- ============ PANEL: HEADER + GALLERY (one continuous panel) ============ -->
+      <main class="content">
+
+        <!-- Header band (title level) -->
+        <header class="pagehead">
+          <a class="back-btn" href="./#interaction-design" data-confetti aria-label="Back to homepage">
+            <img class="back-btn__arrow" src="assets/new-layout/group6.svg" width="8" height="8" alt="" />
+            <span class="back-btn__label">Back</span>
+          </a>
+          <div class="pagehead__text">
+            <h1 class="pagehead__title">Interaction Design</h1>
+            <p class="pagehead__desc">Handoff specification</p>
+          </div>
+        </header>
+
+        <!-- Vertical image gallery -->
+        <div class="gallery" id="gallery" role="region" aria-label="Interaction Design handoff specification gallery">
+          <!-- Images are injected here by the script below -->
+        </div>
+
+      </main>
+
+    </div>
+   </div>
+  </div>
+
+  <!-- Live page 4 (B · Easing curves): rendered in place of 4.png by the gallery script -->
+  <template id="live-motion">
+    <section class="mip-wrap" aria-label="B · Easing curves in the interface">
+      <div class="mip">
+        <header class="mip-ph">
+          <div class="mip-eyebrow">Section B · Motion in practice</div>
+          <h2><span class="mip-tag">B</span>Easing curves in the interface</h2>
+          <p class="mip-lede">Each curve with the onboarding moment it drives. Charts plot progress (vertical) over time (horizontal); the dashed line is the end state.</p>
+        </header>
+        <div class="mip-bar">
+          <p>Each curve has a live example from this onboarding. Examples loop while they are on screen; turn on slow motion to see the shape of the curve.</p>
+          <label class="mip-slowmo"><input type="checkbox" class="mip-slow-toggle"> Slow motion (4×)</label>
+        </div>
+        <div class="mip-curves">
+          <div class="mip-curve">
+            <svg viewBox="0 -26 120 146" aria-hidden="true"><path d="M10 110 L10 -20 M10 110 L110 110" fill="none" stroke="#E1E5EB" stroke-width="1.5"/><path d="M10 10 L110 10" stroke="#E1E5EB" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M10 110 C30 110 10 10 110 10" fill="none" stroke="#10803F" stroke-width="3" stroke-linecap="round"/></svg>
+            <h3>Emphasized decelerate</h3><p>Enter · <code>0.2, 0, 0, 1</code></p>
+            <figure class="mip-demo play" data-demo="enter">
+              <div class="mip-screen" aria-hidden="true">
+                <div class="mip-ghost"><i style="width:62%"></i><i style="width:86%"></i><i class="field"></i><i class="field"></i></div>
+                <div class="mip-scrim"></div>
+                <div class="mip-sheet"><span class="mip-grab"></span><b>Select country code</b>
+                  <span class="mip-row sel"><em>PL</em>Poland<small>+48</small></span>
+                  <span class="mip-row"><em>DE</em>Germany<small>+49</small></span>
+                  <span class="mip-row"><em>GB</em>United Kingdom<small>+44</small></span>
+                </div>
+              </div>
+              <figcaption><span>Country sheet slides in · 320 ms</span><button type="button" class="mip-replay" aria-label="Replay country sheet animation">Replay</button></figcaption>
+            </figure>
+          </div>
+          <div class="mip-curve">
+            <svg viewBox="0 -26 120 146" aria-hidden="true"><path d="M10 110 L10 -20 M10 110 L110 110" fill="none" stroke="#E1E5EB" stroke-width="1.5"/><path d="M10 10 L110 10" stroke="#E1E5EB" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M10 110 C40 110 110 10 110 10" fill="none" stroke="#10803F" stroke-width="3" stroke-linecap="round"/></svg>
+            <h3>Accelerate</h3><p>Exit · <code>0.3, 0, 1, 1</code></p>
+            <figure class="mip-demo" data-demo="exit">
+              <div class="mip-screen" aria-hidden="true">
+                <div class="mip-ghost"><i style="width:62%"></i><i style="width:86%"></i><i class="otp"><s></s><s></s><s></s><s></s><s></s><s></s></i></div>
+                <div class="mip-toast"><span class="info"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.5v4"/><circle cx="8" cy="5" r=".4" fill="#fff"/></svg></span>Code sent to +48 ••• 123</div>
+              </div>
+              <figcaption><span>Toast leaves the screen · 250 ms</span><button type="button" class="mip-replay" aria-label="Replay toast animation">Replay</button></figcaption>
+            </figure>
+          </div>
+          <div class="mip-curve">
+            <svg viewBox="0 -26 120 146" aria-hidden="true"><path d="M10 110 L10 -20 M10 110 L110 110" fill="none" stroke="#E1E5EB" stroke-width="1.5"/><path d="M10 10 L110 10" stroke="#E1E5EB" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M10 110 C50 110 30 10 110 10" fill="none" stroke="#10803F" stroke-width="3" stroke-linecap="round"/></svg>
+            <h3>Standard</h3><p>On-screen move · <code>0.4, 0, 0.2, 1</code></p>
+            <figure class="mip-demo play" data-demo="move">
+              <div class="mip-screen" aria-hidden="true">
+                <div class="mip-banner"><span class="mip-wifi"></span>No internet connection</div>
+                <div class="mip-content"><i style="width:62%"></i><i style="width:86%"></i><i class="field"></i><i class="field"></i><i class="cta"></i></div>
+              </div>
+              <figcaption><span>Offline banner pushes content · 250 ms</span><button type="button" class="mip-replay" aria-label="Replay offline banner animation">Replay</button></figcaption>
+            </figure>
+          </div>
+          <div class="mip-curve">
+            <svg viewBox="0 -26 120 146" aria-hidden="true"><path d="M10 110 L10 -20 M10 110 L110 110" fill="none" stroke="#E1E5EB" stroke-width="1.5"/><path d="M10 10 L110 10" stroke="#E1E5EB" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M10 110 C44 -46 74 10 110 10" fill="none" stroke="#10803F" stroke-width="3" stroke-linecap="round"/></svg>
+            <h3>Overshoot</h3><p>Completion · <code>0.34, 1.56, 0.64, 1</code></p>
+            <figure class="mip-demo play" data-demo="success">
+              <div class="mip-screen center" aria-hidden="true">
+                <svg class="mip-check" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/><path d="M20 33 L28 41 L44 24"/></svg>
+                <b class="mip-done">Account created</b>
+              </div>
+              <figcaption><span>Success check pops in · 400 ms</span><button type="button" class="mip-replay" aria-label="Replay success animation">Replay</button></figcaption>
+            </figure>
+          </div>
+        </div>
+        <footer class="mip-pf"><span><b>FOREX onboarding interaction spec</b> · B · Easing curves</span><span>4 / 12</span></footer>
+      </div>
+    </section>
+  </template>
+
+  <script>
+    /* -----------------------------------------------------------------
+       Gallery images.
+       The images live in the local folder "INTERACTION DESIGN. HANDOFF SPEC" (one per PDF page).
+       Browsers can't list a directory, so the filenames are defined here.
+       They are rendered sequentially by numeric filename.
+       --> To add/remove images, just edit the IMAGES array below. <--
+    ----------------------------------------------------------------- */
+    var IMAGE_DIR = './INTERACTION DESIGN. HANDOFF SPEC/';
+
+    var IMAGES = [
+      { file: "1.png", alt: "Cover — FOREX onboarding interaction spec, with contents" },
+      { file: "2.png", alt: "A · Principles and open decision" },
+      { file: "3.png", alt: "B · Animation and timing tokens" },
+      { file: "4.png", alt: "B · Easing curves in the interface", live: "live-motion" },
+      { file: "5.png", alt: "C · Submission timeline" },
+      { file: "6.png", alt: "D · Triggers and responses — account creation controls" },
+      { file: "7.png", alt: "D · Triggers and responses — gestures, sheets and network" },
+      { file: "8.png", alt: "E · State logic matrix — idle, loading and success" },
+      { file: "9.png", alt: "E · State logic matrix — errors, offline and empty" },
+      { file: "10.png", alt: "F · Accessibility and edge cases — targets, focus and announcements" },
+      { file: "11.png", alt: "F · Accessibility and edge cases — motion, text size and resilience" },
+      { file: "12.png", alt: "G · Prototype flows and components" }
+    ];
+
+    /* Cover Contents rows → target page (rows top to bottom, % from image top) */
+    var TOC = [
+      { page: 2,  top: 25.2, label: "A · Principles and open decision" },
+      { page: 3,  top: 29.4, label: "B · Animation and timing tokens" },
+      { page: 4,  top: 33.5, label: "B · Easing curves in the interface" },
+      { page: 5,  top: 37.6, label: "C · Submission timeline" },
+      { page: 6,  top: 41.8, label: "D · Triggers and responses" },
+      { page: 8,  top: 45.9, label: "E · State logic matrix" },
+      { page: 10, top: 50.0, label: "F · Accessibility and edge cases" },
+      { page: 12, top: 54.1, label: "G · Prototype flows and components" }
+    ];
+
+    /* -----------------------------------------------------------------
+       Responsive scaling — mirrors the homepage's fit() exactly so the
+       shared gray header bar sits at the identical position and size on
+       both pages at every viewport size. A 1440px design frame is scaled
+       by s = min(availW/1440, availH/837, 1); the wrapper is sized to the
+       SCALED frame (width via CSS, height here) and the tall gallery
+       scrolls vertically below.
+    ----------------------------------------------------------------- */
+    // Mobile breakpoint — must match the media attribute on subpage-mobile.css.
+    var MOBILE = window.matchMedia('(max-width: 759px)');
+    var fit = (function(){
+      var DESIGN_W = 1440, DESIGN_H = 837, MARGIN = 24;
+      var wrap = document.querySelector('.wrap');
+      var frame = document.querySelector('.frame');
+      return function fit(){
+        // Mobile: no scaling — the frame flows at real size (subpage-mobile.css)
+        if (MOBILE.matches) {
+          wrap.style.removeProperty('--s');
+          wrap.style.width = '';
+          wrap.style.height = '';
+          return;
+        }
+        var availW = window.innerWidth  - MARGIN * 2;
+        var availH = window.innerHeight - MARGIN * 2 - 1;
+        var s = Math.min(availW / DESIGN_W, availH / DESIGN_H, 1);
+        wrap.style.setProperty('--s', s);
+        wrap.style.width  = (DESIGN_W * s) + 'px';
+        wrap.style.height = (frame.offsetHeight * s) + 'px';  // reserve scaled height
+      };
+    })();
+
+    (function renderGallery(){
+      var gallery = document.getElementById('gallery');
+      var frag = document.createDocumentFragment();
+
+      IMAGES.forEach(function (item, i){
+        // Live HTML page in place of the PNG
+        if (item.live) {
+          var live = document.getElementById(item.live).content.firstElementChild.cloneNode(true);
+          live.id = 'page-' + (i + 1);
+          frag.appendChild(live);
+          return;
+        }
+
+        var img = document.createElement('img');
+        img.className = 'gallery__img';
+        img.id = 'page-' + (i + 1);
+        img.src = IMAGE_DIR + item.file;
+        img.alt = "Interaction Design handoff specification \u2014 " + item.alt;
+        img.decoding = 'async';
+        // Each image grows the frame height, so re-fit once it has loaded.
+        img.addEventListener('load', fit);
+
+        if (i > 0) { frag.appendChild(img); return; }
+
+        // Cover: overlay a link on each Contents row
+        var cover = document.createElement('div');
+        cover.className = 'gallery__cover';
+        cover.appendChild(img);
+        TOC.forEach(function (row){
+          var a = document.createElement('a');
+          a.className = 'toc-link';
+          a.href = '#page-' + row.page;
+          a.style.top = row.top + '%';
+          a.setAttribute('aria-label', row.label + ' — go to section');
+          cover.appendChild(a);
+        });
+        frag.appendChild(cover);
+
+        // Mobile only: the cover's Contents rows as full-size links (same #page-N targets)
+        var tocM = document.createElement('nav');
+        tocM.className = 'toc-m m-only';
+        tocM.setAttribute('aria-label', 'Contents');
+        tocM.innerHTML = '<p class="toc-m__title">Contents</p><ul class="toc-m__list"></ul>';
+        var tocList = tocM.querySelector('ul');
+        TOC.forEach(function (row){
+          var li = document.createElement('li');
+          var a = document.createElement('a');
+          a.className = 'toc-m__link';
+          a.href = '#page-' + row.page;
+          a.innerHTML = '<span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8l4 4-4 4M16 12H8M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>';
+          a.firstChild.textContent = row.label;
+          li.appendChild(a);
+          tocList.appendChild(li);
+        });
+        frag.appendChild(tocM);
+      });
+
+      // The frame is CSS-scaled, so scroll by the rendered position, not the anchor
+      gallery.addEventListener('click', function (e){
+        var a = e.target.closest('.toc-link, .toc-m__link');
+        if (!a) return;
+        e.preventDefault();
+        var target = document.querySelector(a.getAttribute('href'));
+        window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 24, behavior: 'smooth' });
+        history.replaceState(null, '', a.getAttribute('href'));
+      });
+
+      gallery.appendChild(frag);
+    })();
+
+    /* -----------------------------------------------------------------
+       Live easing examples (page 4). Each demo shows its start state,
+       then gets .play so the CSS transition runs; demos loop while on
+       screen. Slow motion multiplies every duration by 4.
+    ----------------------------------------------------------------- */
+    (function liveMotion(){
+      var wrap = document.querySelector('.mip-wrap');
+      if (!wrap) return;
+      var page = wrap.querySelector('.mip');
+      var demos = [].slice.call(wrap.querySelectorAll('.mip-demo'));
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var timers = new Map(), leads = new Map();
+      var slow = 1;
+
+      // Scale the 1122.5px print page to the gallery width (like the PNG pages)
+      function scalePage(){ page.style.setProperty('--k', wrap.clientWidth / 1122.5); }
+      scalePage();
+      window.addEventListener('resize', scalePage);
+
+      // The exit demo needs the toast on screen for a moment before it can leave
+      function play(d){
+        clearTimeout(leads.get(d));
+        d.classList.remove('play');
+        void d.offsetWidth;
+        var lead = d.dataset.demo === 'exit' ? 1100 * slow : 0;
+        if (lead) leads.set(d, setTimeout(function(){ d.classList.add('play'); }, lead));
+        else requestAnimationFrame(function(){ requestAnimationFrame(function(){ d.classList.add('play'); }); });
+      }
+      function loop(d){
+        clearTimeout(timers.get(d));
+        play(d);
+        timers.set(d, setTimeout(function(){ loop(d); }, 2600 * slow));
+      }
+      function stop(d){ clearTimeout(timers.get(d)); clearTimeout(leads.get(d)); timers.delete(d); }
+
+      demos.forEach(function (d){
+        d.querySelector('.mip-replay').addEventListener('click', function(){ reduce ? play(d) : loop(d); });
+      });
+      if (!reduce) {
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function (entries){
+            entries.forEach(function (e){ e.isIntersecting ? loop(e.target) : stop(e.target); });
+          }, { threshold: 0.4 });
+          demos.forEach(function (d){ io.observe(d); });
+        } else {
+          demos.forEach(loop);
+        }
+      }
+
+      var cb = wrap.querySelector('.mip-slow-toggle');
+      cb.addEventListener('change', function(){
+        slow = cb.checked ? 4 : 1;
+        page.style.setProperty('--slow', slow);
+        Array.from(timers.keys()).forEach(loop);
+      });
+    })();
+
+    fit();
+    window.addEventListener('resize', fit);
+    if (MOBILE.addEventListener) MOBILE.addEventListener('change', fit);
+    window.addEventListener('load', fit);
+  </script>
+  <link rel="stylesheet" href="confetti.css" />
+  <script>
+    // Confetti only on the Back button (the handoff spec has a decorative element with class "cta").
+    window.CONFETTI_SELECTOR = '.back-btn[data-confetti]';
+  </script>
+  <script src="confetti.js?v=20261115" defer></script>
+  <script src="assets/motion-demo/motion-demo.js" defer></script>
+</body>
+</html>
