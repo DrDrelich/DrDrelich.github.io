@@ -396,7 +396,7 @@
 
       /* 6 · Interaction — spec replayed at ½ speed (500 ms → 1 s) */
       .is-play .ix-bar{ animation:a-reveal var(--t) linear var(--d) both; }
-      .is-play .ix-lab{ animation:a-fade .2s ease var(--d) both; }
+      .is-play .ix-lab{ animation:a-wipe 1661ms linear var(--d) both; }
       .is-play .ix__playhead{ animation:a-sweep 1.3s linear both; }
       .module:hover .ix__spin{ opacity:1; transition-delay:.5s; animation:a-spin .8s linear infinite; }
       @media (hover: none){
@@ -435,9 +435,10 @@
       100%{ transform:none; opacity:1; }
     }
     @keyframes a-dot{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.7); } }
+    @keyframes a-wipe{ from{ clip-path:inset(0 100% 0 0); } to{ clip-path:inset(0 calc(100% - 400px) 0 0); } }
     @keyframes a-reveal{ from{ clip-path:inset(0 100% 0 0); } to{ clip-path:inset(0 0 0 0); } }
     @keyframes a-fade{ from{ opacity:0; } to{ opacity:1; } }
-    @keyframes a-sweep{ 0%{ opacity:1; transform:translateX(0); } 88.79%{ opacity:1; transform:translateX(278.05px); } 100%{ opacity:0; transform:translateX(278.05px); } }  /* playhead leads; bars grow under it at the same speed (0.241 px/ms) */
+    @keyframes a-sweep{ 0%{ opacity:1; transform:translateX(0); } 88.79%{ opacity:1; transform:translateX(278.05px); } 100%{ opacity:0; transform:translateX(278.05px); } }  /* playhead leads; bars and labels are revealed under it (0.241 px/ms) */
     @keyframes a-spin{ to{ transform:rotate(360deg); } }
     @keyframes a-flash{ 0%,100%{ background:transparent; box-shadow:0 0 0 6px transparent; } 35%{ background:rgba(247,205,52,.55); box-shadow:0 0 0 6px rgba(247,205,52,.55); } }
     @keyframes a-travel{ 0%{ opacity:0; } 6%,94%{ opacity:1; } 100%{ opacity:0; } }
@@ -832,13 +833,13 @@
                   <img class="abs" style="left:136.05px; top:23.6px" src="assets/new-layout/vector46.png" width="1" height="61" alt="" />
                   <img class="abs" style="left:250.05px; top:23.6px" src="assets/new-layout/vector47.png" width="1" height="61" alt="" />
                   <img class="abs ix-bar" style="--d:0ms; --t:224ms; left:9px; top:39.6px" src="assets/new-layout/vector44.svg" width="54" height="21.6" alt="" />
-                  <span class="ix__label ix-lab" style="--d:120ms; left:14.75px; top:44.56px; color:#fff">Pressed</span>
+                  <span class="ix__label ix-lab" style="--d:24ms; left:14.75px; top:44.56px; color:#fff">Pressed</span>
                   <img class="abs ix-bar" style="--d:228ms; --t:299ms; left:63.9px; top:63px" src="assets/new-layout/vector45.svg" width="72" height="21.6" alt="" />
-                  <span class="ix__label ix-lab" style="--d:348ms; left:69.75px; top:67.56px; color:var(--ink)">Swap</span>
+                  <span class="ix__label ix-lab" style="--d:252ms; left:69.75px; top:67.56px; color:var(--ink)">Swap</span>
                 </div>
                 <span class="ix__spin" aria-hidden="true"></span>
                 <img class="abs ix-bar" style="--d:530ms; --t:624ms; left:136.8px; top:88.24px" src="assets/new-layout/vector48.svg" width="150.3" height="21.6" alt="" />
-                <span class="ix__label ix-lab" style="--d:650ms; left:141.75px; top:92.8px; color:var(--ink)">Loading spinner (800 ms/rev)</span>
+                <span class="ix__label ix-lab" style="--d:551ms; left:141.75px; top:92.8px; color:var(--ink)">Loading spinner (800 ms/rev)</span>
                 <span class="ix__playhead" aria-hidden="true"></span>
               </div>
               <div class="card__foot">
