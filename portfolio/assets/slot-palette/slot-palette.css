@@ -89,3 +89,19 @@ html[data-theme="dark"] .back-btn:hover{ background:#C898A9; color:#1B2659; }
 .dz-toast .dz-try:hover, .dz-modal .dz-card__close:hover{ background:#2667C4; color:#fff; }
 html[data-theme="dark"] .dz-toast .dz-try:hover,
 html[data-theme="dark"] .dz-modal .dz-card__close:hover{ background:#C898A9; color:#1B2659; }
+
+/* Copy-email toast + "Copied" label (motion layer). Light: navy ink toast with
+   a mint success tick and link (mint = the key pills). Dark: the dark-mode
+   surface #26332B with a hairline, toned-down mint. */
+.md-toast a{ color:#8BCEA0; }
+.md-toast__tick{ background:#8BCEA0; color:#1B2659; }
+html[data-theme="dark"] .md-toast{ background:#26332B; color:#F4EFEA; box-shadow:0 14px 30px -12px rgba(0,0,0,.6), 0 0 0 1px rgba(244,239,234,.1); }
+html[data-theme="dark"] .md-toast a{ color:#9EB9A5; }
+html[data-theme="dark"] .md-toast a:hover{ color:#F4EFEA; }
+html[data-theme="dark"] .md-toast__tick{ background:#9EB9A5; color:#1B2659; }
+html[data-theme="dark"] .md-copied,
+html[data-theme="dark"] .md-copied:hover{ color:#9EB9A5 !important; }
+
+/* 3D phones (native-mobile-apps): the back keeps its forest gradient, mint label */
+.md-back{ background:radial-gradient(120% 80% at 30% 20%, #3a4a40, #1F2E25 60%, #141d17); color:#8BCEA0; }
+.md-back::before{ box-shadow:inset 0 0 0 1px rgba(139,206,160,.25); }
