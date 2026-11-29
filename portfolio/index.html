@@ -21,19 +21,19 @@
        the Figma design px, which are scaled by the same canvas transform.
        ========================================================= */
     :root{
-      --bg:        #F2F4EF;   /* page + inner panels */
+      --bg:        #F6F2EF;   /* page + inner panels */
       --card:      #FFFFFF;
-      --ink:       #1F2E25;   /* titles, body */
-      --ink-2:     #3F4741;
-      --ink-3:     #4F5651;   /* stat labels, footer labels */
-      --ink-4:     #5F6660;
-      --accent:    #8A5A44;   /* card subtitles */
+      --ink:       #1B2659;   /* titles, body */
+      --ink-2:     #3A4572;
+      --ink-3:     #4D567A;   /* stat labels, footer labels */
+      --ink-4:     #656D8C;
+      --accent:    #CC2B2E;   /* card subtitles */
       --forest:    #2E4637;
-      --sage:      #BCD5B6;
-      --violet:    #C6B6E4;
-      --clay:      #B97A5E;
-      --btn:       #E4E8E2;
-      --line:      #9AA39C;
+      --sage:      #F7CD34;
+      --violet:    #F6A5C4;
+      --clay:      #E5432F;
+      --btn:       #EDE6E2;
+      --line:      #B0A7A6;
       --r-card:    22px;
       --r-panel:   14px;
       /* Same easing/timing as the live module hover */
@@ -92,12 +92,12 @@
       font-family:"Space Grotesk", system-ui, sans-serif;
       font-size:32px; line-height:normal; color:var(--ink); font-weight:400;
     }
-    .header__loc{ margin-left:11.8px; font-size:12px; line-height:normal; color:#1A1A1A; } 
+    .header__loc{ margin-left:11.8px; font-size:12px; line-height:normal; color:#1B2659; } 
     .header__roles{ display:flex; gap:8px; margin-top:8px; }
     .pill{
       display:flex; align-items:center;
       height:28px; padding:0 13px; border-radius:14px;
-      background:#fff; font-size:12px; color:#1A1A1A; white-space:nowrap;
+      background:#fff; font-size:12px; color:#1B2659; white-space:nowrap;
     }
     .pill--sage{ background:var(--sage); }
     .pill--violet{ background:var(--violet); }
@@ -418,12 +418,12 @@
     @keyframes a-drawx-hold{ 0%{ transform:scaleX(0); opacity:1; } 22%{ transform:scaleX(1); opacity:1; } 60%{ opacity:1; } 78%,100%{ transform:scaleX(1); opacity:0; } }  /* fades back with the dots */
     @keyframes a-drawy{ from{ transform:scaleY(0); } to{ transform:scaleY(1); } }
     @keyframes a-pop{ 0%{ opacity:0; transform:scale(.4); } 70%{ opacity:1; transform:scale(1.12); } 100%{ opacity:1; transform:scale(1); } }
-    @keyframes a-pulse{ 0%,100%{ transform:scale(1); filter:none; } 45%{ transform:scale(1.1); filter:brightness(1.08) drop-shadow(0 2px 4px rgba(31,46,37,.25)); } }
+    @keyframes a-pulse{ 0%,100%{ transform:scale(1); filter:none; } 45%{ transform:scale(1.1); filter:brightness(1.08) drop-shadow(0 2px 4px rgba(27,38,89,.25)); } }
     @keyframes a-rot90{ from{ transform:rotate(0); } to{ transform:rotate(90deg); } }
     /* All four steps completed → every dot and segment dark; then back to the design state */
     @keyframes a-done{ 0%,40%{ fill:#fff; } 50%,82%{ fill:#2E4637; } 100%{ fill:#fff; } }
-    @keyframes a-done-ring{ 0%,40%{ stroke:#C9D0C8; } 50%,82%{ stroke:#2E4637; } 100%{ stroke:#C9D0C8; } }
-    @keyframes a-current{ 0%,40%{ fill:#B97A5E; } 50%,82%{ fill:#2E4637; } 100%{ fill:#B97A5E; } }
+    @keyframes a-done-ring{ 0%,40%{ stroke:#DAD1CC; } 50%,82%{ stroke:#2E4637; } 100%{ stroke:#DAD1CC; } }
+    @keyframes a-current{ 0%,40%{ fill:#E5432F; } 50%,82%{ fill:#2E4637; } 100%{ fill:#E5432F; } }
     @keyframes a-shake{ 0%,100%{ transform:none; } 18%{ transform:rotate(-3deg); } 38%{ transform:rotate(2.5deg); } 58%{ transform:rotate(-1.5deg); } 78%{ transform:rotate(.8deg); } }
     @keyframes a-shake-r{ 0%,100%{ transform:none; } 18%{ transform:rotate(3deg); } 38%{ transform:rotate(-2.5deg); } 58%{ transform:rotate(1.5deg); } 78%{ transform:rotate(-.8deg); } }
     @keyframes a-task{
@@ -439,7 +439,7 @@
     @keyframes a-fade{ from{ opacity:0; } to{ opacity:1; } }
     @keyframes a-sweep{ 0%{ opacity:1; transform:translateX(0); } 87%{ opacity:1; transform:translateX(241px); } 100%{ opacity:0; transform:translateX(241px); } }
     @keyframes a-spin{ to{ transform:rotate(360deg); } }
-    @keyframes a-flash{ 0%,100%{ background:transparent; box-shadow:0 0 0 6px transparent; } 35%{ background:rgba(188,213,182,.55); box-shadow:0 0 0 6px rgba(188,213,182,.55); } }
+    @keyframes a-flash{ 0%,100%{ background:transparent; box-shadow:0 0 0 6px transparent; } 35%{ background:rgba(247,205,52,.55); box-shadow:0 0 0 6px rgba(247,205,52,.55); } }
     @keyframes a-travel{ 0%{ opacity:0; } 6%,94%{ opacity:1; } 100%{ opacity:0; } }
     /* Dot centre follows the connector lines (design px, so it scales with the card).
        Stops are placed by path length so the dot moves at a constant speed.
@@ -475,9 +475,9 @@
     @keyframes a-wf-up{ 0%,8%{ transform:none; } 22%,90%{ transform:translateY(-14.75px); } 100%{ transform:none; } }
     @keyframes a-wf-push-doing{ 0%,12%{ transform:none; } 26%,50%{ transform:translateY(var(--sh)); }   /* compressed: slots 19 / 35.5 / 52 */ 64%,100%{ transform:none; } }
     @keyframes a-wf-push-done{ 0%,52%{ transform:none; } 66%,90%{ transform:translateY(var(--sh)); } 100%{ transform:none; } }
-    @keyframes a-ds-bg{ 0%,100%{ background-color:#F2F4EF; } 20%,75%{ background-color:#1F2E25; } }
-    @keyframes a-ds-ink{ 0%,100%{ color:#3F4741; } 20%,75%{ color:#F2F4EF; } }
-    @keyframes a-ds-muted{ 0%,100%{ color:#5F6660; } 20%,75%{ color:#BCD5B6; } }
+    @keyframes a-ds-bg{ 0%,100%{ background-color:#F6F2EF; } 20%,75%{ background-color:#1B2659; } }
+    @keyframes a-ds-ink{ 0%,100%{ color:#3A4572; } 20%,75%{ color:#F6F2EF; } }
+    @keyframes a-ds-muted{ 0%,100%{ color:#656D8C; } 20%,75%{ color:#F7CD34; } }
     @keyframes a-dark{ 0%,100%{ opacity:0; } 20%,75%{ opacity:1; } }
 
     /* =========================================================
@@ -522,10 +522,10 @@
       .header__contact{
         order:4; height:auto;
         margin-top:20px; padding:12px 0 0;
-        border-top:1px solid #C9D0C8;
+        border-top:1px solid #DAD1CC;
         flex-direction:column; align-items:flex-start; gap:0;
       }
-      .header .text-link{ min-height:40px; text-decoration-color:rgba(31,46,37,.4); }   /* underline visible: no hover on touch */
+      .header .text-link{ min-height:40px; text-decoration-color:rgba(27,38,89,.4); }   /* underline visible: no hover on touch */
       .header .text-link:hover{ text-decoration-color:currentColor; }
       .header .icon-ext{ order:-1; }                 /* icon left of the text, like the email link */
 
@@ -562,7 +562,8 @@
   </style>
   <!-- motion layer (assets/motion-demo/) -->
   <link rel="icon" href="assets/motion-demo/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="assets/motion-demo/motion-demo.css" />
+  <link rel="stylesheet" href="assets/motion-demo/motion-demo.css?v=slot1" />
+  <link rel="stylesheet" href="assets/slot-palette/slot-palette.css?v=slot1" />
   <script src="assets/motion-demo/boot.js"></script>
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://drdrelich.github.io/portfolio/" />
@@ -631,13 +632,13 @@
                   </svg>
                   <svg class="b2b__chart" width="217.5" height="184.11" viewBox="0 0 217.5 184.11" fill="none" aria-hidden="true">
                     <path d="M209.5 0H8C3.58172 0 0 2.915 0 6.51083V177.599C0 181.195 3.58172 184.11 8 184.11H209.5C213.918 184.11 217.5 181.195 217.5 177.599V6.51083C217.5 2.915 213.918 0 209.5 0Z" fill="white"/>
-                    <path class="bar" style="--i:0" d="M30.5 108.527H16C13.7909 108.527 12 109.985 12 111.783V171.096C12 172.894 13.7909 174.352 16 174.352H30.5C32.7091 174.352 34.5 172.894 34.5 171.096V111.783C34.5 109.985 32.7091 108.527 30.5 108.527Z" fill="#BCD5B6"/>
-                    <path class="bar" style="--i:1" d="M59 72.3109H44.5C42.2909 72.3109 40.5 73.7684 40.5 75.5663V171.096C40.5 172.894 42.2909 174.352 44.5 174.352H59C61.2091 174.352 63 172.894 63 171.096V75.5663C63 73.7684 61.2091 72.3109 59 72.3109Z" fill="#BCD5B6"/>
-                    <path class="bar" style="--i:2" d="M87.5 95.3511H73C70.7909 95.3511 69 96.8086 69 98.6065V171.088C69 172.886 70.7909 174.344 73 174.344H87.5C89.7091 174.344 91.5 172.886 91.5 171.088V98.6065C91.5 96.8086 89.7091 95.3511 87.5 95.3511Z" fill="#C6B6E4"/>
-                    <path class="bar" style="--i:3" d="M116 42.6866H101.5C99.2909 42.6866 97.5 44.1441 97.5 45.942V171.088C97.5 172.886 99.2909 174.344 101.5 174.344H116C118.209 174.344 120 172.886 120 171.088V45.942C120 44.1441 118.209 42.6866 116 42.6866Z" fill="#2E4637"/>
-                    <path class="bar" style="--i:4" d="M144.5 78.895H130C127.791 78.895 126 80.3525 126 82.1504V171.088C126 172.886 127.791 174.344 130 174.344H144.5C146.709 174.344 148.5 172.886 148.5 171.088V82.1504C148.5 80.3525 146.709 78.895 144.5 78.895Z" fill="#B97A5E"/>
-                    <path class="bar" style="--i:5" d="M173 55.8548H158.5C156.291 55.8548 154.5 57.3123 154.5 59.1102V171.088C154.5 172.886 156.291 174.344 158.5 174.344H173C175.209 174.344 177 172.886 177 171.088V59.1102C177 57.3123 175.209 55.8548 173 55.8548Z" fill="#C6B6E4"/>
-                    <path class="bar" style="--i:6" d="M201.5 26.2386H187C184.791 26.2386 183 27.6961 183 29.4941V171.088C183 172.886 184.791 174.344 187 174.344H201.5C203.709 174.344 205.5 172.886 205.5 171.088V29.4941C205.5 27.6961 203.709 26.2386 201.5 26.2386Z" fill="#2E4637"/>
+                    <path class="bar" style="--i:0" d="M30.5 108.527H16C13.7909 108.527 12 109.985 12 111.783V171.096C12 172.894 13.7909 174.352 16 174.352H30.5C32.7091 174.352 34.5 172.894 34.5 171.096V111.783C34.5 109.985 32.7091 108.527 30.5 108.527Z" fill="#F7CD34" fill-opacity=".7"/>
+                    <path class="bar" style="--i:1" d="M59 72.3109H44.5C42.2909 72.3109 40.5 73.7684 40.5 75.5663V171.096C40.5 172.894 42.2909 174.352 44.5 174.352H59C61.2091 174.352 63 172.894 63 171.096V75.5663C63 73.7684 61.2091 72.3109 59 72.3109Z" fill="#F7CD34"/>
+                    <path class="bar" style="--i:2" d="M87.5 95.3511H73C70.7909 95.3511 69 96.8086 69 98.6065V171.088C69 172.886 70.7909 174.344 73 174.344H87.5C89.7091 174.344 91.5 172.886 91.5 171.088V98.6065C91.5 96.8086 89.7091 95.3511 87.5 95.3511Z" fill="#8BCEA0"/>
+                    <path class="bar" style="--i:3" d="M116 42.6866H101.5C99.2909 42.6866 97.5 44.1441 97.5 45.942V171.088C97.5 172.886 99.2909 174.344 101.5 174.344H116C118.209 174.344 120 172.886 120 171.088V45.942C120 44.1441 118.209 42.6866 116 42.6866Z" fill="#2667C4"/>
+                    <path class="bar" style="--i:4" d="M144.5 78.895H130C127.791 78.895 126 80.3525 126 82.1504V171.088C126 172.886 127.791 174.344 130 174.344H144.5C146.709 174.344 148.5 172.886 148.5 171.088V82.1504C148.5 80.3525 146.709 78.895 144.5 78.895Z" fill="#E5432F"/>
+                    <path class="bar" style="--i:5" d="M173 55.8548H158.5C156.291 55.8548 154.5 57.3123 154.5 59.1102V171.088C154.5 172.886 156.291 174.344 158.5 174.344H173C175.209 174.344 177 172.886 177 171.088V59.1102C177 57.3123 175.209 55.8548 173 55.8548Z" fill="#F6A5C4"/>
+                    <path class="bar" style="--i:6" d="M201.5 26.2386H187C184.791 26.2386 183 27.6961 183 29.4941V171.088C183 172.886 184.791 174.344 187 174.344H201.5C203.709 174.344 205.5 172.886 205.5 171.088V29.4941C205.5 27.6961 203.709 26.2386 201.5 26.2386Z" fill="#2667C4"/>
                   </svg>
                   <img src="assets/new-layout/group5.svg" width="217" height="40" alt="" />
                   <div class="b2b__row">
@@ -671,16 +672,16 @@
               <h2 class="card__title">Forex. Withdrawal Process</h2>
               <p class="card__sub">Process redesign</p>
               <svg class="fx__progress" width="287.5" height="54.61" viewBox="0 0 287.5 54.61" fill="none" role="img" aria-label="Withdrawal progress: three of four steps completed">
-                <path d="M273.5 0H14C6.26801 0 0 6.26801 0 14V40.61C0 48.342 6.26801 54.61 14 54.61H273.5C281.232 54.61 287.5 48.342 287.5 40.61V14C287.5 6.26801 281.232 0 273.5 0Z" fill="#F2F4EF"/>
-                <path d="M257.5 25.8H191V28.8H257.5V25.8Z" fill="#D9DED8"/>
-                <path class="seg" style="--d:120ms" d="M96.5 25.8H30V28.8H96.5V25.8Z" fill="#2E4637"/>
-                <path class="seg" style="--d:420ms" d="M177 25.8H110.5V28.8H177V25.8Z" fill="#2E4637"/>
+                <path d="M273.5 0H14C6.26801 0 0 6.26801 0 14V40.61C0 48.342 6.26801 54.61 14 54.61H273.5C281.232 54.61 287.5 48.342 287.5 40.61V14C287.5 6.26801 281.232 0 273.5 0Z" fill="#F6F2EF"/>
+                <path d="M257.5 25.8H191V28.8H257.5V25.8Z" fill="#E6DEDA"/>
+                <path class="seg" style="--d:120ms" d="M96.5 25.8H30V28.8H96.5V25.8Z" fill="#2667C4"/>
+                <path class="seg" style="--d:420ms" d="M177 25.8H110.5V28.8H177V25.8Z" fill="#2667C4"/>
                 <path class="seg seg--last" style="--d:720ms" d="M257.5 25.8H191V28.8H257.5V25.8Z" fill="#2E4637"/>
-                <path class="dot" style="--d:0ms" d="M30 27.3C30 23.434 26.866 20.3 23 20.3C19.134 20.3 16 23.434 16 27.3C16 31.166 19.134 34.3 23 34.3C26.866 34.3 30 31.166 30 27.3Z" fill="#2E4637"/>
-                <path class="dot" style="--d:330ms" d="M110.5 27.3C110.5 23.434 107.366 20.3 103.5 20.3C99.634 20.3 96.5 23.434 96.5 27.3C96.5 31.166 99.634 34.3 103.5 34.3C107.366 34.3 110.5 31.166 110.5 27.3Z" fill="#2E4637"/>
-                <path class="dot dot--current" style="--d:630ms" d="M191 27.3C191 23.434 187.866 20.3 184 20.3C180.134 20.3 177 23.434 177 27.3C177 31.166 180.134 34.3 184 34.3C187.866 34.3 191 31.166 191 27.3Z" fill="#B97A5E"/>
+                <path class="dot" style="--d:0ms" d="M30 27.3C30 23.434 26.866 20.3 23 20.3C19.134 20.3 16 23.434 16 27.3C16 31.166 19.134 34.3 23 34.3C26.866 34.3 30 31.166 30 27.3Z" fill="#2667C4"/>
+                <path class="dot" style="--d:330ms" d="M110.5 27.3C110.5 23.434 107.366 20.3 103.5 20.3C99.634 20.3 96.5 23.434 96.5 27.3C96.5 31.166 99.634 34.3 103.5 34.3C107.366 34.3 110.5 31.166 110.5 27.3Z" fill="#2667C4"/>
+                <path class="dot dot--current" style="--d:630ms" d="M191 27.3C191 23.434 187.866 20.3 184 20.3C180.134 20.3 177 23.434 177 27.3C177 31.166 180.134 34.3 184 34.3C187.866 34.3 191 31.166 191 27.3Z" fill="#E5432F"/>
                 <path class="dot dot--done" d="M271.5 27.3C271.5 23.434 268.366 20.3 264.5 20.3C260.634 20.3 257.5 23.434 257.5 27.3C257.5 31.166 260.634 34.3 264.5 34.3C268.366 34.3 271.5 31.166 271.5 27.3Z" fill="white"/>
-                <path class="ring--done" d="M264.5 21.3C267.814 21.3 270.5 23.9863 270.5 27.3C270.5 30.6137 267.814 33.3 264.5 33.3C261.186 33.3 258.5 30.6137 258.5 27.3C258.5 23.9863 261.186 21.3 264.5 21.3Z" stroke-width="2" stroke="#C9D0C8"/>
+                <path class="ring--done" d="M264.5 21.3C267.814 21.3 270.5 23.9863 270.5 27.3C270.5 30.6137 267.814 33.3 264.5 33.3C261.186 33.3 258.5 30.6137 258.5 27.3C258.5 23.9863 261.186 21.3 264.5 21.3Z" stroke-width="2" stroke="#DAD1CC"/>
               </svg>
               <ul class="fx__stats">
                 <li class="fx__row"><span class="fx__num" data-count="72" data-prefix="−" data-suffix="%">−72%</span><span class="fx__label">user anxiety &amp; confusion reduced</span></li>
@@ -705,9 +706,9 @@
                 <svg class="abs phone phone--l" style="left:26.64px; top:21.8px" width="72" height="140" viewBox="0 0 72 140" fill="none" aria-hidden="true">
                   <path d="M56 0H16C7.16344 0 0 7.16344 0 16V124C0 132.837 7.16344 140 16 140H56C64.8366 140 72 132.837 72 124V16C72 7.16344 64.8366 0 56 0Z" fill="white"/>
                   <path d="M16 1H56C64.2843 1 71 7.71573 71 16V124C71 132.284 64.2843 139 56 139H16C7.71573 139 1 132.284 1 124V16C1 7.71573 7.71573 1 16 1Z" stroke-width="2" stroke="#2E4637"/>
-                  <path class="ui" style="--i:0" d="M55 14H17C13.134 14 10 17.134 10 21V45C10 48.866 13.134 52 17 52H55C58.866 52 62 48.866 62 45V21C62 17.134 58.866 14 55 14Z" fill="#BCD5B6"/>
-                  <path class="ui" style="--i:1" d="M43.89 59H12.5C11.1193 59 10 60.1193 10 61.5C10 62.8807 11.1193 64 12.5 64H43.89C45.2707 64 46.39 62.8807 46.39 61.5C46.39 60.1193 45.2707 59 43.89 59Z" fill="#D9DED8"/>
-                  <path class="ui" style="--i:2" d="M33.5 71H12.5C11.1193 71 10 72.1193 10 73.5C10 74.8807 11.1193 76 12.5 76H33.5C34.8807 76 36 74.8807 36 73.5C36 72.1193 34.8807 71 33.5 71Z" fill="#D9DED8"/>
+                  <path class="ui" style="--i:0" d="M55 14H17C13.134 14 10 17.134 10 21V45C10 48.866 13.134 52 17 52H55C58.866 52 62 48.866 62 45V21C62 17.134 58.866 14 55 14Z" fill="#F7CD34"/>
+                  <path class="ui" style="--i:1" d="M43.89 59H12.5C11.1193 59 10 60.1193 10 61.5C10 62.8807 11.1193 64 12.5 64H43.89C45.2707 64 46.39 62.8807 46.39 61.5C46.39 60.1193 45.2707 59 43.89 59Z" fill="#E6DEDA"/>
+                  <path class="ui" style="--i:2" d="M33.5 71H12.5C11.1193 71 10 72.1193 10 73.5C10 74.8807 11.1193 76 12.5 76H33.5C34.8807 76 36 74.8807 36 73.5C36 72.1193 34.8807 71 33.5 71Z" fill="#E6DEDA"/>
                   <path class="ui" style="--i:3" d="M54 110H18C13.5817 110 10 113.582 10 118C10 122.418 13.5817 126 18 126H54C58.4183 126 62 122.418 62 118C62 113.582 58.4183 110 54 110Z" fill="#2E4637"/>
                 </svg>
                 <div class="chip" style="left:110.64px; top:60.8px; --d:900ms"><img src="assets/new-layout/vector18.svg" width="66.2" height="26" alt="" /><span>Love it</span></div>
@@ -715,9 +716,9 @@
                 <svg class="abs phone phone--r" style="left:188.84px; top:21.8px" width="72" height="140" viewBox="0 0 72 140" fill="none" aria-hidden="true">
                   <path d="M56 0H16C7.16344 0 0 7.16344 0 16V124C0 132.837 7.16344 140 16 140H56C64.8366 140 72 132.837 72 124V16C72 7.16344 64.8366 0 56 0Z" fill="white"/>
                   <path d="M16 1H56C64.2843 1 71 7.71573 71 16V124C71 132.284 64.2843 139 56 139H16C7.71573 139 1 132.284 1 124V16C1 7.71573 7.71573 1 16 1Z" stroke-width="2" stroke="#2E4637"/>
-                  <path class="ui" style="--i:0" d="M56 14H16C12.6863 14 10 16.6863 10 20V30C10 33.3137 12.6863 36 16 36H56C59.3137 36 62 33.3137 62 30V20C62 16.6863 59.3137 14 56 14Z" fill="#C6B6E4"/>
-                  <path class="ui" style="--i:1" d="M56 43H16C12.6863 43 10 45.6863 10 49V59C10 62.3137 12.6863 65 16 65H56C59.3137 65 62 62.3137 62 59V49C62 45.6863 59.3137 43 56 43Z" fill="#EEF0EC"/>
-                  <path class="ui" style="--i:2" d="M56 72H16C12.6863 72 10 74.6863 10 78V88C10 91.3137 12.6863 94 16 94H56C59.3137 94 62 91.3137 62 88V78C62 74.6863 59.3137 72 56 72Z" fill="#EEF0EC"/>
+                  <path class="ui" style="--i:0" d="M56 14H16C12.6863 14 10 16.6863 10 20V30C10 33.3137 12.6863 36 16 36H56C59.3137 36 62 33.3137 62 30V20C62 16.6863 59.3137 14 56 14Z" fill="#F6A5C4"/>
+                  <path class="ui" style="--i:1" d="M56 43H16C12.6863 43 10 45.6863 10 49V59C10 62.3137 12.6863 65 16 65H56C59.3137 65 62 62.3137 62 59V49C62 45.6863 59.3137 43 56 43Z" fill="#F4EEEA"/>
+                  <path class="ui" style="--i:2" d="M56 72H16C12.6863 72 10 74.6863 10 78V88C10 91.3137 12.6863 94 16 94H56C59.3137 94 62 91.3137 62 88V78C62 74.6863 59.3137 72 56 72Z" fill="#F4EEEA"/>
                 </svg>
               </div>
               <div class="card__foot">
@@ -862,7 +863,7 @@
               <div class="panel ds__panel">
                 <ul class="ds__rows" aria-label="Design system colour tokens">
                   <li class="ds__row" style="--i:0"><img src="assets/new-layout/group17.svg" width="30" height="30" alt="" /><span class="ds__dark" style="--dk:#2E4637" aria-hidden="true"></span><span class="ds__token">canvas · surface</span><span class="ds__value">White</span></li>
-                  <li class="ds__row" style="--i:1"><img src="assets/new-layout/group18.svg" width="30" height="30" alt="" /><span class="ds__dark" style="--dk:#3F4741" aria-hidden="true"></span><span class="ds__token">subtle bg</span><span class="ds__value">Gray-50</span></li>
+                  <li class="ds__row" style="--i:1"><img src="assets/new-layout/group18.svg" width="30" height="30" alt="" /><span class="ds__dark" style="--dk:#3A4572" aria-hidden="true"></span><span class="ds__token">subtle bg</span><span class="ds__value">Gray-50</span></li>
                   <li class="ds__row" style="--i:2"><img src="assets/new-layout/vector51.svg" width="30" height="30" alt="" /><span class="ds__dark" style="--dk:#0F1A14" aria-hidden="true"></span><span class="ds__token">sidebar</span><span class="ds__value">Navy-700</span></li>
                   <li class="ds__row" style="--i:3"><img src="assets/new-layout/vector52.svg" width="30" height="30" alt="" /><span class="ds__dark" style="--dk:#DCD2F0" aria-hidden="true"></span><span class="ds__token">accent</span><span class="ds__value">Violet-400</span></li>
                 </ul>

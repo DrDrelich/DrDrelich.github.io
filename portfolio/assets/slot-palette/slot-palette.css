@@ -1,0 +1,64 @@
+/* =========================================================
+   SLOT-MACHINE PALETTE · 2026-11-29
+   Source: Figma 46lctKh6wasTjWgJhZNssQ, page "NEW LAYOUT MAIN PAGE colorfull":
+   290:2 Homepage light, 299:307 Homepage dark, banners = live originals.
+   Hex values in index.html, motion-demo.css and the illustration SVGs were
+   swapped in place; this file holds what a 1:1 swap can't express and the
+   subpages' shared header / title band / Back button. Loaded after
+   motion-demo.css on every page. Backup of the previous site: /portfolio2/.
+   ========================================================= */
+
+/* ---------------- Homepage ---------------- */
+.pill--sage{ background:rgba(93,191,126,.5); }                 /* mint: kelly 50 % */
+#interaction-design .ix__panel{ --ink:#1F2E25; --clay:#B97A5E; --forest:#2E4637; }
+@keyframes a-done{ 0%,40%{ fill:#fff; } 50%,82%{ fill:#2667C4; } 100%{ fill:#fff; } }
+@keyframes a-done-ring{ 0%,40%{ stroke:#DAD1CC; } 50%,82%{ stroke:#2667C4; } 100%{ stroke:#DAD1CC; } }
+@keyframes a-current{ 0%,40%{ fill:#E5432F; } 50%,82%{ fill:#2667C4; } 100%{ fill:#E5432F; } }
+
+html[data-theme="dark"]{ --forest:#CCB46A; }
+html[data-theme="dark"] .pill--sage{ background:#9EB9A5; }
+html[data-theme="dark"] .pill--violet{ background:#C898A9; }
+html[data-theme="dark"] .md-switch[aria-checked="true"] .md-switch__track{ background:#CCB46A; }
+/* inline artwork in dark: toned-down inks (OKLCH lightness x0.9, chroma x0.6) */
+html[data-theme="dark"] .canvas svg [fill="#F7CD34" i]{ fill:#CCB46A; }
+html[data-theme="dark"] .canvas svg [fill="#F6A5C4" i]{ fill:#C898A9; }
+html[data-theme="dark"] .canvas svg [fill="#E5432F" i]{ fill:#AF5446; }
+html[data-theme="dark"] .canvas svg [fill="#2667C4" i]{ fill:#6384AC; }
+html[data-theme="dark"] .b2b__chart .bar[style*="--i:0"]{ fill:#D0C086; fill-opacity:1; }
+html[data-theme="dark"] .b2b__chart .bar[style*="--i:2"]{ fill:#88AE93; }
+/* calmer phones in dark: outlines and placeholders */
+html[data-theme="dark"] .canvas svg.phone [stroke]{ stroke:#37453D; }
+html[data-theme="dark"] .canvas svg.phone .ui[fill="#E6DEDA" i],
+html[data-theme="dark"] .canvas svg.phone .ui[fill="#F4EEEA" i]{ fill:#37453D; }
+html[data-theme="dark"] #interaction-design .ix__panel{ --ink:#EEF2EC; --forest:#BCD5B6; }
+html[data-theme="dark"] #interaction-design .ix__label[style*="var(--ink)"]{ color:#1F2E25 !important; }
+@keyframes md-done-d{ 0%,40%{ fill:#26332B; } 50%,82%{ fill:#6384AC; } 100%{ fill:#26332B; } }
+@keyframes md-done-ring-d{ 0%,40%{ stroke:#55615A; } 50%,82%{ stroke:#6384AC; } 100%{ stroke:#55615A; } }
+@keyframes md-current-d{ 0%,40%{ fill:#AF5446; } 50%,82%{ fill:#6384AC; } 100%{ fill:#AF5446; } }
+
+/* ---------------- Subpages: header, title band, Back ---------------- */
+:root{ --page-bg:#F6F2EF; }                                    /* warm paper, as the homepage */
+.hn-name, .hn-loc, .hn-pill, .hn-pill--lg, .hn-link,
+.pagehead__title, .back-btn, .back-btn:focus-visible, .gallery__title{ color:#1B2659; }   /* navy ink */
+.hn-pill--sage{ background:rgba(93,191,126,.5); }
+.hn-pill--violet{ background:#F6A5C4; }
+.hn-link:hover{ color:#CC2B2E; }
+.pagehead__desc{ color:#CC2B2E; }
+.back-btn{ background:#EDE6E2; }
+.back-btn:hover{ background:#CC2B2E; color:#fff; }
+html[data-theme="dark"] .hn-pill--sage{ background:#9EB9A5; }
+
+/* Fintech dashboards case study: the site-palette tokens of its text blocks
+   (orange / blue accents belong to the case study and stay) */
+:root{ --cs-green:#1B2659; --cs-brown:#CC2B2E; --cs-soft:#F6F2EF; --cs-line:#E6DEDA; }
+.cs-chips li{ color:#1B2659; }
+html[data-theme="dark"] .cs-foot{ color:#AEB0C4; }
+
+/* Subpages on phones (subpage-mobile.css) */
+@media (max-width:759px){
+  :root{ --m-ink:#1B2659; }
+  .topnav{ background:#EDE6E2; }
+  .hn-loc{ color:#4D567A; }
+  .hn-link{ color:#1B2659; }
+  .hn-link:hover{ background:#CC2B2E; color:#fff; }
+}
