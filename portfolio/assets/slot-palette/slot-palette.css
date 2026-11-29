@@ -45,7 +45,6 @@ html[data-theme="dark"] #interaction-design .ix__label[style*="var(--ink)"]{ col
 .hn-link:hover{ color:#CC2B2E; }
 .pagehead__desc{ color:#CC2B2E; }
 .back-btn{ background:#EDE6E2; }
-.back-btn:hover{ background:#CC2B2E; color:#fff; }
 html[data-theme="dark"] .hn-pill--sage{ background:#9EB9A5; }
 
 /* Fintech dashboards case study: the site-palette tokens of its text blocks
@@ -60,5 +59,15 @@ html[data-theme="dark"] .cs-foot{ color:#AEB0C4; }
   .topnav{ background:#EDE6E2; }
   .hn-loc{ color:#4D567A; }
   .hn-link{ color:#1B2659; }
-  .hn-link:hover{ background:#CC2B2E; color:#fff; }
+}
+
+/* Button hover (2026-11-29): light = cobalt #2667C4 with white label (5.5:1),
+   dark = toned-down bubblegum #C898A9 with navy label (5.6:1).
+   Homepage .cta, subpage Back, subpage phone header icon buttons. */
+.cta:hover, .back-btn:hover{ background:#2667C4; color:#fff; }
+html[data-theme="dark"] .cta:hover,
+html[data-theme="dark"] .back-btn:hover{ background:#C898A9; color:#1B2659; }
+@media (max-width:759px){
+  .hn-link:hover{ background:#2667C4; color:#fff; }
+  html[data-theme="dark"] .hn-link:hover{ background:#C898A9; color:#1B2659; }
 }
