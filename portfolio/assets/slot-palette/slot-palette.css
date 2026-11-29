@@ -36,6 +36,18 @@ html[data-theme="dark"] #interaction-design .ix__label[style*="var(--ink)"]{ col
 @keyframes md-done-ring-d{ 0%,40%{ stroke:#55615A; } 50%,82%{ stroke:#6384AC; } 100%{ stroke:#55615A; } }
 @keyframes md-current-d{ 0%,40%{ fill:#AF5446; } 50%,82%{ fill:#6384AC; } 100%{ fill:#AF5446; } }
 
+/* Design System card (light): the hover preview of the dark tokens shows the
+   real dark mode: panel #121A15, token #D6D3DC, value #9094AE and the actual
+   dark swatch artwork (the same SVGs dark mode loads). */
+@keyframes a-ds-bg{ 0%,100%{ background-color:#F6F2EF; } 20%,75%{ background-color:#121A15; } }
+@keyframes a-ds-ink{ 0%,100%{ color:#3A4572; } 20%,75%{ color:#D6D3DC; } }
+@keyframes a-ds-muted{ 0%,100%{ color:#656D8C; } 20%,75%{ color:#9094AE; } }
+#design-system .ds__dark{ background:center / 30px 30px no-repeat; box-shadow:none; }
+#design-system .ds__row:nth-child(1) .ds__dark{ background-image:url("../motion-demo/dark/group17.svg"); }
+#design-system .ds__row:nth-child(2) .ds__dark{ background-image:url("../motion-demo/dark/group18.svg"); }
+#design-system .ds__row:nth-child(3) .ds__dark{ background-image:url("../motion-demo/dark/vector51.svg"); }
+#design-system .ds__row:nth-child(4) .ds__dark{ background-image:url("../motion-demo/dark/vector52.svg"); }
+
 /* ---------------- Subpages: header, title band, Back ---------------- */
 :root{ --page-bg:#F6F2EF; }                                    /* warm paper, as the homepage */
 .hn-name, .hn-loc, .hn-pill, .hn-pill--lg, .hn-link,
