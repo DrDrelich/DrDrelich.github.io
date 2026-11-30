@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050e1f" />
+  <title>Sovereign MK-II — Industrial-Luxury Dual-Drum 3D Hero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Inter:wght@900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=1" />
+  <script src="js/engine.js?v=1" defer></script>
+  <script src="js/app.js?v=2" defer></script>
+</head>
+<body>
+  <div id="loader">
+    <div class="loader-ring"></div>
+    <div class="loader-text">Initializing Hardware Studio</div>
+  </div>
+
+  <div id="canvas-container"></div>
+  <div class="lens-vignette"></div>
+
+  <div class="hero-overlay">
+    <div class="hero-top">
+      <p class="hero-lead">
+        DON’T KNOW WHAT LIES AHEAD? UNSURE ABOUT A MAJOR LIFE DECISION? LET A MACHINE DECIDE FOR YOU. ASK YOUR QUESTION AND PULL THE LEVER!
+      </p>
+      <form id="question-form" class="question-form">
+        <input id="question-input" class="question-input" type="text" placeholder="Type your question for the machine..." autocomplete="off" aria-label="Type your question for the machine" />
+        <button id="btn-ask" class="btn-ask" type="submit">Ask Your Question</button>
+      </form>
+      <h1 class="hero-title">DISCOVER YOUR DESTINY</h1>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="hero-actions">
+        <div id="question-tooltip" class="question-tooltip" role="status" aria-live="polite">First, ask your question and send it</div>
+        <div id="cta-initial" class="cta-row">
+          <button id="btn-spin" class="btn-spin awaiting-question" type="button">Pull the lever</button>
+        </div>
+        <div id="cta-post-draw" class="post-draw-actions">
+          <button id="btn-spin-again" class="btn-spin-again" type="button">Ask again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

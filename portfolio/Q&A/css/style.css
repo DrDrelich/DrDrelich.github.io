@@ -1,0 +1,706 @@
+/* =========================================================================
+   Q&A — Sovereign MK-II
+   Original styles from the Stitch export (unchanged values), followed by
+   the responsive layer (layout only — no content or artwork changes).
+   ========================================================================= */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #23262d 0%, #16181d 55%, #0c0d10 100%);
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #edf1f7;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  cursor: grab;
+}
+
+#canvas-container:active {
+  cursor: grabbing;
+}
+
+#canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+
+.lens-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(ellipse 75% 70% at 50% 48%, rgba(45, 130, 255, 0.03) 0%, rgba(10, 12, 16, 0.25) 68%, rgba(5, 6, 8, 0.68) 100%);
+}
+
+.hero-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 32px 44px;
+  padding-top: 40px;
+}
+
+/* formerly inline: top column holding the lead text and the question form */
+.hero-top {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* formerly inline: lead paragraph */
+.hero-lead {
+  max-width: 840px;
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(235, 240, 248, 0.92);
+  text-wrap: balance;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(226, 234, 245, 0.8);
+}
+
+.brand-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.9);
+}
+
+.spec-badge {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(18, 21, 27, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(203, 213, 225, 0.82);
+}
+
+.bottom-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+/* formerly inline on the bottom bar */
+.hero-overlay > .bottom-bar {
+  justify-content: center;
+}
+
+.hero-copy {
+  max-width: 380px;
+}
+
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #5cc8ff;
+  margin-bottom: 6px;
+}
+
+.hero-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 46px;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff5d6 0%, #f7d074 38%, #cf8c1d 76%, #ffe8a8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #f5cc70;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 18px rgba(245, 185, 66, 0.24));
+  margin-bottom: 6px;
+}
+
+/* formerly inline: the heading is kept in the markup but hidden, as in the original */
+.hero-top .hero-title {
+  display: none;
+}
+
+.hero-subtitle {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(203, 213, 225, 0.65);
+}
+
+.hero-actions {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.question-tooltip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  z-index: 5;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: rgba(10, 15, 24, 0.88);
+  border: 1px solid rgba(92, 204, 255, 0.56);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #9ae6ff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%) translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65), 0 0 18px rgba(56, 189, 248, 0.18);
+}
+
+.question-tooltip.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn-spin {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 200, 90, 0.55);
+  background: linear-gradient(135deg, #f5b942 0%, #d4830c 100%);
+  color: #120902;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 22px rgba(245, 185, 66, 0.25);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+}
+
+.btn-spin:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+}
+
+.btn-spin:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.btn-spin.spinning {
+  opacity: 0.42;
+  filter: grayscale(0.25);
+  box-shadow: none;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.btn-spin.awaiting-question {
+  opacity: 0.42;
+  filter: grayscale(0.25);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn-spin.awaiting-question:hover,
+.btn-spin.awaiting-question:active {
+  transform: none;
+  filter: grayscale(0.25);
+}
+
+.post-draw-actions {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.post-draw-actions.visible {
+  display: flex;
+}
+
+.btn-spin-again {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 32px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(245, 185, 66, 0.68);
+  background: rgba(10, 15, 24, 0.48);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #f7d074;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-spin-again:hover {
+  transform: translateY(-2px);
+  background: rgba(245, 185, 66, 0.14);
+  border-color: rgba(255, 214, 120, 0.92);
+}
+
+.btn-spin-again:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.question-form {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(700px, 86vw);
+  pointer-events: auto;
+}
+
+.question-input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(64, 168, 245, 0.42);
+  background: rgba(8, 14, 26, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #edf1f7;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-appearance: none;
+  appearance: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(140, 224, 255, 0.12);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.question-input::placeholder {
+  color: rgba(148, 163, 184, 0.72);
+}
+
+.question-input:focus {
+  border-color: rgba(140, 224, 255, 0.85);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), 0 0 20px rgba(64, 168, 245, 0.25);
+}
+
+.question-input.locked {
+  border-color: rgba(140, 224, 255, 0.6);
+  background: rgba(12, 24, 44, 0.82);
+  color: #bfeaff;
+  cursor: default;
+}
+
+.btn-ask {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 178px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(140, 224, 255, 0.78);
+  background: linear-gradient(135deg, #7be0ff 0%, #2a9df5 48%, #176ec9 100%);
+  color: #041022;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 22px rgba(64, 168, 245, 0.36);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.btn-ask:hover:not(.sending):not(.sent) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.btn-ask:active:not(.sending):not(.sent) {
+  transform: translateY(1px) scale(0.98);
+}
+
+.btn-ask.sending {
+  pointer-events: none;
+  filter: brightness(0.95);
+}
+
+.btn-ask.sending::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.52) 50%, transparent 75%);
+  animation: askShimmer 0.65s ease-in-out infinite;
+}
+
+.btn-ask.sent {
+  pointer-events: none;
+  background: rgba(16, 42, 74, 0.88);
+  border-color: rgba(140, 224, 255, 0.72);
+  color: #8ce0ff;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 18px rgba(64, 168, 245, 0.22);
+}
+
+.ask-spinner {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid rgba(4, 16, 34, 0.28);
+  border-top-color: #041022;
+  animation: spin 0.65s linear infinite;
+}
+
+@keyframes askShimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.result-toast {
+  position: relative;
+  z-index: 4;
+  max-width: min(760px, 88vw);
+  padding: 10px 26px;
+  border-radius: 999px;
+  background: rgba(10, 15, 24, 0.88);
+  border: 1px solid rgba(92, 204, 255, 0.56);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #9ae6ff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.68), 0 0 24px rgba(56, 189, 248, 0.2);
+}
+
+.result-toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #121418;
+  transition: opacity 0.6s ease;
+}
+
+#loader.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-ring {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(56, 189, 248, 0.18);
+  border-top-color: #38bdf8;
+  animation: spin 0.9s linear infinite;
+}
+
+.loader-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(203, 213, 225, 0.72);
+  text-align: center;
+  padding: 0 24px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* =========================================================================
+   Responsive layer (RWD)
+   Desktop keeps the original measurements; smaller screens only re-flow.
+   ========================================================================= */
+
+/* Notched devices: never let the UI slide under the safe areas */
+@supports (padding: max(0px)) {
+  .hero-overlay {
+    padding-top: max(40px, calc(env(safe-area-inset-top) + 16px));
+    padding-right: max(44px, calc(env(safe-area-inset-right) + 16px));
+    padding-bottom: max(32px, calc(env(safe-area-inset-bottom) + 16px));
+    padding-left: max(44px, calc(env(safe-area-inset-left) + 16px));
+  }
+}
+
+/* Touch screens have no hover: stop hover lifts from sticking after a tap */
+@media (hover: none) {
+  .btn-spin:not(.spinning):not(.awaiting-question):hover {
+    transform: none;
+    filter: none;
+  }
+
+  .btn-spin-again:hover {
+    transform: none;
+    background: rgba(10, 15, 24, 0.48);
+    border-color: rgba(245, 185, 66, 0.68);
+  }
+
+  .btn-ask:hover:not(.sending):not(.sent) {
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Touch screens: 16px input text stops iOS from zooming the page on focus */
+@media (pointer: coarse) {
+  .question-input {
+    font-size: 16px;
+  }
+
+  /* the placeholder keeps the original 14px size */
+  .question-input::placeholder {
+    font-size: 14px;
+  }
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  @supports (padding: max(0px)) {
+    .hero-overlay {
+      padding-right: max(28px, calc(env(safe-area-inset-right) + 16px));
+      padding-left: max(28px, calc(env(safe-area-inset-left) + 16px));
+    }
+  }
+
+  .hero-lead {
+    max-width: 640px;
+  }
+
+  .question-form {
+    width: min(640px, 100%);
+  }
+}
+
+/* Phone (portrait) */
+@media (max-width: 600px) {
+  @supports (padding: max(0px)) {
+    .hero-overlay {
+      padding-top: max(22px, calc(env(safe-area-inset-top) + 12px));
+      padding-right: max(16px, calc(env(safe-area-inset-right) + 12px));
+      padding-bottom: max(22px, calc(env(safe-area-inset-bottom) + 14px));
+      padding-left: max(16px, calc(env(safe-area-inset-left) + 12px));
+    }
+  }
+
+  .hero-top {
+    gap: 10px;
+  }
+
+  .hero-lead {
+    font-size: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  .question-form {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 460px;
+    gap: 8px;
+  }
+
+  .question-input {
+    flex: none;
+    width: 100%;
+    padding: 12px 20px;
+  }
+
+  .btn-ask {
+    width: 100%;
+    min-width: 0;
+    padding: 13px 24px;
+  }
+
+  .question-tooltip {
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    white-space: normal;
+    text-align: center;
+    line-height: 1.45;
+    border-radius: 18px;
+  }
+
+  .btn-spin {
+    padding: 14px 32px;
+  }
+
+  .btn-spin-again {
+    padding: 14px 34px;
+  }
+}
+
+/* Small phones */
+@media (max-width: 360px) {
+  .hero-lead {
+    font-size: 11px;
+  }
+
+  .question-input {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  /* keeps the whole placeholder visible on 320px-wide phones */
+  .question-input::placeholder {
+    font-size: 13px;
+  }
+}
+
+/* Phones held sideways (short landscape screens) */
+@media (max-height: 520px) and (orientation: landscape) {
+  @supports (padding: max(0px)) {
+    .hero-overlay {
+      padding-top: max(14px, calc(env(safe-area-inset-top) + 8px));
+      padding-bottom: max(14px, calc(env(safe-area-inset-bottom) + 8px));
+    }
+  }
+
+  .hero-top {
+    gap: 8px;
+  }
+
+  .hero-lead {
+    font-size: 11px;
+    line-height: 1.4;
+    max-width: 760px;
+  }
+
+  .question-form {
+    flex-direction: row;
+    align-items: center;
+    width: min(640px, 92vw);
+    max-width: none;
+  }
+
+  .question-input {
+    flex: 1;
+    width: auto;
+    padding: 9px 20px;
+  }
+
+  .btn-ask {
+    width: auto;
+    min-width: 150px;
+    padding: 10px 20px;
+  }
+
+  .btn-spin {
+    padding: 10px 26px;
+  }
+
+  .btn-spin-again {
+    padding: 10px 28px;
+  }
+
+  .question-tooltip {
+    bottom: calc(100% + 8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question-tooltip,
+  .btn-spin,
+  .btn-spin-again,
+  .btn-ask,
+  #loader {
+    transition-duration: 0.01ms;
+  }
+}
