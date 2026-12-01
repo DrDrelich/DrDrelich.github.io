@@ -25,8 +25,11 @@
   const ctaPostDrawEl = document.getElementById('cta-post-draw');
   const spinAgainBtn = document.getElementById('btn-spin-again');
   const questionInput = document.getElementById('question-input');
+  const questionField = document.getElementById('question-field');
+  const questionHintEl = document.getElementById('question-hint');
   const askBtn = document.getElementById('btn-ask');
   const questionTooltipEl = document.getElementById('question-tooltip');
+  const leverTooltipEl = document.getElementById('lever-tooltip');
   const heroTopEl = document.querySelector('.hero-top');
   const bottomBarEl = document.querySelector('.hero-overlay > .bottom-bar');
   const reduceMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -952,19 +955,278 @@
       tooltipTimer = null;
     }
     if (questionTooltipEl) questionTooltipEl.classList.remove('visible');
+    if (leverTooltipEl) leverTooltipEl.classList.remove('visible');
   }
 
-  function showQuestionTooltip() {
-    if (!questionTooltipEl) return;
-    questionTooltipEl.classList.add('visible');
-    if (tooltipTimer) clearTimeout(tooltipTimer);
+  /* near = 'lever': show the hint next to the gold grip instead of above the button */
+  function showQuestionTooltip(near) {
+    const el = near === 'lever' && leverTooltipEl && renderer ? leverTooltipEl : questionTooltipEl;
+    if (!el) return;
+    hideQuestionTooltip();
+    if (el === leverTooltipEl) positionLeverTooltip();
+    el.classList.add('visible');
     tooltipTimer = setTimeout(() => {
-      questionTooltipEl.classList.remove('visible');
+      el.classList.remove('visible');
       tooltipTimer = null;
     }, 2800);
   }
 
+  /* keeps the lever hint just above the grip cap, inside the viewport */
+  function positionLeverTooltip() {
+    if (!leverTooltipEl || !renderer) return;
+    const tip = m4.transformPoint(gripCap.world, [0, 0.14, 0]);
+    const p = m4.transformPoint(camera.viewProj, tip);
+    const W = window.innerWidth, H = window.innerHeight;
+    const w = leverTooltipEl.offsetWidth;
+    const half = w / 2 + 10;
+    const x = Math.min(W - half, Math.max(half, (p[0] * 0.5 + 0.5) * W));
+    const y = Math.max(leverTooltipEl.offsetHeight + 10, (0.5 - p[1] * 0.5) * H - 10);
+    leverTooltipEl.style.left = `${x.toFixed(1)}px`;
+    leverTooltipEl.style.top = `${y.toFixed(1)}px`;
+  }
+
+  // -------------------------------------------------------------------------
+  // 12a. Question checks (all local, nothing leaves the browser)
+  // The question is always "Should I …", so a valid continuation is a decision
+  // by construction. Two cases still get a message on the drum instead of an
+  // answer: gibberish, and continuations that turn it into a factual question
+  // ("Should I what is 2+2?"). When unsure, the question is accepted.
+  // -------------------------------------------------------------------------
+  const MSG_INVALID = 'FORMULATE A CORRECT QUESTION.';
+  const MSG_NOT_DECISION = 'SORRY, THIS IS NOT A QUESTION ABOUT A LIFE DECISION.';
+
+  const KEYBOARD_RUNS = (() => {
+    const runs = [];
+    const add = (row, len) => {
+      for (const r of [row, [...row].reverse().join('')]) {
+        for (let i = 0; i + len <= r.length; i++) runs.push(r.slice(i, i + len));
+      }
+    };
+    add('qwertyuiop', 5); // 5 letters: 4-letter runs occur in real words ("property")
+    add('asdfghjkl', 4);
+    add('zxcvbnm', 4);
+    add('qazwsxedc', 4);
+    return runs;
+  })();
+  const RARE_BIGRAMS = new Set(('bq bx cj cv cx dx fq fv fx fz gq gx hx jb jc jf jg jh jk jl jq jv jw jx jz ' +
+    'kq kx kz lx mx mz pq px pz qb qc qd qf qg qh qj qk ql qm qn qp qq qr qs qt qv qw qx qy qz ' +
+    'sx vb vf vh vj vk vm vp vq vw vx wq wx xj xk xz yq zf zj zq zx').split(' '));
+  const NOT_DECISION_FIRST = new Set([
+    'what', 'whats', "what's", 'how', 'when', 'where', 'who', 'whom', 'whose', 'why', 'which',
+    'is', 'are', 'am', 'was', 'were', 'does', 'did', 'can', 'could', 'will', 'would', 'shall',
+    'should', 'may', 'might', 'must', 'isnt', "isn't", 'arent', "aren't"
+  ]);
+  const NOT_DECISION_PATTERNS = [
+    /\d\s*[-+*/x×÷=^]\s*\d/,
+    /\b(what time|capital of|how many|how much is|meaning of|population of|square root)\b/
+  ];
+
+  // whole-word keyboard / alphabet fragments ("asd", "qwe", "abc", "xyz", "abcdef")
+  const KEYBOARD_TRIGRAMS = (() => {
+    const set = new Set();
+    for (const row of ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']) {
+      for (const r of [row, [...row].reverse().join('')]) {
+        for (let i = 0; i + 3 <= r.length; i++) set.add(r.slice(i, i + 3));
+      }
+    }
+    return set;
+  })();
+  const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
+  // filler / test words: an input made only of these is not a question
+  const JUNK_WORDS = new Set(('test testing tests asdf lol lmao rofl xd ok okay k yes no maybe hi hello hey yo ' +
+    'bla blah blabla haha hehe hihi hmm hm idk whatever nothing something anything random text word words ' +
+    'lorem ipsum dolor foo bar baz qwerty sth tak nie dupa cos coś nic').split(' '));
+  const SHORT_VERBS = new Set(['go', 'do', 'be']);
+
+  /* 0 = looks like a word, 0.5 = suspicious, 1 = clearly not a word */
+  function wordBadness(w) {
+    if (w.length > 24) return 1;
+    if (/^(.)\1+$/u.test(w)) return 1;                       // "aaa", "dd"
+    if (w.length >= 4 && /^(.{1,4})\1+$/u.test(w)) return 1;  // "asdasd", "hahaha", "jiji"
+    if (KEYBOARD_RUNS.some((run) => w.includes(run))) return 1;
+    if (w.length >= 3 && w.length <= 4 && KEYBOARD_TRIGRAMS.has(w.slice(0, 3)) && KEYBOARD_TRIGRAMS.has(w.slice(-3))) return 1;
+    if (w.length >= 3 && ALPHABET.includes(w)) return 1;    // "abc", "xyz", "abcdef"
+    if (!/^[a-z]+$/.test(w)) return 0;                       // accented / other scripts: generic checks only
+    if (w.length >= 3 && !/[aeiouy]/.test(w)) return 1;
+    if (/[bcdfghjklmnpqrstvwxz]{5,}/.test(w)) return 1;
+    let rare = 0;
+    for (let i = 0; i + 2 <= w.length; i++) if (RARE_BIGRAMS.has(w.slice(i, i + 2))) rare++;
+    if (rare >= 2 || (rare === 1 && w.length <= 5)) return 1;
+    if (w.length >= 6 && new Set(w).size / w.length <= 0.5) return 0.5; // "sadasd", "ewrwer"
+    return 0;
+  }
+
+  /* 'ok' | 'invalid' | 'not-decision' for the text typed after "Should I" */
+  function classifyQuestion(raw) {
+    const core = raw.normalize('NFC').replace(/\s+/g, ' ').trim().replace(/[\s?!.,;:…]+$/u, '');
+    const compact = core.replace(/\s/g, '');
+    const lower = core.toLowerCase();
+    const letters = lower.match(/\p{L}/gu) || [];
+    if (letters.length < 2 || letters.length / Math.max(1, compact.length) < 0.6) return 'invalid';
+    if (/(.)\1{3,}/u.test(compact.toLowerCase())) return 'invalid';
+    const words = lower.match(/\p{L}+(?:['’]\p{L}+)*/gu) || [];
+    if (!words.length) return 'invalid';
+    if (words.every((w) => JUNK_WORDS.has(w.replace(/’/g, "'")))) return 'invalid';
+    if (words.length === 1 && words[0].length <= 2 && !SHORT_VERBS.has(words[0])) return 'invalid';
+    const latin = letters.filter((c) => /[a-z]/.test(c));
+    if (latin.length >= 6 && latin.length === letters.length &&
+        latin.filter((c) => 'aeiouy'.includes(c)).length / latin.length < 0.15) return 'invalid';
+    const badness = words.reduce((sum, w) => sum + wordBadness(w), 0);
+    if (badness > 0 && badness >= words.length / 2) return 'invalid';
+    if (NOT_DECISION_FIRST.has(words[0].replace(/’/g, "'"))) return 'not-decision';
+    if (NOT_DECISION_PATTERNS.some((re) => re.test(lower))) return 'not-decision';
+    return 'ok';
+  }
+  window.classifySlotQuestion = classifyQuestion; // handy for checking phrases in the console
+
+  let questionVerdict = 'ok';
+  let spinMessage = null;
+
+  // -------------------------------------------------------------------------
+  // 12b. Rotating hint after "Should I" — wiped out to the left, then wiped
+  // in to the right behind a playhead (the portfolio's Interaction Design motion)
+  // -------------------------------------------------------------------------
+  // an array = [full, short]: the short wording is used when the full one does not fit (phones)
+  const HINT_PHRASES = [
+    'call him?',
+    'change my job?',
+    'marry her?',
+    ['drop everything and move somewhere new?', 'move somewhere new?'],
+    'ask your question'
+  ];
+  const HINT_HOLD = 2600, HINT_ERASE = 420, HINT_GAP = 140, HINT_TYPE = 620;
+  const hintText = questionHintEl.querySelector('.question-hint__text');
+  const hintBar = questionHintEl.querySelector('.question-hint__bar');
+  let hintIndex = 0;
+  let hintTimer = null;
+  let hintAnims = [];
+
+  const hintIdle = () => !questionInput.value && !questionField.classList.contains('locked');
+
+  /* shows the longest wording that fits the field; shrinks the last one only as a final resort */
+  function setHint(entry) {
+    const variants = Array.isArray(entry) ? entry : [entry];
+    const avail = questionInput.clientWidth;
+    hintText.style.fontSize = '';
+    for (const text of variants) {
+      hintText.textContent = text;
+      if (!(avail > 0) || hintText.offsetWidth <= avail) return hintText.offsetWidth;
+    }
+    const size = parseFloat(getComputedStyle(hintText).fontSize);
+    hintText.style.fontSize = `${Math.max(9, ((size * avail) / hintText.offsetWidth) * 0.98).toFixed(2)}px`;
+    return hintText.offsetWidth;
+  }
+  window.addEventListener('resize', () => setHint(HINT_PHRASES[hintIndex]));
+
+  function scheduleHint(delay) {
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(swapHint, delay);
+  }
+
+  function swapHint() {
+    if (!hintIdle() || document.hidden) {
+      scheduleHint(HINT_HOLD);
+      return;
+    }
+    hintIndex = (hintIndex + 1) % HINT_PHRASES.length;
+    const next = HINT_PHRASES[hintIndex];
+    hintAnims.forEach((a) => a.cancel());
+    hintAnims = [];
+    if (reduceMotion() || !hintText.animate) {
+      setHint(next);
+      scheduleHint(HINT_HOLD);
+      return;
+    }
+    const linear = { easing: 'linear', fill: 'forwards' };
+    const w0 = hintText.offsetWidth;
+    // constant wipe speed, so long hints take proportionally longer
+    const eraseMs = Math.max(HINT_ERASE, w0 / 0.45);
+    const erase = hintText.animate(
+      [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 100% 0 0)' }],
+      Object.assign({ duration: eraseMs }, linear)
+    );
+    hintAnims.push(erase, hintBar.animate(
+      [{ opacity: 1, transform: `translateX(${w0}px)` }, { opacity: 1, transform: 'translateX(0)' }],
+      Object.assign({ duration: eraseMs }, linear)
+    ));
+    erase.onfinish = () => {
+      const w1 = setHint(next);
+      const typeMs = Math.max(HINT_TYPE, w1 / 0.3);
+      setTimeout(() => {
+        hintAnims.forEach((a) => a.cancel());
+        hintAnims = [
+          hintText.animate(
+            [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+            Object.assign({ duration: typeMs }, linear)
+          ),
+          hintBar.animate(
+            [
+              { opacity: 1, transform: 'translateX(0)' },
+              { opacity: 1, transform: `translateX(${w1}px)`, offset: 0.88 },
+              { opacity: 0, transform: `translateX(${w1}px)` }
+            ],
+            Object.assign({ duration: typeMs / 0.88 }, linear)
+          )
+        ];
+        scheduleHint(HINT_HOLD);
+      }, HINT_GAP);
+    };
+  }
+
+  function syncFieldValue() {
+    questionField.classList.toggle('has-value', questionInput.value.length > 0);
+  }
+
+  questionField.addEventListener('click', (e) => {
+    if (e.target !== questionInput && !questionField.classList.contains('locked')) questionInput.focus();
+  });
+
+  scheduleHint(HINT_HOLD);
+
+  // The asked question stays in the field during the spin and after the answer,
+  // until "Ask again" or until the user starts typing a new one.
+  let staleQuestion = false;
+
+  function holdQuestionForSpin() {
+    if (sendTimer) {
+      clearTimeout(sendTimer);
+      sendTimer = null;
+    }
+    hideQuestionTooltip();
+    hasSentQuestion = false;
+    spinBtn.classList.add('awaiting-question');
+  }
+
+  function releaseQuestionAfterSpin() {
+    questionInput.readOnly = false;
+    questionField.classList.remove('locked');
+    staleQuestion = true;
+  }
+
+  /* typing over the previous question starts a new round, like "Ask again" */
+  function startNewQuestion() {
+    staleQuestion = false;
+    resetCrownLamp();
+    hideQuestionTooltip();
+    hasSentQuestion = false;
+    askBtn.classList.remove('sending', 'sent');
+    askBtn.textContent = 'Ask Your Question';
+    spinBtn.classList.add('awaiting-question');
+    drumTexCtrl.setFaceText(faceIdx, INTRO_TEXT);
+    drumTexCtrl.render(null);
+    ctaInitialEl.style.display = 'flex';
+    ctaPostDrawEl.classList.remove('visible');
+  }
+
+  questionInput.addEventListener('beforeinput', (e) => {
+    if (!staleQuestion || isSpinning || questionInput.readOnly) return;
+    if (!/^(insert|delete)/.test(e.inputType || '')) return;
+    questionInput.value = '';
+    startNewQuestion();
+  });
+
   function resetQuestionForm() {
+    staleQuestion = false;
     if (sendTimer) {
       clearTimeout(sendTimer);
       sendTimer = null;
@@ -972,17 +1234,19 @@
     hideQuestionTooltip();
     hasSentQuestion = false;
     questionInput.readOnly = false;
-    questionInput.classList.remove('locked');
+    questionField.classList.remove('locked');
     questionInput.value = '';
+    syncFieldValue();
+    scheduleHint(HINT_HOLD);
     askBtn.classList.remove('sending', 'sent');
     askBtn.textContent = 'Ask Your Question';
     spinBtn.classList.add('awaiting-question');
   }
 
-  function triggerPull() {
+  function triggerPull(source) {
     if (isSpinning) return;
     if (!hasSentQuestion) {
-      showQuestionTooltip();
+      showQuestionTooltip(source);
       return;
     }
     isSpinning = true;
@@ -1008,9 +1272,13 @@
     dTarget = dStart + totalSpinSteps * step;
     lastTickStep = Math.floor(dStart / (step * 0.5));
 
+    // the drum still spins for every question, but lands on a message when the check failed
+    spinMessage = questionVerdict === 'invalid' ? MSG_INVALID
+      : questionVerdict === 'not-decision' ? MSG_NOT_DECISION : null;
+
     playLeverClack();
     resetCrownLamp();
-    resetQuestionForm();
+    holdQuestionForSpin();
 
     drumTexCtrl.render(null);
     spinBtn.classList.add('spinning');
@@ -1033,6 +1301,7 @@
   });
 
   questionInput.addEventListener('input', () => {
+    syncFieldValue();
     if (questionInput.value.trim().length > 0) {
       hideQuestionTooltip();
     }
@@ -1048,12 +1317,13 @@
         questionInput.focus();
         return;
       }
+      questionVerdict = classifyQuestion(q);
       hideQuestionTooltip();
       resetCrownLamp();
       drumTexCtrl.setFaceText(faceIdx, INTRO_TEXT);
       drumTexCtrl.render(null);
       questionInput.readOnly = true;
-      questionInput.classList.add('locked');
+      questionField.classList.add('locked');
       questionInput.blur();
       askBtn.classList.add('sending');
       askBtn.innerHTML = '<span class="ask-spinner"></span><span>Sending...</span>';
@@ -1117,7 +1387,8 @@
       return;
     }
     const ray = rayFromPointer(e.clientX, e.clientY);
-    if (QA.raycast(ray.origin, ray.dir, clickTargets)) triggerPull();
+    if (QA.raycast(ray.origin, ray.dir, leverTargets)) triggerPull('lever');
+    else if (QA.raycast(ray.origin, ray.dir, clickTargets)) triggerPull();
   });
 
   // -------------------------------------------------------------------------
@@ -1464,7 +1735,9 @@
         lastUpdatedStep += 1;
         const futureStep = lastUpdatedStep + 2;
         const targetFace = (spinStartFaceIdx + futureStep) % drumTexCtrl.slotCount;
-        const targetPhrase = drumPhrases[(spinStartPhraseOffset + futureStep) % drumPhrases.length];
+        const targetPhrase = futureStep === totalSpinSteps && spinMessage
+          ? spinMessage
+          : drumPhrases[(spinStartPhraseOffset + futureStep) % drumPhrases.length];
         drumTexCtrl.setFaceText(targetFace, targetPhrase);
       }
 
@@ -1477,6 +1750,7 @@
 
       if (t >= 1) {
         isSpinning = false;
+        releaseQuestionAfterSpin();
         spinBtn.classList.remove('spinning');
         ctaInitialEl.style.display = 'none';
         ctaPostDrawEl.classList.add('visible');
@@ -1500,6 +1774,7 @@
     controls.update();
     updateCamera();
     scene.updateWorld(null);
+    if (leverTooltipEl && leverTooltipEl.classList.contains('visible')) positionLeverTooltip();
     if (renderer) renderFrame();
     else render2D();
   }
