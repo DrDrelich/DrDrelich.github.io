@@ -752,6 +752,12 @@
       }
     }
 
+    /* the winning face lights up a little with the gold flare (k = 0..1) */
+    function glow(activeFaceIdx, k) {
+      const normIdx = ((activeFaceIdx % slotCount) + slotCount) % slotCount;
+      faceMeshes[normIdx].material.color = [1 + 0.32 * k, 1 + 0.26 * k, 1 + 0.14 * k];
+    }
+
     function rebuildCache() {
       getSlotTexture(INTRO_TEXT);
       allPhrases.forEach(getSlotTexture);
@@ -765,7 +771,7 @@
     allPhrases.forEach(getSlotTexture);
 
     return {
-      drumGroup, render, setFaceText, rebuildCache, slotCount,
+      drumGroup, render, glow, setFaceText, rebuildCache, slotCount,
       faceCanvas: (i) => getSlotEntry(faceTexts[i]).canvas,
       faceColor: (i) => faceMeshes[i].material.color
     };
@@ -793,6 +799,13 @@
     return c;
   }
 
+  // colours of the aura at rest and in the gold flare (see updateOrb)
+  const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+  const SMOKE_COLORS = { a: lin(0x3f8cff, 0.5), b: lin(0x8c7dff, 0.5), c: lin(0xdfeaff, 0.75) };
+  const SMOKE_GOLD = { a: lin(0xffb84a, 0.62), b: lin(0xffd27a, 0.6), c: lin(0xfff0c8, 0.95) };
+  const GLITTER_BLUE = lin(0x9cc8ff, 1.8), GLITTER_GOLD = lin(0xffc65a, 2.6);
+  const CORE_GLOW = 1.3;
+
   // warm-white core light behind the wheel: makes the answer the brightest thing in the frame
   const coreGlowTex = makeTexture(radialTexture(256, [
     [0, 'rgba(255, 244, 214, 1)'],
@@ -802,7 +815,7 @@
     [1, 'rgba(10, 30, 90, 0)']
   ]), { srgb: true });
   const coreGlow = new Mesh(spriteQuad, {
-    type: 'sprite', color: [1.3, 1.3, 1.3], map: coreGlowTex, opacity: 0.8, blending: 'additive', side: 'double'
+    type: 'sprite', color: [CORE_GLOW, CORE_GLOW, CORE_GLOW], map: coreGlowTex, opacity: 0.8, blending: 'additive', side: 'double'
   });
   coreGlow.position = [0, 0, -0.62];
   coreGlow.scale = [2.25, 2.25, 1];
@@ -825,11 +838,55 @@
   aura.scale = [AURA_SIZE * 2, AURA_SIZE * 2, 1];
   ball.add(aura);
 
+  // The gold flare's ring of light leaving the glass when the answer lands: a faint
+  // band of scattered gold dust that thins out in places, not a solid hoop.
+  function flareRingCanvas(size) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d');
+    const h = size / 2;
+    const band = g.createRadialGradient(h, h, 0, h, h, h);
+    band.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    band.addColorStop(0.6, 'rgba(255, 190, 90, 0)');
+    band.addColorStop(0.69, 'rgba(255, 210, 130, 0.16)');
+    band.addColorStop(0.8, 'rgba(255, 170, 70, 0.05)');
+    band.addColorStop(1, 'rgba(120, 60, 10, 0)');
+    g.fillStyle = band;
+    g.fillRect(0, 0, size, size);
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
+    const k = size / 512;
+    for (let i = 0; i < 1500; i++) {
+      const a = rnd() * Math.PI * 2;
+      // denser in some arcs, almost empty in others
+      const density = 0.15 + 0.85 * Math.pow(Math.max(0, 0.5 + 0.5 * Math.sin(a * 3 + 1.3) * Math.sin(a * 5 + 0.4)), 1.6);
+      if (rnd() > density) continue;
+      const r = (0.69 + gauss() * 0.045) * h;
+      const x = h + Math.cos(a) * r, y = h + Math.sin(a) * r;
+      const s = (0.6 + rnd() * 1.6) * k;
+      const dot = g.createRadialGradient(x, y, 0, x, y, s * 2.2);
+      const alpha = 0.18 + rnd() * 0.5;
+      dot.addColorStop(0, `rgba(255, 228, 160, ${alpha})`);
+      dot.addColorStop(1, 'rgba(255, 180, 80, 0)');
+      g.fillStyle = dot;
+      g.fillRect(x - s * 2.2, y - s * 2.2, s * 4.4, s * 4.4);
+    }
+    return c;
+  }
+  const flashRingTex = makeTexture(flareRingCanvas(1024), { srgb: true });
+  const flashRing = new Mesh(spriteQuad, {
+    type: 'sprite', color: [1.6, 1.2, 0.65], map: flashRingTex, opacity: 0, blending: 'additive', side: 'double'
+  });
+  flashRing.scale = [AURA_SIZE * 2, AURA_SIZE * 2, 1];
+  flashRing.visible = false;
+  ball.add(flashRing);
+
   // smoke curling around the ball: one card behind it (seen refracted through the
   // glass) and one in front that wraps the rim but leaves the answer wheel clear
   const smokeMat = (props) => Object.assign({
     type: 'smoke', unit: BALL_R, intensity: 1,
-    colorA: lin(0x3f8cff, 0.5), colorB: lin(0x8c7dff, 0.5), colorC: lin(0xdfeaff, 0.75)
+    colorA: SMOKE_COLORS.a, colorB: SMOKE_COLORS.b, colorC: SMOKE_COLORS.c
   }, props);
   // the wheel's front face moves down, its back face up: the air follows
   const smokeBack = new Mesh(spriteQuad, smokeMat({ depthOffset: -1.5, seed: 0.0, front: false, flowDir: 1 }));
@@ -867,7 +924,7 @@
     glitterPos.push(d[0] * r, d[1] * r, d[2] * r);
     glitterAttr.push(rand(), 0.008 + rand() * 0.012);
   }
-  const glitterMat = { type: 'points', unit: BALL_R, colorA: lin(0x9cc8ff, 1.8), colorB: lin(0xffd27a, 2.2), intensity: 1 };
+  const glitterMat = { type: 'points', unit: BALL_R, colorA: GLITTER_BLUE, colorB: lin(0xffd27a, 2.2), intensity: 1 };
   const glitter = new Mesh(geo.points(glitterPos, glitterAttr), glitterMat);
   ball.add(glitter);
 
@@ -930,7 +987,7 @@
   const keyDir = v3.normalize(v3.sub(keyLight.position, keyLight.target));
 
   const opaqueList = meshes.filter((m) => m.material.type === 'pbr' || m.material.type === 'basic');
-  const transparentList = [...sprites, sloganMesh, smokeBack, coreGlow, aura];
+  const transparentList = [...sprites, sloganMesh, smokeBack, coreGlow, aura, flashRing];
   const glassList = [glassBall];
   const overlayList = [smokeFront];
   const pointsList = [glitter];
@@ -1063,14 +1120,19 @@
   let spinStartFaceIdx = 0;
   let spinStartPhraseOffset = 0;
   let lastUpdatedStep = 0;
-  // After a draw the ball's own glow pulses (aura, mist, glitter), like the
-  // machine's crown strip did. No light flashes onto the scene.
+  // The moment the answer lands the ball flares up in gold once and slowly
+  // settles: rim, mist, glitter, smoke, the winning face and a ring of light
+  // leaving the glass. It is the ball's own glow; no light flashes onto the scene.
+  const FLASH_RISE = 0.09, FLASH_DECAY = 0.5, FLASH_LEN = 3.0; // seconds
   let orbPulseStart = -1;
-  let orbPulse = 0;
+  let orbPulse = 0;   // overall glow boost, follows the flare
+  let goldFlash = 0;  // 0..1
+  let flashAge = 0;   // seconds since the flare started
 
   function resetOrbPulse() {
     orbPulseStart = -1;
     orbPulse = 0;
+    goldFlash = 0;
   }
 
   let sendTimer = null;
@@ -1893,6 +1955,24 @@
     smokeBack.material.intensity = (1 + orbPulse * 0.6 + gust * 0.35) * breathe;
     smokeFront.material.intensity = 0.75 * (1 + orbPulse * 0.6 + gust * 0.35) * breathe;
 
+    // the gold flare when the answer lands
+    const f = goldFlash;
+    glassMat.flash = f;
+    flashRing.visible = f > 0.002;
+    if (flashRing.visible) {
+      const grow = 1 + 0.55 * (1 - Math.exp(-flashAge / 0.45));
+      flashRing.scale[0] = flashRing.scale[1] = AURA_SIZE * 2 * grow;
+      flashRing.material.opacity = Math.min(1, f * 0.85);
+    }
+    coreGlow.material.color = [CORE_GLOW + f * 0.8, CORE_GLOW + f * 0.45, CORE_GLOW - f * 0.2];
+    glitterMat.colorA = mix3(GLITTER_BLUE, GLITTER_GOLD, f);
+    for (const m of [smokeBack.material, smokeFront.material]) {
+      m.colorA = mix3(SMOKE_COLORS.a, SMOKE_GOLD.a, f * 0.8);
+      m.colorB = mix3(SMOKE_COLORS.b, SMOKE_GOLD.b, f * 0.8);
+      m.colorC = mix3(SMOKE_COLORS.c, SMOKE_GOLD.c, f * 0.8);
+    }
+    if (!isSpinning && orbPulseStart >= 0) drumTexCtrl.glow(faceIdx, f);
+
     // levitating: a slow rise and fall in mid-air
     machine.position[1] = calm ? 0 : Math.sin(fxTime * 0.9) * FLOAT_AMP;
   }
@@ -1980,10 +2060,12 @@
     }
 
     if (orbPulseStart >= 0) {
-      const blinkDt = (performance.now() - orbPulseStart) / 1000;
-      if (blinkDt < 1.6) {
-        const phase = (blinkDt % 0.4) / 0.4;
-        orbPulse = Math.pow(Math.sin(phase * Math.PI), 2) * (1 - blinkDt / 2.4);
+      flashAge = (performance.now() - orbPulseStart) / 1000;
+      if (flashAge < FLASH_LEN) {
+        goldFlash = flashAge < FLASH_RISE
+          ? smoothstep(0, FLASH_RISE, flashAge)
+          : Math.exp(-(flashAge - FLASH_RISE) / FLASH_DECAY);
+        orbPulse = goldFlash * 0.45;
       } else {
         resetOrbPulse();
       }

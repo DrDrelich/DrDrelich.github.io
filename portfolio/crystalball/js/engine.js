@@ -1307,6 +1307,7 @@ uniform float uGlow;       // aura strength
 uniform float uMist;
 uniform vec3 uGlowBlue;
 uniform vec3 uGlowGold;
+uniform float uFlash;      // gold flare when the answer lands (0..1)
 uniform vec3 uSmokeViolet;
 uniform vec3 uTint;
 out vec4 fragColor;
@@ -1437,6 +1438,7 @@ void main() {
     refl += glints(N, V, 0.08) * 0.35;
     float edge = pow(1.0 - ndv, 2.5);
     vec3 aura = mix(uGlowBlue, uGlowGold, 0.5 + 0.5 * sin(atan(local.y, local.x) * 2.0 + uPhase * 1.3)) * edge * 0.18 * uGlow;
+    aura = mix(aura, uGlowGold * vec3(1.0, 0.78, 0.42) * edge * 0.6, uFlash);
     fragColor = vec4((refl + aura) * (1.0 - fog), 1.0);
     return;
   }
@@ -1494,9 +1496,10 @@ void main() {
       vec3 tint = mix(uGlowBlue, uSmokeViolet, smoothstep(0.3, 0.8, warpX));
       vec3 col = mix(tint, vec3(0.9, 0.94, 1.0), clamp(0.35 + fil * 0.5 + ember, 0.0, 1.0));   // silvery-white smoke
       col = mix(col, uGlowGold * 1.3, smoothstep(0.62, 0.2, r) * 0.8);
+      col = mix(col, uGlowGold * vec3(1.0, 0.78, 0.42) * 1.4, uFlash * 0.75);      // the smoke catches the gold flare
       mist += col * dens * dt;
     }
-    mist *= mix(0.3, 1.0, smoothstep(0.0, 0.22, minD));   // thinner in front of the answer
+    mist *= mix(0.3, 1.0 + uFlash * 0.4, smoothstep(0.0, 0.22, minD));   // thinner in front of the answer
     mist *= uMist * uGlow;
   }
 
@@ -1514,14 +1517,17 @@ void main() {
 
   /* the aura hugging the rim, drifting between blue and gold */
   float hue = 0.5 + 0.5 * sin(atan(local.y, local.x) * 2.0 - uPhase * 1.3 + local.z * 2.0);
-  vec3 rim = mix(uGlowBlue, uGlowGold, hue) * pow(edge, 3.0) * 0.55 * uGlow;
+  // deep gold for the flare: bright gold turns white after tone mapping, so it stays rich
+  vec3 flareGold = uGlowGold * vec3(1.0, 0.78, 0.42);
+  vec3 rim = mix(mix(uGlowBlue, uGlowGold, hue), flareGold * 1.6, uFlash) * pow(edge, 3.0) * (0.55 + uFlash * 1.6) * uGlow;
+  vec3 flare = flareGold * uFlash * (0.03 + 0.55 * pow(edge, 2.5));   // the glass itself glows gold, mostly at the rim
 
   /* fine glitter in the glass, so the shell reads as made of tiny particles */
   vec3 cell = floor(local * 150.0);
   float sparkle = step(0.999, hash13(cell + floor(uTime * 3.0 + hash13(cell * 1.7) * 3.0)));
-  vec3 glitter = mix(uGlowGold, vec3(1.0), 0.5) * sparkle * 1.1 * uGlow * (0.15 + 0.85 * edge);
+  vec3 glitter = mix(uGlowGold, vec3(1.0), 0.5) * sparkle * 1.1 * uGlow * (0.15 + 0.85 * edge) * (1.0 + uFlash * 2.0);
 
-  vec3 add = refl + spec + mist + rim + glitter;
+  vec3 add = refl + spec + mist + rim + flare + glitter;
   fragColor = vec4(refr * (1.0 - F) + add * (1.0 - fog), 1.0);
 }`;
 
@@ -2084,6 +2090,7 @@ void main() {
       gl.uniform1f(U(G, 'uMist'), m.mist === undefined ? 1 : m.mist);
       gl.uniform3fv(U(G, 'uGlowBlue'), m.glowBlue);
       gl.uniform3fv(U(G, 'uGlowGold'), m.glowGold);
+      gl.uniform1f(U(G, 'uFlash'), m.flash || 0);
       gl.uniform3fv(U(G, 'uSmokeViolet'), m.smokeViolet || m.glowBlue);
       gl.uniform3fv(U(G, 'uTint'), m.tint || [1, 1, 1]);
     }
