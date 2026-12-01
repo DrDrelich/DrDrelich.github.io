@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050e1f" />
+  <title>Crystal Ball — Discover Your Destiny</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Inter:wght@900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=1" />
+  <script src="js/engine.js?v=3" defer></script>
+  <script src="js/app.js?v=4" defer></script>
+</head>
+<body>
+  <div id="loader">
+    <div class="loader-ring"></div>
+    <div class="loader-text">Preparing the crystal ball</div>
+  </div>
+
+  <div id="canvas-container"></div>
+  <div class="lens-vignette"></div>
+
+  <div class="hero-overlay">
+    <div class="hero-top">
+      <p class="hero-lead">
+        <span class="lead-line">WHAT SHOULD YOU DO?</span> <span class="lead-line">HAVING TROUBLE MAKING A DECISION?</span><br class="lead-break" />
+        <span class="lead-line">LET THE CRYSTAL BALL DECIDE FOR YOU.</span> <span class="lead-line">ASK YOUR QUESTION AND PULL THE LEVER!</span>
+      </p>
+      <form id="question-form" class="question-form">
+        <div id="question-field" class="question-field">
+          <span class="question-prefix" aria-hidden="true">Should I</span>
+          <span class="question-entry">
+            <input id="question-input" class="question-input" type="text" autocomplete="off" autocapitalize="none" enterkeyhint="send" aria-label="Should I … (finish your question)" aria-describedby="question-hint-sr" />
+            <span id="question-hint" class="question-hint" aria-hidden="true"><span class="question-hint__text">call him?</span><span class="question-hint__bar"></span></span>
+          </span>
+          <span id="question-hint-sr" class="sr-only">For example: call him? change my job? marry her?</span>
+        </div>
+        <button id="btn-ask" class="btn-ask" type="submit">Ask Your Question</button>
+      </form>
+      <h1 class="hero-title">DISCOVER YOUR DESTINY</h1>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="hero-actions">
+        <div id="question-tooltip" class="question-tooltip" role="status" aria-live="polite">First, ask your question and send it</div>
+        <div id="cta-initial" class="cta-row">
+          <button id="btn-spin" class="btn-spin awaiting-question" type="button">Pull the lever</button>
+        </div>
+        <div id="cta-post-draw" class="post-draw-actions">
+          <button id="btn-spin-again" class="btn-spin-again" type="button">Ask again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- same hint, shown next to the gold grip when the inactive 3D lever is clicked -->
+  <div id="lever-tooltip" class="question-tooltip lever-tooltip" role="status" aria-live="polite">First, ask your question and send it</div>
+</body>
+</html>
