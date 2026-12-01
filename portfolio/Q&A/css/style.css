@@ -677,6 +677,15 @@ html, body {
     letter-spacing: 0.05em;
   }
 
+  /* phones: every sentence of the lead on its own line */
+  .lead-line {
+    display: block;
+  }
+
+  .lead-break {
+    display: none;
+  }
+
   .question-form {
     flex-direction: column;
     align-items: stretch;
