@@ -1507,9 +1507,8 @@ void main() {
   float F = 0.045 + 0.955 * pow(edge, 5.0);
   vec3 R = reflect(-V, N);
   vec3 refl = sampleEnv(R, 0.03) * uEnvIntensity * F * uReflect;
-  // photo-studio strip lights: a tall strip at the left, a wide box overhead-right
-  refl += (vec3(1.0, 0.98, 0.95) * softbox(R, -1.78, 0.12, 0.075, 0.62) * 22.0
-         + vec3(1.0, 0.97, 0.92) * studioWindow(R, 1.32, 0.78, vec2(0.36, 0.27), 0.12) * 24.0) * F;
+  // photo-studio light: a wide box overhead-right (the tall white strip at the left was removed on request)
+  refl += vec3(1.0, 0.97, 0.92) * studioWindow(R, 1.32, 0.78, vec2(0.36, 0.27), 0.12) * 24.0 * F;
   // rim crescents (solid crystal catches the light behind it at the edges)
   refl += (vec3(0.78, 0.88, 1.0) * softbox(R, -2.3, 0.05, 0.34, 0.95)
          + vec3(1.0, 0.9, 0.75) * softbox(R, 2.3, 0.15, 0.34, 0.95)) * F * 2.6;
