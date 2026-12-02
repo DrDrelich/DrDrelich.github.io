@@ -1435,7 +1435,7 @@ void main() {
     float ndv = clamp(dot(N, V), 0.0, 1.0);
     float F = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
     vec3 refl = sampleEnv(reflect(-V, N), 0.05) * uEnvIntensity * F * 0.32 * uReflect;
-    refl += glints(N, V, 0.08) * 0.35;
+    // (no point-light glints on the inner wall: they showed as small hard white squares)
     float edge = pow(1.0 - ndv, 2.5);
     vec3 aura = mix(uGlowBlue, uGlowGold, 0.5 + 0.5 * sin(atan(local.y, local.x) * 2.0 + uPhase * 1.3)) * edge * 0.18 * uGlow;
     aura = mix(aura, uGlowGold * vec3(1.0, 0.78, 0.42) * edge * 0.6, uFlash);
@@ -1512,7 +1512,7 @@ void main() {
   // rim crescents (solid crystal catches the light behind it at the edges)
   refl += (vec3(0.78, 0.88, 1.0) * softbox(R, -2.3, 0.05, 0.34, 0.95)
          + vec3(1.0, 0.9, 0.75) * softbox(R, 2.3, 0.15, 0.34, 0.95)) * F * 2.6;
-  vec3 spec = glints(N, V, 0.045);
+  vec3 spec = vec3(0.0); // point-light glints removed on request (small hard white squares on the glass)
 
   /* the aura hugging the rim, drifting between blue and gold */
   float hue = 0.5 + 0.5 * sin(atan(local.y, local.x) * 2.0 - uPhase * 1.3 + local.z * 2.0);
