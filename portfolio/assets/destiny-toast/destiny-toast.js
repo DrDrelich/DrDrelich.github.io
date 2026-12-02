@@ -30,7 +30,7 @@
 
   var script = document.currentScript;
   var DIR = script ? script.src.replace(/[^/]*$/, '') : 'assets/destiny-toast/';
-  var V = '?v=10';
+  var V = '?v=11';
   var TARGET = new URL('crystalball/', location.href).href;
   var KEY = 'dz-toast';                                              // 'cube' once dismissed (this visit)
   var DESIGN_W = 1440, DESIGN_H = 837;
