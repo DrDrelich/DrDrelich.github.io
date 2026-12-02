@@ -2261,6 +2261,28 @@ void main() {
       gl.clearColor(f.clearColor[0], f.clearColor[1], f.clearColor[2], 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
+      // background layer, drawn first, in order: whatever comes after it always
+      // covers it, wherever it is in depth (the backdrop, its lights and the slogan)
+      if (f.background && f.background.length) {
+        for (const mesh of f.background) {
+          if (!mesh.visible) continue;
+          const m = mesh.material;
+          const prog = m.type === 'sprite' ? progSprite : progBasic;
+          gl.useProgram(prog.p);
+          setFrameUniforms(prog, f);
+          if (m.transparent || m.type === 'sprite' || m.blending) {
+            gl.enable(gl.BLEND);
+            setBlend(m.blending);
+          } else {
+            gl.disable(gl.BLEND);
+          }
+          gl.depthMask(false);
+          drawBasic(prog, mesh, f);
+        }
+        gl.disable(gl.BLEND);
+        gl.depthMask(true);
+      }
+
       // physically based meshes
       const P = progPBR;
       gl.useProgram(P.p);

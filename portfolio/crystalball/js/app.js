@@ -77,16 +77,8 @@
     invViewProj: m4.create()
   };
 
-  const controls = new QA.OrbitControls(renderer ? canvas : container, defaultCamPos, defaultTarget);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.055;
-  controls.minDistance = 4.6;
-  controls.maxDistance = 13.0;
-  controls.minPolarAngle = Math.PI * 0.24;
-  controls.maxPolarAngle = Math.PI * 0.52;
-  controls.minAzimuthAngle = -Math.PI * 0.35;
-  controls.maxAzimuthAngle = Math.PI * 0.35;
-  controls.update();
+  // The camera never moves (no orbit, no zoom): the curtains and the slogan stay
+  // put. Dragging turns the crystal ball itself (section 13b).
 
   // -------------------------------------------------------------------------
   // 2. Clean Industrial Studio Environment Map (PMREM)
@@ -479,8 +471,9 @@
   drawSloganTexture();
   sloganTex = makeTexture(sloganCanvas, { srgb: true, anisotropy: renderer ? renderer.maxAnisotropy : 1 });
 
+  const SLOGAN_OPACITY = 0.15; // 85% transparent
   const sloganMesh = new Mesh(geo.plane(SLOGAN_PLANE_W, SLOGAN_PLANE_H), {
-    type: 'basic', color: [1, 1, 1], map: sloganTex, transparent: true, depthWrite: false, fog: false, blending: 'normal'
+    type: 'basic', color: [1, 1, 1], map: sloganTex, opacity: SLOGAN_OPACITY, transparent: true, depthWrite: false, fog: false, blending: 'normal'
   });
   sloganMesh.position = [0.08, 3.14, -1.15];
   scene.add(sloganMesh);
@@ -539,11 +532,20 @@
   // that axle through the glass.
   // -------------------------------------------------------------------------
   const machine = new Node();
-  scene.add(machine);
 
   const BALL_R = 1.24;
   const BALL_CENTER = [0, 1.62, 0.05];
   const FLOAT_AMP = 0.05;
+
+  // Dragging turns the ball (with its smoke and lever) about its own centre:
+  // scene > spinRig (at the ball's centre, turned by the drag) > spinPivot > machine
+  const spinRig = new Node();
+  spinRig.position = BALL_CENTER.slice();
+  scene.add(spinRig);
+  const spinPivot = new Node();
+  spinPivot.position = [-BALL_CENTER[0], -BALL_CENTER[1], -BALL_CENTER[2]];
+  spinRig.add(spinPivot);
+  spinPivot.add(machine);
 
   const ball = new Node();
   ball.position = BALL_CENTER.slice();
@@ -964,9 +966,9 @@
   const collar = addMesh(leverPivot, geo.cylinder(0.125, 0.125, 0.06, 32), matCobaltCollar);
   collar.position = [0.42, 1.18, 0];
 
-  // Invisible generous hit target for easy clicking
-  const leverHit = new Mesh(geo.cylinder(0.32, 0.32, 1.6, 12), { type: 'none' });
-  leverHit.position = [0.42, 0.95, 0];
+  // Invisible hit target around the gold grip only (a little larger than the grip, for fingers)
+  const leverHit = new Mesh(geo.cylinder(0.18, 0.18, 0.62, 16), { type: 'none' });
+  leverHit.position = [0.42, 1.44, 0];
   leverHit.visible = false;
   leverPivot.add(leverHit);
 
@@ -986,8 +988,12 @@
   const shadowCasters = meshes.filter((m) => m.castShadow);
   const keyDir = v3.normalize(v3.sub(keyLight.position, keyLight.target));
 
-  const opaqueList = meshes.filter((m) => m.material.type === 'pbr' || m.material.type === 'basic');
-  const transparentList = [...sprites, sloganMesh, smokeBack, coreGlow, aura, flashRing];
+  // The backdrop, its blurred lights and the slogan form a background layer that is
+  // drawn first: the ball, its smoke and the lever always cover it, however far
+  // the ball is turned (the lever can swing back past the slogan's plane).
+  const backgroundList = [backdropMesh, backdropExt, ...sprites, sloganMesh];
+  const opaqueList = meshes.filter((m) => (m.material.type === 'pbr' || m.material.type === 'basic') && !backgroundList.includes(m));
+  const transparentList = [smokeBack, coreGlow, aura, flashRing];
   const glassList = [glassBall];
   const overlayList = [smokeFront];
   const pointsList = [glitter];
@@ -1533,8 +1539,8 @@
   let pointerDownPos = { x: 0, y: 0 };
   const mouseNorm = { x: 0, y: 0 };
   let isHoveringLever = false;
-  const leverTargets = [goldGrip, gripCap, collar, armMesh, leverHit];
-  const clickTargets = [goldGrip, gripCap, collar, armMesh, leverHit, glassBall];
+  // only the gold grip pulls the lever; clicking the ball or the arm does nothing
+  const leverTargets = [goldGrip, gripCap, leverHit];
 
   function rayFromPointer(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
@@ -1549,6 +1555,10 @@
     mouseNorm.x = (e.clientX / window.innerWidth) * 2 - 1;
     mouseNorm.y = -(e.clientY / window.innerHeight) * 2 + 1;
     if (!renderer) return;
+    if (spin.dragging) {
+      container.style.cursor = 'grabbing';
+      return;
+    }
     const ray = rayFromPointer(e.clientX, e.clientY);
     isHoveringLever = QA.raycast(ray.origin, ray.dir, leverTargets) && hasSentQuestion;
     container.style.cursor = isHoveringLever ? 'pointer' : 'grab';
@@ -1565,20 +1575,99 @@
   window.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') resetPointerParallax(); });
   window.addEventListener('pointercancel', resetPointerParallax);
 
+  // -------------------------------------------------------------------------
+  // 13b. Turning the ball: drag (mouse or finger) turns the ball, its smoke and
+  // the lever about the ball's centre, with a little glide after release. A
+  // moment after letting go (and as soon as the lever is pulled) it turns back
+  // to face the viewer, so the answer is always readable.
+  // The camera, the curtains and the slogan never move.
+  // -------------------------------------------------------------------------
+  const SPIN_YAW_MAX = Math.PI * 0.35;
+  const SPIN_PITCH_MIN = -Math.PI * 0.14, SPIN_PITCH_MAX = Math.PI * 0.2;
+  const SPIN_PER_PX = 0.8 * Math.PI; // radians per screen height of drag
+  const SPIN_RETURN_DELAY = 1500;    // ms after the last touch before it turns back
+  const spin = {
+    yaw: 0, pitch: 0,         // target angles
+    shownYaw: 0, shownPitch: 0,
+    vYaw: 0, vPitch: 0,       // glide after release (rad/s)
+    dragging: false, id: null, lastX: 0, lastY: 0, lastT: 0, lastFrame: performance.now(), lastTouch: 0
+  };
+
+  function updateSpin() {
+    const now = performance.now();
+    const dt = Math.min(0.05, Math.max(0.001, (now - spin.lastFrame) / 1000));
+    spin.lastFrame = now;
+    if (!spin.dragging) {
+      spin.yaw += spin.vYaw * dt;
+      spin.pitch += spin.vPitch * dt;
+      const fade = Math.exp(-dt * 3.2);
+      spin.vYaw *= fade;
+      spin.vPitch *= fade;
+      if (isSpinning || now - spin.lastTouch > SPIN_RETURN_DELAY) {
+        const back = 1 - Math.exp(-dt * (isSpinning ? 3.0 : 1.6));
+        spin.yaw = lerp(spin.yaw, 0, back);
+        spin.pitch = lerp(spin.pitch, 0, back);
+        spin.vYaw *= 1 - back;
+        spin.vPitch *= 1 - back;
+      }
+    }
+    spin.yaw = clamp(spin.yaw, -SPIN_YAW_MAX, SPIN_YAW_MAX);
+    spin.pitch = clamp(spin.pitch, SPIN_PITCH_MIN, SPIN_PITCH_MAX);
+    const k = 1 - Math.exp(-dt * 9);
+    spin.shownYaw = lerp(spin.shownYaw, spin.yaw, k);
+    spin.shownPitch = lerp(spin.shownPitch, spin.pitch, k);
+    spinRig.rotation[0] = spin.shownPitch;
+    spinRig.rotation[1] = spin.shownYaw;
+  }
+
   const pickSurface = renderer ? canvas : container;
   pickSurface.addEventListener('pointerdown', (e) => {
     pointerDownPos = { x: e.clientX, y: e.clientY };
+    if (!renderer || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    spin.dragging = true;
+    spin.id = e.pointerId;
+    spin.lastX = e.clientX;
+    spin.lastY = e.clientY;
+    spin.lastT = performance.now();
+    spin.vYaw = spin.vPitch = 0;
+    try { pickSurface.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   });
 
+  pickSurface.addEventListener('pointermove', (e) => {
+    if (!spin.dragging || e.pointerId !== spin.id) return;
+    const now = performance.now();
+    const h = window.innerHeight || 1;
+    const dYaw = ((e.clientX - spin.lastX) / h) * SPIN_PER_PX;
+    const dPitch = ((e.clientY - spin.lastY) / h) * SPIN_PER_PX;
+    spin.yaw += dYaw;
+    spin.pitch += dPitch;
+    const dt = Math.max(0.008, (now - spin.lastT) / 1000);
+    // glide speed is capped, so a quick flick does not throw the ball round to its stop
+    spin.vYaw = clamp(lerp(spin.vYaw, dYaw / dt, 0.5), -2.2, 2.2);
+    spin.vPitch = clamp(lerp(spin.vPitch, dPitch / dt, 0.5), -1.6, 1.6);
+    spin.lastX = e.clientX;
+    spin.lastY = e.clientY;
+    spin.lastT = now;
+    spin.lastTouch = now;
+  });
+
+  function endSpinDrag(e) {
+    if (!spin.dragging || (e && e.pointerId !== spin.id)) return;
+    spin.dragging = false;
+    spin.lastTouch = performance.now();
+    // no glide if the finger or mouse rested before letting go
+    if (performance.now() - spin.lastT > 90) spin.vYaw = spin.vPitch = 0;
+    try { pickSurface.releasePointerCapture(spin.id); } catch (err) { /* ignore */ }
+    container.style.cursor = isHoveringLever ? 'pointer' : 'grab';
+  }
+  pickSurface.addEventListener('pointercancel', endSpinDrag);
+
   pickSurface.addEventListener('pointerup', (e) => {
+    endSpinDrag(e);
     if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) return;
-    if (!renderer) {
-      triggerPull();
-      return;
-    }
+    if (!renderer) return; // without 3D only the button pulls the lever
     const ray = rayFromPointer(e.clientX, e.clientY);
     if (QA.raycast(ray.origin, ray.dir, leverTargets)) triggerPull('lever');
-    else if (QA.raycast(ray.origin, ray.dir, clickTargets)) triggerPull();
   });
 
   // -------------------------------------------------------------------------
@@ -1707,7 +1796,6 @@
     layout.sloganScale = sl.s;
     layout.sloganY = sl.y;
 
-    controls.setDistanceScale(D0, 4.6, 13.0, d / D0);
     sloganMesh.scale = [layout.sloganScale, layout.sloganScale, 1];
     return { W, H };
   }
@@ -1784,7 +1872,10 @@
     const br = Math.max(40, Math.min(W * 0.42, (bottom - ballTop) * 0.46, 380 * pr));
     const cy = ballTop + (bottom - ballTop) / 2;
     const faceW = br * 1.32, faceH = faceW / 2;
+    g.save();
+    g.globalAlpha = SLOGAN_OPACITY;
     g.drawImage(sloganCanvas, cx - sw / 2, top + 4 * pr, sw, sh);
+    g.restore();
     const pos = (drum.rotation[0] - Math.PI / 4) / (Math.PI / 2);
     g.save();
     g.beginPath();
@@ -1856,8 +1947,8 @@
   const pointLights = [cyanBayLight, goldGripLight, orbLight]; // the shader has 3 slots
 
   function updateCamera() {
-    camera.position = controls.position.slice();
-    camera.target = controls.target.slice();
+    camera.position = v3.add(defaultTarget, v3.scale(DEFAULT_DIR, layout.d));
+    camera.target = defaultTarget.slice();
     const W = window.innerWidth || 1, H = window.innerHeight || 1;
     m4.lookAt(camera.view, camera.position, camera.target, [0, 1, 0]);
     m4.perspective(camera.proj, FOV, W / H, 0.1, 100, layout.shiftX, layout.shiftY);
@@ -1902,6 +1993,7 @@
         pointDecay: lightScratch.pointDecay
       },
       shadow: { casters: shadowCasters, viewProj: shadowViewProj, matrix: shadowMatrix, bias: -0.0004 },
+      background: backgroundList,
       opaque: opaqueList,
       transparent,
       glass: glassList,
@@ -1925,6 +2017,7 @@
   const DRUM_TOP_SPEED = 10.5; // rad/s, the wheel's cruising speed during a draw
   let fxTime = 0, fxPhase = 0, turbTime = 0, spinFlow = 0, gust = 0;
   let prevDrumAngle = null, lastFrame = performance.now();
+  const prevTurn = [0, 0];
 
   function updateOrb(calm) {
     const now = performance.now();
@@ -1935,7 +2028,11 @@
     const angle = drum.rotation[0];
     const drumSpeed = prevDrumAngle === null ? 0 : Math.abs(angle - prevDrumAngle) / rawDt;
     prevDrumAngle = angle;
-    const target = Math.min(1.4, drumSpeed / DRUM_TOP_SPEED);
+    // turning the ball by hand stirs the smoke as well
+    const turn = Math.hypot(spinRig.rotation[0] - prevTurn[0], spinRig.rotation[1] - prevTurn[1]) / rawDt;
+    prevTurn[0] = spinRig.rotation[0];
+    prevTurn[1] = spinRig.rotation[1];
+    const target = Math.min(1.4, Math.max(drumSpeed / DRUM_TOP_SPEED, turn / 2.5));
     const tau = target > gust ? 0.6 : 2.6; // slow to pick up, slower to settle
     gust += (target - gust) * (1 - Math.exp(-dt / tau));
     if (!calm) {
@@ -1986,7 +2083,8 @@
 
     const nowSec = performance.now() * 0.001;
     const calm = reduceMotion();
-    // Gentle hovering motion on the 3D slogan behind the machine
+    // The slogan keeps its own gentle levitation; it is not attached to the ball,
+    // so turning the ball never moves it (nor the backdrop)
     sloganMesh.position[1] = layout.sloganY + (calm ? 0 : Math.sin(nowSec * 1.15) * SLOGAN_BOB);
     sloganMesh.rotation[2] = calm ? 0 : Math.sin(nowSec * 0.7) * 0.004;
 
@@ -2072,7 +2170,7 @@
     }
     updateOrb(calm);
 
-    controls.update();
+    updateSpin(calm);
     updateCamera();
     scene.updateWorld(null);
     if (leverTooltipEl && leverTooltipEl.classList.contains('visible')) positionLeverTooltip();
