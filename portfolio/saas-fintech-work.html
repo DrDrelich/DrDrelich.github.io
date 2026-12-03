@@ -291,6 +291,8 @@
   <link rel="icon" href="assets/motion-demo/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="assets/motion-demo/motion-demo.css?v=slot1" />
   <link rel="stylesheet" href="assets/slot-palette/slot-palette.css?v=slot5" />
+  <!-- 4th gallery item: wireframe vs hi-fi split comparison -->
+  <link rel="stylesheet" href="assets/saas-compare/saas-compare.css?v=1" />
   <script src="assets/motion-demo/boot.js"></script>
 </head>
 <body>
@@ -356,6 +358,496 @@
    </div>
   </div>
 
+  <!-- 4th gallery item (IMAGES entry with "template"): SX Partner EA Module,
+       wireframe vs hi-fi with a draggable divider. Styles and behaviour:
+       assets/saas-compare/. Its description comes from the IMAGES alt. -->
+  <template id="sxc-tpl">
+  <div class="sxc" role="group" aria-roledescription="comparison slider" aria-label="SX Partner EA Module, wireframe and hi-fi" aria-describedby="sxc-desc">
+    <p class="sxc-sr" id="sxc-desc"></p>
+    <div class="sxc-compare-stage">
+
+      <!-- RIGHT SIDE: HI-FI MOCKUP (BASE LAYER) -->
+      <div class="sxc-layer sxc-layer-hifi" aria-hidden="true">
+        <!-- Top Bar -->
+        <div class="sxc-topbar">
+          <div class="sxc-topbar-left">
+            <div class="sxc-brand-mark">SX</div>
+            <span class="sxc-brand-title">SX Partner EA Module</span>
+          </div>
+          <div class="sxc-topbar-right">
+            <div class="sxc-select-pill sxc-muted" style="width: 146px; height: 32px;">
+              <span>Select Component</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#475569;">
+              <span>Edit View</span>
+              <div class="sxc-toggle-track"><div class="sxc-toggle-thumb"></div></div>
+            </div>
+            <div class="sxc-notif-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span class="sxc-notif-badge">3</span>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div class="sxc-avatar-ea">EA</div>
+          </div>
+        </div>
+
+        <!-- Sub-header Tabs & Search -->
+        <div class="sxc-subbar">
+          <div class="sxc-subbar-tabs">
+            <div class="sxc-subbar-tab sxc-active">Dashboard Name</div>
+            <div class="sxc-subbar-tab sxc-inactive">Dashboard Name</div>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+          <div class="sxc-subbar-search-group">
+            <div class="sxc-search-box sxc-search-box-accounts">
+              <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span class="sxc-acct-chip">Account: <strong>99903616</strong> <span style="color:#64748B;">×</span></span>
+              <span class="sxc-acct-chip">Account: <strong>80235813</strong> <span style="color:#64748B;">×</span></span>
+              <div style="margin-left:auto;display:flex;align-items:center;gap:6px;color:#64748B;flex-shrink:0;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="1.1" fill="currentColor" stroke="none"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </div>
+            </div>
+            <div class="sxc-search-box sxc-search-box-market">
+              <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span>Market search</span>
+              <div style="margin-left:auto;display:flex;align-items:center;gap:6px;color:#64748B;flex-shrink:0;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="1.1" fill="currentColor" stroke="none"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="sxc-main-grid">
+          <!-- Left Column: Position Manager + Order Manager -->
+          <div class="sxc-left-col">
+            <div class="sxc-card sxc-card-position">
+              <div class="sxc-pm-header">
+                <span class="sxc-pm-title">Position Manager</span>
+                <div class="sxc-pm-controls">
+                  <div class="sxc-select-pill" style="width:142px;"><span>No Market selected</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+                  <div class="sxc-select-pill" style="width:92px;"><span>68255813</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+                  <div class="sxc-select-pill" style="width:152px;"><span>All Trading Accounts</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+                  <span class="sxc-link-blue" style="font-size:11px;margin-left:4px;white-space:nowrap;flex-shrink:0;">Show Trades</span>
+                </div>
+              </div>
+
+              <div class="sxc-pm-subnav">
+                <div class="sxc-pm-tabs">
+                  <div class="sxc-pm-tab sxc-active">Positions</div>
+                  <div class="sxc-pm-tab sxc-inactive">Ticket View</div>
+                  <div class="sxc-pm-tab sxc-inactive">Net View</div>
+                </div>
+                <div class="sxc-pm-summary">
+                  <span style="color:#64748B;">Positions: <strong style="color:#0F172A;">2</strong></span>
+                  <span style="color:#64748B;">OTE:</span>
+                  <span class="sxc-ote-pill">GBP 4,666.80</span>
+                  <div class="sxc-select-pill" style="height:26px;font-weight:500;">
+                    <span>Filters</span>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                  </div>
+                  <div class="sxc-icon-btn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                  </div>
+                  <div class="sxc-icon-btn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sxc-table-wrap">
+                <div class="sxc-table-row sxc-table-head">
+                  <div>Position ID</div>
+                  <div>Trade Date (GMT+2)</div>
+                  <div>Trading Acc.</div>
+                  <div>Account Name</div>
+                  <div class="sxc-text-right">OTE</div>
+                  <div class="sxc-text-right">Margin</div>
+                  <div style="padding-left:14px;">Market Name</div>
+                  <div>Market ID</div>
+                  <div class="sxc-text-center">B/S</div>
+                  <div class="sxc-text-center">Tr. Ccy</div>
+                  <div class="sxc-text-center">Acc. Ccy</div>
+                </div>
+                <div class="sxc-rows" data-sxc-rows="hifi"></div>
+                <div class="sxc-table-scroll-track"><div class="sxc-table-scroll-thumb"></div></div>
+              </div>
+            </div>
+
+            <div class="sxc-card sxc-card-order">
+              <div class="sxc-order-card-inner">
+                <span class="sxc-pm-title">Order Manager</span>
+                <div class="sxc-pm-controls">
+                  <div class="sxc-select-pill" style="width:142px;"><span>No Market selected</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+                  <div class="sxc-select-pill" style="width:138px;"><span>No Client Selected</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+                  <div class="sxc-select-pill" style="width:152px;"><span>No Account Selected</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+                  <span class="sxc-link-blue" style="font-size:11px;margin-left:4px;white-space:nowrap;flex-shrink:0;">Show Search...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Deal Ticket -->
+          <div class="sxc-card sxc-card-ticket">
+            <div class="sxc-dt-header">
+              <span class="sxc-pm-title">Deal Ticket</span>
+              <div class="sxc-dt-seg">
+                <div class="sxc-dt-seg-btn sxc-active">Trade</div>
+                <div class="sxc-dt-seg-btn sxc-inactive">Order</div>
+                <div class="sxc-dt-seg-btn sxc-inactive">Hedge</div>
+              </div>
+            </div>
+
+            <div class="sxc-quote-grid">
+              <div class="sxc-quote-box"><span class="sxc-quote-label">BID</span><span class="sxc-quote-val">99</span></div>
+              <div class="sxc-quote-box"><span class="sxc-quote-label">MID</span><span class="sxc-quote-val">100</span></div>
+              <div class="sxc-quote-box"><span class="sxc-quote-label">OFFER</span><span class="sxc-quote-val">101</span></div>
+              <div class="sxc-quote-box"><span class="sxc-quote-label">HIGH</span><span class="sxc-quote-val">200</span></div>
+              <div class="sxc-quote-box"><span class="sxc-quote-label">LOW</span><span class="sxc-quote-val">50</span></div>
+              <div class="sxc-quote-box"><span class="sxc-quote-label">COD</span><span class="sxc-quote-val">50</span></div>
+            </div>
+
+            <div class="sxc-status-row">
+              <span class="sxc-status-pill sxc-gray">Closed</span>
+              <span class="sxc-status-pill sxc-gray">Suspended</span>
+              <span class="sxc-status-pill sxc-gray">Phone only</span>
+              <span class="sxc-status-pill sxc-indicative"><span class="sxc-status-dot"></span>Indicative</span>
+              <span class="sxc-status-pill sxc-gray">Fast</span>
+            </div>
+
+            <div class="sxc-specs-grid">
+              <div class="sxc-spec-row"><span class="sxc-spec-key">Min:</span><span class="sxc-spec-val">...</span></div>
+              <div class="sxc-spec-row"><span class="sxc-spec-key">Max:</span><span class="sxc-spec-val">...</span></div>
+              <div class="sxc-spec-row"><span class="sxc-spec-key">Bet Per:</span><span class="sxc-spec-val">...</span></div>
+              <div class="sxc-spec-row"><span class="sxc-spec-key">Mkt Ccy:</span><span class="sxc-spec-val">GBP</span></div>
+              <div class="sxc-spec-row"><span class="sxc-spec-key">GO Chg:</span><span class="sxc-spec-val">...</span></div>
+              <div class="sxc-spec-row"><span class="sxc-spec-key">GO Min Dist:</span><span class="sxc-spec-val">...</span></div>
+              <div class="sxc-spec-row"><span class="sxc-spec-key">Ln/Sh:</span><span class="sxc-spec-val">...</span></div>
+              <div class="sxc-spec-row"><span class="sxc-spec-key">FIM:</span><span class="sxc-spec-val">...</span></div>
+              <div class="sxc-spec-row"><span class="sxc-spec-key">Exp:</span><span class="sxc-spec-val">...</span></div>
+              <div class="sxc-spec-row"><span class="sxc-spec-val">Long Only</span><span class="sxc-spec-val">Close Only</span></div>
+            </div>
+
+            <div class="sxc-dt-link-row">
+              <span class="sxc-link-blue">View Step Margin</span>
+            </div>
+
+            <div class="sxc-dt-input">
+              <span>Enter Account Number</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+            <div class="sxc-dt-input">
+              <span>Enter Market Name</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+
+            <div class="sxc-trade-btns">
+              <div class="sxc-trade-btn sxc-sell"><span>SELL</span><span style="font-size:15px;line-height:1;">—</span></div>
+              <div class="sxc-trade-btn sxc-buy"><span>BUY</span><span style="font-size:15px;line-height:1;">—</span></div>
+              <div class="sxc-trade-spread-badge">---</div>
+            </div>
+
+            <div class="sxc-params-row">
+              <div class="sxc-param-box"><span>Ccy</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+              <div class="sxc-param-box"><span>Price</span></div>
+              <div class="sxc-param-box"><span>Qty, min. 1000</span></div>
+            </div>
+
+            <div class="sxc-checks-row">
+              <div class="sxc-checks-left">
+                <span class="sxc-check-item"><span class="sxc-check-sq sxc-unchecked"></span><span>Hedge</span></span>
+                <span class="sxc-check-item"><span class="sxc-check-sq sxc-checked"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>Auto Rollover</span></span>
+                <span class="sxc-check-item"><span class="sxc-check-sq sxc-unchecked"></span><span>Non-reportable</span></span>
+              </div>
+              <span class="sxc-link-blue" style="font-size:10.5px;">Add Stop / Limit</span>
+            </div>
+
+            <div class="sxc-sl-box">
+              <div class="sxc-sl-top">
+                <strong style="color:#0F172A;">Stop</strong>
+                <span style="color:#475569;display:inline-flex;align-items:center;gap:3px;">Exp: <strong>GFD</strong><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>
+              </div>
+              <div class="sxc-sl-inputs">
+                <div class="sxc-sl-field">Qty</div>
+                <div class="sxc-sl-field">Price</div>
+                <div class="sxc-sl-field">Pips</div>
+                <div class="sxc-sl-field" style="justify-content:space-between;"><span style="color:#334155;">GBP</span><span style="color:#64748B;">P/L</span></div>
+                <div style="font-size:12px;color:#64748B;text-align:center;">×</div>
+              </div>
+            </div>
+
+            <div class="sxc-sl-box">
+              <div class="sxc-sl-top">
+                <strong style="color:#0F172A;">Limit</strong>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="sxc-link-blue">07/15/2024</span>
+                  <span style="color:#475569;display:inline-flex;align-items:center;gap:3px;">Exp: <strong>GTT</strong><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>
+                </div>
+              </div>
+              <div class="sxc-sl-inputs">
+                <div class="sxc-sl-field">Qty</div>
+                <div class="sxc-sl-field">Price</div>
+                <div class="sxc-sl-field">Pips</div>
+                <div class="sxc-sl-field" style="justify-content:space-between;"><span style="color:#334155;">GBP</span><span style="color:#64748B;">P/L</span></div>
+                <div style="font-size:12px;color:#64748B;text-align:center;">×</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEFT SIDE: WIREFRAME / SKELETON LAYER (CLIPPED OVERLAY) -->
+      <div class="sxc-layer sxc-layer-wire" aria-hidden="true">
+        <!-- Top Bar -->
+        <div class="sxc-topbar">
+          <div class="sxc-topbar-left">
+            <div class="sxc-brand-mark">IMG</div>
+            <span class="sxc-brand-title">[App Title / Module]</span>
+          </div>
+          <div class="sxc-topbar-right">
+            <div class="sxc-select-pill" style="width: 146px; height: 32px;">
+              <span class="sxc-wire-bar" style="width:82px;height:8px;"></span>
+              <span class="sxc-wire-bar-light" style="width:10px;height:10px;"></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="sxc-wire-bar" style="width:46px;height:8px;"></span>
+              <div class="sxc-wire-toggle"><div class="sxc-wire-toggle-dot"></div></div>
+            </div>
+            <div class="sxc-wire-icon-placeholder"></div>
+            <div class="sxc-wire-icon-placeholder"></div>
+            <div class="sxc-wire-avatar">AV</div>
+          </div>
+        </div>
+
+        <!-- Sub-header Tabs & Search -->
+        <div class="sxc-subbar">
+          <div class="sxc-subbar-tabs">
+            <div class="sxc-subbar-tab sxc-active" style="font-family:var(--font-sans);font-size:11px;">[Tab 1 Active]</div>
+            <div class="sxc-subbar-tab sxc-inactive" style="font-family:var(--font-sans);font-size:11px;">[Tab 2]</div>
+            <div class="sxc-wire-icon-placeholder" style="width:18px;height:18px;font-size:11px;color:#64748B;">+</div>
+          </div>
+          <div class="sxc-subbar-search-group">
+            <div class="sxc-search-box sxc-search-box-accounts">
+              <span class="sxc-wire-bar-light" style="width:12px;height:12px;border-radius:50%;"></span>
+              <span class="sxc-wire-chip"><span class="sxc-wire-bar" style="width:74px;height:6px;"></span></span>
+              <span class="sxc-wire-chip"><span class="sxc-wire-bar" style="width:74px;height:6px;"></span></span>
+              <div style="margin-left:auto;display:flex;align-items:center;gap:6px;">
+                <span class="sxc-wire-bar-light" style="width:12px;height:12px;border-radius:50%;"></span>
+                <span class="sxc-wire-bar-light" style="width:12px;height:12px;"></span>
+              </div>
+            </div>
+            <div class="sxc-search-box sxc-search-box-market">
+              <span class="sxc-wire-bar-light" style="width:12px;height:12px;border-radius:50%;"></span>
+              <span class="sxc-wire-bar" style="width:84px;height:7px;"></span>
+              <div style="margin-left:auto;display:flex;align-items:center;gap:6px;">
+                <span class="sxc-wire-bar-light" style="width:12px;height:12px;border-radius:50%;"></span>
+                <span class="sxc-wire-bar-light" style="width:12px;height:12px;"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="sxc-main-grid">
+          <!-- Left Column: Position Manager + Order Manager -->
+          <div class="sxc-left-col">
+            <div class="sxc-card sxc-card-position">
+              <div class="sxc-pm-header">
+                <span class="sxc-pm-title">[Position Manager]</span>
+                <div class="sxc-pm-controls">
+                  <div class="sxc-select-pill" style="width:142px;"><span class="sxc-wire-bar" style="width:86px;height:7px;"></span><span class="sxc-wire-bar-light" style="width:8px;height:8px;"></span></div>
+                  <div class="sxc-select-pill" style="width:92px;"><span class="sxc-wire-bar" style="width:46px;height:7px;"></span><span class="sxc-wire-bar-light" style="width:8px;height:8px;"></span></div>
+                  <div class="sxc-select-pill" style="width:152px;"><span class="sxc-wire-bar" style="width:94px;height:7px;"></span><span class="sxc-wire-bar-light" style="width:8px;height:8px;"></span></div>
+                  <span class="sxc-wire-bar" style="width:68px;height:8px;margin-left:4px;"></span>
+                </div>
+              </div>
+
+              <div class="sxc-pm-subnav">
+                <div class="sxc-pm-tabs" style="font-family:var(--font-sans);font-size:10.5px;">
+                  <div class="sxc-pm-tab sxc-active">Positions</div>
+                  <div class="sxc-pm-tab sxc-inactive">Ticket View</div>
+                  <div class="sxc-pm-tab sxc-inactive">Net View</div>
+                </div>
+                <div class="sxc-pm-summary">
+                  <span class="sxc-wire-bar" style="width:58px;height:8px;"></span>
+                  <span class="sxc-wire-bar-light" style="width:26px;height:8px;"></span>
+                  <span class="sxc-wire-pill-outline"></span>
+                  <div class="sxc-select-pill" style="width:62px;"><span class="sxc-wire-bar" style="width:34px;height:7px;"></span></div>
+                  <div class="sxc-icon-btn"></div>
+                  <div class="sxc-icon-btn"></div>
+                </div>
+              </div>
+
+              <div class="sxc-table-wrap">
+                <div class="sxc-table-row sxc-table-head">
+                  <div>ID</div>
+                  <div>TIMESTAMP</div>
+                  <div>ACC_ID</div>
+                  <div>ACCOUNT_NAME</div>
+                  <div class="sxc-text-right">OTE</div>
+                  <div class="sxc-text-right">MARGIN</div>
+                  <div style="padding-left:14px;">MARKET</div>
+                  <div>MKT_ID</div>
+                  <div class="sxc-text-center">SIDE</div>
+                  <div class="sxc-text-center">CCY</div>
+                  <div class="sxc-text-center">CCY</div>
+                </div>
+                <div class="sxc-rows" data-sxc-rows="wire"></div>
+                <div class="sxc-table-scroll-track"><div class="sxc-table-scroll-thumb"></div></div>
+              </div>
+            </div>
+
+            <div class="sxc-card sxc-card-order">
+              <div class="sxc-order-card-inner">
+                <span class="sxc-pm-title">[Order Manager]</span>
+                <div class="sxc-pm-controls">
+                  <div class="sxc-select-pill" style="width:142px;"><span class="sxc-wire-bar" style="width:84px;height:7px;"></span></div>
+                  <div class="sxc-select-pill" style="width:138px;"><span class="sxc-wire-bar" style="width:80px;height:7px;"></span></div>
+                  <div class="sxc-select-pill" style="width:152px;"><span class="sxc-wire-bar" style="width:92px;height:7px;"></span></div>
+                  <span class="sxc-wire-bar" style="width:72px;height:8px;margin-left:4px;"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Deal Ticket Wireframe -->
+          <div class="sxc-card sxc-card-ticket">
+            <div class="sxc-dt-header">
+              <span class="sxc-pm-title">[Deal Ticket]</span>
+              <div class="sxc-dt-seg" style="font-family:var(--font-sans);font-size:10px;">
+                <div class="sxc-dt-seg-btn sxc-active">Trade</div>
+                <div class="sxc-dt-seg-btn sxc-inactive">Order</div>
+                <div class="sxc-dt-seg-btn sxc-inactive">Hedge</div>
+              </div>
+            </div>
+
+            <div class="sxc-quote-grid">
+              <div class="sxc-quote-box"><span class="sxc-wire-bar-light" style="width:20px;height:6px;"></span><span class="sxc-wire-bar" style="width:24px;height:12px;"></span></div>
+              <div class="sxc-quote-box"><span class="sxc-wire-bar-light" style="width:20px;height:6px;"></span><span class="sxc-wire-bar" style="width:26px;height:12px;"></span></div>
+              <div class="sxc-quote-box"><span class="sxc-wire-bar-light" style="width:26px;height:6px;"></span><span class="sxc-wire-bar" style="width:26px;height:12px;"></span></div>
+              <div class="sxc-quote-box"><span class="sxc-wire-bar-light" style="width:22px;height:6px;"></span><span class="sxc-wire-bar" style="width:26px;height:12px;"></span></div>
+              <div class="sxc-quote-box"><span class="sxc-wire-bar-light" style="width:20px;height:6px;"></span><span class="sxc-wire-bar" style="width:22px;height:12px;"></span></div>
+              <div class="sxc-quote-box"><span class="sxc-wire-bar-light" style="width:20px;height:6px;"></span><span class="sxc-wire-bar" style="width:22px;height:12px;"></span></div>
+            </div>
+
+            <div class="sxc-status-row">
+              <span class="sxc-status-pill"><span class="sxc-wire-bar" style="width:32px;height:6px;"></span></span>
+              <span class="sxc-status-pill"><span class="sxc-wire-bar" style="width:46px;height:6px;"></span></span>
+              <span class="sxc-status-pill"><span class="sxc-wire-bar" style="width:46px;height:6px;"></span></span>
+              <span class="sxc-status-pill" style="border-color:#94A3B8;background:#E2E8F0;"><span class="sxc-wire-bar" style="width:48px;height:6px;background:#64748B;"></span></span>
+              <span class="sxc-status-pill"><span class="sxc-wire-bar" style="width:22px;height:6px;"></span></span>
+            </div>
+
+            <div class="sxc-specs-grid">
+              <div class="sxc-spec-row"><span class="sxc-wire-bar-light" style="width:36px;height:7px;"></span><span class="sxc-wire-bar" style="width:24px;height:7px;"></span></div>
+              <div class="sxc-spec-row"><span class="sxc-wire-bar-light" style="width:36px;height:7px;"></span><span class="sxc-wire-bar" style="width:24px;height:7px;"></span></div>
+              <div class="sxc-spec-row"><span class="sxc-wire-bar-light" style="width:44px;height:7px;"></span><span class="sxc-wire-bar" style="width:20px;height:7px;"></span></div>
+              <div class="sxc-spec-row"><span class="sxc-wire-bar-light" style="width:48px;height:7px;"></span><span class="sxc-wire-bar" style="width:28px;height:7px;"></span></div>
+              <div class="sxc-spec-row"><span class="sxc-wire-bar-light" style="width:42px;height:7px;"></span><span class="sxc-wire-bar" style="width:20px;height:7px;"></span></div>
+              <div class="sxc-spec-row"><span class="sxc-wire-bar-light" style="width:56px;height:7px;"></span><span class="sxc-wire-bar" style="width:20px;height:7px;"></span></div>
+              <div class="sxc-spec-row"><span class="sxc-wire-bar-light" style="width:38px;height:7px;"></span><span class="sxc-wire-bar" style="width:20px;height:7px;"></span></div>
+              <div class="sxc-spec-row"><span class="sxc-wire-bar-light" style="width:28px;height:7px;"></span><span class="sxc-wire-bar" style="width:20px;height:7px;"></span></div>
+              <div class="sxc-spec-row"><span class="sxc-wire-bar-light" style="width:26px;height:7px;"></span><span class="sxc-wire-bar" style="width:20px;height:7px;"></span></div>
+              <div class="sxc-spec-row"><span class="sxc-wire-bar" style="width:48px;height:7px;"></span><span class="sxc-wire-bar" style="width:48px;height:7px;"></span></div>
+            </div>
+
+            <div class="sxc-dt-link-row">
+              <span class="sxc-wire-bar" style="width:94px;height:8px;"></span>
+            </div>
+
+            <div class="sxc-dt-input">
+              <span class="sxc-wire-bar" style="width:120px;height:8px;"></span>
+              <span class="sxc-wire-bar-light" style="width:12px;height:12px;border-radius:50%;"></span>
+            </div>
+            <div class="sxc-dt-input">
+              <span class="sxc-wire-bar" style="width:108px;height:8px;"></span>
+              <span class="sxc-wire-bar-light" style="width:12px;height:12px;border-radius:50%;"></span>
+            </div>
+
+            <div class="sxc-trade-btns">
+              <div class="sxc-trade-btn"><span>[SELL]</span><span class="sxc-wire-bar" style="width:22px;height:3px;"></span></div>
+              <div class="sxc-trade-btn sxc-primary-wire"><span>[BUY]</span><span class="sxc-wire-bar" style="width:22px;height:3px;background:#64748B;"></span></div>
+              <div class="sxc-trade-spread-badge">---</div>
+            </div>
+
+            <div class="sxc-params-row">
+              <div class="sxc-param-box"><span class="sxc-wire-bar" style="width:28px;height:7px;"></span><span class="sxc-wire-bar-light" style="width:8px;height:8px;"></span></div>
+              <div class="sxc-param-box"><span class="sxc-wire-bar" style="width:34px;height:7px;"></span></div>
+              <div class="sxc-param-box"><span class="sxc-wire-bar" style="width:70px;height:7px;"></span></div>
+            </div>
+
+            <div class="sxc-checks-row">
+              <div class="sxc-checks-left">
+                <span class="sxc-check-item"><span class="sxc-check-sq"></span><span class="sxc-wire-bar-light" style="width:32px;height:7px;"></span></span>
+                <span class="sxc-check-item"><span class="sxc-check-sq sxc-checked"></span><span class="sxc-wire-bar" style="width:58px;height:7px;"></span></span>
+                <span class="sxc-check-item"><span class="sxc-check-sq"></span><span class="sxc-wire-bar-light" style="width:56px;height:7px;"></span></span>
+              </div>
+              <span class="sxc-wire-bar" style="width:72px;height:7px;"></span>
+            </div>
+
+            <div class="sxc-sl-box">
+              <div class="sxc-sl-top">
+                <span class="sxc-wire-bar" style="width:34px;height:8px;"></span>
+                <span class="sxc-wire-bar-light" style="width:54px;height:8px;"></span>
+              </div>
+              <div class="sxc-sl-inputs">
+                <div class="sxc-sl-field"><span class="sxc-wire-bar-light" style="width:22px;height:6px;"></span></div>
+                <div class="sxc-sl-field"><span class="sxc-wire-bar-light" style="width:26px;height:6px;"></span></div>
+                <div class="sxc-sl-field"><span class="sxc-wire-bar-light" style="width:22px;height:6px;"></span></div>
+                <div class="sxc-sl-field" style="justify-content:space-between;"><span class="sxc-wire-bar-light" style="width:22px;height:6px;"></span><span class="sxc-wire-bar-light" style="width:18px;height:6px;"></span></div>
+                <div class="sxc-text-center" style="color:#94A3B8;">×</div>
+              </div>
+            </div>
+
+            <div class="sxc-sl-box">
+              <div class="sxc-sl-top">
+                <span class="sxc-wire-bar" style="width:34px;height:8px;"></span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="sxc-wire-bar" style="width:56px;height:7px;"></span>
+                  <span class="sxc-wire-bar-light" style="width:54px;height:8px;"></span>
+                </div>
+              </div>
+              <div class="sxc-sl-inputs">
+                <div class="sxc-sl-field"><span class="sxc-wire-bar-light" style="width:22px;height:6px;"></span></div>
+                <div class="sxc-sl-field"><span class="sxc-wire-bar-light" style="width:26px;height:6px;"></span></div>
+                <div class="sxc-sl-field"><span class="sxc-wire-bar-light" style="width:22px;height:6px;"></span></div>
+                <div class="sxc-sl-field" style="justify-content:space-between;"><span class="sxc-wire-bar-light" style="width:22px;height:6px;"></span><span class="sxc-wire-bar-light" style="width:18px;height:6px;"></span></div>
+                <div class="sxc-text-center" style="color:#94A3B8;">×</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW TITLE LABEL -->
+      <div class="sxc-view-title-tag" aria-hidden="true">SAAS FINTECH DASHBOARD</div>
+
+      <!-- DRAGGABLE VERTICAL DIVIDER & HANDLE -->
+      <div class="sxc-divider-line" aria-hidden="true"></div>
+      <div
+        class="sxc-divider-hit"
+        role="slider"
+        tabindex="0"
+        aria-label="Wireframe and hi-fi divider"
+        aria-valuetext="25% wireframe"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="25"
+      >
+        <div class="sxc-divider-handle">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div class="sxc-split-percent-pill" aria-hidden="true">25%</div>
+      </div>
+
+    </div>
+  </div>
+  </template>
+
   <script>
     /* -----------------------------------------------------------------
        Gallery images.
@@ -365,6 +857,8 @@
        "UX:UI B2B SAAS & FINTECH WORK".
        Browsers can't list a directory, so the filenames are defined here.
        They are rendered sequentially by numeric filename.
+       An entry with "template" instead of "file" clones that <template>
+       (the 4th item is the interactive wireframe vs hi-fi comparison).
        --> To add/remove images, just edit the IMAGES array below. <--
     ----------------------------------------------------------------- */
     var IMAGE_DIR = './UX:UI B2B SAAS & FINTECH WORK/';   // leading ./ avoids the "UX:" scheme trap
@@ -373,7 +867,7 @@
       {"file": "2.png", "alt": "SaaS aggregator dashboard with live commodity tickers, a draggable natural gas managed-money chart and KPI cards for revenue, active users, conversion and bounce rate, shown with share-widget and user-settings dialogs"},
       {"file": "6.png", "alt": "SaaS fintech dashboard homepage with a total users line chart, revenue and conversion KPIs and a filterable recent transactions table with approval statuses, next to the design token panel"},
       {"file": "3.png", "alt": "Command Deck, a dark space-themed project management dashboard with planet-shaped project hubs, system status, a task overview donut chart, active projects and team status"},
-      {"file": "4.png?v=2", "alt": "SX Partner EA Module trading dashboard: a position manager table with OTE values and buy/sell badges next to a deal ticket with bid, offer, sell/buy controls and stop and limit orders"},
+      {"template": "sxc-tpl", "alt": "SX Partner EA Module trading dashboard as a wireframe and hi-fi comparison. A divider, at 25% at first, splits the screen: the grey low-fidelity wireframe on the left and the finished hi-fi design on the right, a position manager table with OTE values and buy/sell badges, an order manager and a deal ticket with bid, offer, sell/buy controls and stop and limit orders. Move the divider with the arrow keys or by dragging."},
       {"file": "7.png", "alt": "Status tracking dashboard over a world map: a Europe market treemap of equities, indices, FX, commodities and metals, clients logged in, accounts opened, cumulative payments and high-level stats"},
       {"file": "8.png", "alt": "Fintech solutions screens: an internal transfer form, an Edit Product approval stepper across operations, risk, compliance and AML, and a My Requests table with a status pie chart"},
       {"file": "9.png", "alt": "Online trading tools: a Germany 30 options chain, position history, a Wall Street candlestick chart with sell/buy buttons, open positions and a news feed"},
@@ -418,6 +912,15 @@
       var frag = document.createDocumentFragment();
 
       IMAGES.forEach(function (item, i){
+        if (item.template){
+          var tpl = document.getElementById(item.template);
+          if (!tpl) return;
+          var node = tpl.content.firstElementChild.cloneNode(true);
+          var desc = node.querySelector('.sxc-sr');
+          if (desc) desc.textContent = item.alt;
+          frag.appendChild(node);
+          return;
+        }
         var img = document.createElement('img');
         img.className = 'gallery__img';
         img.src = IMAGE_DIR + item.file;
@@ -443,5 +946,6 @@
   </script>
   <script src="confetti.js?v=20261115" defer></script>
   <script src="assets/motion-demo/motion-demo.js" defer></script>
+  <script src="assets/saas-compare/saas-compare.js?v=1" defer></script>
 </body>
 </html>
