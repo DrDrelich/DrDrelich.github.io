@@ -148,9 +148,10 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .pill-ok{background:var(--s-primary-container);color:var(--s-on-primary-container)}
 
 /* Chainage rail */
-.rail{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:12px}
-.rail::before{content:"";position:absolute;left:8%;right:8%;top:20px;height:2px;background:var(--s-outline-strong);border-radius:2px}
+.rail{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:12px}
+.rail::before{content:"";position:absolute;left:7%;right:7%;top:20px;height:2px;background:var(--s-outline-strong);border-radius:2px}
 .km{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:52px;padding:10px 2px 8px;border-radius:var(--p-radius-sm);border:1px solid transparent;background:transparent;cursor:pointer;font-size:11px;font-weight:560;color:var(--s-on-surface-muted)}
+.km-sub{font-size:10px;font-weight:500;opacity:.75;margin-top:-6px}
 .km-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--c-card-bg);box-shadow:0 0 0 1px var(--s-outline-strong)}
 .km[aria-pressed=true]{background:var(--c-chip-selected-bg);color:var(--c-chip-on-selected)}
 .km[aria-pressed=true] .km-dot{border-color:var(--c-chip-selected-bg);box-shadow:0 0 0 1px var(--c-chip-on-selected)}
@@ -223,7 +224,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     lang: root.lang === 'en' ? 'en' : 'pl',
     theme: root.dataset.theme === 'dark' ? 'dark' : 'light',
     dir: 'both',
-    km: '3+450',
+    node: 'W3',
     reportType: 'collision',
     sent: false,
     gps: '2+800',
@@ -234,7 +235,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
   var T = {
     pl: {
       docTitle: 'Patrol mobilny · ul. Opolska',
-      live: 'Live 16:42 · {km} km',
+      live: 'Live 08:42 · {km} km',
       langGroup: 'Język',
       toDark: 'Włącz tryb ciemny', toLight: 'Włącz tryb jasny',
       dirGroup: 'Filtr kierunku',
@@ -254,29 +255,30 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       ack: 'Potwierdź przyjazd', onsite: 'Na miejscu', resolve: 'Zakończ', resolved: 'Zakończono',
       weatherAria: 'Warunki pogodowe i stan nawierzchni',
       weatherTitle: 'Pogoda: lekki deszcz ({mm} mm/h)',
-      weatherBody: 'Temp. nawierzchni +{t}°C · uwaga na zastoiska wody km 3+200 – 3+650 oraz na Estakadzie (km 1+100).',
+      weatherBody: 'Temp. nawierzchni +{t}°C · uwaga na zastoiska wody km 3+200 – 3+650 (Prądnik Biały) oraz przy Węźle Północnym (km 1+100).',
       reportAria: 'Szybkie zgłoszenie z patrolu',
       reportTitle: 'Zgłoś nowe zdarzenie do ZDMK',
       reportTypes: 'Rodzaj zdarzenia',
       tCollision: 'Kolizja', tJam: 'Zator / kolejka', tSlippery: 'Śliska jezdnia', tSignal: 'Awaria sygn.',
       send: 'Wyślij zgłoszenie (GPS: km {km})', sent: 'Wysłano do ZDMK',
       nodes: {
-        '0+000': ['Rondo Polsad', 'Ruch płynny · tarcza ronda drożna'],
-        '1+100': ['Estakada Opolska', 'Roboty pobocza (km 2+100) · nawierzchnia mokra'],
-        '2+400': ['Węzeł Wybickiego', 'Awaria sygnalizacji (żółty migający)'],
-        '3+450': ['Węzeł Mackiewicza', 'Kolizja na prawym pasie · kolejka 480 m'],
-        '4+300': ['Węzeł Pleszowska', 'Priorytet KMK aktywny · brak zatoru'],
-        '6+100': ['Rondo Ofiar Katynia', 'Zwiększony napływ z S52 / DK7']
+        W0: 'Ruch płynny · rondo drożne',
+        W1: 'Mokra nawierzchnia · ruch płynny',
+        W2: 'Spowolnienie w szczycie · kolejka 210 m',
+        W3: 'Kolizja na prawym pasie · kolejka 555 m',
+        W4: 'Awaria sygnalizacji (żółty migający)',
+        W5: 'Roboty drogowe do 18:00 · zwężenie do 1 pasa',
+        W6: 'Zwiększony napływ z S52 / DK7'
       },
       inc: {
-        i1: ['Kolizja · priorytet 1', 'km 3+450 · W. Mackiewicza', 'Kier. W–Z · zablokowany prawy pas, kolejka 480 m. Zgłoszenie: 16:24.'],
-        i2: ['Awaria sygnalizacji', 'km 2+400 · Wybickiego', 'Żółty migający na wlocie bocznym. Wymagane ręczne wsparcie / serwis.'],
-        i3: ['Roboty utrzymaniowe', 'km 2+100 · Estakada, kier. Z–W', 'Zwężenie do 1 pasa do godz. 19:00. Kontrola oznakowania tymczasowego.']
+        i1: ['Kolizja · priorytet 1', 'Kier. W–Z · zablokowany prawy pas, kolejka 555 m. Zgłoszenie: 08:12.'],
+        i2: ['Awaria sygnalizacji', 'Żółty migający na wlocie bocznym od 07:40. Wymagane ręczne wsparcie / serwis.'],
+        i3: ['Roboty drogowe', 'Kier. Z–W · zwężenie do 1 pasa do godz. 18:00. Kontrola oznakowania tymczasowego.']
       }
     },
     en: {
       docTitle: 'Mobile patrol · Opolska St.',
-      live: 'Live 16:42 · {km} km',
+      live: 'Live 08:42 · {km} km',
       langGroup: 'Language',
       toDark: 'Switch to dark mode', toLight: 'Switch to light mode',
       dirGroup: 'Direction filter',
@@ -296,42 +298,47 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       ack: 'Confirm arrival', onsite: 'On site', resolve: 'Resolve', resolved: 'Resolved',
       weatherAria: 'Weather and road surface',
       weatherTitle: 'Weather: light rain ({mm} mm/h)',
-      weatherBody: 'Surface temp. +{t}°C · watch for standing water at km 3+200 – 3+650 and on the flyover (km 1+100).',
+      weatherBody: 'Surface temp. +{t}°C · watch for standing water at km 3+200 – 3+650 (Prądnik Biały) and at Węzeł Północny (km 1+100).',
       reportAria: 'Quick patrol report',
       reportTitle: 'Report a new incident to ZDMK',
       reportTypes: 'Incident type',
       tCollision: 'Collision', tJam: 'Queue / jam', tSlippery: 'Slippery road', tSignal: 'Signal fault',
       send: 'Send report (GPS: km {km})', sent: 'Sent to ZDMK',
       nodes: {
-        '0+000': ['Rondo Polsad', 'Free flow · roundabout clear'],
-        '1+100': ['Opolska flyover', 'Shoulder works (km 2+100) · wet surface'],
-        '2+400': ['Wybickiego junction', 'Signal fault (flashing amber)'],
-        '3+450': ['Mackiewicza junction', 'Collision in the right lane · 480 m queue'],
-        '4+300': ['Pleszowska junction', 'KMK transit priority active · no congestion'],
-        '6+100': ['Rondo Ofiar Katynia', 'Heavier inflow from S52 / DK7']
+        W0: 'Free flow · roundabout clear',
+        W1: 'Wet surface · free flow',
+        W2: 'Peak-hour slowdown · 210 m queue',
+        W3: 'Collision in the right lane · 555 m queue',
+        W4: 'Signal failure (flashing amber)',
+        W5: 'Roadworks until 18:00 · narrowed to 1 lane',
+        W6: 'Heavier inflow from S52 / DK7'
       },
       inc: {
-        i1: ['Collision · priority 1', 'km 3+450 · Mackiewicza jct.', 'E–W direction · right lane blocked, 480 m queue. Reported: 16:24.'],
-        i2: ['Signal fault', 'km 2+400 · Wybickiego', 'Flashing amber on the side approach. Manual support / service needed.'],
-        i3: ['Maintenance works', 'km 2+100 · flyover, W–E direction', 'Narrowed to 1 lane until 19:00. Check the temporary signage.']
+        i1: ['Collision · priority 1', 'E–W direction · right lane blocked, 555 m queue. Reported: 08:12.'],
+        i2: ['Signal failure', 'Flashing amber on the side approach since 07:40. Manual support / service needed.'],
+        i3: ['Roadworks', 'W–E direction · narrowed to 1 lane until 18:00. Check the temporary signage.']
       }
     }
   };
 
   /* ── Data ────────────────────────────────────────────────────────────── */
+  /* Junctions W0–W6: same names and chainage as the desktop corridor map */
   var nodes = [
-    { km: '0+000', short: '0+0', dir: 'wz', speed: 48, flow: 'free' },
-    { km: '1+100', short: '1+1', dir: 'zw', speed: 36, flow: 'slow' },
-    { km: '2+400', short: '2+4', dir: 'wz', speed: 31, flow: 'slow' },
-    { km: '3+450', short: '3+4', dir: 'wz', speed: 14, flow: 'jam' },
-    { km: '4+300', short: '4+3', dir: 'wz', speed: 44, flow: 'free' },
-    { km: '6+100', short: '6+1', dir: 'zw', speed: 29, flow: 'slow' }
+    { id: 'W0', name: 'Rondo Polsad',        km: '0+000', dir: 'wz', speed: 48, flow: 'free' },
+    { id: 'W1', name: 'Węzeł Północny',      km: '1+100', dir: 'zw', speed: 41, flow: 'free' },
+    { id: 'W2', name: 'Rejon Zielonki',      km: '2+200', dir: 'wz', speed: 31, flow: 'slow' },
+    { id: 'W3', name: 'Prądnik Biały',       km: '3+300', dir: 'wz', speed: 14, flow: 'jam' },
+    { id: 'W4', name: 'Węzeł Conrada',       km: '4+300', dir: 'wz', speed: 24, flow: 'jam' },
+    { id: 'W5', name: 'Azory / Łokietka',    km: '5+200', dir: 'zw', speed: 33, flow: 'slow' },
+    { id: 'W6', name: 'Rondo Ofiar Katynia', km: '6+100', dir: 'zw', speed: 29, flow: 'slow' }
   ];
+  /* Incidents match the desktop "Zdarzenia" list */
   var incidents = [
-    { id: 'i1', dir: 'wz', sev: 'alert', delay: 5.2 },
-    { id: 'i2', dir: 'wz', sev: 'info', delay: 2.8 },
-    { id: 'i3', dir: 'zw', sev: 'ok', delay: 1.9 }
+    { id: 'i1', node: 'W3', dir: 'wz', sev: 'alert', delay: 5.2 },
+    { id: 'i2', node: 'W4', dir: 'wz', sev: 'info', delay: 2.8 },
+    { id: 'i3', node: 'W5', dir: 'zw', sev: 'ok', delay: 1.9 }
   ];
+  function nodeById(id) { return nodes.filter(function (x) { return x.id === id; })[0]; }
   var reportTypes = [
     { id: 'collision', key: 'tCollision', icon: 'car' },
     { id: 'jam', key: 'tJam', icon: 'cone' },
@@ -367,8 +374,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     root.dataset.theme = state.theme;
     document.title = L.docTitle;
     document.querySelector('meta[name=theme-color]').setAttribute('content', state.theme === 'dark' ? '#1b211c' : '#fbf9f4');
-    var node = nodes.filter(function (x) { return x.km === state.km; })[0];
-    var nodeTxt = L.nodes[node.km];
+    var node = nodeById(state.node);
     var visible = incidents.filter(function (i) { return state.dir === 'both' || i.dir === state.dir; });
 
     var h = '';
@@ -398,7 +404,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       '<article class="card tt' + (state.dir === 'zw' ? ' is-dim' : '') + '">' +
       '<div class="row"><span class="t-eyebrow">' + L.wz + '</span><span class="pill pill-alert num">+' + n(5.2) + ' min</span></div>' + route('Polsad', 'Katynia') +
       '<span class="t-figure num is-jam" style="margin-top:4px">' + n(16.4) + '<span class="unit">min</span></span>' +
-      '<span class="t-body muted num">' + esc(t('ttiQueue', { tti: n(1.46, 2), q: 480 })) + '</span></article>' +
+      '<span class="t-body muted num">' + esc(t('ttiQueue', { tti: n(1.46, 2), q: 555 })) + '</span></article>' +
       '<article class="card tt' + (state.dir === 'wz' ? ' is-dim' : '') + '">' +
       '<div class="row"><span class="t-eyebrow">' + L.zw + '</span><span class="pill pill-ok num">+' + n(1.3) + ' min</span></div>' + route('Katynia', 'Polsad') +
       '<span class="t-figure num" style="margin-top:4px">' + n(12.1) + '<span class="unit">min</span></span>' +
@@ -411,20 +417,20 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       '<span class="pill pill-' + (node.flow === 'jam' ? 'alert' : node.flow === 'slow' ? 'info' : 'ok') + ' num">km ' + node.km + '</span></div>' +
       '<div class="rail" role="group" aria-label="' + esc(L.railGroup) + '">' +
       nodes.map(function (x) {
-        return '<button type="button" class="km num" data-km="' + x.km + '" aria-pressed="' + (x.km === state.km) + '" aria-label="' + esc(L.nodes[x.km][0] + ', km ' + x.km + ', ' + L[flowKey[x.flow]]) + '">' +
-          '<span class="km-dot dot-' + x.flow + '" aria-hidden="true"></span>' + x.short + '</button>';
+        return '<button type="button" class="km num" data-km="' + x.id + '" aria-pressed="' + (x.id === state.node) + '" aria-label="' + esc(x.id + ' ' + x.name + ', km ' + x.km + ', ' + L[flowKey[x.flow]]) + '" title="' + esc(x.name) + '">' +
+          '<span class="km-dot dot-' + x.flow + '" aria-hidden="true"></span>' + x.id + '<span class="km-sub">' + n(parseFloat(x.km.replace('+', '.'))) + '</span></button>';
       }).join('') + '</div>' +
       '<div class="legend" aria-hidden="true"><span><i class="dot-free"></i>' + esc(L.lgFree) + '</span><span><i class="dot-slow"></i>' + esc(L.lgSlow) + '</span><span><i class="dot-jam"></i>' + esc(L.lgJam) + '</span></div>' +
-      '<div class="node" aria-live="polite"><div class="row" style="align-items:flex-start"><span class="t-title">' + esc(nodeTxt[0]) + ' <span class="muted num" style="font-weight:500">(km ' + node.km + ')</span></span>' +
+      '<div class="node" aria-live="polite"><div class="row" style="align-items:flex-start"><span class="t-title">' + node.id + ' · ' + esc(node.name) + ' <span class="muted num" style="font-weight:500">(km ' + node.km + ')</span></span>' +
       '<span class="t-label num ' + flowCls[node.flow] + '" style="white-space:nowrap;flex:none">' + L[node.dir] + ' ' + node.speed + ' km/h</span></div>' +
-      '<span class="t-body muted">' + esc(nodeTxt[1]) + '</span></div>' +
+      '<span class="t-body muted">' + esc(L.nodes[node.id]) + '</span></div>' +
       '</section>';
 
     /* Incidents */
     h += '<section class="stack" style="gap:12px" aria-label="' + esc(L.fieldAria) + '">' +
       '<div class="row"><h1 class="t-title-lg" style="margin:0">' + esc(t('fieldTitle', { n: visible.length })) + '</h1><span class="t-body muted">' + esc(L.street) + '</span></div>' +
       visible.map(function (i) {
-        var s = state.incidents[i.id], txt = L.inc[i.id];
+        var s = state.incidents[i.id], txt = L.inc[i.id], nd = nodeById(i.node);
         var pill = i.sev === 'alert' ? 'pill-alert' : i.sev === 'info' ? 'pill-info' : 'pill-ok';
         var ack = s === 'open'
           ? '<button type="button" class="btn btn-primary" data-ack="' + i.id + '">' + esc(L.ack) + '</button>'
@@ -434,9 +440,9 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
           : '<button type="button" class="btn btn-secondary" data-done="' + i.id + '">' + esc(L.resolve) + '</button>';
         return '<article class="card incident sev-' + i.sev + (s === 'done' ? ' is-done' : '') + '">' +
           '<div class="row" style="align-items:flex-start"><div class="stack" style="gap:2px"><span class="t-eyebrow">' + esc(txt[0]) + '</span>' +
-          '<h2 class="t-title num" style="margin:0">' + esc(txt[1]) + '</h2></div>' +
+          '<h2 class="t-title num" style="margin:0">' + nd.id + ' · ' + esc(nd.name) + ' <span class="muted" style="font-weight:500">(km ' + nd.km + ')</span></h2></div>' +
           '<span class="pill ' + pill + ' num">+' + n(i.delay) + ' min</span></div>' +
-          '<p class="t-body muted" style="margin:0">' + esc(txt[2]) + '</p>' +
+          '<p class="t-body muted" style="margin:0">' + esc(txt[1]) + '</p>' +
           '<div class="actions">' + (s === 'done' ? '' : ack) + done + '</div></article>';
       }).join('') + '</section>';
 
@@ -473,7 +479,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     if (b.dataset.lang) { state.lang = b.dataset.lang; persist(); }
     else if (b.dataset.action === 'theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; persist(); }
     else if (b.dataset.dir) state.dir = b.dataset.dir;
-    else if (b.dataset.km) { state.km = b.dataset.km; state.gps = b.dataset.km; }
+    else if (b.dataset.km) { state.node = b.dataset.km; state.gps = nodeById(b.dataset.km).km; }
     else if (b.dataset.type) state.reportType = b.dataset.type;
     else if (b.dataset.ack) state.incidents[b.dataset.ack] = 'onsite';
     else if (b.dataset.done) state.incidents[b.dataset.done] = 'done';
