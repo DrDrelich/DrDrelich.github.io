@@ -204,9 +204,9 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .loc.is-uncertain .loc-ico,.loc.is-uncertain .loc-sub,.loc.is-uncertain .loc-cta{color:var(--s-on-alert-container)}
 
 /* "You are here" on the route axis */
-/* Ring around the junction you are at: the traffic colour of the dot stays visible inside */
-.you{position:absolute;top:var(--rail-y);width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:transparent;border:3px solid var(--s-inverse);box-shadow:0 0 0 2px var(--c-card-bg);z-index:2;pointer-events:none}
-.you-legend{width:12px!important;height:12px!important;background:transparent;border:2px solid var(--s-inverse)}
+/* Solid black marker placed over the junction you are at */
+.you{position:absolute;top:var(--rail-y);width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--s-inverse);border:3px solid var(--c-card-bg);box-shadow:0 0 0 1px var(--s-inverse);z-index:2;pointer-events:none}
+.you-legend{width:10px!important;height:10px!important;background:var(--s-inverse);border:2px solid var(--c-card-bg);box-shadow:0 0 0 1px var(--s-inverse)}
 
 /* Bottom sheet: choose location */
 .scrim{position:fixed;inset:0;z-index:50;background:rgb(21 26 21 / .45)}
