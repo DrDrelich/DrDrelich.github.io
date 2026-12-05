@@ -233,11 +233,11 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .loc.is-uncertain:hover{filter:brightness(.98)}
 .opt:not([aria-checked=true]):hover{background:var(--s-surface-hover)}
 .icon-btn:hover{background:var(--s-surface-hover);color:var(--s-on-surface)}
-.segmented button:hover{background:var(--s-surface-hover)}
-.km:hover{background:var(--s-surface-hover)}
+.segmented button:not([aria-pressed=true]):hover{background:var(--s-surface-hover)}
+.km:not([aria-pressed=true]):hover{background:var(--s-surface-hover)}
 .btn-primary:hover{opacity:.9}
 .btn-secondary:hover{background:var(--s-surface-hover)}
-.type:hover{background:var(--s-surface-hover)}
+.type:not([aria-pressed=true]):hover{background:var(--s-surface-hover)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
