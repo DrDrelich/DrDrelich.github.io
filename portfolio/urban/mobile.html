@@ -121,7 +121,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .lang button[aria-pressed=true]{background:var(--c-segmented-active-bg);color:var(--c-segmented-on-active)}
 .icon-btn{width:var(--c-control-height);height:var(--c-control-height);display:grid;place-items:center;border-radius:var(--p-radius-sm);border:1px solid var(--s-outline);background:var(--s-surface-raised);color:var(--s-on-surface-muted);cursor:pointer;text-decoration:none}
 
-.main{flex:1;padding:16px;padding-bottom:max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.main{flex:1;padding:16px;padding-bottom:calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .card{background:var(--c-card-bg);border:1px solid var(--c-card-border);border-radius:var(--c-card-radius);padding:var(--c-card-padding);box-shadow:var(--s-shadow-card)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .stack{display:flex;flex-direction:column}
@@ -206,7 +206,9 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 /* Bottom sheet: choose location */
 .scrim{position:fixed;inset:0;z-index:50;background:rgb(21 26 21 / .45)}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-width:480px;margin:0 auto;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;
-  background:var(--s-surface);border-radius:var(--p-radius-lg) var(--p-radius-lg) 0 0;padding:8px 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+  background:var(--s-surface);border-radius:var(--p-radius-lg) var(--p-radius-lg) 0 0;padding:8px 16px 0;display:flex;flex-direction:column;gap:12px}
+/* Bottom spacer inside the scroll area, clear of the Android navigation bar */
+.sheet::after{content:"";flex:none;height:calc(24px + env(safe-area-inset-bottom))}
 .sheet>*{flex:none}
 .sheet-handle{width:36px;height:4px;border-radius:2px;background:var(--s-outline-strong);margin:0 auto 4px}
 .search{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:var(--p-radius-sm);border:1px solid var(--s-outline);background:var(--s-surface-raised);color:var(--s-on-surface-muted)}
