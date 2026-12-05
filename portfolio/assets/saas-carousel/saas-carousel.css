@@ -1,0 +1,314 @@
+/* =========================================================
+   Urban traffic dashboard — horizontal carousel
+   (1st item of the
+   saas-fintech-work.html gallery, markup in <template id="ucar-tpl">)
+
+   · same rules as the gallery: full gallery width, 12px corners,
+     8px gaps (10px corners on phones, like .gallery__img there)
+   · each view is narrower than the gallery, so the next one peeks
+     in on the right (--peek) and says there is more to see
+   · no scrollbar: arrows, dots, keyboard, swipe / trackpad,
+     mouse drag, or a click on the view that peeks in
+   · controls follow the page's Back button: JetBrains Mono,
+     #EDE6E2 pill, cobalt hover, forest press, forest focus ring
+   · the views are images and stay light in dark mode, like the slides
+   ========================================================= */
+
+.ucar{
+  --peek:104px;                       /* how much of the next view shows */
+  --gap:8px;                          /* = the gallery's 8px gap */
+  --radius:12px;                      /* = .gallery__img */
+  position:relative;
+  /* hairline that closes this project off from the next one below:
+     16px under the controls, 16px (8 + gallery gap) above the next item */
+  padding-bottom:16px;
+  margin-bottom:8px;
+  border-bottom:1px solid var(--border-soft, #D4D4D4);   /* page token, flips in dark mode */
+}
+
+/* ---------- Stage: the track plus the project label that stays put ---------- */
+.ucar-stage{
+  position:relative;
+  container-type:inline-size;         /* the label scales with the gallery, like the image labels */
+}
+
+/* Project label — the black tab baked into the other gallery images
+   (1920px exports: 327 x 56 at x 1297, 3px above the bottom, Medium caps).
+   Same place at any width: measured against the 1334px gallery, in cqw. */
+.ucar-tag{
+  position:absolute;
+  z-index:2;
+  right:calc(205.7 / 1334 * 100cqw);
+  bottom:calc(2.1 / 1334 * 100cqw);
+  width:calc(227.2 / 1334 * 100cqw);
+  height:calc(38.9 / 1334 * 100cqw);
+  margin:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:calc(5.6 / 1334 * 100cqw);
+  background:#000;
+  color:#fff;
+  font-family:"Inter", "Helvetica Neue", Arial, sans-serif;
+  font-weight:500;
+  font-size:calc(10.6 / 1334 * 100cqw);
+  line-height:1;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  pointer-events:none;                /* drags and clicks reach the views under it */
+}
+
+/* ---------- Track (scrolls, but never shows a scrollbar) ---------- */
+.ucar-track{
+  position:relative;                  /* offsetLeft of the slides is measured from here */
+  display:flex;
+  gap:var(--gap);
+  overflow-x:auto;
+  overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+  overscroll-behavior-x:contain;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+  border-radius:var(--radius);
+  outline:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.ucar-track::-webkit-scrollbar{ display:none; }
+.ucar-track:focus-visible{ outline:2px solid #2E4637; outline-offset:3px; }
+
+.ucar-slide{
+  flex:0 0 calc(100% - var(--peek) - var(--gap));
+  margin:0;
+  position:relative;
+  aspect-ratio:3372 / 1752;           /* the desktop exports; height is known before load */
+  border-radius:var(--radius);
+  overflow:hidden;
+  background:#F5F2E9;                 /* the screenshots' own paper while they load */
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+}
+.ucar-slide img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  -webkit-user-drag:none;
+  pointer-events:none;                /* clicks and drags go to the slide */
+}
+/* Mobile board: four phone screens on a warm backdrop, same footprint */
+.ucar-slide--mobile{ background:#E2DBD0; }
+.ucar-slide--mobile img{ object-fit:contain; }
+
+/* A view that is not the current one (the peek): click to bring it in */
+.ucar-slide:not(.is-current){ cursor:pointer; }
+.ucar-slide::after{
+  content:"";
+  position:absolute; inset:0;
+  border-radius:inherit;
+  background:rgba(27,38,89,0);
+  transition:background-color .2s ease;
+  pointer-events:none;
+}
+@media (hover:hover) and (pointer:fine){
+  .ucar-track{ cursor:grab; }
+  .ucar-slide:not(.is-current):hover::after{ background:rgba(27,38,89,.06); }
+}
+.ucar.is-dragging .ucar-track,
+.ucar.is-dragging .ucar-slide{ cursor:grabbing; }
+.ucar.is-dragging .ucar-slide::after{ background:rgba(27,38,89,0); }
+
+/* ---------- Controls: dots · prototype link (centre) · counter, previous / next ---------- */
+.ucar-bar{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;   /* the link sits in the true middle of the bar */
+  grid-template-areas:"dots proto nav";
+  align-items:center;
+  column-gap:16px;
+  margin-top:12px;
+}
+.ucar-nav{
+  grid-area:nav;
+  justify-self:end;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.ucar-dots{
+  grid-area:dots;
+  justify-self:start;
+  display:flex;
+  align-items:center;
+  gap:2px;
+  margin:0;
+  padding:0 0 0 2px;
+  list-style:none;
+}
+.ucar-dot{
+  display:grid;
+  place-items:center;
+  width:20px;
+  height:28px;
+  padding:0;
+  border:0;
+  border-radius:8px;
+  background:none;
+  cursor:pointer;
+  transition:width .25s cubic-bezier(.22,.61,.36,1);
+}
+.ucar-dot::before{
+  content:"";
+  display:block;
+  width:8px;
+  height:8px;
+  border-radius:4px;
+  background:#D9CFC9;
+  transition:width .25s cubic-bezier(.22,.61,.36,1), background-color .18s ease;
+}
+.ucar-dot:hover::before{ background:#2667C4; }
+.ucar-dot[aria-current="true"]{ width:36px; cursor:default; }
+.ucar-dot[aria-current="true"]::before{ width:28px; background:#1B2659; }
+.ucar-dot:focus-visible{ outline:2px solid #2E4637; outline-offset:0; }
+
+.ucar-count{
+  margin:0 8px 0 0;
+  font-family:"JetBrains Mono", ui-monospace, monospace;
+  font-size:11px;
+  line-height:14.52px;
+  text-transform:uppercase;
+  color:#1B2659;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.ucar-count__kind{ color:#CC2B2E; }   /* = .pagehead__desc accent */
+.ucar-count__sep{ opacity:.45; margin:0 6px; }
+
+.ucar-btn{
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:44px;
+  height:44px;
+  padding:0;
+  border:0;
+  border-radius:22px;
+  background:#EDE6E2;
+  color:#1B2659;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:background-color .18s ease, color .18s ease, transform .12s ease, box-shadow .18s ease, opacity .18s ease;
+}
+.ucar-btn svg{ display:block; width:12px; height:12px; transition:transform .18s ease; }
+.ucar-btn:hover:not(:disabled){ background:#2667C4; color:#fff; }
+.ucar-btn--prev:hover:not(:disabled) svg{ transform:translateX(-1.5px); }
+.ucar-btn--next:hover:not(:disabled) svg{ transform:translateX(1.5px); }
+.ucar-btn:active:not(:disabled){
+  background:#2E4637; color:#fff; transform:scale(.96);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.18);
+}
+.ucar-btn:focus-visible{ outline:2px solid #2E4637; outline-offset:2px; }
+.ucar-btn:disabled{ opacity:.4; cursor:default; }
+
+/* Prototype link — the homepage's "View in new window" CTA (JetBrains Mono caps,
+   44px pill, same new-window icon), made the primary action of the section:
+   filled navy with white type, a soft shadow and a "live" mint dot that pings.
+   Hover cobalt, press forest, focus ring forest, like every button on the site. */
+.ucar-proto{
+  grid-area:proto;
+  justify-self:center;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  height:44px;
+  padding:0 18px 0 17px;
+  border-radius:22px;
+  background:#1B2659;
+  color:#fff;
+  font-family:"JetBrains Mono", ui-monospace, monospace;
+  font-size:11px;
+  line-height:14.52px;
+  text-transform:uppercase;
+  text-decoration:none;
+  white-space:nowrap;
+  cursor:pointer;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  box-shadow:0 8px 18px -8px rgba(27,38,89,.6);
+  transition:background-color .18s ease, color .18s ease, transform .12s ease, box-shadow .18s ease;
+}
+.ucar-proto__ext{ display:block; flex:none; width:12.8px; height:12.8px; margin:-0.9px; overflow:visible; }
+.ucar-proto__arrow{ transition:transform .18s ease; }
+.ucar-proto:hover{ background:#2667C4; color:#fff; box-shadow:0 10px 22px -8px rgba(38,103,196,.75); }
+.ucar-proto:hover .ucar-proto__arrow{ transform:translate(1.2px,-1.2px); }
+.ucar-proto:active{
+  background:#2E4637; color:#fff; transform:scale(.96);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.18);
+}
+.ucar-proto:focus-visible{ outline:2px solid #2E4637; outline-offset:2px; }
+
+.ucar-proto__live{
+  position:relative;
+  flex:none;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#8BCEA0;                   /* the palette's mint, as on the navy toast */
+}
+.ucar-proto__live::after{
+  content:"";
+  position:absolute; inset:0;
+  border-radius:inherit;
+  background:inherit;
+  animation:ucar-ping 2.2s cubic-bezier(0,0,.2,1) infinite;
+}
+@keyframes ucar-ping{
+  0%{ transform:scale(1); opacity:.8; }
+  70%, 100%{ transform:scale(2.8); opacity:0; }
+}
+
+.ucar-sr{
+  position:absolute; width:1px; height:1px; margin:-1px; padding:0;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .ucar-dot, .ucar-dot::before, .ucar-btn, .ucar-btn svg, .ucar-slide::after,
+  .ucar-proto, .ucar-proto__arrow{ transition:none; }
+  .ucar-proto__live::after{ animation:none; opacity:0; }
+}
+
+/* ---------- Dark mode: the controls follow the Back button ---------- */
+html[data-theme="dark"] .ucar-track:focus-visible{ outline-color:#CCB46A; }
+html[data-theme="dark"] .ucar-dot::before{ background:#3A463E; }
+html[data-theme="dark"] .ucar-dot:hover::before{ background:#C898A9; }
+html[data-theme="dark"] .ucar-dot[aria-current="true"]::before{ background:#F4EFEA; }
+html[data-theme="dark"] .ucar-dot:focus-visible{ outline-color:#CCB46A; }
+html[data-theme="dark"] .ucar-count{ color:#F4EFEA; }
+html[data-theme="dark"] .ucar-count__kind{ color:#D2857C; }
+html[data-theme="dark"] .ucar-btn{ background:#26332B; color:#F4EFEA; }
+html[data-theme="dark"] .ucar-btn:hover:not(:disabled){ background:#C898A9; color:#1B2659; }
+html[data-theme="dark"] .ucar-btn:active:not(:disabled){ background:#CCB46A; color:#1B2659; }
+html[data-theme="dark"] .ucar-btn:focus-visible{ outline-color:#CCB46A; }
+/* the prototype link turns over: cream pill, navy type, so it still leads */
+html[data-theme="dark"] .ucar-proto{ background:#F4EFEA; color:#1B2659; box-shadow:0 8px 20px -8px rgba(0,0,0,.7); }
+html[data-theme="dark"] .ucar-proto:hover{ background:#C898A9; color:#1B2659; box-shadow:0 10px 24px -8px rgba(200,152,169,.45); }
+html[data-theme="dark"] .ucar-proto:active{ background:#CCB46A; color:#1B2659; }
+html[data-theme="dark"] .ucar-proto:focus-visible{ outline-color:#CCB46A; }
+html[data-theme="dark"] .ucar-proto__live{ background:#4F7A5F; }
+
+/* ---------- Phones (≤759px, the subpage-mobile.css breakpoint) ---------- */
+@media (max-width:759px){
+  .ucar{ --peek:clamp(36px, 9%, 72px); --radius:10px; padding-bottom:12px; margin-bottom:4px; }
+  .ucar-bar{
+    margin-top:10px;
+    grid-template-columns:1fr;
+    grid-template-areas:"nav" "proto";   /* controls first, then the link on its own row */
+    row-gap:12px;
+  }
+  .ucar-dots{ display:none; }           /* ten dots don't fit a tap-friendly row; swipe + arrows */
+  .ucar-nav{ justify-self:stretch; }
+  .ucar-count{ margin-right:auto; padding-left:4px; }
+  .ucar-proto{ justify-self:stretch; max-width:360px; width:100%; margin:0 auto; }
+}

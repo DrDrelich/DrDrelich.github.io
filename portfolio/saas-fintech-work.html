@@ -293,6 +293,8 @@
   <link rel="stylesheet" href="assets/slot-palette/slot-palette.css?v=slot5" />
   <!-- 4th gallery item: wireframe vs hi-fi split comparison -->
   <link rel="stylesheet" href="assets/saas-compare/saas-compare.css?v=1" />
+  <!-- Item between gallery entries 3 and 4: Urban traffic dashboard carousel -->
+  <link rel="stylesheet" href="assets/saas-carousel/saas-carousel.css?v=1" />
   <script src="assets/motion-demo/boot.js"></script>
 </head>
 <body>
@@ -848,6 +850,68 @@
   </div>
   </template>
 
+  <!-- 1st gallery item (IMAGES entry with "template"):
+       Urban traffic dashboard, the desktop views in file order and the mobile
+       board last, as a horizontal carousel. Styles and behaviour:
+       assets/saas-carousel/. Images: UX:UI B2B SAAS & FINTECH WORK/urban/. -->
+  <template id="ucar-tpl">
+  <section class="ucar" aria-roledescription="carousel" aria-label="SaaS Urban Management, an urban traffic dashboard: 9 desktop views and a mobile view">
+    <div class="ucar-stage">
+    <div class="ucar-track" tabindex="0" role="group" aria-label="Views, move with the arrow keys">
+      <figure class="ucar-slide" data-kind="desktop" role="group" aria-roledescription="slide" aria-label="1 of 10">
+        <img src="./UX:UI%20B2B%20SAAS%20%26%20FINTECH%20WORK/urban/1.webp" width="2400" height="1247" alt="Urban traffic corridor dashboard for Kraków's road authority: a 24h/7d corridor map of ul. Opolska from Rondo Polsad to Rondo Ofiar Katynia with travel time between junctions, live incidents and a sidebar of analytic views, above a weekly load heatmap" loading="eager" fetchpriority="high" decoding="async" draggable="false" />
+      </figure>
+      <figure class="ucar-slide" data-kind="desktop" role="group" aria-roledescription="slide" aria-label="2 of 10">
+        <img src="./UX:UI%20B2B%20SAAS%20%26%20FINTECH%20WORK/urban/2.webp" width="2400" height="1247" alt="Corridor load heatmap by weekday and hour with a 7-day average profile, the worst sub-sections by vehicle-hours lost, travel time reliability (p50, p85, p95) through the day, and how vehicle mix and weather cut the corridor's capacity" loading="eager" decoding="async" draggable="false" />
+      </figure>
+      <figure class="ucar-slide" data-kind="desktop" role="group" aria-roledescription="slide" aria-label="3 of 10">
+        <img src="./UX:UI%20B2B%20SAAS%20%26%20FINTECH%20WORK/urban/3.webp" width="2400" height="1247" alt="Bottlenecks and heatmap view: travel time unreliability KPIs per direction, peak clearance time, daily and weekly congestion patterns and travel time unreliability by time of day" loading="lazy" decoding="async" draggable="false" />
+      </figure>
+      <figure class="ucar-slide" data-kind="desktop" role="group" aria-roledescription="slide" aria-label="4 of 10">
+        <img src="./UX:UI%20B2B%20SAAS%20%26%20FINTECH%20WORK/urban/4.webp" width="2400" height="1247" alt="Direction asymmetry chart of average travel time east–west against west–east, time to clear the main bottlenecks, and a ranking of bottlenecks by time lost with recommended engineering fixes" loading="lazy" decoding="async" draggable="false" />
+      </figure>
+      <figure class="ucar-slide" data-kind="desktop" role="group" aria-roledescription="slide" aria-label="5 of 10">
+        <img src="./UX:UI%20B2B%20SAAS%20%26%20FINTECH%20WORK/urban/5.webp" width="2400" height="1247" alt="Incidents and interventions view: active incident KPIs, a chart of one incident's delay and the return to normal travel time, and the list of active disruptions on the corridor and its junctions" loading="lazy" decoding="async" draggable="false" />
+      </figure>
+      <figure class="ucar-slide" data-kind="desktop" role="group" aria-roledescription="slide" aria-label="6 of 10">
+        <img src="./UX:UI%20B2B%20SAAS%20%26%20FINTECH%20WORK/urban/6.webp" width="2400" height="1247" alt="Fleet and weather view: weather impact KPIs, a bar chart of travel time per road surface condition in both directions, and the operational thresholds that trigger warnings on the message signs" loading="lazy" decoding="async" draggable="false" />
+      </figure>
+      <figure class="ucar-slide" data-kind="desktop" role="group" aria-roledescription="slide" aria-label="7 of 10">
+        <img src="./UX:UI%20B2B%20SAAS%20%26%20FINTECH%20WORK/urban/7.webp" width="2400" height="1247" alt="Speed and traffic mix: share of cars, heavy vehicles and city buses by time of day, a speed distribution against the 70 km/h limit with V85 values, and a table of how each 6.1 km sub-section reacts to weather, heavy traffic and speeding" loading="lazy" decoding="async" draggable="false" />
+      </figure>
+      <figure class="ucar-slide" data-kind="desktop" role="group" aria-roledescription="slide" aria-label="8 of 10">
+        <img src="./UX:UI%20B2B%20SAAS%20%26%20FINTECH%20WORK/urban/9.webp" width="2400" height="1247" alt="Signal control view: green wave coordination KPIs and a time–space diagram of the green wave across seven junctions in both directions" loading="lazy" decoding="async" draggable="false" />
+      </figure>
+      <figure class="ucar-slide" data-kind="desktop" role="group" aria-roledescription="slide" aria-label="9 of 10">
+        <img src="./UX:UI%20B2B%20SAAS%20%26%20FINTECH%20WORK/urban/9a.webp" width="2400" height="1247" alt="Signal timing: the phase structure and offset correction of one junction, the effect of the corrections before and after, and a parameter table for the seven junction controllers" loading="lazy" decoding="async" draggable="false" />
+      </figure>
+      <figure class="ucar-slide ucar-slide--mobile" data-kind="mobile" role="group" aria-roledescription="slide" aria-label="10 of 10">
+        <img src="./UX:UI%20B2B%20SAAS%20%26%20FINTECH%20WORK/urban/urban-mobile.webp" width="2400" height="1245" alt="Patrol P-12 mobile app in four screens, light and dark: corridor status with travel time per direction, the route axis with junctions W0 to W6 and the patrol's position, field interventions, and a Where are you? junction picker" loading="lazy" decoding="async" draggable="false" />
+      </figure>
+    </div>
+    <!-- project label, placed like the ones in the other gallery images -->
+    <p class="ucar-tag" aria-hidden="true">SaaS Urban Management</p>
+    </div>
+    <div class="ucar-bar">
+      <ol class="ucar-dots" aria-label="Choose a view"></ol>
+      <a class="ucar-proto" href="https://drdrelich.github.io/portfolio/urban/?lang=en&amp;theme=light" target="_blank" rel="noopener noreferrer" aria-label="View Interactive Prototype of SaaS Urban Management, opens in a new tab">
+        <span class="ucar-proto__live" aria-hidden="true"></span>
+        <span class="ucar-proto__label">View Interactive Prototype</span>
+        <svg class="ucar-proto__ext" viewBox="0 0 12.8 12.8" fill="none" aria-hidden="true"><path d="M10.4 7.4v3.5c0 .5-.5 1-1 1H1.9c-.5 0-1-.5-1-1V3.4c0-.5.5-1 1-1h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path class="ucar-proto__arrow" d="M11.9 4.9v-4h-4M11.9.9l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="ucar-nav">
+        <p class="ucar-count" aria-live="polite"><span class="ucar-count__kind">Desktop</span><span class="ucar-count__sep" aria-hidden="true">·</span><span class="ucar-count__num">01 / 10</span></p>
+        <button type="button" class="ucar-btn ucar-btn--prev" aria-label="Previous view" disabled>
+          <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M10.5 6h-9M5.5 2l-4 4 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="ucar-btn ucar-btn--next" aria-label="Next view">
+          <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1.5 6h9M6.5 2l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+  </template>
+
   <script>
     /* -----------------------------------------------------------------
        Gallery images.
@@ -864,6 +928,7 @@
     var IMAGE_DIR = './UX:UI B2B SAAS & FINTECH WORK/';   // leading ./ avoids the "UX:" scheme trap
 
     var IMAGES = [
+      {"template": "ucar-tpl"},   // Urban traffic dashboard carousel: its views carry their own alt texts
       {"file": "2.png", "alt": "SaaS aggregator dashboard with live commodity tickers, a draggable natural gas managed-money chart and KPI cards for revenue, active users, conversion and bounce rate, shown with share-widget and user-settings dialogs"},
       {"file": "6.png", "alt": "SaaS fintech dashboard homepage with a total users line chart, revenue and conversion KPIs and a filterable recent transactions table with approval statuses, next to the design token panel"},
       {"file": "3.png", "alt": "Command Deck, a dark space-themed project management dashboard with planet-shaped project hubs, system status, a task overview donut chart, active projects and team status"},
@@ -947,5 +1012,6 @@
   <script src="confetti.js?v=20261115" defer></script>
   <script src="assets/motion-demo/motion-demo.js" defer></script>
   <script src="assets/saas-compare/saas-compare.js?v=1" defer></script>
+  <script src="assets/saas-carousel/saas-carousel.js?v=1" defer></script>
 </body>
 </html>
