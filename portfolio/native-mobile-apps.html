@@ -689,6 +689,22 @@
     .sm img{ display:block; width:402px; height:874px; max-width:none; }
 
     /* =================================================================
+       Urban traffic patrol screens (Android, Desktop/Urban/urban-mobile.svg):
+       four 412×917 screens exported at 2× (urban/1–4.webp). Shown 402 wide
+       like every other phone (fitLiveScreens scales by 402), so 894.74 tall.
+       Corners 32px like the flight-quiz phones: 44px would clip the status bar.
+    ================================================================= */
+    .live-slot--ua{ aspect-ratio:412 / 917; }
+    .ua{
+      width:402px; height:894.74px;
+      transform-origin:top left;
+      border-radius:32px; overflow:hidden;
+      background:#F5F2E9;
+      box-shadow:0 0 0 1px #dadada, 0 6px 22px -5px rgba(0,0,0,.13);
+    }
+    .ua img{ display:block; width:402px; height:894.74px; max-width:none; }
+
+    /* =================================================================
        Mobile (≤759px): 4-phone sections as a 2 × 2 grid.
        Image sections: the same 4-phone image is shown in 4 tiles, each
        cropped to one phone (one download). Crop per tile = phone width
@@ -1451,6 +1467,20 @@
     <div class="sm"><img src="./NATIVE MOBILE APPS/rta-dubai/4.webp?v=3" width="402" height="874" alt="" decoding="async" /></div>
   </template>
 
+  <!-- Urban traffic patrol screens (Android, Desktop/Urban/urban-mobile.svg), exported at 2× -->
+  <template id="tpl-ua-patrol">
+    <div class="ua"><img src="./NATIVE MOBILE APPS/urban/1.webp" width="402" height="895" alt="" decoding="async" /></div>
+  </template>
+  <template id="tpl-ua-where">
+    <div class="ua"><img src="./NATIVE MOBILE APPS/urban/2.webp" width="402" height="895" alt="" decoding="async" /></div>
+  </template>
+  <template id="tpl-ua-patrol-dark">
+    <div class="ua"><img src="./NATIVE MOBILE APPS/urban/3.webp" width="402" height="895" alt="" decoding="async" /></div>
+  </template>
+  <template id="tpl-ua-where-dark">
+    <div class="ua"><img src="./NATIVE MOBILE APPS/urban/4.webp" width="402" height="895" alt="" decoding="async" /></div>
+  </template>
+
   <script>
     /* -----------------------------------------------------------------
        Gallery sections.
@@ -1494,6 +1524,17 @@
          {"template": "tpl-sm-envelope", "left": 26.2},
          {"template": "tpl-sm-vip",      "left": 50.75},
          {"template": "tpl-sm-sent",     "left": 75.4}
+       ]},
+      {"title": "Native Android application", "alt": "Native Android traffic patrol app for Kraków's road authority, in Polish: the ul. Opolska corridor with travel times in both directions, the route axis with nodes W0 to W6 and the patrol's position, field interventions to confirm, and a Where are you? sheet to set the position by GPS or by node, in light and dark mode",
+       /* Urban traffic patrol app (Desktop/Urban/urban-mobile.svg): four 412×917
+          Android screens, shown 459 wide like the other phones, so 1021.6 tall
+          and the box is 2000 × (24 + 1021.6 + 36) = 2000 × 1081.6. */
+       "layout": {"aspect": "2000 / 1081.6", "top": 2.219, "width": 22.95, "slot": "live-slot--ua"},
+       "overlays": [
+         {"template": "tpl-ua-patrol",      "left": 1.6},
+         {"template": "tpl-ua-where",       "left": 26.2},
+         {"template": "tpl-ua-patrol-dark", "left": 50.75},
+         {"template": "tpl-ua-where-dark",  "left": 75.4}
        ]},
       {"file": "3.webp", "title": "Native iOS application", "alt":"Native iOS driving rewards app in German: daily activities with points, a quests list, the Berlin Christmas rally map and a driver profile with badges",
        /* Live screens instead of the image (Figma "Deu Quest Mobile"), same phone
@@ -1923,6 +1964,6 @@
     window.CONFETTI_SELECTOR = '.back-btn[data-confetti]';
   </script>
   <script src="confetti.js?v=20261115" defer></script>
-  <script src="assets/motion-demo/motion-demo.js?v=2" defer></script>
+  <script src="assets/motion-demo/motion-demo.js?v=3" defer></script>
 </body>
 </html>

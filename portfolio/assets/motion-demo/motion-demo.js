@@ -502,7 +502,8 @@
       }
       var back = document.createElement('span');
       back.className = 'md-back';
-      back.innerHTML = '<span>Jacek Waz<br>Native iOS</span>';
+      var sec = slot.closest('.gallery__section'), head = sec && sec.querySelector('.gallery__title');
+      back.innerHTML = '<span>Jacek Waz<br>Native ' + (head && /Android/.test(head.textContent) ? 'Android' : 'iOS') + '</span>';
       var glare = document.createElement('span');
       glare.className = 'md-glare';
       frag.appendChild(back);
