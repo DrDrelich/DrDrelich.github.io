@@ -204,8 +204,9 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .loc.is-uncertain .loc-ico,.loc.is-uncertain .loc-sub,.loc.is-uncertain .loc-cta{color:var(--s-on-alert-container)}
 
 /* "You are here" on the route axis */
-.you{position:absolute;top:var(--rail-y);width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--s-inverse);border:3px solid var(--c-card-bg);box-shadow:0 0 0 1px var(--s-inverse);z-index:2;pointer-events:none}
-.you-legend{width:10px!important;height:10px!important;background:var(--s-inverse);border:2px solid var(--c-card-bg);box-shadow:0 0 0 1px var(--s-inverse)}
+/* Ring around the junction you are at: the traffic colour of the dot stays visible inside */
+.you{position:absolute;top:var(--rail-y);width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:transparent;border:3px solid var(--s-inverse);box-shadow:0 0 0 2px var(--c-card-bg);z-index:2;pointer-events:none}
+.you-legend{width:12px!important;height:12px!important;background:transparent;border:2px solid var(--s-inverse)}
 
 /* Bottom sheet: choose location */
 .scrim{position:fixed;inset:0;z-index:50;background:rgb(21 26 21 / .45)}
@@ -447,13 +448,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
   function kmNum(x) { return parseFloat(x.km.replace('+', '.')); }
   function chain(v) { var m = Math.round(v * 1000); return Math.floor(m / 1000) + '+' + String(m % 1000).padStart(3, '0'); }
   function nearest(v) { return nodes.reduce(function (a, b) { return Math.abs(kmNum(b) - v) < Math.abs(kmNum(a) - v) ? b : a; }); }
-  /* Fractional column index on the 7-column rail (junctions are evenly spaced there, not by km) */
-  function railPct(v) {
-    for (var i = 0; i < nodes.length - 1; i++) {
-      var a = kmNum(nodes[i]), b = kmNum(nodes[i + 1]);
-      if (v <= b || i === nodes.length - 2) { return i + Math.max(0, Math.min(1, (v - a) / (b - a))); }
-    }
-  }
   /* CSS left for column index f: column centre, counting the gaps between columns */
   function railLeft(f) { var n = nodes.length; return 'calc((100% - ' + (n - 1) + ' * var(--rail-gap)) * ' + ((f + 0.5) / n).toFixed(4) + ' + ' + f.toFixed(4) + ' * var(--rail-gap))'; }
   /* Where the report will be filed: null while the position is uncertain */
@@ -606,7 +600,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       nodes.map(function (x) {
         return '<button type="button" class="km num" data-km="' + x.id + '" aria-pressed="' + (x.id === state.node) + '" aria-label="' + esc(x.id + ' ' + x.name + ', km ' + x.km + ', ' + L[flowKey[x.flow]]) + '" title="' + esc(x.name) + '">' +
           '<span class="km-dot dot-' + x.flow + '" aria-hidden="true"></span>' + x.id + '<span class="km-sub">' + n(parseFloat(x.km.replace('+', '.'))) + '</span></button>';
-      }).join('') + (rk == null ? '' : '<span class="you" style="left:' + railLeft(railPct(rk)) + '" role="img" aria-label="' + esc(L.youAreHere + ': km ' + chain(rk)) + '"></span>') + '</div>' +
+      }).join('') + (rk == null ? '' : '<span class="you" style="left:' + railLeft(nodes.indexOf(nearest(rk))) + '" role="img" aria-label="' + esc(L.youAreHere + ': km ' + chain(rk)) + '"></span>') + '</div>' +
       '<div class="legend" aria-hidden="true"><span><i class="dot-free"></i>' + esc(L.lgFree) + '</span><span><i class="dot-slow"></i>' + esc(L.lgSlow) + '</span><span><i class="dot-jam"></i>' + esc(L.lgJam) + '</span>' + (rk == null ? '' : '<span><i class="you-legend"></i>' + esc(L.youAreHere) + '</span>') + '</div>' +
       '<div class="node" aria-live="polite"><div class="row" style="align-items:flex-start"><span class="t-title">' + node.id + ' · ' + esc(node.name) + ' <span class="muted num" style="font-weight:500">(km ' + node.km + ')</span></span>' +
       '<span class="t-label num ' + flowCls[node.flow] + '" style="white-space:nowrap;flex:none">' + L[node.dir] + ' ' + node.speed + ' km/h</span></div>' +
