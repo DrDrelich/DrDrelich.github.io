@@ -105,14 +105,15 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 /* Layout */
 .app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .header{
-  position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 8px;
   padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
   background:var(--s-surface);border-bottom:1px solid var(--s-outline);
 }
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.brand .stack{min-width:0}
 .brand-mark{width:32px;height:32px;border-radius:var(--p-radius-sm);background:var(--s-alert);color:var(--s-on-alert);display:grid;place-items:center;flex:none}
 .brand-name{font-size:14px;line-height:18px;font-weight:600;white-space:nowrap}
-.brand-meta{display:flex;align-items:center;gap:6px;font-size:11px;line-height:14px;color:var(--s-on-surface-muted);white-space:nowrap}
+.brand-meta{display:flex;align-items:center;gap:6px;font-size:11px;line-height:14px;color:var(--s-on-surface-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live-dot{width:7px;height:7px;border-radius:50%;background:var(--s-traffic-free);box-shadow:0 0 0 3px color-mix(in srgb,var(--s-traffic-free) 25%,transparent)}
 .header-actions{display:flex;align-items:center;gap:6px;flex:none}
 .lang{display:inline-flex;padding:2px;gap:2px;border-radius:var(--p-radius-sm);background:var(--c-segmented-bg)}
@@ -187,7 +188,44 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .type{min-height:var(--c-touch-height);display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--p-radius-sm);border:1px solid var(--s-outline);background:var(--s-surface-raised);color:var(--s-on-surface-muted);font-size:12px;font-weight:560;cursor:pointer;text-align:left}
 .type[aria-pressed=true]{background:var(--s-primary-container);border-color:var(--s-primary);color:var(--s-on-primary-container)}
 
+/* Location chip (GPS / manual / uncertain) */
+.loc{flex:1 0 100%;display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px 6px 12px;border-radius:var(--p-radius-sm);border:1px solid var(--s-outline);background:var(--s-surface-raised);color:var(--s-on-surface);text-align:left;cursor:pointer}
+.loc-ico{color:var(--s-primary-text);display:grid;place-items:center;flex:none}
+.loc-main{display:flex;flex-direction:column;min-width:0;flex:1}
+.loc-title{font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.loc-sub{font-size:11px;line-height:14px;color:var(--s-on-surface-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.loc-cta{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--s-on-surface-muted);flex:none}
+.loc.is-manual .loc-ico{color:var(--s-on-surface-muted)}
+.loc.is-uncertain{background:var(--s-alert-container);border-color:transparent;color:var(--s-on-alert-container)}
+.loc.is-uncertain .loc-ico,.loc.is-uncertain .loc-sub,.loc.is-uncertain .loc-cta{color:var(--s-on-alert-container)}
+
+/* "You are here" on the route axis */
+.you{position:absolute;top:20px;width:16px;height:16px;margin:-7px 0 0 -8px;border-radius:50%;background:var(--s-inverse);border:3px solid var(--c-card-bg);box-shadow:0 0 0 1px var(--s-inverse);z-index:2;pointer-events:none;transition:left .3s ease-out}
+.you-legend{width:10px!important;height:10px!important;background:var(--s-inverse);border:2px solid var(--c-card-bg);box-shadow:0 0 0 1px var(--s-inverse)}
+
+/* Bottom sheet: choose location */
+.scrim{position:fixed;inset:0;z-index:50;background:rgb(21 26 21 / .45)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-width:480px;margin:0 auto;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;
+  background:var(--s-surface);border-radius:var(--p-radius-lg) var(--p-radius-lg) 0 0;padding:8px 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.sheet>*{flex:none}
+.sheet-handle{width:36px;height:4px;border-radius:2px;background:var(--s-outline-strong);margin:0 auto 4px}
+.search{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:var(--p-radius-sm);border:1px solid var(--s-outline);background:var(--s-surface-raised);color:var(--s-on-surface-muted)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--s-on-surface);font:inherit;font-size:14px}
+.search:focus-within{border-color:var(--s-primary)}
+.opts{display:flex;flex-direction:column;border:1px solid var(--s-outline);border-radius:var(--p-radius-sm);overflow:hidden;background:var(--s-surface-raised)}
+.opt{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;border:0;border-top:1px solid var(--s-outline);background:transparent;text-align:left;cursor:pointer;width:100%}
+.opt:first-child{border-top:0}
+.opt[aria-checked=true]{background:var(--s-primary-container);color:var(--s-on-primary-container)}
+.opt .grow{flex:1;min-width:0;display:flex;flex-direction:column}
+.opt-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sim .btn{font-size:11.5px;min-height:40px;padding:6px 8px;white-space:normal;text-align:center;line-height:1.25}
+.empty{padding:14px 12px;font-size:12px;color:var(--s-on-surface-muted)}
+
 @media (hover:hover){
+.loc:hover{background:var(--s-surface-hover)}
+.loc.is-uncertain:hover{filter:brightness(.98)}
+.opt:not([aria-checked=true]):hover{background:var(--s-surface-hover)}
 .icon-btn:hover{background:var(--s-surface-hover);color:var(--s-on-surface)}
 .segmented button:hover{background:var(--s-surface-hover)}
 .km:hover{background:var(--s-surface-hover)}
@@ -211,6 +249,12 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></symbol>
   <symbol id="i-rain" viewBox="0 0 24 24"><path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M16 14v6M8 14v6M12 16v6"/></symbol>
+  <symbol id="i-locate" viewBox="0 0 24 24"><path d="M2 12h3M19 12h3M12 2v3M12 19v3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-locate-off" viewBox="0 0 24 24"><path d="M12 19v3M12 2v3M19 12h3M2 12h3M2 2l20 20M7.11 7.11a7 7 0 0 0 9.78 9.78M18.9 13.25a7 7 0 0 0-8.15-8.15"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
 </svg>
 
@@ -226,7 +270,11 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     node: 'W3',
     reportType: 'collision',
     sent: false,
-    gps: '2+800',
+    /* Shift assignment from ZDMK dispatch (would come from login) */
+    unit: 'P-12',
+    /* Location: mode gps | manual | uncertain; reason for uncertain: weak | off | denied */
+    loc: { mode: 'gps', km: 2.8, acc: 12, heading: 'wz', moving: true, manualNode: null, reason: null, offBy: 0 },
+    sheet: false,
     incidents: { i1: 'open', i2: 'open', i3: 'onsite' } /* open | onsite | done */
   };
 
@@ -234,7 +282,32 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
   var T = {
     pl: {
       docTitle: 'Patrol mobilny · ul. Opolska',
-      live: 'Live 08:42 · {km} km',
+      unit: 'Patrol {u}',
+      meta: 'Live 08:42 · ul. Opolska',
+      corridor: 'ul. Opolska · Rondo Polsad – Rondo Ofiar Katynia',
+      locGps: 'GPS · km {km}',
+      locNear: 'przy {id} {name}',
+      locBetween: 'między {a} a {b}',
+      locAcc: '±{m} m',
+      locManual: 'Wybrano ręcznie · {id} {name}',
+      locManualSub: 'km {km} · GPS wyłączony dla zgłoszeń',
+      locWeak: 'Słaby sygnał GPS (±{m} m)',
+      locOff: 'Poza korytarzem ({m} m od trasy)',
+      locDenied: 'Brak dostępu do lokalizacji',
+      locChoose: 'Wybierz odcinek ręcznie',
+      locChange: 'Zmień', locChangeAria: 'Zmień lokalizację',
+      stopped: 'postój',
+      sheetTitle: 'Gdzie jesteś?',
+      search: 'Szukaj węzła, np. W3, Conrada, 4+3',
+      useGps: 'Użyj lokalizacji GPS',
+      gpsOk: 'km {km} · {acc}', gpsBad: 'Niedostępne – {why}',
+      noMatch: 'Brak węzła pasującego do „{q}”.',
+      junctions: 'Węzły na korytarzu',
+      sim: 'Symulacja GPS (prototyp)',
+      simGood: 'Dobry sygnał', simWeak: 'Słaby sygnał', simOff: 'Poza korytarzem', simDenied: 'Brak uprawnień',
+      simFwd: 'Jedź → Katynia (+400 m)', simBack: 'Jedź → Polsad (−400 m)',
+      close: 'Zamknij',
+      youAreHere: 'Twoja pozycja',
       langGroup: 'Język',
       toDark: 'Włącz tryb ciemny', toLight: 'Włącz tryb jasny',
       dirGroup: 'Filtr kierunku',
@@ -259,7 +332,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       reportTitle: 'Zgłoś nowe zdarzenie do ZDMK',
       reportTypes: 'Rodzaj zdarzenia',
       tCollision: 'Kolizja', tJam: 'Zator / kolejka', tSlippery: 'Śliska jezdnia', tSignal: 'Awaria sygn.',
-      send: 'Wyślij zgłoszenie (GPS: km {km})', sent: 'Wysłano do ZDMK',
+      send: 'Wyślij zgłoszenie · km {km} ({src})', srcGps: 'GPS', srcManual: 'ręcznie', sendNoLoc: 'Wybierz lokalizację zgłoszenia', sent: 'Wysłano do ZDMK',
       nodes: {
         W0: 'Ruch płynny · rondo drożne',
         W1: 'Mokra nawierzchnia · ruch płynny',
@@ -277,7 +350,32 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     },
     en: {
       docTitle: 'Mobile patrol · Opolska St.',
-      live: 'Live 08:42 · {km} km',
+      unit: 'Patrol {u}',
+      meta: 'Live 08:42 · ul. Opolska',
+      corridor: 'ul. Opolska · Rondo Polsad – Rondo Ofiar Katynia',
+      locGps: 'GPS · km {km}',
+      locNear: 'at {id} {name}',
+      locBetween: 'between {a} and {b}',
+      locAcc: '±{m} m',
+      locManual: 'Set manually · {id} {name}',
+      locManualSub: 'km {km} · GPS not used for reports',
+      locWeak: 'Weak GPS signal (±{m} m)',
+      locOff: 'Off the corridor ({m} m from the route)',
+      locDenied: 'No access to location',
+      locChoose: 'Choose the segment manually',
+      locChange: 'Change', locChangeAria: 'Change location',
+      stopped: 'stopped',
+      sheetTitle: 'Where are you?',
+      search: 'Search a junction, e.g. W3, Conrada, 4+3',
+      useGps: 'Use GPS location',
+      gpsOk: 'km {km} · {acc}', gpsBad: 'Unavailable – {why}',
+      noMatch: 'No junction matches “{q}”.',
+      junctions: 'Junctions on the corridor',
+      sim: 'GPS simulation (prototype)',
+      simGood: 'Good signal', simWeak: 'Weak signal', simOff: 'Off the corridor', simDenied: 'No permission',
+      simFwd: 'Drive → Katynia (+400 m)', simBack: 'Drive → Polsad (−400 m)',
+      close: 'Close',
+      youAreHere: 'Your position',
       langGroup: 'Language',
       toDark: 'Switch to dark mode', toLight: 'Switch to light mode',
       dirGroup: 'Direction filter',
@@ -302,7 +400,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       reportTitle: 'Report a new incident to ZDMK',
       reportTypes: 'Incident type',
       tCollision: 'Collision', tJam: 'Queue / jam', tSlippery: 'Slippery road', tSignal: 'Signal fault',
-      send: 'Send report (GPS: km {km})', sent: 'Sent to ZDMK',
+      send: 'Send report · km {km} ({src})', srcGps: 'GPS', srcManual: 'manual', sendNoLoc: 'Choose the report location', sent: 'Sent to ZDMK',
       nodes: {
         W0: 'Free flow · roundabout clear',
         W1: 'Wet surface · free flow',
@@ -338,6 +436,23 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     { id: 'i3', node: 'W5', dir: 'zw', sev: 'ok', delay: 1.9 }
   ];
   function nodeById(id) { return nodes.filter(function (x) { return x.id === id; })[0]; }
+  function kmNum(x) { return parseFloat(x.km.replace('+', '.')); }
+  function chain(v) { var m = Math.round(v * 1000); return Math.floor(m / 1000) + '+' + String(m % 1000).padStart(3, '0'); }
+  function nearest(v) { return nodes.reduce(function (a, b) { return Math.abs(kmNum(b) - v) < Math.abs(kmNum(a) - v) ? b : a; }); }
+  /* Position on the 7-column rail (junctions are evenly spaced there, not by km) */
+  function railPct(v) {
+    for (var i = 0; i < nodes.length - 1; i++) {
+      var a = kmNum(nodes[i]), b = kmNum(nodes[i + 1]);
+      if (v <= b || i === nodes.length - 2) { var f = i + Math.max(0, Math.min(1, (v - a) / (b - a))); return (f + 0.5) / nodes.length * 100; }
+    }
+  }
+  /* Where the report will be filed: null while the position is uncertain */
+  function reportKm() {
+    if (state.loc.mode === 'gps') return state.loc.km;
+    if (state.loc.mode === 'manual') return kmNum(nodeById(state.loc.manualNode));
+    return null;
+  }
+  function fold(x) { return x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(',', '+').replace('.', '+'); }
   var reportTypes = [
     { id: 'collision', key: 'tCollision', icon: 'car' },
     { id: 'jam', key: 'tJam', icon: 'cone' },
@@ -366,6 +481,68 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     history.replaceState(null, '', u.toString());
   }
 
+  /* ── Location chip ───────────────────────────────────────────────────── */
+  function locChip(L) {
+    var lc = state.loc, cls = 'loc', icon = 'locate', title, sub;
+    if (lc.mode === 'gps') {
+      var nr = nearest(lc.km), d = Math.abs(kmNum(nr) - lc.km), where;
+      if (d <= 0.1) where = t('locNear', { id: nr.id, name: nr.name });
+      else {
+        var i = 0; while (i < nodes.length - 2 && kmNum(nodes[i + 1]) < lc.km) i++;
+        where = t('locBetween', { a: nodes[i].id, b: nodes[i + 1].id });
+      }
+      title = t('locGps', { km: chain(lc.km) }) + ' · ' + (lc.moving ? L[lc.heading] : L.stopped);
+      sub = where + ' · ' + t('locAcc', { m: lc.acc });
+    } else if (lc.mode === 'manual') {
+      var mn = nodeById(lc.manualNode);
+      cls += ' is-manual'; icon = 'pin';
+      title = t('locManual', { id: mn.id, name: mn.name });
+      sub = t('locManualSub', { km: mn.km });
+    } else {
+      cls += ' is-uncertain'; icon = 'locate-off';
+      title = lc.reason === 'weak' ? t('locWeak', { m: lc.acc }) : lc.reason === 'off' ? t('locOff', { m: lc.offBy }) : L.locDenied;
+      sub = L.locChoose;
+    }
+    return '<button type="button" class="' + cls + ' num" data-action="loc" aria-haspopup="dialog" aria-label="' + esc(L.locChangeAria + ': ' + title + ', ' + sub) + '">' +
+      '<span class="loc-ico">' + ico(icon, 18) + '</span>' +
+      '<span class="loc-main"><span class="loc-title">' + esc(title) + '</span><span class="loc-sub">' + esc(sub) + '</span></span>' +
+      '<span class="loc-cta">' + esc(L.locChange) + ico('chevron', 14) + '</span></button>';
+  }
+
+  /* ── Choose-location sheet ───────────────────────────────────────────── */
+  function sheet(L) {
+    var lc = state.loc, gpsOn = lc.mode !== 'uncertain' || false;
+    var why = lc.reason === 'weak' ? t('locWeak', { m: lc.acc }) : lc.reason === 'off' ? t('locOff', { m: lc.offBy }) : L.locDenied;
+    var gpsSub = lc.mode === 'uncertain' ? t('gpsBad', { why: why }) : t('gpsOk', { km: chain(lc.km), acc: t('locAcc', { m: lc.acc }) });
+    return '<div class="scrim" data-action="close"></div>' +
+      '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">' +
+      '<div class="sheet-handle" aria-hidden="true"></div>' +
+      '<div class="row"><div class="stack"><h2 id="sheet-title" class="t-title-lg" style="margin:0">' + esc(L.sheetTitle) + '</h2>' +
+      '<span class="t-body muted">' + esc(L.corridor) + '</span></div>' +
+      '<button type="button" class="icon-btn" data-action="close" aria-label="' + esc(L.close) + '">' + ico('x') + '</button></div>' +
+      '<div class="opts" role="radiogroup" aria-label="GPS">' +
+      '<button type="button" class="opt" role="radio" data-action="use-gps" aria-checked="' + (lc.mode === 'gps') + '"' + (lc.mode === 'uncertain' ? ' aria-disabled="true"' : '') + '>' +
+      '<span class="loc-ico" style="color:' + (lc.mode === 'uncertain' ? 'var(--s-alert-text)' : 'var(--s-primary-text)') + '">' + ico(lc.mode === 'uncertain' ? 'locate-off' : 'locate', 18) + '</span>' +
+      '<span class="grow"><span class="t-title">' + esc(L.useGps) + '</span><span class="t-body muted num">' + esc(gpsSub) + '</span></span>' +
+      (lc.mode === 'gps' ? ico('check') : '') + '</button></div>' +
+      '<label class="search">' + ico('search') + '<input type="search" id="node-search" autocomplete="off" enterkeyhint="search" placeholder="' + esc(L.search) + '" aria-label="' + esc(L.search) + '"></label>' +
+      '<div class="stack" style="gap:6px"><span class="t-eyebrow muted">' + esc(L.junctions) + '</span>' +
+      '<div class="opts" role="radiogroup" aria-label="' + esc(L.junctions) + '" id="node-list">' +
+      nodes.map(function (x) {
+        var on = lc.mode === 'manual' && lc.manualNode === x.id;
+        return '<button type="button" class="opt num" role="radio" data-pick="' + x.id + '" data-q="' + esc(fold(x.id + ' ' + x.name + ' ' + x.km + ' ' + x.km.replace('+', ','))) + '" aria-checked="' + on + '">' +
+          '<span class="opt-dot dot-' + x.flow + '" aria-hidden="true"></span>' +
+          '<span class="grow"><span class="t-title">' + x.id + ' · ' + esc(x.name) + '</span><span class="t-body muted">km ' + x.km + ' · ' + esc(L[flowKey[x.flow]]) + '</span></span>' +
+          (on ? ico('check') : '') + '</button>';
+      }).join('') +
+      '<div class="empty" id="node-empty" hidden></div></div></div>' +
+      '<div class="stack" style="gap:6px"><span class="t-eyebrow muted">' + esc(L.sim) + '</span><div class="sim">' +
+      ['simGood:good', 'simWeak:weak', 'simOff:off', 'simDenied:denied', 'simBack:back', 'simFwd:fwd'].map(function (p) {
+        var k = p.split(':'); return '<button type="button" class="btn btn-secondary" data-sim="' + k[1] + '">' + esc(L[k[0]]) + '</button>';
+      }).join('') + '</div></div>' +
+      '</div>';
+  }
+
   /* ── Render ──────────────────────────────────────────────────────────── */
   function render() {
     var L = T[state.lang];
@@ -374,20 +551,21 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     document.title = L.docTitle;
     document.querySelector('meta[name=theme-color]').setAttribute('content', state.theme === 'dark' ? '#1b211c' : '#fbf9f4');
     var node = nodeById(state.node);
+    var rk = reportKm();
     var visible = incidents.filter(function (i) { return state.dir === 'both' || i.dir === state.dir; });
 
     var h = '';
     /* Header */
     h += '<header class="header">' +
       '<div class="brand"><div class="brand-mark">' + ico('shield', 18) + '</div>' +
-      '<div class="stack"><span class="brand-name">Opolska Patrol</span>' +
-      '<span class="brand-meta num"><span class="live-dot" aria-hidden="true"></span>' + esc(t('live', { km: n(6.1) })) + '</span></div></div>' +
+      '<div class="stack"><span class="brand-name">' + esc(t('unit', { u: state.unit })) + '</span>' +
+      '<span class="brand-meta num" title="' + esc(L.corridor) + '"><span class="live-dot" aria-hidden="true"></span>' + esc(L.meta) + '</span></div></div>' +
       '<div class="header-actions">' +
       '<div class="lang" role="group" aria-label="' + esc(L.langGroup) + '">' +
       '<button type="button" data-lang="pl" lang="pl" aria-pressed="' + (state.lang === 'pl') + '">PL</button>' +
       '<button type="button" data-lang="en" lang="en" aria-pressed="' + (state.lang === 'en') + '">EN</button></div>' +
       '<button type="button" class="icon-btn" data-action="theme" aria-label="' + esc(state.theme === 'dark' ? L.toLight : L.toDark) + '" title="' + esc(state.theme === 'dark' ? L.toLight : L.toDark) + '">' + ico(state.theme === 'dark' ? 'sun' : 'moon') + '</button>' +
-      '</div></header>';
+      '</div>' + locChip(L) + '</header>';
 
     h += '<main class="main">';
 
@@ -418,8 +596,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       nodes.map(function (x) {
         return '<button type="button" class="km num" data-km="' + x.id + '" aria-pressed="' + (x.id === state.node) + '" aria-label="' + esc(x.id + ' ' + x.name + ', km ' + x.km + ', ' + L[flowKey[x.flow]]) + '" title="' + esc(x.name) + '">' +
           '<span class="km-dot dot-' + x.flow + '" aria-hidden="true"></span>' + x.id + '<span class="km-sub">' + n(parseFloat(x.km.replace('+', '.'))) + '</span></button>';
-      }).join('') + '</div>' +
-      '<div class="legend" aria-hidden="true"><span><i class="dot-free"></i>' + esc(L.lgFree) + '</span><span><i class="dot-slow"></i>' + esc(L.lgSlow) + '</span><span><i class="dot-jam"></i>' + esc(L.lgJam) + '</span></div>' +
+      }).join('') + (rk == null ? '' : '<span class="you" style="left:' + railPct(rk).toFixed(2) + '%" role="img" aria-label="' + esc(L.youAreHere + ': km ' + chain(rk)) + '"></span>') + '</div>' +
+      '<div class="legend" aria-hidden="true"><span><i class="dot-free"></i>' + esc(L.lgFree) + '</span><span><i class="dot-slow"></i>' + esc(L.lgSlow) + '</span><span><i class="dot-jam"></i>' + esc(L.lgJam) + '</span>' + (rk == null ? '' : '<span><i class="you-legend"></i>' + esc(L.youAreHere) + '</span>') + '</div>' +
       '<div class="node" aria-live="polite"><div class="row" style="align-items:flex-start"><span class="t-title">' + node.id + ' · ' + esc(node.name) + ' <span class="muted num" style="font-weight:500">(km ' + node.km + ')</span></span>' +
       '<span class="t-label num ' + flowCls[node.flow] + '" style="white-space:nowrap;flex:none">' + L[node.dir] + ' ' + node.speed + ' km/h</span></div>' +
       '<span class="t-body muted">' + esc(L.nodes[node.id]) + '</span></div>' +
@@ -458,36 +636,77 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
         return '<button type="button" class="type" data-type="' + r.id + '" aria-pressed="' + (state.reportType === r.id) + '">' + ico(r.icon) + esc(L[r.key]) + '</button>';
       }).join('') + '</div>' +
       '<button type="button" class="btn ' + (state.sent ? 'btn-done' : 'btn-primary') + ' btn-block num" data-action="send" aria-live="polite">' +
-      (state.sent ? ico('check') + esc(L.sent) : ico('send') + esc(t('send', { km: state.gps }))) + '</button>' +
+      (state.sent ? ico('check') + esc(L.sent) : rk == null ? ico('pin') + esc(L.sendNoLoc) : ico('send') + esc(t('send', { km: chain(rk), src: state.loc.mode === 'gps' ? L.srcGps : L.srcManual }))) + '</button>' +
       '</section>';
 
     h += '</main>';
+    if (state.sheet) h += sheet(L);
 
     var app = document.getElementById('app');
     var focusSel = document.activeElement && document.activeElement.closest('[data-lang],[data-dir],[data-km],[data-type],[data-action]');
     var focusKey = focusSel ? ['data-lang', 'data-dir', 'data-km', 'data-type', 'data-action'].map(function (a) { return focusSel.hasAttribute(a) ? '[' + a + '="' + focusSel.getAttribute(a) + '"]' : ''; }).join('') : null;
     app.innerHTML = h;
-    if (focusKey) { var el = app.querySelector(focusKey); if (el) el.focus(); }
+    if (state.sheet && !app.querySelector('.sheet').contains(document.activeElement)) {
+      var first = app.querySelector('.sheet [data-action=close]'); if (first) first.focus();
+    } else if (focusKey) { var el = app.querySelector(focusKey); if (el) el.focus(); }
+    document.body.style.overflow = state.sheet ? 'hidden' : '';
+  }
+
+  /* Re-apply GPS: nearest junction follows the operator */
+  function followGps() { if (state.loc.mode === 'gps') state.node = nearest(state.loc.km).id; }
+  function simulate(kind) {
+    var lc = state.loc;
+    if (kind === 'good') { lc.mode = 'gps'; lc.acc = 12; lc.reason = null; }
+    else if (kind === 'weak') { lc.mode = 'uncertain'; lc.reason = 'weak'; lc.acc = 85; }
+    else if (kind === 'off') { lc.mode = 'uncertain'; lc.reason = 'off'; lc.offBy = 240; }
+    else if (kind === 'denied') { lc.mode = 'uncertain'; lc.reason = 'denied'; }
+    else if (kind === 'fwd' || kind === 'back') {
+      lc.km = Math.max(0, Math.min(6.1, Math.round((lc.km + (kind === 'fwd' ? 0.4 : -0.4)) * 10) / 10));
+      lc.heading = kind === 'fwd' ? 'wz' : 'zw'; lc.moving = true;
+      if (lc.mode === 'uncertain') { lc.mode = 'gps'; lc.acc = 12; lc.reason = null; }
+    }
+    followGps();
   }
 
   /* ── Events ──────────────────────────────────────────────────────────── */
   document.getElementById('app').addEventListener('click', function (e) {
-    var b = e.target.closest('button');
+    var b = e.target.closest('button,.scrim');
     if (!b || b.disabled) return;
     if (b.dataset.lang) { state.lang = b.dataset.lang; persist(); }
     else if (b.dataset.action === 'theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; persist(); }
     else if (b.dataset.dir) state.dir = b.dataset.dir;
-    else if (b.dataset.km) { state.node = b.dataset.km; state.gps = nodeById(b.dataset.km).km; }
+    else if (b.dataset.km) state.node = b.dataset.km; /* view details only; location is set in the sheet */
+    else if (b.dataset.action === 'loc') state.sheet = true;
+    else if (b.dataset.action === 'close') { state.sheet = false; setTimeout(function () { var c = document.querySelector('[data-action=loc]'); if (c) c.focus(); }); }
+    else if (b.dataset.action === 'use-gps') { if (state.loc.mode === 'uncertain') return; state.loc.mode = 'gps'; state.loc.manualNode = null; followGps(); state.sheet = false; }
+    else if (b.dataset.pick) { state.loc.mode = 'manual'; state.loc.manualNode = b.dataset.pick; state.node = b.dataset.pick; state.sheet = false; }
+    else if (b.dataset.sim) simulate(b.dataset.sim);
     else if (b.dataset.type) state.reportType = b.dataset.type;
     else if (b.dataset.ack) state.incidents[b.dataset.ack] = 'onsite';
     else if (b.dataset.done) state.incidents[b.dataset.done] = 'done';
     else if (b.dataset.action === 'send') {
+      if (reportKm() == null) { state.sheet = true; render(); return; }
       state.sent = true;
       setTimeout(function () { state.sent = false; render(); }, 2000);
     } else return;
     render();
   });
 
+  /* Search inside the sheet filters the list without re-rendering (keeps the caret) */
+  document.getElementById('app').addEventListener('input', function (e) {
+    if (e.target.id !== 'node-search') return;
+    var q = fold(e.target.value.trim()), shown = 0;
+    document.querySelectorAll('#node-list [data-pick]').forEach(function (o) {
+      var hit = !q || o.dataset.q.indexOf(q) !== -1; o.hidden = !hit; if (hit) shown++;
+    });
+    var em = document.getElementById('node-empty');
+    em.hidden = shown > 0; em.textContent = t('noMatch', { q: e.target.value.trim() });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && state.sheet) { state.sheet = false; render(); var c = document.querySelector('[data-action=loc]'); if (c) c.focus(); }
+  });
+
+  followGps();
   render();
 })();
 </script>
