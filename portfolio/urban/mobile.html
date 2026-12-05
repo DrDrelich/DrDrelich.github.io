@@ -143,6 +143,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 
 /* Pills */
 .pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--p-radius-pill);font-size:11px;line-height:16px;font-weight:600;white-space:nowrap;flex:none}
+/* Desktop Tag, tone "neutral" */
+.pill-neutral{background:var(--s-surface-sunken);color:var(--s-on-surface);padding:2px 10px;font-size:12px}
 .pill-alert{background:var(--s-alert-container);color:var(--s-on-alert-container)}
 .pill-info{background:var(--s-info-container);color:var(--s-on-info-container)}
 .pill-ok{background:var(--s-primary-container);color:var(--s-on-primary-container)}
@@ -428,7 +430,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       '<div class="row"><h1 class="t-title-lg" style="margin:0">' + esc(t('fieldTitle', { n: visible.length })) + '</h1><span class="t-body muted">' + esc(L.street) + '</span></div>' +
       visible.map(function (i) {
         var s = state.incidents[i.id], txt = L.inc[i.id], nd = nodeById(i.node);
-        var pill = i.sev === 'alert' ? 'pill-alert' : i.sev === 'info' ? 'pill-info' : 'pill-ok';
         var ack = s === 'open'
           ? '<button type="button" class="btn btn-primary" data-ack="' + i.id + '">' + esc(L.ack) + '</button>'
           : '<button type="button" class="btn btn-done" disabled>' + ico('check', 14) + esc(L.onsite) + '</button>';
@@ -438,7 +439,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
         return '<article class="card incident sev-' + i.sev + (s === 'done' ? ' is-done' : '') + '">' +
           '<div class="row" style="align-items:flex-start"><div class="stack" style="gap:2px"><span class="t-eyebrow">' + esc(txt[0]) + '</span>' +
           '<h2 class="t-title num" style="margin:0">' + nd.id + ' · ' + esc(nd.name) + ' <span class="muted" style="font-weight:500">(km ' + nd.km + ')</span></h2></div>' +
-          '<span class="pill ' + pill + ' num">+' + n(i.delay) + ' min</span></div>' +
+          '<span class="pill pill-neutral num">+' + n(i.delay) + ' min</span></div>' +
           '<p class="t-body muted" style="margin:0">' + esc(txt[1]) + '</p>' +
           '<div class="actions">' + (s === 'done' ? '' : ack) + done + '</div></article>';
       }).join('') + '</section>';
