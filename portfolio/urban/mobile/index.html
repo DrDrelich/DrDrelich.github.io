@@ -168,8 +168,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .here-now .you-legend{display:inline-block;flex:none;border-radius:50%}
 .here-row{display:flex;flex-wrap:wrap;gap:4px 16px}
 .here-row .here-now{margin-top:8px}
-/* Same green as the highlighted junction on the axis */
-.near-dot{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;background:var(--c-chip-selected-bg)}
+/* Same green as the highlighted junction on the axis; 12px = the black dot's 10px plus its 1px outer ring */
+.near-dot{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;background:var(--c-chip-selected-bg)}
 .node{margin-top:12px;padding:12px;border-radius:var(--p-radius-sm);background:var(--s-surface-sunken);display:flex;flex-direction:column;gap:2px}
 
 /* Incident cards */
@@ -619,8 +619,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       (rk != null && nearest(rk).id === node.id
         ? (Math.abs(rk - kmNum(node)) < 0.05
           ? '<span class="here-now t-label"><i class="you-legend" aria-hidden="true"></i>' + esc(L.hereNow) + '</span>'
-          : '<span class="here-row"><span class="here-now t-label"><i class="near-dot" aria-hidden="true"></i>' + esc(L.nearNow) + '</span>' +
-            '<span class="here-now t-label"><i class="you-legend" aria-hidden="true"></i>' + esc(L.hereNow) + ' · km ' + chain(rk) + '</span></span>')
+          : '<span class="here-row"><span class="here-now t-label"><i class="you-legend" aria-hidden="true"></i>' + esc(L.hereNow) + ' · km ' + chain(rk) + '</span>' +
+            '<span class="here-now t-label"><i class="near-dot" aria-hidden="true"></i>' + esc(L.nearNow) + '</span></span>')
         : '<button type="button" class="btn btn-secondary btn-block here-btn" data-action="set-here">' + ico('pin') + esc(L.setHere) + '</button>') +
       '</div>' +
       '</section>';
