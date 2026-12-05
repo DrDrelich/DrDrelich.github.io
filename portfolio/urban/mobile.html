@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#fbf9f4" />
 <title>Patrol mobilny · ul. Opolska</title>
 <script>
-  /* Resolve language and theme before first paint (same keys as the desktop view). */
+  /* Resolve language and theme before first paint. Theme follows the system until the operator picks one. */
   (function () {
     var q = new URLSearchParams(location.search), lang = q.get('lang'), theme = q.get('theme');
     try {
-      if (lang !== 'pl' && lang !== 'en') lang = localStorage.getItem('lang') === 'en' ? 'en' : 'pl';
-      if (theme !== 'light' && theme !== 'dark') theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
+      if (lang !== 'pl' && lang !== 'en') lang = localStorage.getItem('patrol.lang') === 'en' ? 'en' : 'pl';
+      if (theme !== 'light' && theme !== 'dark') { var st = localStorage.getItem('patrol.theme'); theme = st === 'dark' || st === 'light' ? st : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
     } catch (e) { lang = lang === 'en' ? 'en' : 'pl'; theme = theme === 'dark' ? 'dark' : 'light'; }
     document.documentElement.lang = lang;
     document.documentElement.dataset.theme = theme;
@@ -74,7 +75,7 @@
   --c-segmented-bg:var(--s-surface-sunken);--c-segmented-active-bg:var(--s-alert);
   --c-segmented-on-active:var(--s-on-alert);--c-segmented-on-idle:var(--s-on-surface-muted);
   --c-button-primary-bg:var(--s-inverse);--c-button-on-primary:var(--s-on-inverse);
-  --c-button-radius:var(--p-radius-xs);--c-control-height:32px;--c-touch-height:40px;
+  --c-button-radius:var(--p-radius-xs);--c-control-height:40px;--c-touch-height:48px;
   --c-chip-selected-bg:var(--s-primary);--c-chip-on-selected:var(--s-on-primary);
 }
 
@@ -86,7 +87,7 @@ body{
   font-size:13px;line-height:1.375;-webkit-font-smoothing:antialiased;
   transition:background-color .15s,color .15s;
 }
-button{font:inherit;color:inherit}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 [hidden]{display:none!important}
 .num{font-variant-numeric:tabular-nums}
 .icon{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -115,10 +116,9 @@ button{font:inherit;color:inherit}
 .live-dot{width:7px;height:7px;border-radius:50%;background:var(--s-traffic-free);box-shadow:0 0 0 3px color-mix(in srgb,var(--s-traffic-free) 25%,transparent)}
 .header-actions{display:flex;align-items:center;gap:6px;flex:none}
 .lang{display:inline-flex;padding:2px;gap:2px;border-radius:var(--p-radius-sm);background:var(--c-segmented-bg)}
-.lang button{border:0;background:transparent;color:var(--c-segmented-on-idle);padding:4px 8px;border-radius:var(--p-radius-xs);font-size:11px;font-weight:600;cursor:pointer;min-width:30px}
+.lang button{border:0;background:transparent;color:var(--c-segmented-on-idle);min-height:36px;padding:4px 10px;border-radius:var(--p-radius-xs);font-size:11px;font-weight:600;cursor:pointer;min-width:30px}
 .lang button[aria-pressed=true]{background:var(--c-segmented-active-bg);color:var(--c-segmented-on-active)}
 .icon-btn{width:var(--c-control-height);height:var(--c-control-height);display:grid;place-items:center;border-radius:var(--p-radius-sm);border:1px solid var(--s-outline);background:var(--s-surface-raised);color:var(--s-on-surface-muted);cursor:pointer;text-decoration:none}
-.icon-btn:hover{background:var(--s-surface-hover);color:var(--s-on-surface)}
 
 .main{flex:1;padding:16px;padding-bottom:max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .card{background:var(--c-card-bg);border:1px solid var(--c-card-border);border-radius:var(--c-card-radius);padding:var(--c-card-padding);box-shadow:var(--s-shadow-card)}
@@ -127,8 +127,7 @@ button{font:inherit;color:inherit}
 
 /* Direction segmented control (desktop "map tabs": coral active) */
 .segmented{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--c-segmented-gap,4px);padding:4px;border-radius:var(--p-radius-sm);background:var(--c-segmented-bg)}
-.segmented button{min-height:var(--c-control-height);border:0;border-radius:var(--p-radius-xs);background:transparent;color:var(--c-segmented-on-idle);font-size:11.5px;font-weight:560;cursor:pointer;padding:6px 4px;white-space:nowrap;transition:background-color .12s ease-out,color .12s ease-out}
-.segmented button:hover{background:var(--s-surface-hover)}
+.segmented button{min-height:44px;border:0;border-radius:var(--p-radius-xs);background:transparent;color:var(--c-segmented-on-idle);font-size:11.5px;font-weight:560;cursor:pointer;padding:6px 4px;white-space:nowrap;transition:background-color .12s ease-out,color .12s ease-out}
 .segmented button[aria-pressed=true]{background:var(--c-segmented-active-bg);color:var(--c-segmented-on-active)}
 
 /* Travel time cards */
@@ -150,9 +149,8 @@ button{font:inherit;color:inherit}
 
 /* Chainage rail */
 .rail{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:12px}
-.rail::before{content:"";position:absolute;left:8%;right:8%;top:17px;height:2px;background:var(--s-outline-strong);border-radius:2px}
-.km{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 2px 7px;border-radius:var(--p-radius-sm);border:1px solid transparent;background:transparent;cursor:pointer;font-size:11px;font-weight:560;color:var(--s-on-surface-muted)}
-.km:hover{background:var(--s-surface-hover)}
+.rail::before{content:"";position:absolute;left:8%;right:8%;top:20px;height:2px;background:var(--s-outline-strong);border-radius:2px}
+.km{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:52px;padding:10px 2px 8px;border-radius:var(--p-radius-sm);border:1px solid transparent;background:transparent;cursor:pointer;font-size:11px;font-weight:560;color:var(--s-on-surface-muted)}
 .km-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--c-card-bg);box-shadow:0 0 0 1px var(--s-outline-strong)}
 .km[aria-pressed=true]{background:var(--c-chip-selected-bg);color:var(--c-chip-on-selected)}
 .km[aria-pressed=true] .km-dot{border-color:var(--c-chip-selected-bg);box-shadow:0 0 0 1px var(--c-chip-on-selected)}
@@ -175,9 +173,7 @@ button{font:inherit;color:inherit}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn{min-height:var(--c-touch-height);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;border-radius:var(--c-button-radius);font-size:12px;font-weight:600;cursor:pointer;border:1px solid transparent;white-space:nowrap;transition:background-color .12s ease-out,color .12s ease-out}
 .btn-primary{background:var(--c-button-primary-bg);color:var(--c-button-on-primary)}
-.btn-primary:hover{opacity:.9}
 .btn-secondary{background:var(--s-surface-raised);border-color:var(--s-outline);color:var(--s-on-surface)}
-.btn-secondary:hover{background:var(--s-surface-hover)}
 .btn-done{background:var(--s-primary-container);color:var(--s-on-primary-container)}
 .btn:disabled{cursor:default}
 .btn-block{width:100%}
@@ -189,9 +185,16 @@ button{font:inherit;color:inherit}
 /* Report types */
 .types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .type{min-height:var(--c-touch-height);display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--p-radius-sm);border:1px solid var(--s-outline);background:var(--s-surface-raised);color:var(--s-on-surface-muted);font-size:12px;font-weight:560;cursor:pointer;text-align:left}
-.type:hover{background:var(--s-surface-hover)}
 .type[aria-pressed=true]{background:var(--s-primary-container);border-color:var(--s-primary);color:var(--s-on-primary-container)}
 
+@media (hover:hover){
+.icon-btn:hover{background:var(--s-surface-hover);color:var(--s-on-surface)}
+.segmented button:hover{background:var(--s-surface-hover)}
+.km:hover{background:var(--s-surface-hover)}
+.btn-primary:hover{opacity:.9}
+.btn-secondary:hover{background:var(--s-surface-hover)}
+.type:hover{background:var(--s-surface-hover)}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -199,7 +202,6 @@ button{font:inherit;color:inherit}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <!-- Lucide icons (ISC) -->
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
-  <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
@@ -235,7 +237,6 @@ button{font:inherit;color:inherit}
       live: 'Live 16:42 · {km} km',
       langGroup: 'Język',
       toDark: 'Włącz tryb ciemny', toLight: 'Włącz tryb jasny',
-      desktop: 'Wersja desktop',
       dirGroup: 'Filtr kierunku',
       both: 'Oba kierunki',
       dirWZ: 'Jeden kierunek: z Ronda Polsad do Ronda Ofiar Katynia',
@@ -278,7 +279,6 @@ button{font:inherit;color:inherit}
       live: 'Live 16:42 · {km} km',
       langGroup: 'Language',
       toDark: 'Switch to dark mode', toLight: 'Switch to light mode',
-      desktop: 'Desktop version',
       dirGroup: 'Direction filter',
       both: 'Both directions',
       dirWZ: 'One direction: from Rondo Polsad to Rondo Ofiar Katynia',
@@ -353,7 +353,7 @@ button{font:inherit;color:inherit}
   var flowKey = { free: 'tfFree', slow: 'tfSlow', jam: 'tfJam' };
 
   function persist() {
-    try { localStorage.setItem('lang', state.lang); localStorage.setItem('theme', state.theme); } catch (e) {}
+    try { localStorage.setItem('patrol.lang', state.lang); localStorage.setItem('patrol.theme', state.theme); } catch (e) {}
     var u = new URL(location.href);
     u.searchParams.set('lang', state.lang);
     u.searchParams.set('theme', state.theme);
@@ -366,10 +366,10 @@ button{font:inherit;color:inherit}
     root.lang = state.lang;
     root.dataset.theme = state.theme;
     document.title = L.docTitle;
+    document.querySelector('meta[name=theme-color]').setAttribute('content', state.theme === 'dark' ? '#1b211c' : '#fbf9f4');
     var node = nodes.filter(function (x) { return x.km === state.km; })[0];
     var nodeTxt = L.nodes[node.km];
     var visible = incidents.filter(function (i) { return state.dir === 'both' || i.dir === state.dir; });
-    var desktopHref = './?lang=' + state.lang + '&theme=' + state.theme;
 
     var h = '';
     /* Header */
@@ -382,7 +382,6 @@ button{font:inherit;color:inherit}
       '<button type="button" data-lang="pl" lang="pl" aria-pressed="' + (state.lang === 'pl') + '">PL</button>' +
       '<button type="button" data-lang="en" lang="en" aria-pressed="' + (state.lang === 'en') + '">EN</button></div>' +
       '<button type="button" class="icon-btn" data-action="theme" aria-label="' + esc(state.theme === 'dark' ? L.toLight : L.toDark) + '" title="' + esc(state.theme === 'dark' ? L.toLight : L.toDark) + '">' + ico(state.theme === 'dark' ? 'sun' : 'moon') + '</button>' +
-      '<a class="icon-btn" href="' + desktopHref + '" aria-label="' + esc(L.desktop) + '" title="' + esc(L.desktop) + '">' + ico('monitor') + '</a>' +
       '</div></header>';
 
     h += '<main class="main">';
