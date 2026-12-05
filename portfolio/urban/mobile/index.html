@@ -166,6 +166,10 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .here-btn{margin-top:10px}
 .here-now{display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:var(--s-primary-text)}
 .here-now .you-legend{display:inline-block;flex:none;border-radius:50%}
+.here-row{display:flex;flex-wrap:wrap;gap:4px 16px}
+.here-row .here-now{margin-top:8px}
+/* Same green as the highlighted junction on the axis */
+.near-dot{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;background:var(--c-chip-selected-bg)}
 .node{margin-top:12px;padding:12px;border-radius:var(--p-radius-sm);background:var(--s-surface-sunken);display:flex;flex-direction:column;gap:2px}
 
 /* Incident cards */
@@ -316,7 +320,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       simGood: 'Dobry sygnał', simWeak: 'Słaby sygnał', simOff: 'Poza korytarzem', simDenied: 'Brak uprawnień',
       simFwd: 'Jedź → Katynia (+400 m)', simBack: 'Jedź → Polsad (−400 m)',
       close: 'Zamknij',
-      youAreHere: 'Twoja pozycja', setHere: 'Ustaw tu moją pozycję', hereNow: 'Tu jesteś', nearNow: 'Najbliższy węzeł do Twojej pozycji',
+      youAreHere: 'Twoja pozycja', setHere: 'Ustaw tu moją pozycję', hereNow: 'Tu jesteś', nearNow: 'Najbliższy węzeł',
       langGroup: 'Język',
       toDark: 'Włącz tryb ciemny', toLight: 'Włącz tryb jasny',
       dirGroup: 'Filtr kierunku',
@@ -384,7 +388,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       simGood: 'Good signal', simWeak: 'Weak signal', simOff: 'Off the corridor', simDenied: 'No permission',
       simFwd: 'Drive → Katynia (+400 m)', simBack: 'Drive → Polsad (−400 m)',
       close: 'Close',
-      youAreHere: 'Your position', setHere: 'Set my position here', hereNow: 'You are here', nearNow: 'Nearest junction to your position',
+      youAreHere: 'Your position', setHere: 'Set my position here', hereNow: 'You are here', nearNow: 'Nearest junction',
       langGroup: 'Language',
       toDark: 'Switch to dark mode', toLight: 'Switch to light mode',
       dirGroup: 'Direction filter',
@@ -613,7 +617,10 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       '<span class="t-label num ' + flowCls[node.flow] + '" style="white-space:nowrap;flex:none">' + L[node.dir] + ' ' + node.speed + ' km/h</span></div>' +
       '<span class="t-body muted">' + esc(L.nodes[node.id]) + '</span>' +
       (rk != null && nearest(rk).id === node.id
-        ? '<span class="here-now t-label"><i class="you-legend" aria-hidden="true"></i>' + esc(Math.abs(rk - kmNum(node)) < 0.05 ? L.hereNow : L.nearNow) + '</span>'
+        ? (Math.abs(rk - kmNum(node)) < 0.05
+          ? '<span class="here-now t-label"><i class="you-legend" aria-hidden="true"></i>' + esc(L.hereNow) + '</span>'
+          : '<span class="here-row"><span class="here-now t-label"><i class="near-dot" aria-hidden="true"></i>' + esc(L.nearNow) + '</span>' +
+            '<span class="here-now t-label"><i class="you-legend" aria-hidden="true"></i>' + esc(L.hereNow) + ' · km ' + chain(rk) + '</span></span>')
         : '<button type="button" class="btn btn-secondary btn-block here-btn" data-action="set-here">' + ico('pin') + esc(L.setHere) + '</button>') +
       '</div>' +
       '</section>';
