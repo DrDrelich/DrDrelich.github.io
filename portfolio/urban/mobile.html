@@ -265,6 +265,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 <script>
 (function () {
   var root = document.documentElement;
+  /* GPS test controls are for prototype testing only: shown with ?demo=1, never in the product UI */
+  var DEMO = new URLSearchParams(location.search).get('demo') === '1';
   var state = {
     lang: root.lang === 'en' ? 'en' : 'pl',
     theme: root.dataset.theme === 'dark' ? 'dark' : 'light',
@@ -538,10 +540,10 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
           (on ? ico('check') : '') + '</button>';
       }).join('') +
       '<div class="empty" id="node-empty" hidden></div></div></div>' +
-      '<div class="stack" style="gap:6px"><span class="t-eyebrow muted">' + esc(L.sim) + '</span><div class="sim">' +
+      (!DEMO ? '' : '<div class="stack" style="gap:6px"><span class="t-eyebrow muted">' + esc(L.sim) + '</span><div class="sim">' +
       ['simGood:good', 'simWeak:weak', 'simOff:off', 'simDenied:denied', 'simBack:back', 'simFwd:fwd'].map(function (p) {
         var k = p.split(':'); return '<button type="button" class="btn btn-secondary" data-sim="' + k[1] + '">' + esc(L[k[0]]) + '</button>';
-      }).join('') + '</div></div>' +
+      }).join('') + '</div></div>') +
       '</div>';
   }
 
