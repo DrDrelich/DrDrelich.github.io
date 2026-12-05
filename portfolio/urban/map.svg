@@ -635,10 +635,10 @@
 <rect width="1671" height="125" fill="white"/>
 </clipPath>
 <clipPath id="clip2_62_1667">
-<rect width="1671" height="582" fill="white" transform="translate(0 125)"/>
+<rect width="1671" height="585" fill="white" transform="translate(0 125)"/>
 </clipPath>
 <clipPath id="clip3_62_1667">
-<rect width="1280" height="600" fill="white" transform="matrix(-1 0 0 1 1280 125)"/>
+<path d="M0 125H1280V704A6 6 0 0 1 1274 710H6A6 6 0 0 1 0 704Z" fill="white"/>
 </clipPath>
 <clipPath id="clip4_62_1667">
 <rect width="146" height="15" fill="white" transform="translate(0 727)"/>
