@@ -8,6 +8,7 @@
    · mouse: drag the views sideways; a click on the view that
      peeks in brings it in. Touch and trackpads scroll natively.
    · loads the views just ahead of the current one eagerly
+   · once per visit, a short nudge shows that the views move
    ========================================================= */
 (function () {
   'use strict';
@@ -189,6 +190,47 @@
         lastW = track.clientWidth;
         if (cur >= 0) track.scrollLeft = posOf(cur);
       }).observe(track);
+    }
+
+    // "It moves" hint (.is-nudging in saas-carousel.css). Once per visit:
+    // when the carousel reaches the centre line of the window and stays there
+    // for a moment, the views slide a little to the left and spring back.
+    // Skipped if the visitor has already touched it, on the last view,
+    // in a background tab, or with reduced motion.
+    var hinted = false, touched = false, dwell = 0, io = null;
+    function stopNudge() { track.classList.remove('is-nudging'); }
+    function touch() {
+      touched = true;
+      clearTimeout(dwell);
+      stopNudge();
+      if (io) { io.disconnect(); io = null; }
+    }
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (type) {
+      root.addEventListener(type, touch, { passive: true });
+    });
+    function ready() {                            // the views on screen have their pixels
+      return [slides[cur], slides[cur + 1]].every(function (s) {
+        var img = s && s.querySelector('img');
+        return !img || (img.complete && img.naturalWidth > 0);
+      });
+    }
+    function nudge() {
+      if (hinted || touched || document.hidden) return;
+      if (cur >= n - 1) return;
+      if (!ready()) { dwell = setTimeout(nudge, 200); return; }
+      hinted = true;
+      if (io) { io.disconnect(); io = null; }
+      track.classList.add('is-nudging');
+      slides[0].addEventListener('animationend', stopNudge, { once: true });
+      setTimeout(stopNudge, 1400);                // fallback
+    }
+    if (window.IntersectionObserver && !reduce.matches) {
+      io = new IntersectionObserver(function (entries) {
+        var e = entries[entries.length - 1];
+        clearTimeout(dwell);
+        if (e.isIntersecting && !hinted && !touched) dwell = setTimeout(nudge, 600);
+      }, { rootMargin: '-50% 0px -50% 0px', threshold: 0 });   // a line across the middle of the window
+      io.observe(track);
     }
 
     setCurrent(indexAt(track.scrollLeft));

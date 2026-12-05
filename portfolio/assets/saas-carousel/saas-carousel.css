@@ -119,6 +119,21 @@
 .ucar.is-dragging .ucar-slide{ cursor:grabbing; }
 .ucar.is-dragging .ucar-slide::after{ background:rgba(27,38,89,0); }
 
+/* "It moves" hint: once per visit, when the carousel reaches the middle of
+   the window (saas-carousel.js adds .is-nudging), the views slide a little
+   to the left, as if swiped, and spring back. Transform only, so the
+   scroll position, snapping and the counter are untouched. */
+.ucar-track.is-nudging .ucar-slide{
+  will-change:transform;
+  animation:ucar-nudge 1s 1 both;
+}
+@keyframes ucar-nudge{
+  0%  { transform:translateX(0);    animation-timing-function:cubic-bezier(.3,0,.2,1); }
+  38% { transform:translateX(-14%); animation-timing-function:linear; }
+  50% { transform:translateX(-14%); animation-timing-function:cubic-bezier(.3,1.25,.55,1); }
+  100%{ transform:translateX(0); }
+}
+
 /* ---------- Controls: dots · prototype link (centre) · counter, previous / next ---------- */
 .ucar-bar{
   display:grid;
@@ -287,7 +302,7 @@ html[data-theme="dark"] .ucar-dot[aria-current="true"]::before{ background:#F4EF
 html[data-theme="dark"] .ucar-dot:focus-visible{ outline-color:#CCB46A; }
 html[data-theme="dark"] .ucar-count{ color:#F4EFEA; }
 html[data-theme="dark"] .ucar-count__kind{ color:#D2857C; }
-html[data-theme="dark"] .ucar-btn{ background:#26332B; color:#F4EFEA; }
+html[data-theme="dark"] .ucar-btn{ background:#F4EFEA; color:#1B2659; }   /* = the Prototype link */
 html[data-theme="dark"] .ucar-btn:hover:not(:disabled){ background:#C898A9; color:#1B2659; }
 html[data-theme="dark"] .ucar-btn:active:not(:disabled){ background:#CCB46A; color:#1B2659; }
 html[data-theme="dark"] .ucar-btn:focus-visible{ outline-color:#CCB46A; }
