@@ -2,3 +2,4 @@
 
 /* Map frame: right edge flush with the panels below; the map image has 20/1671 of empty space on its right, so the frame padding there is reduced to match the left */
 figure[class*="c-map-frame-bg"]{margin-right:0!important;padding-right:max(0px,calc(var(--c-map-frame-padding) - (100% - var(--c-map-frame-padding)) * 20 / 1651))!important}
+figure[class*="c-map-frame-bg"]{padding-top:20px!important;padding-bottom:20px!important}
