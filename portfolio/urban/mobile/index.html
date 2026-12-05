@@ -165,7 +165,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .here-btn{margin-top:10px}
 .here-now{display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:var(--s-primary-text)}
-.here-now svg{width:14px;height:14px}
+.here-now .you-legend{display:inline-block;flex:none;border-radius:50%}
 .node{margin-top:12px;padding:12px;border-radius:var(--p-radius-sm);background:var(--s-surface-sunken);display:flex;flex-direction:column;gap:2px}
 
 /* Incident cards */
@@ -613,7 +613,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       '<span class="t-label num ' + flowCls[node.flow] + '" style="white-space:nowrap;flex:none">' + L[node.dir] + ' ' + node.speed + ' km/h</span></div>' +
       '<span class="t-body muted">' + esc(L.nodes[node.id]) + '</span>' +
       (rk != null && nearest(rk).id === node.id
-        ? '<span class="here-now t-label">' + ico('pin') + esc(Math.abs(rk - kmNum(node)) < 0.05 ? L.hereNow : L.nearNow) + '</span>'
+        ? '<span class="here-now t-label"><i class="you-legend" aria-hidden="true"></i>' + esc(Math.abs(rk - kmNum(node)) < 0.05 ? L.hereNow : L.nearNow) + '</span>'
         : '<button type="button" class="btn btn-secondary btn-block here-btn" data-action="set-here">' + ico('pin') + esc(L.setHere) + '</button>') +
       '</div>' +
       '</section>';
