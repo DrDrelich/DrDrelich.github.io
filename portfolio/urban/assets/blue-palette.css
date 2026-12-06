@@ -1,0 +1,250 @@
+/* Urban corridor map: blue palette.
+   Source: Figma "Ueban SaaS Dashboard", page "Blue Public" (node 69:23), frame 69:24.
+   Light mode: the Figma colours (+ user overrides). Dark mode (user, 2026-12-06: "refresh
+   dark mode with the new colours"): no Figma spec, so it is the live dark theme re-hued to
+   the same blue palette, see "DARK MODE" at the end. Map size/layout rules: both themes.
+   Loaded after index-*.css so these values win. */
+
+:root:not([data-theme=dark]) {
+  /* neutrals */
+  --s-canvas: #EEF2F8;
+  --s-on-canvas: #0F1B2D;
+  --s-surface: #F8FAFD;
+  --s-on-surface: #0F1B2D;
+  --s-on-surface-muted: #5B6B82;
+  --s-on-surface-subtle: #6B7A90;
+  --s-surface-raised: #FFFFFF;
+  --s-surface-sunken: #E7EDF5;
+  --s-surface-hover: #F1F5FA;
+  --s-outline: #DDE5EF;
+  --s-outline-strong: #C3CFDE;
+  --s-inverse: #0F1B2D;
+  --s-on-inverse: #FFFFFF;
+  --s-shadow-card: 0 1px 0 #0F1B2D0A;
+
+  /* accent text (weather values, active nav icon) */
+  --s-primary-text: #006CB7;
+
+  /* traffic scale: free #4E9E8B and jam #F17355 stay as they are */
+  --s-traffic-none: #E9EEF5;
+  --s-on-traffic-none: #5B6B82;
+  --s-traffic-slow: #8FB8F4;
+  --s-on-traffic-slow: #0F1B2D;
+  --s-traffic-gridlock: #0F1B2D;
+
+  /* segmented tabs: active is blue instead of coral */
+  --c-segmented-active-bg: #006CB7;
+
+  /* corridor map (live React layer on top of the baked map image) */
+  --c-map-frame-bg: #EEF2F8;
+  --c-map-selected: #006CB7;
+  --c-map-accent: #006CB7;
+  --c-map-ink: #0F1B2D;
+  --c-map-text: #0F1B2D;
+  --c-map-text-muted: #0F1B2D;
+  --c-map-text-soft: #0F1B2D;
+  --c-map-chip-bg: #FFFFFF;
+  --c-map-chip-hover-bg: #F1F5FA;
+  --c-map-tab-idle-bg: #E1E8F1;
+  /* hover of the map tabs (layers, "Oba kierunki", arrow squares): stronger than the Figma
+     #DDE5EF, which was hardly visible on #E1E8F1 (user, 2026-12-06) */
+  --c-map-tab-hover-bg: #C6D6EC;
+  --c-map-panel-bg: #EEF2F8;
+  /* the tint rect is drawn at fill-opacity .5 over the panel; #D4DEEA gives the Figma #E1E8F1 */
+  --c-map-panel-tint: #D4DEEA;
+  --c-map-card-bg: #FFFFFF;
+  --c-map-road: #FFFFFF;
+  /* "Zdarzenia i fale" layer: FALA / INCYDENT pills (used by the patched JS) */
+  --c-map-event: #F17355;
+}
+
+/* LAYOUT (user, 2026-12-06: "enlarge the map and align it with the page title"), both themes
+   (dark since 2026-12-06: "match the dark map to light, enlarge, extend left, align with the
+   title" + "remove the extra background under the map"): the frame has the page colour in
+   both themes, so it is invisible. The map frame loses its side padding, so the map starts at the left edge of the page title
+   (h1 "Mapa korytarza") and ends at the right edge of the column (Raport dowodowy button,
+   heatmap card). The image has 20/1671 of empty space on its right, so the svg is made that
+   much wider and the figure (overflow hidden) clips the empty strip. Top padding stays.
+   Bottom padding 20px -> 2px (user: "cut the space between the map and panels below a half"):
+   legend -> panels below goes from ~36.7px (20 padding + 16 column gap) to ~18.7px.
+   Radius 0 (invisible on the page colour) so the corner no longer clips the first legend dot. */
+:root figure[class*="c-map-frame-bg"] {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  padding-bottom: 2px !important;
+  border-radius: 0 !important;
+}
+:root figure[class*="c-map-frame-bg"] > svg.corridor-map {
+  width: calc(100% * 1671 / 1651.5) !important;
+  max-width: none;
+}
+
+/* green tags -> blue (user, 2026-12-06): every tag on --s-primary-container, e.g. the view
+   header badges ("Program aktywny: P3-SZCZYT (110 s)", "Aktywne zdarzenia: 3") and the green
+   status tags. Tags are spans; the one div tile with this background ("v85 międzyszczyt")
+   is not a tag and keeps it. Text colour unchanged.
+   Background at 50% transparency (user, 2026-12-06); the text stays fully opaque. */
+:root:not([data-theme=dark]) span.bg-primary-container {
+  background-color: #8FB8F480;
+}
+
+/* logo tile: coral -> blue */
+:root:not([data-theme=dark]) aside span.bg-alert {
+  background-color: #006CB7;
+}
+
+/* map: the animated stripes of the active (selected) route are always blue, on every layer
+   (user, 2026-12-06), like the node rings; the baked jam lanes under it stay coral */
+:root:not([data-theme=dark]) .corridor-map .map-zone {
+  stroke: #1F5FD6 !important;
+}
+/* map: node rings, pulse halo and the Live dot use the brighter blue */
+:root:not([data-theme=dark]) .corridor-map .map-hotspot-pulse,
+:root:not([data-theme=dark]) .corridor-map circle[r="4.5"][style*="--c-map-selected"] {
+  fill: #1F5FD6 !important;
+}
+:root:not([data-theme=dark]) .corridor-map circle[style*="--c-map-on-selected"] {
+  stroke: #1F5FD6 !important;
+}
+
+/* map: "81%" shares the accent variable with the blue tabs but is navy in Figma */
+:root:not([data-theme=dark]) .corridor-map text[style*="--c-map-accent"] {
+  fill: #0F1B2D !important;
+}
+
+/* map: direction arrow buttons (square #E7EDF5, arrow black); a selected arrow button is
+   blue with a white arrow (user, 2026-12-06) */
+:root:not([data-theme=dark]) .corridor-map .map-btn:has(path) rect.map-tab-idle {
+  fill: #E7EDF5 !important;
+}
+:root:not([data-theme=dark]) .corridor-map .map-btn:has(path):hover rect.map-tab-idle {
+  fill: var(--c-map-tab-hover-bg) !important;
+}
+:root:not([data-theme=dark]) .corridor-map .map-btn:has(rect.map-tab-idle) path {
+  stroke: #000000 !important;
+}
+:root:not([data-theme=dark]) .corridor-map .map-btn[aria-checked=true] path {
+  stroke: #FFFFFF !important;
+}
+
+/* weather card: "TERAZ" tag */
+:root:not([data-theme=dark]) article span.text-primary-text {
+  color: #1F5FD6;
+}
+
+/* travel-time chart: p50 line and legend swatch, axis labels */
+:root:not([data-theme=dark]) path[stroke="var(--s-traffic-free)"] {
+  stroke: #1FA58C;
+}
+:root:not([data-theme=dark]) span[style*="--s-traffic-free"] {
+  background-color: #1FA58C !important;
+}
+:root:not([data-theme=dark]) svg text.fill-on-surface-muted {
+  fill: #0F1B2D;
+}
+
+/* ------------------------------------------------------------------------------------------
+   DARK MODE (user, 2026-12-06: "refresh dark mode with the new colours").
+   Figma has no dark spec. The live dark roles stay; only the hues follow the light palette:
+   - the green-grey ink ramp becomes a navy ramp (hue of the Figma ink #0F1B2D, the same
+     lightness steps, text contrast equal or higher than live)
+   - coral accents (segmented tabs, map tabs, logo tile) -> blue #006CB7; accent text, nav
+     icon, weather values -> #8FB8F4 (the light blue; #006CB7 is too dark on navy)
+   - tags -> #8FB8F4 at 20% with light blue text (light mode: 50% with dark text)
+   - map: selected = blue, FALA / INCYDENT pills coral, active-route stripes, node rings and
+     Live dot a brighter blue #4A8CF0 (#1F5FD6 has 2:1 on the navy road)
+   The dark map images get the same navy ramp in build.py (DARK_SWAP).
+   ------------------------------------------------------------------------------------------ */
+:root[data-theme=dark] {
+  /* neutrals */
+  --s-canvas: #0F1620;
+  --s-on-canvas: #EDF1F6;
+  --s-surface: #131C29;
+  --s-on-surface: #EDF1F6;
+  --s-on-surface-muted: #9FAEC4;
+  --s-on-surface-subtle: #7F93B0;
+  --s-surface-raised: #182437;
+  --s-surface-sunken: #0C121C;
+  --s-surface-hover: #1F2E45;
+  --s-outline: #1F2E45;
+  --s-outline-strong: #273A56;
+  --s-inverse: #EDF1F6;
+  --s-on-inverse: #0F1B2D;
+
+  /* accent text (weather values, active nav icon) */
+  --s-primary-text: #8FB8F4;
+
+  /* traffic scale: free #4E9E8B and jam #F17355 stay as they are */
+  --s-traffic-none: #1A2639;
+  --s-on-traffic-none: #7F93B0;
+  --s-traffic-slow: #8FB8F4;
+  --s-on-traffic-slow: #0F1B2D;
+  --s-traffic-gridlock: #EDF1F6;
+  --s-on-traffic-gridlock: #0F1B2D;
+
+  /* segmented tabs: active is blue instead of coral */
+  --c-segmented-active-bg: #006CB7;
+
+  /* corridor map (live React layer on top of the baked dark map image). Frame and panel
+     have the page colour (no card under the map, as in light; user, 2026-12-06); the panel
+     tint at fill-opacity .5 over the canvas gives #182437, the raised surface */
+  --c-map-frame-bg: #0F1620;
+  --c-map-selected: #006CB7;
+  --c-map-accent: #006CB7;
+  --c-map-ink: #E6EBF2;
+  --c-map-on-ink: #273A56;
+  --c-map-text: #E6EBF2;
+  --c-map-text-muted: #9AAAC0;
+  --c-map-text-soft: #C3CDDA;
+  --c-map-chip-bg: #273A56;
+  --c-map-chip-hover-bg: #30425F;
+  --c-map-tab-idle-bg: #1D2B3F;
+  --c-map-tab-hover-bg: #23344E;
+  --c-map-panel-bg: #0F1620;
+  --c-map-panel-tint: #21324E;
+  --c-map-card-bg: #273A56;
+  --c-map-road: #273A56;
+  --c-map-event: #F17355;
+}
+
+/* tags (view header badges, status tags): blue at 20%, light blue text; the div tile
+   "v85 międzyszczyt" is not a tag and keeps its colours, as in light */
+:root[data-theme=dark] span.bg-primary-container {
+  background-color: #8FB8F433;
+  color: #D2E3FA;
+}
+
+/* logo tile: coral -> blue */
+:root[data-theme=dark] aside span.bg-alert {
+  background-color: #006CB7;
+}
+
+/* map: active-route stripes, node rings, pulse halo and the Live dot: brighter blue */
+:root[data-theme=dark] .corridor-map .map-zone {
+  stroke: #4A8CF0 !important;
+}
+:root[data-theme=dark] .corridor-map .map-hotspot-pulse,
+:root[data-theme=dark] .corridor-map circle[r="4.5"][style*="--c-map-selected"] {
+  fill: #4A8CF0 !important;
+}
+:root[data-theme=dark] .corridor-map circle[style*="--c-map-on-selected"] {
+  stroke: #4A8CF0 !important;
+}
+
+/* map: "81%" shares the accent variable with the blue tabs; plain map text as in light */
+:root[data-theme=dark] .corridor-map text[style*="--c-map-accent"] {
+  fill: #E6EBF2 !important;
+}
+
+/* map: direction arrow buttons, light arrow on the idle tab colour */
+:root[data-theme=dark] .corridor-map .map-btn:has(path) path {
+  stroke: #E6EBF2 !important;
+}
+
+/* travel-time chart: p50 line and legend swatch as in light */
+:root[data-theme=dark] path[stroke="var(--s-traffic-free)"] {
+  stroke: #1FA58C;
+}
+:root[data-theme=dark] span[style*="--s-traffic-free"] {
+  background-color: #1FA58C !important;
+}
