@@ -222,6 +222,17 @@
       letter-spacing:0;
       color:#1F2E25;
     }
+    /* Optional text link after a section title (e.g. "View the prototype"), opens in a new window */
+    .gallery__link{
+      margin-left:32px;
+      color:var(--blue);
+      text-decoration:none;
+      white-space:nowrap;
+    }
+    .gallery__link:hover{ text-decoration:underline; text-underline-offset:3px; }
+    /* "opens in a new window" icon, 8px after the text */
+    .gallery__link-icon{ width:16px; height:16px; margin-left:8px; vertical-align:-2px; }
+    .gallery__link:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; border-radius:2px; }
     /* Image wrapper — lets a live screen be laid over one phone in the image */
     .gallery__media{ position:relative; }
 
@@ -1505,7 +1516,7 @@
          {"template": "tpl-duel",              "left": 75.4}
        ]},
       {"file": "1.webp", "title": "Native iOS application", "phones": true, "alt": "Native iOS fitness coaching game: notifications, avatar configuration and two My player screens with food, training and energy levels"},
-      {"title": "Native Android application", "alt": "Native Android traffic patrol app for Kraków's road authority, in Polish: the ul. Opolska corridor with travel times in both directions, the route axis with nodes W0 to W6 and the patrol's position, field interventions to confirm, and a Where are you? sheet to set the position by GPS or by node, in light and dark mode",
+      {"title": "Native Android application", "link": {"text": "View the prototype", "href": "https://drdrelich.github.io/portfolio/urban/mobile/"}, "alt": "Native Android traffic patrol app for Kraków's road authority, in Polish: the ul. Opolska corridor with travel times in both directions, the route axis with nodes W0 to W6 and the patrol's position, field interventions to confirm, and a Where are you? sheet to set the position by GPS or by node, in light and dark mode",
        /* Urban traffic patrol app (Desktop/Urban/urban-mobile.svg): four 412×917
           Android screens, shown 459 wide like the other phones, so 1021.6 tall
           and the box is 2000 × (24 + 1021.6 + 36) = 2000 × 1081.6. */
@@ -1516,7 +1527,7 @@
          {"template": "tpl-ua-patrol-dark", "left": 50.75},
          {"template": "tpl-ua-where-dark",  "left": 75.4}
        ]},
-      {"title": "Native iOS application", "alt": "Surprise Me mobile flow: a slot machine to choose your destiny, a box with five envelopes and the chosen offer, a VIP invitation asking to confirm the e-mail address, and the confirmation that the e-mail was sent",
+      {"title": "Native iOS application", "link": {"text": "View the prototype", "href": "https://drdrelich.github.io/your-destiny/"}, "alt": "Surprise Me mobile flow: a slot machine to choose your destiny, a box with five envelopes and the chosen offer, a VIP invitation asking to confirm the e-mail address, and the confirmation that the e-mail was sent",
        /* Figma "SurpriseMe - portfolio" (228:2): four 402×874 screens, the same
           size as the Deu Quest screens, so the same box and phone geometry. */
        "layout": {"aspect": "2000 / 1057.9", "top": 2.269, "width": 22.95, "slot": "live-slot--dq"},
@@ -1599,6 +1610,20 @@
         var title = document.createElement('h2');
         title.className = 'gallery__title';
         title.textContent = section.title;
+        if (section.link) {
+          var link = document.createElement('a');
+          link.className = 'gallery__link';
+          link.href = section.link.href;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.textContent = section.link.text;
+          link.insertAdjacentHTML('beforeend',
+            '<svg class="gallery__link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>');
+          link.setAttribute('aria-label', section.link.text + ' (opens in a new window)');
+          title.appendChild(link);
+        }
 
         var img = document.createElement('img');
         img.className = 'gallery__img';
