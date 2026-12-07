@@ -1,0 +1,145 @@
+/* Urban mobile patrol: Material 3 (Android) layout from Figma "Blue Mobile Public"
+   (QhCqc7lTtdY0iZoVHzfGih, page 93:2868; frames 93:2869 light, 93:3099 dark).
+   Loaded after blue-palette-mobile.css; colours keep coming from the blue tokens.
+   M3 specs: app bar 64, tabs 48 (3dp indicator), list items 72, buttons 40 (r20),
+   FAB-size send 56 (r28), filter chips 32 (r8), cards r12 without shadow,
+   sheet r28 top + 32x4 handle, Roboto type scale. */
+
+@font-face{font-family:"Roboto";font-style:normal;font-display:swap;font-weight:400 700;src:url(fonts/roboto-lat.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Roboto";font-style:normal;font-display:swap;font-weight:400 700;src:url(fonts/roboto-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+/* Audit fix: orange text on light surfaces at 5.4:1 (was #F17355, 2.7:1) */
+:root:not([data-theme=dark]){--s-alert-text:#B93C1F}
+:root{--m3-state:color-mix(in srgb,currentColor 8%,transparent)}
+
+body{font-family:Roboto,"Roboto Flex",system-ui,-apple-system,sans-serif;font-size:14px;line-height:20px;letter-spacing:.0179em}
+.icon{width:24px;height:24px;fill:currentColor;stroke:none}
+
+/* Type scale (M3) */
+.t-eyebrow{font-size:12px;line-height:16px;font-weight:500;letter-spacing:.0333em;text-transform:none}
+.t-title{font-size:14px;line-height:20px;font-weight:500;letter-spacing:.0071em}
+.t-title-lg{font-size:16px;line-height:24px;font-weight:500;letter-spacing:.009em}
+.t-figure{font-size:24px;line-height:32px;font-weight:400;letter-spacing:0}
+.unit{font-size:14px;font-weight:500}
+.t-body{font-size:14px;line-height:20px;letter-spacing:.0179em}
+.t-label{font-size:12px;line-height:16px;font-weight:500;letter-spacing:.0417em}
+
+/* ── Top app bar (64dp) + primary tabs (48dp) ─────────────────────────── */
+.header{display:block;padding:0;padding-top:env(safe-area-inset-top);background:var(--s-surface);border-bottom:1px solid var(--s-outline)}
+.appbar{display:flex;align-items:center;gap:4px;min-height:64px;padding:8px 4px 8px 16px}
+.brand{gap:0}
+.brand-name{font-size:22px;line-height:28px;font-weight:400;letter-spacing:0}
+.brand-meta{font-size:12px;line-height:16px;letter-spacing:.0333em;gap:6px;margin-top:2px}
+.live-dot{width:8px;height:8px;box-shadow:0 0 0 2px color-mix(in srgb,var(--m-live,var(--s-traffic-free)) 25%,transparent)}
+.header-actions{gap:0;position:relative}
+.icon-btn{width:48px;height:48px;border:0;border-radius:50%;background:transparent;color:var(--s-on-surface-muted)}
+.icon-btn .icon{width:24px;height:24px}
+
+/* Overflow menu (holds PL / EN) */
+.menu{position:absolute;top:44px;right:4px;z-index:40;min-width:168px;padding:8px 0;border-radius:4px;background:var(--s-surface-raised);
+  box-shadow:0 2px 6px 2px rgb(0 0 0 / .15),0 1px 2px rgb(0 0 0 / .3);display:flex;flex-direction:column}
+.menu-label{padding:8px 12px 4px;font-size:12px;line-height:16px;font-weight:500;color:var(--s-on-surface-muted)}
+.menu button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border:0;background:transparent;text-align:left;cursor:pointer;font-size:14px;line-height:20px;color:var(--s-on-surface)}
+.menu button .icon{color:var(--s-primary-text)}
+.menu button .menu-spacer{width:24px;flex:none}
+
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;padding:0}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{position:relative;flex:none;min-height:48px;padding:0 16px;border:0;background:transparent;cursor:pointer;
+  font-size:14px;line-height:20px;font-weight:500;letter-spacing:.0071em;color:var(--s-on-surface-muted);white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--s-primary-text)}
+.tabs button[aria-selected=true]::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--s-primary-text)}
+
+/* ── Content ───────────────────────────────────────────────────────────── */
+.main{padding:16px;gap:16px}
+.card{border-radius:12px;box-shadow:none;padding:16px}
+.tt-grid{gap:12px}
+.tt{gap:2px}
+.tt .t-eyebrow{color:var(--s-on-surface-muted)}
+.tt .t-body,.node>.t-body{font-size:12px;line-height:16px;letter-spacing:.0333em}
+.tt-route{font-size:12px;line-height:16px;font-weight:500;gap:4px}
+.tt-route .icon{width:14px;height:14px}
+.unit{margin-left:4px}
+
+.pill{min-height:24px;padding:2px 8px;border-radius:12px;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.0417em}
+.pill-neutral{padding:2px 8px;font-size:12px}
+
+/* Location card: 72dp two-line list item with a text button */
+.loc{flex:none;min-height:72px;gap:16px;padding:8px 8px 8px 16px;border-radius:12px;border:1px solid var(--s-outline);background:var(--s-surface)}
+.loc-ico .icon{width:24px!important;height:24px!important}
+.loc-title{font-size:16px;line-height:24px;font-weight:400;letter-spacing:.009em}
+.loc-sub{font-size:14px;line-height:20px;letter-spacing:.0179em}
+.loc-cta{min-height:40px;padding:0 12px;border-radius:20px;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.0071em;color:var(--s-primary-text)}
+.loc-cta .icon{display:none}
+
+/* Route axis: 48dp junction targets, shape-coded status (circle / ring / diamond) */
+.rail{--rail-y:17px;--rail-gap:0px;margin-top:16px}
+.km{min-height:64px;padding:10px 0 6px;gap:6px;border:0;border-radius:8px;font-size:12px;line-height:16px;font-weight:500;color:var(--s-on-surface-muted);max-width:48px;justify-self:center;width:100%}
+.km-sub{font-size:11px;line-height:14px;margin-top:-6px}
+.km-dot{width:12px;height:12px;border:2px solid var(--c-card-bg);box-shadow:0 0 0 1px var(--s-outline-strong)}
+.km-dot.dot-free{background:var(--s-traffic-free);box-shadow:0 0 0 1px var(--s-traffic-free)}
+.km-dot.dot-slow{background:var(--c-card-bg);border:2px solid var(--s-traffic-slow);box-shadow:0 0 0 2px var(--c-card-bg)}
+.km-dot.dot-jam{width:11px;height:11px;margin:.5px 0;border-radius:1px;border:1.5px solid var(--c-card-bg);background:var(--s-traffic-jam);transform:rotate(45deg);box-shadow:0 0 0 1px var(--s-traffic-jam)}
+.km[aria-pressed=true] .km-dot{border-color:var(--c-chip-on-selected);box-shadow:0 0 0 1px var(--c-chip-selected-bg)}
+.km[aria-pressed=true] .km-dot.dot-slow{background:var(--c-chip-selected-bg);border-color:var(--c-chip-on-selected)}
+.legend{flex-wrap:wrap;gap:4px 12px;margin-top:12px;font-size:12px;line-height:16px;letter-spacing:.0333em}
+.legend i{width:8px;height:8px}
+.legend i.dot-slow{background:transparent;border:1.5px solid var(--s-traffic-slow)}
+.legend i.dot-jam{width:7px;height:7px;border-radius:1px;transform:rotate(45deg);margin:0 1px}
+.you-legend{border-radius:50%}
+.node{margin-top:16px;padding:12px 12px;border-radius:12px;gap:2px}
+.near-dot{border-radius:50%}
+
+/* Incidents: filled / outlined / tonal buttons, 40dp pills */
+.incident{gap:12px}
+.actions{gap:8px}
+.btn{min-height:40px;padding:0 24px;border-radius:20px;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.0071em;gap:8px}
+.btn .icon{width:18px;height:18px}
+.btn-primary{background:var(--s-primary);color:var(--s-on-primary)}
+.btn-secondary{background:transparent;border-color:var(--s-outline-strong);color:var(--s-primary-text)}
+.btn-secondary:disabled{color:var(--s-on-surface-muted)}
+.btn-done{background:var(--s-primary-container);color:var(--s-on-surface)}
+.here-btn{margin-top:12px}
+
+/* Weather: 40dp round icon container */
+.weather{gap:16px}
+.weather-ico{width:40px;height:40px;border-radius:20px}
+.weather-ico .icon{width:24px!important;height:24px!important}
+
+/* Report: M3 filter chips (32dp, r8, check when selected) + 56dp send button */
+.types{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.type{min-height:32px;padding:0 16px 0 8px;gap:8px;border-radius:8px;border:1px solid var(--s-outline-strong);background:transparent;color:var(--s-on-surface-muted);
+  font-size:14px;line-height:20px;font-weight:500;letter-spacing:.0071em}
+.type .icon{width:18px;height:18px}
+.type[aria-pressed=true]{border-color:transparent;background:var(--s-primary-container);color:var(--s-on-surface)}
+.type[aria-pressed=true] .icon{color:var(--s-on-surface)}
+.btn-block.btn[data-action=send]{min-height:56px;border-radius:28px;font-size:16px;line-height:24px;letter-spacing:.009em}
+.btn-block.btn[data-action=send] .icon{width:24px;height:24px}
+
+/* ── Modal bottom sheet ────────────────────────────────────────────────── */
+.scrim{background:rgb(0 0 0 / .32)}
+.sheet{border-radius:28px 28px 0 0;padding:0 16px;gap:16px;background:var(--s-surface)}
+.sheet-handle{width:32px;height:4px;border-radius:2px;margin:22px auto 6px;background:var(--s-on-surface-muted);opacity:.4}
+.sheet .t-title-lg{font-size:22px;line-height:28px;font-weight:400;letter-spacing:0}
+.search{min-height:56px;padding:0 16px;gap:16px;border-radius:28px;border:0;background:var(--s-surface-sunken)}
+.search input{font-size:16px;letter-spacing:.009em}
+.opts{border-radius:12px}
+.opt{min-height:72px;padding:8px 16px;gap:16px}
+.opt .t-title{font-size:16px;line-height:24px;font-weight:400;letter-spacing:.009em}
+.opt .t-body{font-size:14px;line-height:20px}
+.opt>.icon{color:var(--s-primary-text)}
+.opt[aria-checked=true]{background:var(--s-primary-container);color:var(--s-on-surface)}
+.opt-dot{width:12px;height:12px}
+.opt-dot.dot-slow{background:transparent;border:2px solid var(--s-traffic-slow)}
+.opt-dot.dot-jam{width:9px;height:9px;margin:0 1.5px;border-radius:1px;transform:rotate(45deg)}
+.sheet .t-eyebrow{font-size:14px;line-height:20px;font-weight:500;letter-spacing:.0071em;color:var(--s-primary-text)}
+.sim .btn{min-height:40px;border-radius:20px}
+
+@media (hover:hover){
+.tabs button:hover,.menu button:hover,.icon-btn:hover,.loc-cta:hover{background:var(--m3-state)}
+.loc:hover{background:var(--s-surface)}
+.loc:hover .loc-cta{background:color-mix(in srgb,var(--s-primary-text) 8%,transparent)}
+.btn-primary:hover{opacity:1;box-shadow:0 1px 2px rgb(0 0 0 / .3),0 1px 3px 1px rgb(0 0 0 / .15)}
+.btn-secondary:hover{background:color-mix(in srgb,var(--s-primary-text) 8%,transparent)}
+.type:not([aria-pressed=true]):hover{background:var(--m3-state)}
+}
