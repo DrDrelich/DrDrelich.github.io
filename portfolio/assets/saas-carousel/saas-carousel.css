@@ -327,3 +327,33 @@ html[data-theme="dark"] .ucar-proto__live{ background:#4F7A5F; }
   .ucar-count{ margin-right:auto; padding-left:4px; }
   .ucar-proto{ justify-self:stretch; max-width:360px; width:100%; margin:0 auto; }
 }
+
+/* ---------- Urban blue (2026-12-07): the views now use the "Blue Public" palette,
+   so the navigation (dots, previous / next) and the slide backdrops follow it.
+   The prototype pill and the counter keep the page's own colours. ---------- */
+.ucar-slide{ background:#EEF2F8; }                       /* Urban canvas while loading */
+.ucar-slide--mobile{ background:#DDE5EF; }               /* behind the four Android phones */
+.ucar-track:focus-visible{ outline-color:#006CB7; }
+@media (hover:hover){
+  .ucar-slide:not(.is-current):hover::after{ background:rgba(15,27,45,.06); }
+}
+.ucar-dot::before{ background:#C3CFDE; }
+.ucar-dot:hover::before{ background:#8FB8F4; }
+.ucar-dot[aria-current="true"]::before{ background:#006CB7; }
+.ucar-dot:focus-visible{ outline-color:#006CB7; }
+.ucar-btn{ background:#006CB7; color:#fff; }                     /* default: filled blue */
+.ucar-btn:hover:not(:disabled){ background:#00528C; color:#fff; }
+.ucar-btn:active:not(:disabled){ background:#003F6B; color:#fff; }
+.ucar-btn:focus-visible{ outline-color:#006CB7; }
+
+html[data-theme="dark"] .ucar-slide{ background:#131C29; }
+html[data-theme="dark"] .ucar-slide--mobile{ background:#182437; }
+html[data-theme="dark"] .ucar-track:focus-visible{ outline-color:#8FB8F4; }
+html[data-theme="dark"] .ucar-dot::before{ background:#273A56; }
+html[data-theme="dark"] .ucar-dot:hover::before{ background:#4A8CF0; }
+html[data-theme="dark"] .ucar-dot[aria-current="true"]::before{ background:#8FB8F4; }
+html[data-theme="dark"] .ucar-dot:focus-visible{ outline-color:#8FB8F4; }
+html[data-theme="dark"] .ucar-btn{ background:#8FB8F4; color:#0F1B2D; }
+html[data-theme="dark"] .ucar-btn:hover:not(:disabled){ background:#D2E3FA; color:#0F1B2D; }
+html[data-theme="dark"] .ucar-btn:active:not(:disabled){ background:#4A8CF0; color:#0F1B2D; }
+html[data-theme="dark"] .ucar-btn:focus-visible{ outline-color:#8FB8F4; }
