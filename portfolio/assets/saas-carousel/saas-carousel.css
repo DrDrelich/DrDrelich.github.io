@@ -20,9 +20,9 @@
   --radius:12px;                      /* = .gallery__img */
   position:relative;
   /* hairline that closes this project off from the next one below:
-     16px under the controls, 16px (8 + gallery gap) above the next item */
-  padding-bottom:16px;
-  margin-bottom:8px;
+     26px under the controls, 26px (18 + gallery gap) above the next item */
+  padding-bottom:26px;
+  margin-bottom:18px;
   border-bottom:1px solid var(--border-soft, #D4D4D4);   /* page token, flips in dark mode */
 }
 
@@ -315,7 +315,7 @@ html[data-theme="dark"] .ucar-proto__live{ background:#4F7A5F; }
 
 /* ---------- Phones (≤759px, the subpage-mobile.css breakpoint) ---------- */
 @media (max-width:759px){
-  .ucar{ --peek:clamp(36px, 9%, 72px); --radius:10px; padding-bottom:12px; margin-bottom:4px; }
+  .ucar{ --peek:clamp(36px, 9%, 72px); --radius:10px; padding-bottom:22px; margin-bottom:14px; }
   .ucar-bar{
     margin-top:10px;
     grid-template-columns:1fr;
@@ -330,7 +330,8 @@ html[data-theme="dark"] .ucar-proto__live{ background:#4F7A5F; }
 
 /* ---------- Urban blue (2026-12-07): the views now use the "Blue Public" palette,
    so the navigation (dots, previous / next) and the slide backdrops follow it.
-   The prototype pill and the counter keep the page's own colours. ---------- */
+   The counter keeps the page's own colours; since 2026-12-08 the prototype pill
+   takes the previous / next blue (see the end of this file). ---------- */
 .ucar-slide{ background:#EEF2F8; }                       /* Urban canvas while loading */
 .ucar-slide--mobile{ background:#DDE5EF; }               /* behind the four Android phones */
 .ucar-track:focus-visible{ outline-color:#006CB7; }
@@ -357,3 +358,13 @@ html[data-theme="dark"] .ucar-btn{ background:#8FB8F4; color:#0F1B2D; }
 html[data-theme="dark"] .ucar-btn:hover:not(:disabled){ background:#D2E3FA; color:#0F1B2D; }
 html[data-theme="dark"] .ucar-btn:active:not(:disabled){ background:#4A8CF0; color:#0F1B2D; }
 html[data-theme="dark"] .ucar-btn:focus-visible{ outline-color:#8FB8F4; }
+
+/* ---------- Prototype pill = the previous / next button blue (2026-12-08) ---------- */
+.ucar-proto{ background:#006CB7; color:#fff; box-shadow:0 8px 18px -8px rgba(0,108,183,.6); }
+.ucar-proto:hover{ background:#00528C; color:#fff; box-shadow:0 10px 22px -8px rgba(0,82,140,.7); }
+.ucar-proto:active{ background:#003F6B; color:#fff; box-shadow:inset 0 2px 4px rgba(0,0,0,.18); }
+.ucar-proto:focus-visible{ outline-color:#006CB7; }
+html[data-theme="dark"] .ucar-proto{ background:#8FB8F4; color:#0F1B2D; box-shadow:0 8px 20px -8px rgba(0,0,0,.7); }
+html[data-theme="dark"] .ucar-proto:hover{ background:#D2E3FA; color:#0F1B2D; box-shadow:0 10px 24px -8px rgba(143,184,244,.45); }
+html[data-theme="dark"] .ucar-proto:active{ background:#4A8CF0; color:#0F1B2D; }
+html[data-theme="dark"] .ucar-proto:focus-visible{ outline-color:#8FB8F4; }
