@@ -373,3 +373,12 @@ html[data-theme="dark"] .ucar-proto{ background:#8FB8F4; color:#0F1B2D; box-shad
 html[data-theme="dark"] .ucar-proto:hover{ background:#D2E3FA; color:#0F1B2D; box-shadow:0 10px 24px -8px rgba(143,184,244,.45); }
 html[data-theme="dark"] .ucar-proto:active{ background:#4A8CF0; color:#0F1B2D; }
 html[data-theme="dark"] .ucar-proto:focus-visible{ outline-color:#8FB8F4; }
+
+/* ---------- Light mode only (2026-12-08): a light-grey panel behind the controls,
+   so the bar doesn't blend into the light dashboard views above it.
+   Same corners as the views; dark mode keeps the bare bar. ---------- */
+html:not([data-theme="dark"]) .ucar-bar{
+  background:#EEEFF1;
+  border-radius:var(--radius);
+  padding:8px;
+}
