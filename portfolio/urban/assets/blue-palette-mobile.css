@@ -38,7 +38,7 @@
   --s-traffic-slow: #8FB8F4;
 
   /* mobile-only helpers */
-  --m-live: #1F5FD6;        /* Live dot, as on the desktop map */
+  --m-live: #1FA58C;        /* Live dot: palette green (desktop "Ruch płynny"), user 2026-12-08 */
   --m-free-text: #4E9E8B;   /* free-flow travel time keeps its traffic teal */
 }
 
@@ -74,7 +74,7 @@
   --s-traffic-slow: #8FB8F4;
 
   /* mobile-only helpers */
-  --m-live: #4A8CF0;
+  --m-live: #1FA58C;        /* same palette green as light (desktop dark free-flow) */
   --m-free-text: #7FBCAC;   /* the live dark free-flow teal */
 }
 
@@ -83,7 +83,7 @@
   background: #006CB7;
 }
 
-/* Live dot: blue, as on the desktop map */
+/* Live dot: palette green #1FA58C in both themes (user, 2026-12-08) */
 .live-dot {
   background: var(--m-live);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-live) 25%, transparent);
