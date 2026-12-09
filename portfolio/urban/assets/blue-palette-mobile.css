@@ -98,3 +98,13 @@
 .scrim {
   background: rgb(15 27 45 / .45);
 }
+
+
+/* text on coral containers (user, 2026-12-09): the same text colour as the blue
+   "Zsynchronizowany / Synchronised" tag, in both themes. Coral backgrounds and dots stay. */
+:root:not([data-theme=dark]) {
+  --s-on-alert-container: var(--s-on-primary-container);
+}
+:root[data-theme=dark] {
+  --s-on-alert-container: #D2E3FA;
+}
