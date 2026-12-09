@@ -63,8 +63,9 @@
         s.classList.toggle('is-current', on);
         if (on) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
         // this view and the next two load now, the rest when they come near
-        var img = s.querySelector('img');
-        if (img && j >= i - 1 && j <= i + 2 && img.loading !== 'eager') img.loading = 'eager';
+        if (j >= i - 1 && j <= i + 2) s.querySelectorAll('img').forEach(function (img) {
+          if (img.loading !== 'eager') img.loading = 'eager';
+        });
       });
       dots.forEach(function (d, j) {
         if (j === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
@@ -210,8 +211,9 @@
     });
     function ready() {                            // the views on screen have their pixels
       return [slides[cur], slides[cur + 1]].every(function (s) {
-        var img = s && s.querySelector('img');
-        return !img || (img.complete && img.naturalWidth > 0);
+        return !s || Array.prototype.every.call(s.querySelectorAll('img'), function (img) {
+          return img.complete && img.naturalWidth > 0;
+        });
       });
     }
     function nudge() {

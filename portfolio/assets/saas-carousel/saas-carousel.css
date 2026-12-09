@@ -97,9 +97,25 @@
   -webkit-user-drag:none;
   pointer-events:none;                /* clicks and drags go to the slide */
 }
-/* Mobile board: four phone screens on a warm backdrop, same footprint */
-.ucar-slide--mobile{ background:#E2DBD0; }
-.ucar-slide--mobile img{ object-fit:contain; }
+/* Mobile board: four phone screens, each its own card with the same
+   8px gap and 12px corners as the desktop views, on the page background
+   (so it follows light and dark mode). Same footprint as a desktop view:
+   the screens fill the height and lose a little of their bottom edge. */
+.ucar-slide--mobile{
+  display:flex;
+  gap:var(--gap);
+  background:transparent;
+  border-radius:0;
+}
+.ucar-slide--mobile img{
+  flex:1 1 0;
+  min-width:0;
+  border-radius:var(--radius);
+  background:#F5F2E9;
+  object-fit:cover;
+  object-position:50% 0;
+}
+.ucar-slide--mobile::after{ display:none; }   /* a tint would paint over the gaps */
 
 /* A view that is not the current one (the peek): click to bring it in */
 .ucar-slide:not(.is-current){ cursor:pointer; }
