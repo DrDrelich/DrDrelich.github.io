@@ -1,8 +1,3 @@
-/* =========================================================================
-   Crystal Ball (formerly the Q&A slot machine, Sovereign MK-II)
-   Original styles from the Stitch export (unchanged values), followed by
-   the responsive layer (layout only — no content or artwork changes).
-   ========================================================================= */
 
 * {
   box-sizing: border-box;
@@ -67,7 +62,6 @@ html, body {
   padding-top: 40px;
 }
 
-/* formerly inline: top column holding the lead text and the question form */
 .hero-top {
   width: 100%;
   display: flex;
@@ -76,7 +70,6 @@ html, body {
   gap: 12px;
 }
 
-/* formerly inline: lead paragraph */
 .hero-lead {
   max-width: 840px;
   margin: 0;
@@ -137,7 +130,6 @@ html, body {
   gap: 24px;
 }
 
-/* formerly inline on the bottom bar */
 .hero-overlay > .bottom-bar {
   justify-content: center;
 }
@@ -172,7 +164,6 @@ html, body {
   margin-bottom: 6px;
 }
 
-/* formerly inline: the heading is kept in the markup but hidden, as in the original */
 .hero-top .hero-title {
   display: none;
 }
@@ -222,7 +213,6 @@ html, body {
   transform: translateX(-50%) translateY(0);
 }
 
-/* lever variant: placed by JS just above the gold grip (left/top = grip tip on screen) */
 .lever-tooltip {
   position: fixed;
   bottom: auto;
@@ -342,7 +332,6 @@ html, body {
   pointer-events: auto;
 }
 
-/* The pill: fixed "Should I" prefix + editable input + rotating hint */
 .question-field {
   position: relative;
   flex: 1;
@@ -376,7 +365,6 @@ html, body {
   cursor: default;
 }
 
-/* non-editable, white */
 .question-prefix {
   flex: none;
   color: #edf1f7;
@@ -391,7 +379,6 @@ html, body {
   align-items: center;
 }
 
-/* only this part is editable; typed text is white */
 .question-input {
   width: 100%;
   min-width: 0;
@@ -412,7 +399,6 @@ html, body {
   cursor: default;
 }
 
-/* grey rotating hint (acts as the placeholder of the editable part) */
 .question-hint {
   position: absolute;
   left: 0;
@@ -433,7 +419,6 @@ html, body {
   clip-path: inset(0 0 0 0);
 }
 
-/* playhead that leads the wipe, as in the portfolio's Interaction Design card */
 .question-hint__bar {
   position: absolute;
   left: 0;
@@ -447,7 +432,6 @@ html, body {
   opacity: 0;
 }
 
-/* screen-reader-only text */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -598,12 +582,7 @@ html, body {
   to { transform: rotate(360deg); }
 }
 
-/* =========================================================================
-   Responsive layer (RWD)
-   Desktop keeps the original measurements; smaller screens only re-flow.
-   ========================================================================= */
 
-/* Notched devices: never let the UI slide under the safe areas */
 @supports (padding: max(0px)) {
   .hero-overlay {
     padding-top: max(40px, calc(env(safe-area-inset-top) + 16px));
@@ -613,7 +592,6 @@ html, body {
   }
 }
 
-/* Touch screens have no hover: stop hover lifts from sticking after a tap */
 @media (hover: none) {
   .btn-spin:not(.spinning):not(.awaiting-question):hover {
     transform: none;
@@ -632,14 +610,12 @@ html, body {
   }
 }
 
-/* Touch screens: 16px input text stops iOS from zooming the page on focus */
 @media (pointer: coarse) {
   .question-field {
     font-size: 16px;
   }
 }
 
-/* Tablet */
 @media (max-width: 900px) {
   @supports (padding: max(0px)) {
     .hero-overlay {
@@ -657,7 +633,6 @@ html, body {
   }
 }
 
-/* Phone (portrait) */
 @media (max-width: 600px) {
   @supports (padding: max(0px)) {
     .hero-overlay {
@@ -677,7 +652,6 @@ html, body {
     letter-spacing: 0.05em;
   }
 
-  /* phones: every sentence of the lead on its own line */
   .lead-line {
     display: block;
   }
@@ -724,7 +698,6 @@ html, body {
   }
 }
 
-/* Small phones */
 @media (max-width: 360px) {
   .hero-lead {
     font-size: 11px;
@@ -736,7 +709,6 @@ html, body {
   }
 }
 
-/* Phones held sideways (short landscape screens) */
 @media (max-height: 520px) and (orientation: landscape) {
   @supports (padding: max(0px)) {
     .hero-overlay {

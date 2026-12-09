@@ -11,15 +11,10 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Space+Grotesk:wght@400&display=swap" rel="stylesheet" />
 
   <style>
-    /* =========================================================
-       Fintech Dashboards — Case Study — vertical gallery page
-       Desktop · Light mode · 1440px design frame scaled to fit
-       (mirrors index.html / styles.css so the header never jumps)
-       ========================================================= */
 
     :root{
       --page-bg:      #F2EFEF;
-      --card-white:   #FFFFFF;   /* main container colour */
+      --card-white:   #FFFFFF;
       --card-gray:    #E8E8E8;
       --ink:          #1A1A1A;
       --ink-body:     #484848;
@@ -38,41 +33,30 @@
       color:var(--ink);
       -webkit-font-smoothing:antialiased;
       text-rendering:optimizeLegibility;
-      overflow-x:hidden;     /* guard against sub-pixel rounding on the scaled frame */
+      overflow-x:hidden;
     }
 
-    /* ---------- Responsive scaling (mirrors the homepage) ---------- */
     .stage{ min-height:100vh; }
 
-    /* The wrapper reserves the SCALED size of the frame (so a scaled-down layout
-       doesn't leave empty space): width via CSS, height set by fit() in JS.
-       Centered on the FULL viewport width (vw includes the scrollbar) so the
-       gallery's vertical scrollbar never shifts it vs the non-scrolling homepage.
-       50vw - 720px*s == the homepage's (100vw - 1440px*s)/2. */
     .wrap{
       --s:1;
       width:calc(1440px * var(--s));
-      margin-top:24px;                        /* homepage stage top padding */
-      margin-bottom:24px;                     /* 24px gap at the end of the page */
+      margin-top:24px;
+      margin-bottom:24px;
       margin-left:calc(50vw - 720px * var(--s));
     }
 
-    /* The 1440px design frame: 1382px interface centered inside (29px each side),
-       nav band 40px down — identical geometry to the homepage canvas, then scaled
-       by --s to fit the viewport. */
     .frame{
       width:1440px;
-      padding:28px 29px 0;             /* header bottom stays at 123px, like the homepage */
+      padding:28px 29px 0;
       transform:scale(var(--s));
       transform-origin:top left;
     }
 
-    /* ---------- Top navigation bar (desktop: Figma "Header New", same as homepage header) ----------
-       No gray card on desktop; subpage-mobile.css (≤759px) restores its own card, height and padding. */
     .topnav{
-      height:95px;                     /* homepage header height (no jump) */
+      height:95px;
       display:flex;
-      justify-content:space-between;   /* intro left · contact right */
+      justify-content:space-between;
       align-items:flex-end;
     }
     .topnav__intro{ display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
@@ -99,8 +83,7 @@
     }
     .topnav__link:hover,
     .topnav__link:focus-visible{ color:var(--blue); outline:none; }
-    .topnav__icon{ display:block; flex:none; margin:-.75px; }  /* SVG stroke overflows its 15px Figma slot */
-    /* Email / LinkedIn links — identical style + behavior to the homepage */
+    .topnav__icon{ display:block; flex:none; margin:-.75px; }
     .text-link{
       color:#2c2c2c;
       text-decoration:underline;
@@ -114,23 +97,20 @@
       outline:none;
     }
 
-    /* ---------- Content panel: title band + gallery as one panel ---------- */
     .content{
-      width:100%;                      /* full interface width (1382px) */
-      margin-top:24px;                 /* gap below the gray nav bar */
-      background:var(--card-white);    /* single panel (no seam inside) */
+      width:100%;
+      margin-top:24px;
+      background:var(--card-white);
       border-radius:var(--radius);
-      padding:0 24px 24px;             /* 24px sides + bottom; header band supplies the top */
+      padding:0 24px 24px;
     }
 
-    /* ---------- Header band (title level, inside the panel) ---------- */
     .pagehead{
-      height:80px;                     /* 80px header space above the first image */
+      height:80px;
       display:flex;
-      align-items:center;              /* align elements left → right */
+      align-items:center;
     }
 
-    /* Back button — pill with circular arrow + label, links to the homepage */
     .back-btn{
       display:inline-flex;
       align-items:center;
@@ -162,26 +142,22 @@
       box-shadow:0 0 0 1px var(--blue);
     }
 
-    /* 24px gap after the back button */
     .pagehead__title{ margin-left:24px; }
 
-    /* Page title */
     .pagehead__title{
       margin-top:0;
       margin-bottom:0;
       font-family:"ADLaM Display", system-ui, sans-serif;
       font-weight:400;
       font-size:24px;
-      line-height:1.11;                /* 111% */
-      letter-spacing:-0.01em;          /* -1% */
+      line-height:1.11;
+      letter-spacing:-0.01em;
       color:#000000;
       white-space:nowrap;
     }
 
-    /* 8px gap after the page title */
     .pagehead__desc{ margin-left:8px; }
 
-    /* Page description — same family/style as homepage descriptions (Inter) */
     .pagehead__desc{
       margin-top:0;
       margin-bottom:0;
@@ -190,27 +166,19 @@
       line-height:1.4;
     }
 
-    /* ---------- Vertical image gallery (inside the panel) ---------- */
     .gallery{
       display:flex;
       flex-direction:column;
-      gap:8px;                         /* 8px vertical gap between images */
+      gap:8px;
     }
     .gallery__img{
       display:block;
-      width:100%;                      /* scale proportionally to the gallery */
+      width:100%;
       height:auto;
-      border-radius:12px;              /* each screen carries its own #F5F5F5 background */
+      border-radius:12px;
     }
-    /* Mobile-only markup stays hidden on desktop; subpage-mobile.css reveals it. */
     .m-only{ display:none; }
 
-    /* =========================================================
-       NEW HEADER (homepage "portfolio-layout-new").
-       Shared styles apply at every width; the desktop-only block
-       places it like the homepage canvas. Mobile layout lives in
-       subpage-mobile.css (≤759px).
-       ========================================================= */
     .hn-title{ margin:0; display:flex; align-items:baseline; white-space:nowrap; }
     .hn-name{ font-family:"Space Grotesk", system-ui, sans-serif; font-weight:400; font-size:32px; line-height:normal; color:#1F2E25; }
     .hn-loc{ margin-left:11.8px; font-family:"JetBrains Mono", ui-monospace, monospace; font-size:12px; line-height:normal; color:#1A1A1A; }
@@ -237,9 +205,8 @@
     .hn-link--mail{ gap:8.65px; }
     .hn-icon-mail{ display:block; width:12.7938px; height:9.6px; margin:-0.8px; }
     .hn-icon-ext{ display:block; width:12.8px; height:12.8px; margin:-0.9px; }
-    .hn-m-icon{ display:none; }                 /* mobile icon buttons, see subpage-mobile.css */
+    .hn-m-icon{ display:none; }
 
-    /* Title band: Back · title over subtitle (card typography of the homepage) */
     .pagehead__title{
       margin:0; font-family:"Space Grotesk", system-ui, sans-serif; font-weight:400;
       font-size:22px; line-height:26.39px; letter-spacing:0; color:#1F2E25; white-space:nowrap;
@@ -249,7 +216,6 @@
       font-size:11px; line-height:14.52px; color:#8A5A44; white-space:nowrap;
     }
 
-    /* Back — the homepage VIEW button mirrored: arrow on the left */
     .back-btn{
       display:inline-flex; align-items:center; gap:14.65px;
       height:44px; padding:0 16px 0 18px; border:0; border-radius:22px;
@@ -274,9 +240,9 @@
     .back-btn:focus-visible{ outline:2px solid #2E4637; outline-offset:2px; border-color:transparent; box-shadow:none; color:#1F2E25; }
 
     @media (min-width:760px){
-      .frame{ padding-top:30px; }                 /* header box 30→107, like the homepage */
+      .frame{ padding-top:30px; }
       .topnav{ height:77px; align-items:center; }
-      .content{ margin-top:17px; }                /* panel starts at 124, like the homepage cards */
+      .content{ margin-top:17px; }
       .hn-intro{ flex:none; height:87px; display:flex; flex-direction:column; align-items:flex-start; }
       .hn-roles{ margin-top:8px; }
       .hn-right{ display:flex; flex-direction:column; align-items:flex-end; }
@@ -285,9 +251,7 @@
       .pagehead__text{ margin-left:24px; }
     }
   </style>
-  <!-- Mobile layout (≤759px), shared by all subpages -->
   <link rel="stylesheet" href="subpage-mobile.css?v=20261115d" media="(max-width: 759px)" />
-  <!-- motion layer (assets/motion-demo/) -->
   <link rel="icon" href="assets/motion-demo/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="assets/motion-demo/motion-demo.css?v=slot1" />
   <link rel="stylesheet" href="assets/slot-palette/slot-palette.css?v=slot5" />
@@ -298,7 +262,6 @@
    <div class="wrap">
     <div class="frame">
 
-      <!-- ============ TOP NAVIGATION BAR (matches homepage header) ============ -->
       <nav class="topnav" aria-label="Site header">
         <div class="hn-intro">
           <p class="hn-title"><span class="hn-name">Jacek Waz</span> <span class="hn-loc">Kraków, PL</span></p>
@@ -330,10 +293,8 @@
         </div>
       </nav>
 
-      <!-- ============ PANEL: HEADER + GALLERY (one continuous panel) ============ -->
       <main class="content">
 
-        <!-- Header band (title level) -->
         <header class="pagehead">
           <a class="back-btn" href="./#design-system" data-confetti aria-label="Back to homepage">
             <img class="back-btn__arrow" src="assets/new-layout/group6.svg" width="8" height="8" alt="" />
@@ -345,9 +306,7 @@
           </div>
         </header>
 
-        <!-- Vertical image gallery -->
         <div class="gallery" id="gallery" role="region" aria-label="Design System samples gallery">
-          <!-- Images are injected here by the script below -->
         </div>
 
       </main>
@@ -357,13 +316,6 @@
   </div>
 
   <script>
-    /* -----------------------------------------------------------------
-       Gallery images.
-       The images live in the local folder "DESIGN SYSTEM SAMPLES".
-       Browsers can't list a directory, so the filenames are defined here.
-       They are rendered sequentially by numeric filename (top to bottom).
-       --> To add/remove images, just edit the IMAGES array below. <--
-    ----------------------------------------------------------------- */
     var IMAGE_DIR = './DESIGN SYSTEM SAMPLES/';
 
     var IMAGES = [
@@ -375,22 +327,12 @@
       {"file": "6.png", "alt": "Card component annotated with the variables applied to each element: font, size, weight, corner radius, padding, fill and stroke tokens"}
     ];
 
-    /* -----------------------------------------------------------------
-       Responsive scaling — mirrors the homepage's fit() exactly so the
-       shared gray header bar sits at the identical position and size on
-       both pages at every viewport size. A 1440px design frame is scaled
-       by s = min(availW/1440, availH/837, 1); the wrapper is sized to the
-       SCALED frame (width via CSS, height here) and the tall gallery
-       scrolls vertically below.
-    ----------------------------------------------------------------- */
-    // Mobile breakpoint — must match the media attribute on subpage-mobile.css.
     var MOBILE = window.matchMedia('(max-width: 759px)');
     var fit = (function(){
       var DESIGN_W = 1440, DESIGN_H = 837, MARGIN = 24;
       var wrap = document.querySelector('.wrap');
       var frame = document.querySelector('.frame');
       return function fit(){
-        // Mobile: no scaling — the frame flows at real size (subpage-mobile.css)
         if (MOBILE.matches) {
           wrap.style.removeProperty('--s');
           wrap.style.width = '';
@@ -402,7 +344,7 @@
         var s = Math.min(availW / DESIGN_W, availH / DESIGN_H, 1);
         wrap.style.setProperty('--s', s);
         wrap.style.width  = (DESIGN_W * s) + 'px';
-        wrap.style.height = (frame.offsetHeight * s) + 'px';  // reserve scaled height
+        wrap.style.height = (frame.offsetHeight * s) + 'px';
       };
     })();
 
@@ -416,7 +358,6 @@
         img.src = IMAGE_DIR + item.file;
         img.alt = item.alt;
         img.decoding = 'async';
-        // Each image grows the frame height, so re-fit once it has loaded.
         img.addEventListener('load', fit);
         frag.appendChild(img);
       });
@@ -431,7 +372,6 @@
   </script>
   <link rel="stylesheet" href="confetti.css" />
   <script>
-    // Confetti only on the Back button (the handoff spec has a decorative element with class "cta").
     window.CONFETTI_SELECTOR = '.back-btn[data-confetti]';
   </script>
   <script src="confetti.js?v=20261115" defer></script>

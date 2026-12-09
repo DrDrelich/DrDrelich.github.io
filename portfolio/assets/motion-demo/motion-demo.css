@@ -1,22 +1,4 @@
-/* =========================================================
-   MOTION LAYER — sits on top of the existing pages; the page
-   files only gained include tags in <head> and before </body>.
 
-   1 Opening sequence ........ JS (reuses each card's _play())
-   2 Copy email + confetti ... JS + .md-toast
-   3 Favicon + OG preview .... <head> tags
-   4 Token flip (dark) ....... [data-theme="dark"] + View Transition
-   5 Card → case-study morph . @view-transition + names below
-   7 Exploded dashboard ...... .md-explode
-   8 3D phones ............... .md-device (native-mobile-apps only)
-   ========================================================= */
-
-/* ---------------------------------------------------------
-   5 · CARD → CASE-STUDY MORPH (cross-document View Transitions)
-   Same-origin page loads animate; unsupported browsers just
-   navigate. Names pair each homepage card with the white panel
-   of its case study (matched through the BACK link's #hash).
-   --------------------------------------------------------- */
 @view-transition{ navigation:auto; }
 @media (prefers-reduced-motion: reduce){
   @view-transition{ navigation:none; }
@@ -27,7 +9,7 @@
 #b2b-saas > .card{                view-transition-name:card-b2b-saas; }
 #forex-withdrawal > .card{        view-transition-name:card-forex-withdrawal; }
 #native-mobile-apps > .card{      view-transition-name:card-native-mobile-apps; }
-#ux-flow-maps > .card{            view-transition-name:card-ux-flow-maps; }    /* external link: no partner, it just fades with the others */
+#ux-flow-maps > .card{            view-transition-name:card-ux-flow-maps; }
 #saas-dashboard-workflow > .card{ view-transition-name:card-saas-dashboard-workflow; }
 #interaction-design > .card{      view-transition-name:card-interaction-design; }
 #design-system > .card{           view-transition-name:card-design-system; }
@@ -60,13 +42,6 @@ main.content:has(.back-btn[href$="#design-system"]){           view-transition-n
   animation-duration:.52s;
   animation-timing-function:cubic-bezier(.22,.61,.36,1);
 }
-/* The card (≈330 px) and the case-study panel (1382 px, very tall) differ a
-   lot in size. The panel snapshot scales (top-aligned) with the morphing box;
-   the card snapshot never scales up — it stays at its own size in the
-   top-left corner and fades, so its text can't smear across the screen.
-   The pseudo-elements are styled by the page being opened, hence the
-   page-specific selectors: on a case study the "old" image is the card,
-   on the homepage the "new" one is. */
 ::view-transition-old(*.md-card),
 ::view-transition-new(*.md-card){
   height:100%; object-fit:cover; object-position:top;
@@ -79,7 +54,6 @@ html:has(.back-btn)::view-transition-old(*.md-card){ animation-duration:.16s; }
 html:has(.canvas)::view-transition-new(*.md-card){ animation-duration:.3s; animation-delay:.2s; }
 html:has(.canvas)::view-transition-old(*.md-card){ animation-duration:.3s; }
 
-/* the other six cards: out fast on the way in, back in late on the way back */
 ::view-transition-old(*.md-card):only-child,
 ::view-transition-old(*.md-title):only-child{ animation:md-vt-out .16s ease both; }
 ::view-transition-new(*.md-card):only-child,
@@ -90,10 +64,6 @@ html:has(.canvas)::view-transition-old(*.md-card){ animation-duration:.3s; }
 ::view-transition-old(*.md-title){ animation-duration:.18s; }
 ::view-transition-new(*.md-title){ animation-duration:.3s; animation-delay:.12s; }
 
-/* Fallback for browsers without cross-page View Transitions (Firefox,
-   Safari < 18.2): a card-coloured panel grows or shrinks inside the confetti
-   delay (motion-demo.js), the other cards step back, and on the homepage
-   they fade back in around the card you returned to. */
 .md-morph{
   position:fixed; z-index:2147482000; pointer-events:none;
   box-shadow:0 18px 40px -18px rgba(17,17,17,.28);
@@ -109,27 +79,16 @@ html[data-md-from="interaction-design"] #interaction-design,
 html[data-md-from="design-system"] #design-system{ animation:none; }
 @keyframes md-arrive{ from{ opacity:0; transform:translateY(6px); } }
 
-/* The theme flip (4) is a circular reveal of the whole page, so
-   nothing may be lifted out of it while it runs. */
 html.md-theme-vt *{ view-transition-name:none !important; }
 html.md-theme-vt::view-transition-old(root),
 html.md-theme-vt::view-transition-new(root){ animation:none; mix-blend-mode:normal; }
 
-/* ---------------------------------------------------------
-   1 · OPENING SEQUENCE — replaces the invisible fly-by that
-   nudged the B2B card every 7 s.
-   --------------------------------------------------------- */
 .module.is-auto-hover:not(:hover){ transform:none; }
 .module.is-auto-hover:not(:hover) .card{ box-shadow:none; }
 
-/* The site's own buttons follow the Interaction Design spec —
-   pressed 100 ms, swap 150 ms (was 120 / 180 ms). */
 .cta{ transition:background-color .15s ease, color .15s ease, transform .1s ease, box-shadow .15s ease; }
 .cta__arrow{ transition:transform .15s ease, filter .15s ease; }
 
-/* ---------------------------------------------------------
-   2 · COPY EMAIL
-   --------------------------------------------------------- */
 .md-copied, .md-copied:hover{ color:var(--forest, #2E4637) !important; text-decoration-color:transparent !important; }
 .md-copied .md-copied__label{ display:inline-block; animation:md-pop .32s cubic-bezier(.34,1.56,.64,1) both; }
 @keyframes md-pop{ from{ transform:translateY(3px) scale(.92); opacity:0; } to{ transform:none; opacity:1; } }
@@ -151,11 +110,6 @@ html.md-theme-vt::view-transition-new(root){ animation:none; mix-blend-mode:norm
 .md-toast a:hover{ color:#fff; }
 .md-toast__tick{ display:inline-flex; width:16px; height:16px; border-radius:50%; background:#F7CD34; color:#1B2659; align-items:center; justify-content:center; font-size:10px; }
 
-/* ---------------------------------------------------------
-   4 · TOKEN FLIP — the Design System card re-themes the page
-   --------------------------------------------------------- */
-/* Sits in the card footer where the "TOKENS / COMPONENTS" tag was, in the
-   same type as the footer tags; the full 44 px footer height is the hit area. */
 .md-switch{
   display:inline-flex; align-items:center; gap:10px;
   height:44px; padding:0 8px 0 0;
@@ -173,7 +127,6 @@ html.md-theme-vt::view-transition-new(root){ animation:none; mix-blend-mode:norm
 .md-switch__knob{ position:absolute; left:2px; top:2px; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.2); transition:transform .25s cubic-bezier(.34,1.56,.64,1); }
 .md-switch[aria-checked="true"] .md-switch__track{ background:#F7CD34; }
 .md-switch[aria-checked="true"] .md-switch__knob{ transform:translateX(12px); background:#1B2659; }
-/* the switch replaces this footer tag; hide it from the first paint so it doesn't blink */
 #design-system .card__foot .tag{ visibility:hidden; }
 #design-system .ds__row{ cursor:pointer; }
 #design-system .ds__row:hover .ds__token{ text-decoration:underline; text-underline-offset:3px; }
@@ -199,8 +152,6 @@ html[data-theme="dark"] .md-switch__track{ background:#4A564E; }
 html[data-theme="dark"] .md-switch:hover .md-switch__track{ background:#5A665E; }
 html[data-theme="dark"] .md-switch[aria-checked="true"] .md-switch__track{ background:#CCB46A; }
 
-/* Inline SVG artwork on the homepage: same colour map as the pre-built
-   dark SVG files, in CSS so it is right on the very first paint. */
 html[data-theme="dark"] .canvas svg [fill="white" i],
 html[data-theme="dark"] .canvas svg [fill="#fff" i],
 html[data-theme="dark"] .canvas svg [fill="#ffffff" i]{ fill:#26332B; }
@@ -211,9 +162,6 @@ html[data-theme="dark"] .canvas svg [fill="#2E4637" i]{ fill:#4F7A5F; }
 html[data-theme="dark"] .canvas svg [stroke="#2E4637" i]{ stroke:#4F7A5F; }
 html[data-theme="dark"] .canvas svg [stroke="#DAD1CC" i]{ stroke:#55615A; }
 
-/* Homepage header on phones (≤759px): it becomes a card (#26332B in dark),
-   so plain pills go one step lighter, like white pills on the light card;
-   the focus areas are one plain-text line there, never pills. */
 @media (max-width:759px){
   html[data-theme="dark"] .header .header__roles .pill:not(.pill--sage):not(.pill--violet){ background:#34413A; }
   html[data-theme="dark"] .header__tags .pill{ background:none; color:var(--ink-2); }
@@ -222,9 +170,6 @@ html[data-theme="dark"] .canvas svg [stroke="#DAD1CC" i]{ stroke:#55615A; }
   html[data-theme="dark"] .header .text-link:hover{ text-decoration-color:currentColor; }
 }
 
-/* ---- Case-study pages in dark: page, header, title band, BACK.
-   The slides themselves are images with their own light paper and stay
-   as they are, like printed pages on a dark desk. ---- */
 html[data-theme="dark"]{
   --page-bg:#121A15; --card-white:#1B261F; --section-bg:#26332B;
   --ink-body:#D6D3DC; --border-soft:#3A463E; --m-ink:#F4EFEA;
@@ -254,11 +199,9 @@ html[data-theme="dark"] .gallery__title{ color:#F4EFEA; }
   html[data-theme="dark"] .toc-m{ border-color:#3A463E; }
   html[data-theme="dark"] .toc-m__list li + li{ border-top-color:#2C3931; }
 }
-/* labels sitting on light fills keep dark ink */
 html[data-theme="dark"] .node:has(img[data-md-src$="vector28.svg"]),
 html[data-theme="dark"] .node:has(img[data-md-src$="vector29.svg"]),
 html[data-theme="dark"] .ix__label[style*="var(--ink)"]{ color:#1B2659 !important; }
-/* the DS card's own hover preview flips to dark; in dark mode, skip that part */
 html[data-theme="dark"] .is-play .ds__panel,
 html[data-theme="dark"] .is-play .ds__token,
 html[data-theme="dark"] .is-play .ds__value,
@@ -270,9 +213,6 @@ html[data-theme="dark"] .is-play .fx__progress .dot--current{ animation-name:a-p
 @keyframes md-done-ring-d{ 0%,40%{ stroke:#55615A; } 50%,82%{ stroke:#F7CD34; } 100%{ stroke:#55615A; } }
 @keyframes md-current-d{ 0%,40%{ fill:#E5432F; } 50%,82%{ fill:#F7CD34; } 100%{ fill:#E5432F; } }
 
-/* ---------------------------------------------------------
-   7 · EXPLODED DASHBOARD — hover the B2B illustration
-   --------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference){
   .b2b__panel{
     transform-style:preserve-3d;
@@ -281,7 +221,6 @@ html[data-theme="dark"] .is-play .fx__progress .dot--current{ animation-name:a-p
   .b2b__side, .b2b__main > *{
     transition:transform .75s cubic-bezier(.22,.61,.36,1), filter .75s ease;
   }
-  /* the layout grid the components sit on — revealed when they lift off */
   .b2b__panel::before{
     content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
     background-image:
@@ -321,18 +260,13 @@ html[data-theme="dark"] .is-play .fx__progress .dot--current{ animation-name:a-p
     pointer-events:none;
   }
   .md-layer-tag::before{ content:""; width:14px; height:1px; background:currentColor; opacity:.6; }
-  .md-layer-tag--left{ flex-direction:row-reverse; }            /* "navigation —" with the line ending on the bar */
+  .md-layer-tag--left{ flex-direction:row-reverse; }
   .card .md-layer-tag--left{ transform:translate(4px, -50%); }
   .card.md-tags-on .md-layer-tag--left{ transform:translate(0, -50%); }
   .card.md-tags-on .md-layer-tag{ opacity:1; transform:translate(0, -50%); transition-delay:calc(var(--i) * 60ms); }
 }
 .md-layer-tags{ position:absolute; inset:0; pointer-events:none; z-index:5; }
 
-/* ---------------------------------------------------------
-   8 · 3D PHONES — native-mobile-apps.html, live screens only
-   --------------------------------------------------------- */
-/* At rest a phone is just the original live screen: the 3D stack (edge slabs,
-   back, glare) is only switched on while it is hovered, dragged or springing back. */
 .gallery__section:has(.md-device.is-3d){ overflow:visible; }
 .md-device{
   cursor:grab; touch-action:pan-y;
@@ -365,7 +299,6 @@ html[data-theme="dark"] .is-play .fx__progress .dot--current{ animation-name:a-p
 }
 .md-glare{
   transform:translateZ(.5px);
-  /* no mix-blend-mode here: blending makes Chrome flatten the 3D stack (the edge disappears) */
   background:radial-gradient(70% 55% at var(--gx, 50%) var(--gy, 30%), rgba(255,255,255,.3), rgba(255,255,255,0) 70%);
   opacity:var(--go, 0);
 }

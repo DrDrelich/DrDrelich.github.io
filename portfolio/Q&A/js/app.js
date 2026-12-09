@@ -1,10 +1,3 @@
-/*!
- * Q&A — Sovereign MK-II slot machine
- * app.js — scene, interaction and audio, ported 1:1 from the original
- * Stitch export (sections keep the original numbering). Rendering goes
- * through engine.js instead of three.js; the responsive camera framing
- * (section 14) is the only new behaviour.
- */
 (function () {
   'use strict';
 
@@ -35,9 +28,6 @@
   const reduceMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const reduceMotion = () => !!(reduceMotionQuery && reduceMotionQuery.matches);
 
-  // -------------------------------------------------------------------------
-  // 1. Renderer, Scene & Camera
-  // -------------------------------------------------------------------------
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   container.appendChild(canvas);
@@ -55,7 +45,7 @@
 
   const pixelRatio = () => Math.min(window.devicePixelRatio || 1, 2);
   const TONE_MAPPING_EXPOSURE = 1.12;
-  const SCENE_BACKGROUND = lin(0x010308); // top colour of the backdrop artwork (seamless on tall screens)
+  const SCENE_BACKGROUND = lin(0x010308);
   const FOG = { color: lin(0x06142b), density: 0.024 };
 
   const scene = new Node();
@@ -86,9 +76,6 @@
   controls.maxAzimuthAngle = Math.PI * 0.35;
   controls.update();
 
-  // -------------------------------------------------------------------------
-  // 2. Clean Industrial Studio Environment Map (PMREM)
-  // -------------------------------------------------------------------------
   function lookAtPanel(position, target, width, height, color) {
     const z = v3.normalize(v3.sub(target, position));
     const x = v3.normalize(v3.cross([0, 1, 0], z));
@@ -100,29 +87,21 @@
     renderer.buildEnvironment({
       background: lin(0x14161b),
       panels: [
-        // Overhead crisp white studio softbox (14 x 8, rotated flat)
         { center: [0, 8, 1], normal: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1], half: [7, 4], color: lin(0xffffff, 2.6) },
-        // Left cool-blue studio fill panel
         lookAtPanel([-9, 3, 4], [0, 1.2, 0], 6, 10, lin(0x9ecaff, 1.8)),
-        // Right warm-neutral rim strip
         lookAtPanel([9, 3.5, -1], [0, 1.2, 0], 4, 10, lin(0xffe7c2, 2.1))
       ]
     });
   }
   const ENVIRONMENT_INTENSITY = 1.15;
 
-  // -------------------------------------------------------------------------
-  // 3. Studio Lighting & Desk
-  // -------------------------------------------------------------------------
   const hemiLight = { sky: lin(0xe2ecff), ground: lin(0x181b22), intensity: 0.7 };
   const keyLight = { color: lin(0xffffff), intensity: 2.5, position: [-3.5, 8.5, 5.5], target: [0, 0, 0] };
 
-  // Cool blue under-desk & drum-bay glow
   const cyanBayLight = { color: lin(0x1ea7ff), intensity: 5.5, distance: 5.5, decay: 1.6, node: new Node() };
   cyanBayLight.node.position = [0.65, 1.05, 1.35];
   scene.add(cyanBayLight.node);
 
-  // Warm spotlight on the knurled gold grip
   const goldGripLight = { color: lin(0xffcf70), intensity: 3.5, distance: 4.5, decay: 1.5, node: new Node() };
   goldGripLight.node.position = [2.2, 2.6, 1.6];
   scene.add(goldGripLight.node);
@@ -140,24 +119,16 @@
     emissive: [0, 0, 0], emissiveIntensity: 1
   }, props);
 
-  // Dark matte architectural studio desk
   const desk = addMesh(scene, geo.roundedBox(16, 0.4, 7, 3, 0.03), pbr({
     color: lin(0x16181d), roughness: 0.36, metalness: 0.25, clearcoat: 0.35
   }));
   desk.position = [0, -0.2, 0];
   desk.receiveShadow = true;
 
-  // Studio front desk bevel edge catching cool blue rim
   const deskFrontFace = addMesh(scene, geo.plane(16, 2.5), pbr({ color: lin(0x13171f), roughness: 0.55, metalness: 0.2 }));
   deskFrontFace.position = [0, -1.65, 3.5];
 
-  // -------------------------------------------------------------------------
-  // 4. Photorealistic Shallow-DOF Electric-Blue Lounge Backdrop with Curtains
-  // -------------------------------------------------------------------------
 
-  // Canvas `filter: blur()` is not available in every browser (e.g. older Safari).
-  // Where it is missing, the same blur is reproduced with a 3-pass box blur so the
-  // artwork looks the same everywhere.
   const canvasFilterSupported = (() => {
     try {
       const t = document.createElement('canvas').getContext('2d');
@@ -222,7 +193,6 @@
     cx.putImageData(img, 0, 0);
   }
 
-  /* Draws `paint(ctx)` through a Gaussian blur of `radius` px onto ctx. */
   function withBlur(ctx, radius, paint) {
     if (canvasFilterSupported) {
       ctx.save();
@@ -252,7 +222,6 @@
     c.height = 1024;
     const ctx = c.getContext('2d');
 
-    // Deep obsidian-navy to rich midnight-cobalt vertical gradient
     const bg = ctx.createLinearGradient(0, 0, 0, c.height);
     bg.addColorStop(0, '#010308');
     bg.addColorStop(0.32, '#020918');
@@ -262,7 +231,6 @@
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, c.width, c.height);
 
-    // Center-stage atmospheric cobalt-cyan halo behind the machine silhouette
     const centerHalo = ctx.createRadialGradient(1024, 540, 40, 1024, 540, 560);
     centerHalo.addColorStop(0, 'rgba(38, 152, 245, 0.28)');
     centerHalo.addColorStop(0.45, 'rgba(18, 86, 184, 0.16)');
@@ -270,7 +238,6 @@
     ctx.fillStyle = centerHalo;
     ctx.fillRect(0, 0, c.width, c.height);
 
-    // Softly out-of-focus architectural light pools & recessed lounge glow
     withBlur(ctx, 52, (g) => {
       [
         [680, 460, 210, 'rgba(23, 118, 224, 0.42)'],
@@ -285,7 +252,6 @@
         g.fill();
       });
 
-      // Blurred horizontal distant lounge bar-shelf & architectural cove-light strips
       [
         [720, 390, 200, 10, 'rgba(125, 218, 255, 0.30)'],
         [740, 465, 170, 8, 'rgba(48, 162, 248, 0.26)'],
@@ -298,7 +264,6 @@
       });
     });
 
-    // Soft photographic lens bokeh disc (creamy Gaussian-like falloff)
     function drawOpticalBokeh(x, y, radius, alpha, isSoftBloom) {
       const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
       if (isSoftBloom) {
@@ -318,7 +283,6 @@
       ctx.fill();
     }
 
-    // Intentional architectural bokeh clusters framed between the curtains
     const clusters = [
       { cx: 740, cy: 430, rx: 130, ry: 115, count: 26 },
       { cx: 1305, cy: 445, rx: 135, ry: 120, count: 28 },
@@ -338,13 +302,11 @@
       }
     });
 
-    // Soft draped midnight-blue velvet curtains framing the left & right sides
     function drawCurtainSide(g, startX, endX, foldCount, inwardDir) {
       const totalW = Math.abs(endX - startX);
       const foldW = totalW / foldCount;
       const minX = Math.min(startX, endX);
 
-      // Deep velvet curtain base shadow
       const baseGrad = g.createLinearGradient(startX, 0, endX, 0);
       baseGrad.addColorStop(0, 'rgba(1, 3, 10, 0.96)');
       baseGrad.addColorStop(0.72, 'rgba(3, 10, 26, 0.88)');
@@ -352,7 +314,6 @@
       g.fillStyle = baseGrad;
       g.fillRect(minX, 0, totalW, c.height);
 
-      // Undulating vertical velvet pleats catching soft cobalt & cyan rim light
       for (let f = 0; f < foldCount; f++) {
         const fx = minX + f * foldW;
         const sway = Math.sin(f * 1.4) * 10 * inwardDir;
@@ -394,7 +355,6 @@
   );
   backdropMesh.position = [0, 3.2, -1.5];
 
-  // Giant ultra-bold modern slogan in pearl-ceramic white behind the top of the machine
   const sloganCanvas = document.createElement('canvas');
   sloganCanvas.width = 2560;
   sloganCanvas.height = 520;
@@ -442,7 +402,6 @@
     });
     slCtx.restore();
 
-    // measured extents, used by the responsive framing (section 14)
     const m = slCtx.measureText(text);
     const unit = SLOGAN_PLANE_H / sloganCanvas.height;
     sloganMetrics.width = (totalWidth * SLOGAN_PLANE_W) / sloganCanvas.width;
@@ -461,7 +420,6 @@
   sloganMesh.position = [0.08, 3.14, -1.15];
   scene.add(sloganMesh);
 
-  // Soft optical-disc bokeh sprites for subtle 3D parallax depth
   const spriteCanvas = document.createElement('canvas');
   spriteCanvas.width = 128;
   spriteCanvas.height = 128;
@@ -496,59 +454,40 @@
     sprites.push(sprite);
   }
 
-  // -------------------------------------------------------------------------
-  // 5. Shared Industrial-Luxury Materials
-  // -------------------------------------------------------------------------
-  // (three.js r169 replaces each material's envMapIntensity with
-  //  scene.environmentIntensity when scene.environment is used, so the
-  //  per-material values of the original all render at 1.15.)
   const matCeramicWhite = pbr({ color: lin(0xe5e8ed), metalness: 0.08, roughness: 0.32, clearcoat: 0.35, clearcoatRoughness: 0.2 });
   const matGunmetal = pbr({ color: lin(0x262a30), metalness: 0.82, roughness: 0.28, clearcoat: 0.25 });
   const matTitanium = pbr({ color: lin(0x7a818c), metalness: 0.92, roughness: 0.2 });
   const matKnurledGold = pbr({ color: lin(0xe6a122), metalness: 0.94, roughness: 0.24, clearcoat: 0.4 });
   const matCobaltCollar = pbr({ color: lin(0x1678ff), metalness: 0.88, roughness: 0.22 });
 
-  // -------------------------------------------------------------------------
-  // 6. Upright Industrial-Luxury Dual-Drum Slot Machine
-  // -------------------------------------------------------------------------
   const machine = new Node();
   scene.add(machine);
 
-  // Gunmetal base plinth
   const basePlinth = addMesh(machine, geo.roundedBox(2.48, 0.36, 1.56, 5, 0.06), matGunmetal);
   basePlinth.position = [0, 0.18, 0];
   basePlinth.castShadow = true;
 
-  // Main upright matte pearl-ceramic cabinet
   const mainBody = addMesh(machine, geo.roundedBox(2.22, 2.66, 1.38, 8, 0.22), matCeramicWhite);
   mainBody.position = [0, 1.62, 0];
   mainBody.castShadow = true;
   mainBody.receiveShadow = true;
 
-  // Dark gunmetal anodized top crown armor
   const topArmor = addMesh(machine, geo.roundedBox(2.26, 0.56, 1.42, 6, 0.14), matGunmetal);
   topArmor.position = [0, 2.74, 0.01];
   topArmor.castShadow = true;
 
-  // Emissive cobalt-blue lamp strip across crown
   const matCrownLamp = pbr({
     color: lin(0x1678ff), metalness: 0.78, roughness: 0.2, emissive: lin(0x38bdf8), emissiveIntensity: 0.12
   });
   const crownRib = addMesh(machine, geo.roundedBox(1.6, 0.06, 0.12, 3, 0.02), matCrownLamp);
   crownRib.position = [0, 2.76, 0.7];
-  // (The original also flashed a point light in front of the strip, which put a
-  //  blinking hot spot on the crown. Removed on request: only the strip itself blinks.)
 
-  // Horizontal cooling louver vents below front deck
   const ventGeo = geo.box(1.36, 0.024, 0.04);
   for (let v = 0; v < 4; v++) {
     const vent = addMesh(machine, ventGeo, matGunmetal);
     vent.position = [0, 0.68 - v * 0.06, 0.69];
   }
 
-  // -------------------------------------------------------------------------
-  // 7. Centered Electric-Blue Dual-Drum Bay
-  // -------------------------------------------------------------------------
   const windowBezel = addMesh(machine, geo.roundedBox(1.92, 1.16, 0.18, 6, 0.24), matGunmetal);
   windowBezel.position = [0, 1.62, 0.64];
   windowBezel.castShadow = true;
@@ -727,14 +666,12 @@
     };
   }
 
-  // Taller 4-face wide reel: main answer fills most of the window while adjacent drums peek slightly
   const drumTexCtrl = createCyberDrumController(drumPhrases);
   const drum = drumTexCtrl.drumGroup;
   drum.position = [0, 1.62, 0.50];
   drum.rotation[0] = Math.PI / 4;
   machine.add(drum);
 
-  // Fine protective mesh overlay over the two drums
   const meshCanvas = document.createElement('canvas');
   meshCanvas.width = 64;
   meshCanvas.height = 64;
@@ -754,9 +691,6 @@
   windowMeshOverlay.position = [0, 1.62, 0.88];
   machine.add(windowMeshOverlay);
 
-  // -------------------------------------------------------------------------
-  // 9. Easy-to-Reach Vertical Pull Lever with Knurled Amber-Gold Grip
-  // -------------------------------------------------------------------------
   const leverPivot = new Node();
   leverPivot.position = [1.18, 1.56, 0.05];
   machine.add(leverPivot);
@@ -764,7 +698,6 @@
   const pivotHub = addMesh(leverPivot, geo.cylinder(0.18, 0.2, 0.18, 28), matGunmetal);
   pivotHub.rotation[2] = Math.PI / 2;
 
-  // Curved heavy-duty titanium arm rising cleanly on the right side
   const armMesh = addMesh(leverPivot, geo.tube([
     [0.06, 0.0, 0],
     [0.38, 0.16, 0],
@@ -773,32 +706,23 @@
   ], 40, 0.055, 18), matTitanium);
   armMesh.castShadow = true;
 
-  // Knurled amber-gold cylindrical grip handle at top of lever
   const goldGrip = addMesh(leverPivot, geo.cylinder(0.115, 0.115, 0.36, 32), matKnurledGold);
   goldGrip.position = [0.42, 1.38, 0];
   goldGrip.castShadow = true;
 
-  // Rounded gold cap + cobalt-blue anodized collar at base of grip
   const gripCap = addMesh(leverPivot, geo.sphere(0.115, 24, 24), matKnurledGold);
   gripCap.position = [0.42, 1.56, 0];
 
   const collar = addMesh(leverPivot, geo.cylinder(0.125, 0.125, 0.06, 32), matCobaltCollar);
   collar.position = [0.42, 1.18, 0];
 
-  // Invisible generous hit target for easy clicking
   const leverHit = new Mesh(geo.cylinder(0.32, 0.32, 1.6, 12), { type: 'none' });
   leverHit.position = [0.42, 0.95, 0];
   leverHit.visible = false;
   leverPivot.add(leverHit);
 
-  // -------------------------------------------------------------------------
-  // 11. Post-Processing Pipeline (ACES + Crisp Bloom)
-  // -------------------------------------------------------------------------
-  // UnrealBloomPass(strength 0.32, radius 0.5, threshold 0.85). With radius 0.5
-  // every mip factor lerps to 0.6, so the composite is 0.32 * 0.6 * sum(mips).
   const BLOOM = { strength: 0.32, factor: 0.6, threshold: 0.85 };
 
-  // Directional-light shadow camera (left -5, right 5, top 5, bottom -2, near 1, far 25)
   const shadowView = m4.lookAt(m4.create(), keyLight.position, keyLight.target, [0, 1, 0]);
   const shadowProj = m4.ortho(m4.create(), -5, 5, -2, 5, 1, 25);
   const shadowViewProj = m4.multiply(m4.create(), shadowProj, shadowView);
@@ -810,9 +734,6 @@
   const opaqueList = meshes.filter((m) => m.material.type === 'pbr' || m.material.type === 'basic');
   const transparentList = [...sprites, sloganMesh, windowMeshOverlay];
 
-  // -------------------------------------------------------------------------
-  // 12. Pull Lever Animation, Lottery Audio & Interaction API
-  // -------------------------------------------------------------------------
   let audioCtx = null;
   let audioOut = null;
   let tickNoiseBuffer = null;
@@ -878,7 +799,6 @@
     if (now - lastTickAudioTime < 0.075) return;
     lastTickAudioTime = now;
 
-    // Filtered mechanical flapper transient
     const noise = ctx.createBufferSource();
     noise.buffer = tickNoiseBuffer;
     const filter = ctx.createBiquadFilter();
@@ -893,7 +813,6 @@
     noise.start(now);
     noise.stop(now + 0.026);
 
-    // Subtle low-end wooden/metal body tap
     const body = ctx.createOscillator();
     const bGain = ctx.createGain();
     body.type = 'sine';
@@ -911,7 +830,7 @@
     const ctx = getAudioCtx();
     if (!ctx || !audioOut) return;
     const now = ctx.currentTime;
-    const notes = [523.25, 659.25, 783.99, 987.77, 1174.66]; // C5 E5 G5 B5 D6
+    const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
     notes.forEach((freq, i) => {
       const start = now + i * 0.065;
       const osc = ctx.createOscillator();
@@ -958,7 +877,6 @@
     if (leverTooltipEl) leverTooltipEl.classList.remove('visible');
   }
 
-  /* near = 'lever': show the hint next to the gold grip instead of above the button */
   function showQuestionTooltip(near) {
     const el = near === 'lever' && leverTooltipEl && renderer ? leverTooltipEl : questionTooltipEl;
     if (!el) return;
@@ -971,7 +889,6 @@
     }, 2800);
   }
 
-  /* keeps the lever hint just above the grip cap, inside the viewport */
   function positionLeverTooltip() {
     if (!leverTooltipEl || !renderer) return;
     const tip = m4.transformPoint(gripCap.world, [0, 0.14, 0]);
@@ -985,13 +902,6 @@
     leverTooltipEl.style.top = `${y.toFixed(1)}px`;
   }
 
-  // -------------------------------------------------------------------------
-  // 12a. Question checks (all local, nothing leaves the browser)
-  // The question is always "Should I …", so a valid continuation is a decision
-  // by construction. Two cases still get a message on the drum instead of an
-  // answer: gibberish, and continuations that turn it into a factual question
-  // ("Should I what is 2+2?"). When unsure, the question is accepted.
-  // -------------------------------------------------------------------------
   const MSG_INVALID = 'FORMULATE A CORRECT QUESTION.';
   const MSG_NOT_DECISION = 'SORRY, THIS IS NOT A QUESTION ABOUT A LIFE DECISION.';
 
@@ -1002,7 +912,7 @@
         for (let i = 0; i + len <= r.length; i++) runs.push(r.slice(i, i + len));
       }
     };
-    add('qwertyuiop', 5); // 5 letters: 4-letter runs occur in real words ("property")
+    add('qwertyuiop', 5);
     add('asdfghjkl', 4);
     add('zxcvbnm', 4);
     add('qazwsxedc', 4);
@@ -1021,7 +931,6 @@
     /\b(what time|capital of|how many|how much is|meaning of|population of|square root)\b/
   ];
 
-  // whole-word keyboard / alphabet fragments ("asd", "qwe", "abc", "xyz", "abcdef")
   const KEYBOARD_TRIGRAMS = (() => {
     const set = new Set();
     for (const row of ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']) {
@@ -1032,31 +941,28 @@
     return set;
   })();
   const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
-  // filler / test words: an input made only of these is not a question
   const JUNK_WORDS = new Set(('test testing tests asdf lol lmao rofl xd ok okay k yes no maybe hi hello hey yo ' +
     'bla blah blabla haha hehe hihi hmm hm idk whatever nothing something anything random text word words ' +
     'lorem ipsum dolor foo bar baz qwerty sth tak nie dupa cos coś nic').split(' '));
   const SHORT_VERBS = new Set(['go', 'do', 'be']);
 
-  /* 0 = looks like a word, 0.5 = suspicious, 1 = clearly not a word */
   function wordBadness(w) {
     if (w.length > 24) return 1;
-    if (/^(.)\1+$/u.test(w)) return 1;                       // "aaa", "dd"
-    if (w.length >= 4 && /^(.{1,4})\1+$/u.test(w)) return 1;  // "asdasd", "hahaha", "jiji"
+    if (/^(.)\1+$/u.test(w)) return 1;
+    if (w.length >= 4 && /^(.{1,4})\1+$/u.test(w)) return 1;
     if (KEYBOARD_RUNS.some((run) => w.includes(run))) return 1;
     if (w.length >= 3 && w.length <= 4 && KEYBOARD_TRIGRAMS.has(w.slice(0, 3)) && KEYBOARD_TRIGRAMS.has(w.slice(-3))) return 1;
-    if (w.length >= 3 && ALPHABET.includes(w)) return 1;    // "abc", "xyz", "abcdef"
-    if (!/^[a-z]+$/.test(w)) return 0;                       // accented / other scripts: generic checks only
+    if (w.length >= 3 && ALPHABET.includes(w)) return 1;
+    if (!/^[a-z]+$/.test(w)) return 0;
     if (w.length >= 3 && !/[aeiouy]/.test(w)) return 1;
     if (/[bcdfghjklmnpqrstvwxz]{5,}/.test(w)) return 1;
     let rare = 0;
     for (let i = 0; i + 2 <= w.length; i++) if (RARE_BIGRAMS.has(w.slice(i, i + 2))) rare++;
     if (rare >= 2 || (rare === 1 && w.length <= 5)) return 1;
-    if (w.length >= 6 && new Set(w).size / w.length <= 0.5) return 0.5; // "sadasd", "ewrwer"
+    if (w.length >= 6 && new Set(w).size / w.length <= 0.5) return 0.5;
     return 0;
   }
 
-  /* 'ok' | 'invalid' | 'not-decision' for the text typed after "Should I" */
   function classifyQuestion(raw) {
     const core = raw.normalize('NFC').replace(/\s+/g, ' ').trim().replace(/[\s?!.,;:…]+$/u, '');
     const compact = core.replace(/\s/g, '');
@@ -1077,16 +983,11 @@
     if (NOT_DECISION_PATTERNS.some((re) => re.test(lower))) return 'not-decision';
     return 'ok';
   }
-  window.classifySlotQuestion = classifyQuestion; // handy for checking phrases in the console
+  window.classifySlotQuestion = classifyQuestion;
 
   let questionVerdict = 'ok';
   let spinMessage = null;
 
-  // -------------------------------------------------------------------------
-  // 12b. Rotating hint after "Should I" — wiped out to the left, then wiped
-  // in to the right behind a playhead (the portfolio's Interaction Design motion)
-  // -------------------------------------------------------------------------
-  // an array = [full, short]: the short wording is used when the full one does not fit (phones)
   const HINT_PHRASES = [
     'call him?',
     'change my job?',
@@ -1103,7 +1004,6 @@
 
   const hintIdle = () => !questionInput.value && !questionField.classList.contains('locked');
 
-  /* shows the longest wording that fits the field; shrinks the last one only as a final resort */
   function setHint(entry) {
     const variants = Array.isArray(entry) ? entry : [entry];
     const avail = questionInput.clientWidth;
@@ -1139,7 +1039,6 @@
     }
     const linear = { easing: 'linear', fill: 'forwards' };
     const w0 = hintText.offsetWidth;
-    // constant wipe speed, so long hints take proportionally longer
     const eraseMs = Math.max(HINT_ERASE, w0 / 0.45);
     const erase = hintText.animate(
       [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 100% 0 0)' }],
@@ -1183,8 +1082,6 @@
 
   scheduleHint(HINT_HOLD);
 
-  // The asked question stays in the field during the spin and after the answer,
-  // until "Ask again" or until the user starts typing a new one.
   let staleQuestion = false;
 
   function holdQuestionForSpin() {
@@ -1203,7 +1100,6 @@
     staleQuestion = true;
   }
 
-  /* typing over the previous question starts a new round, like "Ask again" */
   function startNewQuestion() {
     staleQuestion = false;
     resetCrownLamp();
@@ -1272,7 +1168,6 @@
     dTarget = dStart + totalSpinSteps * step;
     lastTickStep = Math.floor(dStart / (step * 0.5));
 
-    // the drum still spins for every question, but lands on a message when the check failed
     spinMessage = questionVerdict === 'invalid' ? MSG_INVALID
       : questionVerdict === 'not-decision' ? MSG_NOT_DECISION : null;
 
@@ -1371,7 +1266,6 @@
   }
   window.addEventListener('pointerleave', resetPointerParallax);
   document.addEventListener('mouseleave', resetPointerParallax);
-  // touch has no hover: let the machine settle back once the finger lifts
   window.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') resetPointerParallax(); });
   window.addEventListener('pointercancel', resetPointerParallax);
 
@@ -1391,14 +1285,6 @@
     else if (QA.raycast(ray.origin, ray.dir, clickTargets)) triggerPull();
   });
 
-  // -------------------------------------------------------------------------
-  // 14. Responsive framing (RWD)
-  // Desktop keeps the original camera exactly. When the machine would not fit
-  // between the question form and the button (phones, tablets, short windows),
-  // the camera dollies out along its original direction and the lens is
-  // shifted so the machine sits in the free area. On narrow screens the
-  // slogan is scaled to stay fully readable and lifted above the crown.
-  // -------------------------------------------------------------------------
   const DEFAULT_OFFSET = v3.sub(defaultCamPos, defaultTarget);
   const D0 = v3.length(DEFAULT_OFFSET);
   const DEFAULT_DIR = v3.normalize(DEFAULT_OFFSET);
@@ -1412,14 +1298,11 @@
   const layout = { d: D0, shiftX: 0, shiftY: 0, sloganScale: 1, sloganY: SLOGAN_Y };
   const _view = m4.create(), _proj = m4.create(), _vp = m4.create();
 
-  // usableX: share of the half-width the slogan may use; centerNdc: where its
-  // centre lands on screen after the lens shift (so it never runs off an edge)
   function sloganLayoutFor(d, aspect, usableX, centerNdc) {
     const camY = defaultTarget[1] + DEFAULT_DIR[1] * d;
     const camZ = defaultTarget[2] + DEFAULT_DIR[2] * d;
     const visibleW = 2 * (camZ - SLOGAN_Z) * TAN_V * aspect * Math.max(0.2, usableX - Math.abs(centerNdc || 0));
     const s = Math.min(1, visibleW / sloganMetrics.width);
-    // height on the slogan plane hidden behind the crown / lever grip, seen from the camera
     const behind = (y, z) => camY + ((y - camY) * (camZ - SLOGAN_Z)) / (camZ - z);
     const occluded = Math.max(behind(CROWN_TOP_Y, CROWN_FRONT_Z), behind(LEVER_TOP_Y, LEVER_FRONT_Z));
     const lifted = occluded + sloganMetrics.descent * s + 0.12;
@@ -1466,7 +1349,7 @@
       safeTop = mid - H * 0.15;
       safeBottom = mid + H * 0.15;
     }
-    const mx = Math.max(12, W * 0.035, Math.min(W * 0.07, 28)); // side margin for the machine
+    const mx = Math.max(12, W * 0.035, Math.min(W * 0.07, 28));
     const usableX = 1 - (2 * mx) / W;
     const sloganUsableX = 1 - (2 * Math.max(12, W * 0.012)) / W;
     const yTop = 1 - (2 * safeTop) / H;
@@ -1501,7 +1384,6 @@
     layout.d = d;
     layout.shiftX = lerp(sx0, sxC, t);
     layout.shiftY = lerp(sy0, syC, t);
-    // re-fit the slogan now that its on-screen centre (after the shift) is known
     const sl = sloganLayoutFor(d, aspect, sloganUsableX, b.sloganCenterX + layout.shiftX);
     layout.sloganScale = sl.s;
     layout.sloganY = sl.y;
@@ -1518,8 +1400,6 @@
     if (renderer) renderer.setSize(W * pixelRatio(), H * pixelRatio());
     else resize2D(W, H);
   }
-  // applied at the start of the next animation frame, right before it renders,
-  // so a resize never shows a cleared (black) canvas for a frame
   function queueResize() {
     layoutQueued = true;
   }
@@ -1528,7 +1408,6 @@
   if (window.visualViewport) window.visualViewport.addEventListener('resize', queueResize);
   if (window.ResizeObserver) new ResizeObserver(queueResize).observe(heroTopEl);
 
-  // Web fonts: redraw the canvas artwork once Anton / Space Grotesk are ready
   function onFontsReady() {
     drawSloganTexture();
     if (!isSpinning) drumTexCtrl.rebuildCache();
@@ -1541,10 +1420,6 @@
     ]).catch(() => {}).then(() => document.fonts.ready).then(onFontsReady, onFontsReady);
   }
 
-  // -------------------------------------------------------------------------
-  // 2D fallback (only when WebGL 2 is unavailable): the same drum faces,
-  // painted flat, driven by the same spin state.
-  // -------------------------------------------------------------------------
   let ctx2d = null, canvas2d = null;
   function resize2D(W, H) {
     if (!canvas2d) {
@@ -1597,9 +1472,6 @@
     g.strokeRect(cx - faceW / 2, cy - faceH / 2, faceW, faceH);
   }
 
-  // -------------------------------------------------------------------------
-  // 13. Animation Loop
-  // -------------------------------------------------------------------------
   function easeOutQuart(t) {
     return 1 - Math.pow(1 - t, 4);
   }
@@ -1624,7 +1496,7 @@
     pointDistance: new Float32Array(3),
     pointDecay: new Float32Array(3)
   };
-  const pointLights = [cyanBayLight, goldGripLight]; // the shader has 3 slots; unused ones stay black
+  const pointLights = [cyanBayLight, goldGripLight];
 
   function updateCamera() {
     camera.position = controls.position.slice();
@@ -1687,11 +1559,9 @@
 
     const nowSec = performance.now() * 0.001;
     const calm = reduceMotion();
-    // Gentle hovering motion on the 3D slogan behind the machine
     sloganMesh.position[1] = layout.sloganY + (calm ? 0 : Math.sin(nowSec * 1.15) * SLOGAN_BOB);
     sloganMesh.rotation[2] = calm ? 0 : Math.sin(nowSec * 0.7) * 0.004;
 
-    // Expressive mouse-responsive spatial movement & tilt; locks smoothly when hovering the lever
     if (!isHoveringLever) {
       const mx = calm ? 0 : mouseNorm.x;
       const my = calm ? 0 : mouseNorm.y;

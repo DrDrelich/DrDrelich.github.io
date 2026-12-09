@@ -1,15 +1,3 @@
-/* =========================================================
-   Jacek Waz — Portfolio · MOBILE LAYOUT (≤759px)
-   Source: Figma "PORTFOLIO MOBILE" (390px frame, node 112:1649).
-
-   Loaded from index.html with media="(max-width: 759px)", so none of
-   these rules can reach the desktop canvas. Above 759px the existing
-   scaled 1440px canvas (styles.css + fit()) is untouched.
-
-   Why 759px: two Figma cards (358px) side by side need
-   2×358 + 16 gap + 2×16 gutter ≈ 764px — below that only a single
-   column fits.
-   ========================================================= */
 
 :root{
   --m-gutter:   16px;
@@ -18,13 +6,12 @@
   --m-radius:   20px;
   --m-ink:      #1A1A1A;
   --m-muted:    #6B6B6B;
-  --m-gray:     #E4E4E4;   /* header + native-apps card */
-  --m-line:     #D4D4D4;   /* button border */
+  --m-gray:     #E4E4E4;
+  --m-line:     #D4D4D4;
   --m-divider:  #CFCFCF;
-  --m-grid:     #D1D1D6;   /* timeline gridlines */
+  --m-grid:     #D1D1D6;
 }
 
-/* ---------- Page: normal vertical scrolling, no horizontal scroll ---------- */
 html, body{
   overflow-x:hidden;
   overflow-y:auto;
@@ -44,7 +31,7 @@ body{
 .canvas-wrap{
   width:auto;
   height:auto;
-  max-width:560px;           /* large phones / small tablets: keep a phone-like measure */
+  max-width:560px;
   margin:0 auto;
 }
 .canvas{
@@ -56,26 +43,24 @@ body{
   gap:var(--m-gap);
 }
 
-/* ---------- Mobile/desktop-only markup ---------- */
 .canvas .d-only{ display:none; }
 .canvas img.m-only{ display:block; }
 .canvas span.m-only{ display:inline; }
 .canvas div.m-only{ display:block; }
 
-/* ---------- Cards in normal flow, Figma order ---------- */
 .module{
   position:relative;
   left:auto; top:auto;
   width:auto; height:auto;
 }
 .module--header{ order:0; }
-.module--a1{     order:1; }   /* UX/UI B2B SaaS & Fintech Work */
-.module--b1{     order:2; }   /* UX Flow Map */
-.module--c1{     order:3; }   /* SaaS Dashboard. Workflow */
-.module--c2{     order:4; }   /* Interaction Design */
-.module--b2{     order:5; }   /* Forex Withdrawal */
-.module--a2{     order:6; }   /* Design System */
-.module--c3{     order:7; }   /* Native Mobile Apps */
+.module--a1{     order:1; }
+.module--b1{     order:2; }
+.module--c1{     order:3; }
+.module--c2{     order:4; }
+.module--b2{     order:5; }
+.module--a2{     order:6; }
+.module--c3{     order:7; }
 
 .card{ border-radius:var(--m-radius); }
 .module--header .card,
@@ -89,7 +74,6 @@ body{
   flex-direction:column;
 }
 
-/* ---------- Typography ---------- */
 .canvas .title{
   font-size:26px;
   line-height:1.1;
@@ -119,7 +103,7 @@ body{
   margin:0 0 10px;
 }
 .canvas .bullets li:last-child{ margin-bottom:0; }
-.canvas .bullets li::before{          /* 5px Figma bullet dot */
+.canvas .bullets li::before{
   content:"";
   position:absolute;
   left:-13.5px;
@@ -130,7 +114,6 @@ body{
 }
 .canvas .bullets strong{ font-weight:700; color:var(--m-ink); }
 
-/* ---------- CTA buttons: full width, 50px touch target ---------- */
 .canvas .cta{
   position:static;
   display:flex;
@@ -152,10 +135,6 @@ body{
 .canvas .cta__icon svg line,
 .canvas .cta__icon svg polyline{ stroke-width:1.8; }
 
-/* Same three states as desktop (styles.css):
-   Hover — text + icon turn blue, subtle fill, border unchanged.
-   Focus (keyboard) — text stays dark, border becomes a blue ring.
-   Active (touch press) — blue text, slightly darker fill, tiny press-in. */
 .canvas .cta:hover,
 .module--c2 .ixd__ctas .cta:hover{
   color:var(--blue);
@@ -174,15 +153,13 @@ body{
   box-shadow:0 0 0 1px var(--blue);
 }
 
-/* Touch screens: no sticky card lift after a tap (buttons/links keep their hover state) */
 @media (hover:none){
   .module:not(.module--header):hover{ transform:none; }
   .module:not(.module--header):hover .card{ box-shadow:none; }
 }
 
-/* ---------- Decorations ---------- */
 .deco--loveit,
-.deco--great{ display:none; }        /* replaced by the Figma mobile SVGs */
+.deco--great{ display:none; }
 .deco-m{
   position:absolute;
   z-index:3;
@@ -190,9 +167,6 @@ body{
   max-width:none;
 }
 
-/* =========================================================
-   HEADER
-   ========================================================= */
 .header__m{
   position:relative;
   padding:22px var(--m-pad-x) 24px;
@@ -205,7 +179,6 @@ body{
   line-height:1.25;
   color:var(--m-ink);
 }
-/* Same type as the module subtitles (.subtle). */
 .header__m-loc{
   margin-top:6px !important;
   font-size:15px;
@@ -261,8 +234,6 @@ body{
   border-radius:6px;
   transition:color .18s ease;
 }
-/* Icons are the Figma SVGs used as masks, so they take the link colour
-   and turn blue together with the text on hover/focus. */
 .header__m-icon{
   flex:0 0 auto;
   display:block;
@@ -286,10 +257,7 @@ body{
   color:var(--blue);
 }
 
-/* =========================================================
-   A1 · UX/UI B2B SAAS & FINTECH WORK
-   ========================================================= */
-.module--a1 .a1__top{ display:contents; }          /* lets the CTA move to the bottom */
+.module--a1 .a1__top{ display:contents; }
 .module--a1 .a1__top .cta{ order:10; margin-top:20px; }
 .module--a1 .a1__subtitle{ margin-top:8px; }
 .module--a1 .a1__body{ display:flex; flex-direction:column; }
@@ -307,9 +275,6 @@ body{
 }
 .module--a1 .a1__copy .body{ font-size:15px; }
 
-/* =========================================================
-   B1 · UX FLOW MAP
-   ========================================================= */
 .module--b1 .b1flow{
   position:static;
   margin-top:26px;
@@ -323,20 +288,12 @@ body{
   height:auto;
 }
 
-/* =========================================================
-   C1 · SAAS DASHBOARD. WORKFLOW
-   ========================================================= */
-.module--c1 .title{ max-width:210px; }   /* SAAS / DASHBOARD. / WORKFLOW, as in Figma */
+.module--c1 .title{ max-width:210px; }
 .deco-m--loveit{  top:19.5px;  right:25px; }
 .deco-m--comment{ top:82.5px;  right:53.8px; }
-/* Eyes on the left of the head, above the "nose" (bubble tail), as in the Figma file:
-   eye box at x 14.7 / y 17.8 of the 74.3×61.5 bubble SVG, same right anchor. */
 .deco-m--eyes{    top:100.3px; right:87.5px; transform:scaleX(-1); }
 
-/* =========================================================
-   C2 · INTERACTION DESIGN (timeline in % of content width)
-   ========================================================= */
-.module--c2 .title{ max-width:220px; }   /* INTERACTION / DESIGN */
+.module--c2 .title{ max-width:220px; }
 .module--c2 .ixd{
   position:relative;
   left:auto; right:auto; top:auto;
@@ -365,7 +322,7 @@ body{
 .module--c2 .ixd__ctas{
   position:static;
   display:flex;
-  flex-wrap:wrap;                 /* stacks automatically on very narrow phones */
+  flex-wrap:wrap;
   gap:10px;
   margin-top:16px;
 }
@@ -381,12 +338,9 @@ body{
 .module--c2 .ixd__ctas .cta__icon,
 .module--c2 .ixd__ctas .cta__icon svg{ width:17.4px; height:17.4px; flex-basis:17.4px; }
 
-/* =========================================================
-   B2 · FOREX WITHDRAWAL
-   ========================================================= */
 .module--b2 .b2__top{ display:contents; }
 .module--b2 .b2__top .cta{ order:10; margin-top:20px; }
-.module--b2 .title{ max-width:240px; }   /* 4 lines, as in Figma */
+.module--b2 .title{ max-width:240px; }
 .module--b2 .b2__body{ display:flex; flex-direction:column; }
 .module--b2 .b2__screens{
   position:static;
@@ -401,9 +355,6 @@ body{
 }
 .module--b2 .b2__copy .body{ font-size:15px; }
 
-/* =========================================================
-   A2 · DESIGN SYSTEM — SAMPLES
-   ========================================================= */
 .module--a2 .cta{ order:10; margin-top:16px; }
 .module--a2 .ds__rows{
   position:static;
@@ -426,14 +377,9 @@ body{
 .module--a2 .ds__arrow{ font-size:13px; }
 .deco-m--great{ top:74.5px; right:37.7px; }
 
-/* =========================================================
-   C3 · UX/UI NATIVE MOBILE APPS
-   ========================================================= */
 .module--c3 .deco--b2c{ width:108.6px; top:24.5px; right:21.4px; }
 
-/* ---------- Narrow phones (≤359px, e.g. 320px) ---------- */
 @media (max-width:359px){
-  /* Not enough room beside the title for the comment bubble */
   .canvas img.deco-m--comment,
   .canvas img.deco-m--eyes{ display:none; }
   .module--c3 .deco--b2c{ width:81px; top:10px; right:-4px; }

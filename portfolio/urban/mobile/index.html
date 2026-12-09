@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#F8FAFD" />
 <title>Patrol mobilny · ul. Opolska</title>
 <script>
-  /* Resolve language and theme before first paint. Theme follows the system until the operator picks one. */
   (function () {
     var q = new URLSearchParams(location.search), lang = q.get('lang'), theme = q.get('theme');
     try {
@@ -18,11 +17,9 @@
   })();
 </script>
 <style>
-/* ── Fonts: the desktop build's Inter Variable files ─────────────────────── */
 @font-face{font-family:"Inter Variable";font-style:normal;font-display:swap;font-weight:100 900;src:url(../assets/inter-latin-wght-normal-Dx4kXJAl.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Inter Variable";font-style:normal;font-display:swap;font-weight:100 900;src:url(../assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2) format("woff2-variations");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
-/* ── Primitive tokens (identical to desktop) ─────────────────────────────── */
 :root{
   --p-sand-0:#fff;--p-sand-50:#fbf9f4;--p-sand-100:#f5f2e9;--p-sand-150:#f2eee4;--p-sand-200:#ece7d9;
   --p-sand-300:#e6dfcf;--p-sand-400:#e4dcc9;--p-sand-500:#d7cbb2;
@@ -34,7 +31,6 @@
   --p-space-1:4px;--p-space-2:8px;--p-space-3:12px;--p-space-4:16px;--p-space-5:20px;--p-space-6:24px;
 }
 
-/* ── Semantic tokens: light (identical to desktop) ───────────────────────── */
 :root,[data-theme=light]{
   --s-canvas:var(--p-sand-100);--s-on-canvas:var(--p-ink-900);
   --s-surface:var(--p-sand-50);--s-on-surface:var(--p-ink-900);
@@ -51,7 +47,6 @@
   --s-shadow-card:0 1px 0 #2028200a;
   color-scheme:light;
 }
-/* ── Semantic tokens: dark (identical to desktop) ────────────────────────── */
 [data-theme=dark]{
   --s-canvas:var(--p-ink-950);--s-on-canvas:var(--p-sand-100);
   --s-surface:var(--p-ink-925);--s-on-surface:var(--p-sand-100);
@@ -68,7 +63,6 @@
   color-scheme:dark;
 }
 
-/* ── Component tokens (desktop names, mobile sizes) ──────────────────────── */
 :root{
   --c-card-bg:var(--s-surface);--c-card-border:var(--s-outline);--c-card-radius:var(--p-radius-lg);
   --c-card-padding:var(--p-space-4);
@@ -93,7 +87,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .icon{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:2px solid var(--s-primary);outline-offset:2px}
 
-/* Typography scale */
 .t-eyebrow{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .t-title{font-size:14px;line-height:20px;font-weight:600}
 .t-title-lg{font-size:16px;line-height:22px;font-weight:600;letter-spacing:-.01em}
@@ -102,7 +95,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .t-label{font-size:12px;line-height:16px;font-weight:560}
 .muted{color:var(--s-on-surface-muted)}
 
-/* Layout */
 .app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .header{
   position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 8px;
@@ -126,14 +118,11 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .stack{display:flex;flex-direction:column}
 
-/* Direction segmented control (desktop "map tabs": coral active) */
 .segmented{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--c-segmented-gap,4px);padding:4px;border-radius:var(--p-radius-sm);background:var(--c-segmented-bg)}
 .segmented button{min-height:44px;border:0;border-radius:var(--p-radius-xs);background:transparent;color:var(--c-segmented-on-idle);font-size:11.5px;font-weight:560;cursor:pointer;padding:6px 4px;white-space:nowrap;transition:background-color .12s ease-out,color .12s ease-out}
 .segmented button[aria-pressed=true]{background:var(--c-segmented-active-bg);color:var(--c-segmented-on-active)}
-/* Dark mode: whole direction control sits on raised surface, as in light */
 [data-theme=dark] .segmented{background:var(--s-surface-raised)}
 
-/* Travel time cards */
 .tt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tt{display:flex;flex-direction:column;gap:4px;transition:opacity .2s}
 .tt.is-dim{opacity:.4}
@@ -144,16 +133,12 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .is-free{color:var(--s-primary-text)}
 .is-slow{color:var(--s-on-info-container)}
 
-/* Pills */
 .pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--p-radius-pill);font-size:11px;line-height:16px;font-weight:600;white-space:nowrap;flex:none}
-/* Desktop Tag, tone "neutral" */
 .pill-neutral{background:var(--s-surface-sunken);color:var(--s-on-surface);padding:2px 10px;font-size:12px}
 .pill-alert{background:var(--s-alert-container);color:var(--s-on-alert-container)}
 .pill-info{background:var(--s-info-container);color:var(--s-on-info-container)}
 .pill-ok{background:var(--s-primary-container);color:var(--s-on-primary-container)}
 
-/* Chainage rail */
-/* --rail-y = button border 1 + padding-top 10 + half the 12px dot: the centre line of every dot */
 .rail{--rail-y:17px;--rail-gap:2px;position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:var(--rail-gap);margin-top:12px}
 .rail::before{content:"";position:absolute;left:calc((100% - 6 * var(--rail-gap)) / 14);right:calc((100% - 6 * var(--rail-gap)) / 14);top:calc(var(--rail-y) - 1px);height:2px;background:var(--s-outline-strong);border-radius:2px}
 .km{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:52px;padding:10px 2px 8px;border-radius:var(--p-radius-sm);border:1px solid transparent;background:transparent;cursor:pointer;font-size:11px;font-weight:560;color:var(--s-on-surface-muted)}
@@ -170,11 +155,9 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .here-now .you-legend{display:inline-block;flex:none;border-radius:50%}
 .here-row{display:flex;flex-wrap:wrap;gap:4px 16px}
 .here-row .here-now{margin-top:8px}
-/* Same green as the highlighted junction on the axis; 12px = the black dot's 10px plus its 1px outer ring */
 .near-dot{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;background:var(--c-chip-selected-bg)}
 .node{margin-top:12px;padding:12px;border-radius:var(--p-radius-sm);background:var(--s-surface-sunken);display:flex;flex-direction:column;gap:2px}
 
-/* Incident cards */
 .incident{display:flex;flex-direction:column;gap:12px;transition:opacity .2s}
 .incident.is-done{opacity:.55}
 .is-done .actions{grid-template-columns:1fr}
@@ -189,16 +172,13 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .btn:disabled{cursor:default}
 .btn-block{width:100%}
 
-/* Weather */
 .weather{display:flex;gap:12px;align-items:flex-start}
 .weather-ico{width:36px;height:36px;border-radius:var(--p-radius-sm);background:var(--s-info-container);color:var(--s-on-info-container);display:grid;place-items:center;flex:none}
 
-/* Report types */
 .types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .type{min-height:var(--c-touch-height);display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--p-radius-sm);border:1px solid var(--s-outline);background:var(--s-surface-raised);color:var(--s-on-surface-muted);font-size:12px;font-weight:560;cursor:pointer;text-align:left}
 .type[aria-pressed=true]{background:var(--s-primary-container);border-color:var(--s-primary);color:var(--s-on-primary-container)}
 
-/* Location chip (GPS / manual / uncertain) */
 .loc{flex:1 0 100%;display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px 6px 12px;border-radius:var(--p-radius-sm);border:1px solid var(--s-outline);background:var(--s-surface-raised);color:var(--s-on-surface);text-align:left;cursor:pointer}
 .loc-ico{color:var(--s-primary-text);display:grid;place-items:center;flex:none}
 .loc-main{display:flex;flex-direction:column;min-width:0;flex:1}
@@ -209,16 +189,12 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .loc.is-uncertain{background:var(--s-alert-container);border-color:transparent;color:var(--s-on-alert-container)}
 .loc.is-uncertain .loc-ico,.loc.is-uncertain .loc-sub,.loc.is-uncertain .loc-cta{color:var(--s-on-alert-container)}
 
-/* "You are here" on the route axis */
-/* Solid black marker at your real position on the axis (GPS km, or the junction picked by hand) */
 .you{position:absolute;top:var(--rail-y);width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--s-inverse);border:3px solid var(--c-card-bg);box-shadow:0 0 0 1px var(--s-inverse);z-index:2;pointer-events:none}
 .you-legend{width:10px!important;height:10px!important;background:var(--s-inverse);border:2px solid var(--c-card-bg);box-shadow:0 0 0 1px var(--s-inverse)}
 
-/* Bottom sheet: choose location */
 .scrim{position:fixed;inset:0;z-index:50;background:rgb(21 26 21 / .45)}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-width:480px;margin:0 auto;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;
   background:var(--s-surface);border-radius:var(--p-radius-lg) var(--p-radius-lg) 0 0;padding:8px 16px 0;display:flex;flex-direction:column;gap:12px}
-/* Bottom spacer inside the scroll area, clear of the Android navigation bar */
 .sheet::after{content:"";flex:none;height:calc(24px + env(safe-area-inset-bottom))}
 .sheet>*{flex:none}
 .sheet-handle{width:36px;height:4px;border-radius:2px;background:var(--s-outline-strong);margin:0 auto 4px}
@@ -253,7 +229,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!-- Material Symbols Outlined (Apache 2.0) -->
   <symbol id="i-shield" viewBox="0 -960 960 960"><path d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Zm0-84q104-33 172-132t68-220v-189l-240-90-240 90v189q0 121 68 220t172 132Zm0-316Z"/></symbol>
   <symbol id="i-sun" viewBox="0 -960 960 960"><path d="M480-360q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35Zm0 80q-83 0-141.5-58.5T280-480q0-83 58.5-141.5T480-680q83 0 141.5 58.5T680-480q0 83-58.5 141.5T480-280ZM200-440H40v-80h160v80Zm720 0H760v-80h160v80ZM440-760v-160h80v160h-80Zm0 720v-160h80v160h-80ZM256-650l-101-97 57-59 96 100-52 56Zm492 496-97-101 53-55 101 97-57 59Zm-98-550 97-101 59 57-100 96-56-52ZM154-212l101-97 55 53-97 101-59-57Zm326-268Z"/></symbol>
   <symbol id="i-moon" viewBox="0 -960 960 960"><path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Zm0-80q88 0 158-48.5T740-375q-20 5-40 8t-40 3q-123 0-209.5-86.5T364-660q0-20 3-40t8-40q-78 32-126.5 102T200-480q0 116 82 198t198 82Zm-10-270Z"/></symbol>
@@ -279,7 +254,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 <script>
 (function () {
   var root = document.documentElement;
-  /* GPS test controls are for prototype testing only: shown with ?demo=1, never in the product UI */
   var DEMO = new URLSearchParams(location.search).get('demo') === '1';
   var state = {
     lang: root.lang === 'en' ? 'en' : 'pl',
@@ -289,15 +263,12 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     node: 'W3',
     reportType: 'collision',
     sent: false,
-    /* Shift assignment from ZDMK dispatch (would come from login) */
     unit: 'P-12',
-    /* Location: mode gps | manual | uncertain; reason for uncertain: weak | off | denied */
     loc: { mode: 'gps', km: 2.8, acc: 12, heading: 'wz', moving: true, manualNode: null, reason: null, offBy: 0 },
     sheet: false,
-    incidents: { i1: 'open', i2: 'open', i3: 'onsite' } /* open | onsite | done */
+    incidents: { i1: 'open', i2: 'open', i3: 'onsite' } 
   };
 
-  /* ── Strings ─────────────────────────────────────────────────────────── */
   var T = {
     pl: {
       docTitle: 'Patrol mobilny · ul. Opolska',
@@ -437,8 +408,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     }
   };
 
-  /* ── Data ────────────────────────────────────────────────────────────── */
-  /* Junctions W0–W6: same names and chainage as the desktop corridor map */
   var nodes = [
     { id: 'W0', name: 'Rondo Polsad',        km: '0+000', dir: 'wz', speed: 48, flow: 'free' },
     { id: 'W1', name: 'Węzeł Północny',      km: '1+100', dir: 'zw', speed: 41, flow: 'free' },
@@ -448,7 +417,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     { id: 'W5', name: 'Azory / Łokietka',    km: '5+200', dir: 'zw', speed: 33, flow: 'slow' },
     { id: 'W6', name: 'Rondo Ofiar Katynia', km: '6+100', dir: 'zw', speed: 29, flow: 'slow' }
   ];
-  /* Incidents match the desktop "Zdarzenia" list */
   var incidents = [
     { id: 'i1', node: 'W3', dir: 'wz', sev: 'alert', delay: 5.2 },
     { id: 'i2', node: 'W4', dir: 'wz', sev: 'info', delay: 2.8 },
@@ -458,16 +426,13 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
   function kmNum(x) { return parseFloat(x.km.replace('+', '.')); }
   function chain(v) { var m = Math.round(v * 1000); return Math.floor(m / 1000) + '+' + String(m % 1000).padStart(3, '0'); }
   function nearest(v) { return nodes.reduce(function (a, b) { return Math.abs(kmNum(b) - v) < Math.abs(kmNum(a) - v) ? b : a; }); }
-  /* Fractional column index of km v on the 7-column rail (junctions are evenly spaced there, not by km) */
   function railPos(v) {
     for (var i = 0; i < nodes.length - 1; i++) {
       var a = kmNum(nodes[i]), b = kmNum(nodes[i + 1]);
       if (v <= b || i === nodes.length - 2) return i + Math.max(0, Math.min(1, (v - a) / (b - a)));
     }
   }
-  /* CSS left for column index f: column centre, counting the gaps between columns */
   function railLeft(f) { var n = nodes.length; return 'calc((100% - ' + (n - 1) + ' * var(--rail-gap)) * ' + ((f + 0.5) / n).toFixed(4) + ' + ' + f.toFixed(4) + ' * var(--rail-gap))'; }
-  /* Where the report will be filed: null while the position is uncertain */
   function reportKm() {
     if (state.loc.mode === 'gps') return state.loc.km;
     if (state.loc.mode === 'manual') return kmNum(nodeById(state.loc.manualNode));
@@ -481,7 +446,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     { id: 'signal', key: 'tSignal', icon: 'alert' }
   ];
 
-  /* ── Helpers ─────────────────────────────────────────────────────────── */
   function t(key, vars) {
     var s = T[state.lang][key];
     if (vars) for (var k in vars) s = s.split('{' + k + '}').join(vars[k]);
@@ -502,7 +466,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     history.replaceState(null, '', u.toString());
   }
 
-  /* ── Location chip ───────────────────────────────────────────────────── */
   function locChip(L) {
     var lc = state.loc, cls = 'loc', icon = 'pin', title, sub;
     if (lc.mode === 'gps') {
@@ -530,7 +493,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       '<span class="loc-cta">' + esc(L.locChange) + ico('chevron', 14) + '</span></button>';
   }
 
-  /* ── Choose-location sheet ───────────────────────────────────────────── */
   function sheet(L) {
     var lc = state.loc, gpsOn = lc.mode !== 'uncertain' || false;
     var why = lc.reason === 'weak' ? t('locWeak', { m: lc.acc }) : lc.reason === 'off' ? t('locOff', { m: lc.offBy }) : L.locDenied;
@@ -564,7 +526,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       '</div>';
   }
 
-  /* ── Render ──────────────────────────────────────────────────────────── */
   function render() {
     var L = T[state.lang];
     root.lang = state.lang;
@@ -576,14 +537,12 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     var visible = incidents.filter(function (i) { return state.dir === 'both' || i.dir === state.dir; });
 
     var h = '';
-    /* Direction filter */
     var tabsHtml = '<div class="tabs" role="tablist" aria-label="' + esc(L.dirGroup) + '">' +
       '<button type="button" data-dir="both" role="tab" aria-selected="' + (state.dir === 'both') + '">' + esc(L.both) + '</button>' +
       '<button type="button" data-dir="wz" role="tab" aria-selected="' + (state.dir === 'wz') + '" aria-label="' + esc(L.dirWZ) + '" title="' + esc(L.dirWZ) + '">Polsad → Katynia</button>' +
       '<button type="button" data-dir="zw" role="tab" aria-selected="' + (state.dir === 'zw') + '" aria-label="' + esc(L.dirZW) + '" title="' + esc(L.dirZW) + '">Katynia → Polsad</button>' +
       '</div>';
 
-    /* Header */
     h += '<header class="header"><div class="appbar">' +
       '<div class="brand">' +
       '<div class="stack"><span class="brand-name">' + esc(t('unit', { u: state.unit })) + '</span>' +
@@ -598,7 +557,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 
     h += '<main class="main">' + locChip(L);
 
-    /* Travel time */
     h += '<section class="tt-grid" aria-label="' + esc(L.ttAria) + '">' +
       '<article class="card tt' + (state.dir === 'zw' ? ' is-dim' : '') + '">' +
       '<div class="row"><span class="t-eyebrow">' + L.wz + '</span><span class="pill pill-alert num">+' + n(5.2) + ' min</span></div>' + route('Polsad', 'Katynia') +
@@ -610,7 +568,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       '<span class="t-body muted num">' + esc(t('ttiFree', { tti: n(1.12, 2) })) + '</span></article>' +
       '</section>';
 
-    /* Chainage axis */
     h += '<section class="card" aria-label="' + esc(L.axisAria) + '">' +
       '<div class="row"><h2 class="t-title" style="margin:0">' + esc(L.axisTitle) + ' <span class="muted num" style="font-weight:500">0+000 – 6+100</span></h2>' +
       '<span class="pill pill-' + (node.flow === 'jam' ? 'alert' : node.flow === 'slow' ? 'info' : 'ok') + ' num">km ' + node.km + '</span></div>' +
@@ -632,7 +589,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       '</div>' +
       '</section>';
 
-    /* Incidents */
     h += '<section class="stack" style="gap:12px" aria-label="' + esc(L.fieldAria) + '">' +
       '<div class="row"><h1 class="t-title-lg" style="margin:0">' + esc(t('fieldTitle', { n: visible.length })) + '</h1><span class="t-body muted">' + esc(L.street) + '</span></div>' +
       visible.map(function (i) {
@@ -651,13 +607,11 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
           '<div class="actions">' + (s === 'done' ? '' : ack) + done + '</div></article>';
       }).join('') + '</section>';
 
-    /* Weather */
     h += '<section class="card weather" aria-label="' + esc(L.weatherAria) + '">' +
       '<div class="weather-ico">' + ico('rain', 18) + '</div>' +
       '<div class="stack" style="gap:2px"><h2 class="t-title" style="margin:0">' + esc(t('weatherTitle', { mm: n(4.2) })) + '</h2>' +
       '<p class="t-body muted num" style="margin:0">' + esc(t('weatherBody', { t: n(2.4) })) + '</p></div></section>';
 
-    /* Report */
     h += '<section class="card" aria-label="' + esc(L.reportAria) + '">' +
       '<h2 class="t-title" style="margin:0">' + esc(L.reportTitle) + '</h2>' +
       '<div class="types" role="group" aria-label="' + esc(L.reportTypes) + '">' +
@@ -676,7 +630,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     var focusKey = focusSel ? ['data-dir', 'data-km', 'data-type', 'data-action'].map(function (a) { return focusSel.hasAttribute(a) ? '[' + a + '="' + focusSel.getAttribute(a) + '"]' : ''; }).join('') : null;
     var oldYou = app.querySelector('.you'), oldX = oldYou ? oldYou.getBoundingClientRect().left : null;
     app.innerHTML = h;
-    /* Slide the position marker from where it was to where it is now */
     var you = app.querySelector('.you');
     if (you && oldX != null && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       var dx = oldX - you.getBoundingClientRect().left;
@@ -693,7 +646,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     document.body.style.overflow = state.sheet ? 'hidden' : '';
   }
 
-  /* Re-apply GPS: nearest junction follows the operator */
   function followGps() { if (state.loc.mode === 'gps') state.node = nearest(state.loc.km).id; }
   function simulate(kind) {
     var lc = state.loc;
@@ -709,7 +661,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     followGps();
   }
 
-  /* ── Events ──────────────────────────────────────────────────────────── */
   document.getElementById('app').addEventListener('click', function (e) {
     var b = e.target.closest('button,.scrim');
     if (!b || b.disabled) { if (state.menu) { state.menu = false; render(); } return; }
@@ -718,7 +669,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     else if (b.dataset.action === 'menu') state.menu = !state.menu;
     else if (b.dataset.action === 'theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; persist(); }
     else if (b.dataset.dir) state.dir = b.dataset.dir;
-    else if (b.dataset.km) state.node = b.dataset.km; /* view details only; location is set in the sheet */
+    else if (b.dataset.km) state.node = b.dataset.km; 
     else if (b.dataset.action === 'loc') state.sheet = true;
     else if (b.dataset.action === 'close') { state.sheet = false; setTimeout(function () { var c = document.querySelector('[data-action=loc]'); if (c) c.focus(); }); }
     else if (b.dataset.action === 'set-here') { state.loc.mode = 'manual'; state.loc.manualNode = state.node; }
@@ -736,7 +687,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     render();
   });
 
-  /* Search inside the sheet filters the list without re-rendering (keeps the caret) */
   document.getElementById('app').addEventListener('input', function (e) {
     if (e.target.id !== 'node-search') return;
     var q = fold(e.target.value.trim()), shown = 0;

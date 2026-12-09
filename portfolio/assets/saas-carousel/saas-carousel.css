@@ -1,40 +1,19 @@
-/* =========================================================
-   Urban traffic dashboard — horizontal carousel
-   (1st item of the
-   saas-fintech-work.html gallery, markup in <template id="ucar-tpl">)
-
-   · same rules as the gallery: full gallery width, 12px corners,
-     8px gaps (10px corners on phones, like .gallery__img there)
-   · each view is narrower than the gallery, so the next one peeks
-     in on the right (--peek) and says there is more to see
-   · no scrollbar: arrows, dots, keyboard, swipe / trackpad,
-     mouse drag, or a click on the view that peeks in
-   · controls follow the page's Back button: JetBrains Mono,
-     #EDE6E2 pill, cobalt hover, forest press, forest focus ring
-   · the views are images and stay light in dark mode, like the slides
-   ========================================================= */
 
 .ucar{
-  --peek:104px;                       /* how much of the next view shows */
-  --gap:8px;                          /* = the gallery's 8px gap */
-  --radius:12px;                      /* = .gallery__img */
+  --peek:104px;
+  --gap:8px;
+  --radius:12px;
   position:relative;
-  /* hairline that closes this project off from the next one below:
-     26px under the controls, 26px (18 + gallery gap) above the next item */
   padding-bottom:26px;
   margin-bottom:18px;
-  border-bottom:1px solid var(--border-soft, #D4D4D4);   /* page token, flips in dark mode */
+  border-bottom:1px solid var(--border-soft, #D4D4D4);
 }
 
-/* ---------- Stage: the track plus the project label that stays put ---------- */
 .ucar-stage{
   position:relative;
-  container-type:inline-size;         /* the label scales with the gallery, like the image labels */
+  container-type:inline-size;
 }
 
-/* Project label — the black tab baked into the other gallery images
-   (1920px exports: 327 x 56 at x 1297, 3px above the bottom, Medium caps).
-   Same place at any width: measured against the 1334px gallery, in cqw. */
 .ucar-tag{
   position:absolute;
   z-index:2;
@@ -56,12 +35,11 @@
   letter-spacing:.03em;
   text-transform:uppercase;
   white-space:nowrap;
-  pointer-events:none;                /* drags and clicks reach the views under it */
+  pointer-events:none;
 }
 
-/* ---------- Track (scrolls, but never shows a scrollbar) ---------- */
 .ucar-track{
-  position:relative;                  /* offsetLeft of the slides is measured from here */
+  position:relative;
   display:flex;
   gap:var(--gap);
   overflow-x:auto;
@@ -82,10 +60,10 @@
   flex:0 0 calc(100% - var(--peek) - var(--gap));
   margin:0;
   position:relative;
-  aspect-ratio:3372 / 1752;           /* the desktop exports; height is known before load */
+  aspect-ratio:3372 / 1752;
   border-radius:var(--radius);
   overflow:hidden;
-  background:#F5F2E9;                 /* the screenshots' own paper while they load */
+  background:#F5F2E9;
   scroll-snap-align:start;
   scroll-snap-stop:always;
 }
@@ -95,12 +73,8 @@
   height:100%;
   object-fit:cover;
   -webkit-user-drag:none;
-  pointer-events:none;                /* clicks and drags go to the slide */
+  pointer-events:none;
 }
-/* Mobile board: four phone screens, each its own card with the same
-   8px gap and 12px corners as the desktop views, on the page background
-   (so it follows light and dark mode). Same footprint as a desktop view:
-   the screens fill the height and lose a little of their bottom edge. */
 .ucar-slide--mobile{
   display:flex;
   gap:var(--gap);
@@ -115,9 +89,8 @@
   object-fit:cover;
   object-position:50% 0;
 }
-.ucar-slide--mobile::after{ display:none; }   /* a tint would paint over the gaps */
+.ucar-slide--mobile::after{ display:none; }
 
-/* A view that is not the current one (the peek): click to bring it in */
 .ucar-slide:not(.is-current){ cursor:pointer; }
 .ucar-slide::after{
   content:"";
@@ -135,10 +108,6 @@
 .ucar.is-dragging .ucar-slide{ cursor:grabbing; }
 .ucar.is-dragging .ucar-slide::after{ background:rgba(27,38,89,0); }
 
-/* "It moves" hint: once per visit, when the carousel reaches the middle of
-   the window (saas-carousel.js adds .is-nudging), the views slide a little
-   to the left, as if swiped, and spring back. Transform only, so the
-   scroll position, snapping and the counter are untouched. */
 .ucar-track.is-nudging .ucar-slide{
   will-change:transform;
   animation:ucar-nudge 1s 1 both;
@@ -150,9 +119,6 @@
   100%{ transform:translateX(0); }
 }
 
-/* ---------- Controls: prototype + case-study links (left edge) · dots · counter, previous / next
-   (2026-12-08: the links moved from the middle to the left edge; the dots sit right of
-   them, their last circle 32px before the word DESKTOP) ---------- */
 .ucar-bar{
   display:grid;
   grid-template-columns:auto 1fr auto;
@@ -174,7 +140,6 @@
   display:flex;
   align-items:center;
   gap:2px;
-  /* 16px column gap + 10px + the 6px either side of a dot's circle = 32px to DESKTOP */
   margin:0 10px 0 0;
   padding:0;
   list-style:none;
@@ -203,7 +168,6 @@
 .ucar-dot:hover::before{ background:#2667C4; }
 .ucar-dot[aria-current="true"]{ width:36px; cursor:default; }
 .ucar-dot[aria-current="true"]::before{ width:28px; background:#1B2659; }
-/* the current dot keeps only 4px either side: +2px keeps the 32px on the last view */
 .ucar-dots li:last-child .ucar-dot[aria-current="true"]{ margin-right:2px; }
 .ucar-dot:focus-visible{ outline:2px solid #2E4637; outline-offset:0; }
 
@@ -217,7 +181,7 @@
   white-space:nowrap;
   font-variant-numeric:tabular-nums;
 }
-.ucar-count__kind{ color:#CC2B2E; }   /* = .pagehead__desc accent */
+.ucar-count__kind{ color:#CC2B2E; }
 .ucar-count__sep{ opacity:.45; margin:0 6px; }
 
 .ucar-btn{
@@ -246,10 +210,6 @@
 .ucar-btn:focus-visible{ outline:2px solid #2E4637; outline-offset:2px; }
 .ucar-btn:disabled{ opacity:.4; cursor:default; }
 
-/* Prototype link — the homepage's "View in new window" CTA (JetBrains Mono caps,
-   44px pill, same new-window icon), made the primary action of the section:
-   filled navy with white type, a soft shadow and a "live" mint dot that pings.
-   Hover cobalt, press forest, focus ring forest, like every button on the site. */
 .ucar-proto{
   grid-area:proto;
   justify-self:center;
@@ -290,7 +250,7 @@
   width:8px;
   height:8px;
   border-radius:50%;
-  background:#8BCEA0;                   /* the palette's mint, as on the navy toast */
+  background:#8BCEA0;
 }
 .ucar-proto__live::after{
   content:"";
@@ -315,7 +275,6 @@
   .ucar-proto__live::after{ animation:none; opacity:0; }
 }
 
-/* ---------- Dark mode: the controls follow the Back button ---------- */
 html[data-theme="dark"] .ucar-track:focus-visible{ outline-color:#CCB46A; }
 html[data-theme="dark"] .ucar-dot::before{ background:#3A463E; }
 html[data-theme="dark"] .ucar-dot:hover::before{ background:#C898A9; }
@@ -323,38 +282,32 @@ html[data-theme="dark"] .ucar-dot[aria-current="true"]::before{ background:#F4EF
 html[data-theme="dark"] .ucar-dot:focus-visible{ outline-color:#CCB46A; }
 html[data-theme="dark"] .ucar-count{ color:#F4EFEA; }
 html[data-theme="dark"] .ucar-count__kind{ color:#D2857C; }
-html[data-theme="dark"] .ucar-btn{ background:#F4EFEA; color:#1B2659; }   /* = the Prototype link */
+html[data-theme="dark"] .ucar-btn{ background:#F4EFEA; color:#1B2659; }
 html[data-theme="dark"] .ucar-btn:hover:not(:disabled){ background:#C898A9; color:#1B2659; }
 html[data-theme="dark"] .ucar-btn:active:not(:disabled){ background:#CCB46A; color:#1B2659; }
 html[data-theme="dark"] .ucar-btn:focus-visible{ outline-color:#CCB46A; }
-/* the prototype link turns over: cream pill, navy type, so it still leads */
 html[data-theme="dark"] .ucar-proto{ background:#F4EFEA; color:#1B2659; box-shadow:0 8px 20px -8px rgba(0,0,0,.7); }
 html[data-theme="dark"] .ucar-proto:hover{ background:#C898A9; color:#1B2659; box-shadow:0 10px 24px -8px rgba(200,152,169,.45); }
 html[data-theme="dark"] .ucar-proto:active{ background:#CCB46A; color:#1B2659; }
 html[data-theme="dark"] .ucar-proto:focus-visible{ outline-color:#CCB46A; }
 html[data-theme="dark"] .ucar-proto__live{ background:#4F7A5F; }
 
-/* ---------- Phones (≤759px, the subpage-mobile.css breakpoint) ---------- */
 @media (max-width:759px){
   .ucar{ --peek:clamp(36px, 9%, 72px); --radius:10px; padding-bottom:22px; margin-bottom:14px; }
   .ucar-bar{
     margin-top:10px;
     grid-template-columns:1fr;
-    grid-template-areas:"nav" "proto";   /* controls first, then the link on its own row */
+    grid-template-areas:"nav" "proto";
     row-gap:12px;
   }
-  .ucar-dots{ display:none; }           /* ten dots don't fit a tap-friendly row; swipe + arrows */
+  .ucar-dots{ display:none; }
   .ucar-nav{ justify-self:stretch; }
   .ucar-count{ margin-right:auto; padding-left:4px; }
   .ucar-proto{ justify-self:stretch; max-width:360px; width:100%; margin:0 auto; }
 }
 
-/* ---------- Urban blue (2026-12-07): the views now use the "Blue Public" palette,
-   so the navigation (dots, previous / next) and the slide backdrops follow it.
-   The counter keeps the page's own colours; since 2026-12-08 the prototype pill
-   takes the previous / next blue (see the end of this file). ---------- */
-.ucar-slide{ background:#EEF2F8; }                       /* Urban canvas while loading */
-.ucar-slide--mobile{ background:#DDE5EF; }               /* behind the four Android phones */
+.ucar-slide{ background:#EEF2F8; }
+.ucar-slide--mobile{ background:#DDE5EF; }
 .ucar-track:focus-visible{ outline-color:#006CB7; }
 @media (hover:hover){
   .ucar-slide:not(.is-current):hover::after{ background:rgba(15,27,45,.06); }
@@ -363,7 +316,7 @@ html[data-theme="dark"] .ucar-proto__live{ background:#4F7A5F; }
 .ucar-dot:hover::before{ background:#8FB8F4; }
 .ucar-dot[aria-current="true"]::before{ background:#006CB7; }
 .ucar-dot:focus-visible{ outline-color:#006CB7; }
-.ucar-btn{ background:#006CB7; color:#fff; }                     /* default: filled blue */
+.ucar-btn{ background:#006CB7; color:#fff; }
 .ucar-btn:hover:not(:disabled){ background:#00528C; color:#fff; }
 .ucar-btn:active:not(:disabled){ background:#003F6B; color:#fff; }
 .ucar-btn:focus-visible{ outline-color:#006CB7; }
@@ -380,7 +333,6 @@ html[data-theme="dark"] .ucar-btn:hover:not(:disabled){ background:#D2E3FA; colo
 html[data-theme="dark"] .ucar-btn:active:not(:disabled){ background:#4A8CF0; color:#0F1B2D; }
 html[data-theme="dark"] .ucar-btn:focus-visible{ outline-color:#8FB8F4; }
 
-/* ---------- Prototype pill = the previous / next button blue (2026-12-08) ---------- */
 .ucar-proto{ background:#006CB7; color:#fff; box-shadow:0 8px 18px -8px rgba(0,108,183,.6); }
 .ucar-proto:hover{ background:#00528C; color:#fff; box-shadow:0 10px 22px -8px rgba(0,82,140,.7); }
 .ucar-proto:active{ background:#003F6B; color:#fff; box-shadow:inset 0 2px 4px rgba(0,0,0,.18); }
@@ -390,9 +342,6 @@ html[data-theme="dark"] .ucar-proto:hover{ background:#D2E3FA; color:#0F1B2D; bo
 html[data-theme="dark"] .ucar-proto:active{ background:#4A8CF0; color:#0F1B2D; }
 html[data-theme="dark"] .ucar-proto:focus-visible{ outline-color:#8FB8F4; }
 
-/* ---------- Light mode only (2026-12-08): a light-grey panel behind the controls,
-   so the bar doesn't blend into the light dashboard views above it.
-   Same corners as the views; dark mode keeps the bare bar. ---------- */
 html:not([data-theme="dark"]) .ucar-bar{
   background:#EEEFF1;
   border-radius:var(--radius);

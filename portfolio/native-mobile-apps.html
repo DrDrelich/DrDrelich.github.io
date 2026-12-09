@@ -11,22 +11,17 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Space+Grotesk:wght@400&display=swap" rel="stylesheet" />
 
   <style>
-    /* =========================================================
-       UX/UI Native Mobile Apps — vertical gallery page
-       Desktop · Light mode · 1440px design frame scaled to fit
-       (mirrors index.html / styles.css so the header never jumps)
-       ========================================================= */
 
     :root{
       --page-bg:      #F2EFEF;
-      --card-white:   #FFFFFF;   /* main container colour */
+      --card-white:   #FFFFFF;
       --card-gray:    #E8E8E8;
       --ink:          #1A1A1A;
       --ink-body:     #484848;
       --border-soft:  #D4D4D4;
       --blue:         #007AFF;
       --radius:       14px;
-      --section-bg:   #EEEEEE;   /* backdrop of the attached screens */
+      --section-bg:   #EEEEEE;
     }
 
     *{ box-sizing:border-box; }
@@ -39,41 +34,30 @@
       color:var(--ink);
       -webkit-font-smoothing:antialiased;
       text-rendering:optimizeLegibility;
-      overflow-x:hidden;     /* guard against sub-pixel rounding on the scaled frame */
+      overflow-x:hidden;
     }
 
-    /* ---------- Responsive scaling (mirrors the homepage) ---------- */
     .stage{ min-height:100vh; }
 
-    /* The wrapper reserves the SCALED size of the frame (so a scaled-down layout
-       doesn't leave empty space): width via CSS, height set by fit() in JS.
-       Centered on the FULL viewport width (vw includes the scrollbar) so the
-       gallery's vertical scrollbar never shifts it vs the non-scrolling homepage.
-       50vw - 720px*s == the homepage's (100vw - 1440px*s)/2. */
     .wrap{
       --s:1;
       width:calc(1440px * var(--s));
-      margin-top:24px;                        /* homepage stage top padding */
-      margin-bottom:24px;                     /* 24px gap at the end of the page */
+      margin-top:24px;
+      margin-bottom:24px;
       margin-left:calc(50vw - 720px * var(--s));
     }
 
-    /* The 1440px design frame: 1382px interface centered inside (29px each side),
-       nav band 40px down — identical geometry to the homepage canvas, then scaled
-       by --s to fit the viewport. */
     .frame{
       width:1440px;
-      padding:28px 29px 0;             /* header bottom stays at 123px, like the homepage */
+      padding:28px 29px 0;
       transform:scale(var(--s));
       transform-origin:top left;
     }
 
-    /* ---------- Top navigation bar (desktop: Figma "Header New", same as homepage header) ----------
-       No gray card on desktop; subpage-mobile.css (≤759px) restores its own card, height and padding. */
     .topnav{
-      height:95px;                     /* homepage header height (no jump) */
+      height:95px;
       display:flex;
-      justify-content:space-between;   /* intro left · contact right */
+      justify-content:space-between;
       align-items:flex-end;
     }
     .topnav__intro{ display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
@@ -100,8 +84,7 @@
     }
     .topnav__link:hover,
     .topnav__link:focus-visible{ color:var(--blue); outline:none; }
-    .topnav__icon{ display:block; flex:none; margin:-.75px; }  /* SVG stroke overflows its 15px Figma slot */
-    /* Email / LinkedIn links — identical style + behavior to the homepage */
+    .topnav__icon{ display:block; flex:none; margin:-.75px; }
     .text-link{
       color:#2c2c2c;
       text-decoration:underline;
@@ -115,23 +98,20 @@
       outline:none;
     }
 
-    /* ---------- Content panel: title band + gallery as one panel ---------- */
     .content{
-      width:100%;                      /* full interface width (1382px) */
-      margin-top:24px;                 /* gap below the gray nav bar */
-      background:var(--card-white);    /* single panel (no seam inside) */
+      width:100%;
+      margin-top:24px;
+      background:var(--card-white);
       border-radius:var(--radius);
-      padding:0 24px 24px;             /* 24px sides + bottom; header band supplies the top */
+      padding:0 24px 24px;
     }
 
-    /* ---------- Header band (title level, inside the panel) ---------- */
     .pagehead{
-      height:80px;                     /* 80px header space above the first image */
+      height:80px;
       display:flex;
-      align-items:center;              /* align elements left → right */
+      align-items:center;
     }
 
-    /* Back button — pill with circular arrow + label, links to the homepage */
     .back-btn{
       display:inline-flex;
       align-items:center;
@@ -163,26 +143,22 @@
       box-shadow:0 0 0 1px var(--blue);
     }
 
-    /* 24px gap after the back button */
     .pagehead__title{ margin-left:24px; }
 
-    /* Page title */
     .pagehead__title{
       margin-top:0;
       margin-bottom:0;
       font-family:"ADLaM Display", system-ui, sans-serif;
       font-weight:400;
       font-size:24px;
-      line-height:1.11;                /* 111% */
-      letter-spacing:-0.01em;          /* -1% */
+      line-height:1.11;
+      letter-spacing:-0.01em;
       color:#000000;
       white-space:nowrap;
     }
 
-    /* 8px gap after the page title */
     .pagehead__desc{ margin-left:8px; }
 
-    /* Page description — same family/style as homepage descriptions (Inter) */
     .pagehead__desc{
       margin-top:0;
       margin-bottom:0;
@@ -191,27 +167,24 @@
       line-height:1.4;
     }
 
-    /* ---------- Vertical image gallery (inside the panel) ---------- */
     .gallery{
       display:flex;
       flex-direction:column;
-      gap:8px;                         /* 8px vertical gap between images */
+      gap:8px;
     }
     .gallery__img{
       display:block;
-      width:100%;                      /* scale proportionally to the gallery */
+      width:100%;
       height:auto;
       border-radius:12px;
     }
 
-    /* Each image sits in a titled section tinted with the screens' backdrop */
     .gallery__section{
       margin:0;
       background:var(--section-bg);
       border-radius:12px;
       overflow:hidden;
     }
-    /* Section titles: same type as the page title (Space Grotesk, #1F2E25), a step smaller (18px vs 22px) */
     .gallery__title{
       margin:0;
       padding:24px 24px 0;
@@ -222,7 +195,6 @@
       letter-spacing:0;
       color:#1F2E25;
     }
-    /* Optional text link after a section title (e.g. "View the prototype"), opens in a new window */
     .gallery__link{
       margin-left:32px;
       color:var(--blue);
@@ -230,24 +202,14 @@
       white-space:nowrap;
     }
     .gallery__link:hover{ text-decoration:underline; text-underline-offset:3px; }
-    /* "opens in a new window" icon, 8px after the text */
     .gallery__link-icon{ width:16px; height:16px; margin-left:8px; vertical-align:-2px; }
     .gallery__link:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; border-radius:2px; }
-    /* Image wrapper — lets a live screen be laid over one phone in the image */
     .gallery__media{ position:relative; }
 
-    /* =================================================================
-       Live in-flight quiz screens (Figma file "Onboarding", page LUFTHANSA,
-       light flight-deck): Dashboard 182:1930, Challenges1 182:172,
-       Challenges2 182:76, Duel 182:274. Each covers one phone of 2.webp. Screens are authored
-       at their Figma size (402×920) and scaled to fit by fitLiveScreens().
-    ================================================================= */
-    /* A live section has no image: its box takes the aspect ratio from the
-       section's "layout" (set inline), and each slot is one phone wide. */
     .live-slot{
       position:absolute;
       aspect-ratio:402 / 920;
-      min-height:0;      /* lets aspect-ratio win over the unscaled 920px child (keeps the shadow unclipped) */
+      min-height:0;
     }
     .cs{
       --ink:#0b141b; --g27:#444746; --g19:#303030; --line:#d7e1e6; --amber:#ffae01;
@@ -256,8 +218,6 @@
       background:#E5E5E5;
       border-radius:32px;
       overflow:hidden;
-      /* Hairline + the drop shadow of the phones in the other sections, fitted
-         to their pixels (3.webp: 0 7px 25px -6px at 459px wide → ×402/459). */
       box-shadow:0 0 0 1px #dadada, 0 6px 22px -5px rgba(0,0,0,.13);
       display:flex; flex-direction:column; justify-content:space-between;
       color:var(--ink);
@@ -269,9 +229,6 @@
     .cs-mono{ font-family:"IBM Plex Mono", ui-monospace, monospace; }
     .cs-cond{ font-family:"Barlow Condensed", sans-serif; font-weight:600; }
     .cs-label{ font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:11px; line-height:16px; letter-spacing:.6px; color:var(--g27); white-space:nowrap; }
-    /* Figma strokes are "inside" and take no layout space, so the 1px card
-       border is drawn as an overlay instead of a CSS border (which would add
-       2px to every auto-height card). */
     .cs-card{ position:relative; background:#fff; }
     .cs-card::after{ content:""; position:absolute; inset:0; border:1px solid var(--line); border-radius:inherit; pointer-events:none; }
 
@@ -285,7 +242,7 @@
     .cs-work{ display:flex; flex-direction:column; align-items:center; gap:12px; padding:8px 24px 16px; }
     .cs-work > *{ flex:none; }
 
-    .cs-telemetry{ width:100%; height:72px; border-radius:8px; display:flex; align-items:center; gap:16px; }   /* light flight-deck: sits on the screen background, no card */
+    .cs-telemetry{ width:100%; height:72px; border-radius:8px; display:flex; align-items:center; gap:16px; }
     .cs-route{ flex:1 0 0; min-width:0; display:flex; flex-direction:column; gap:8px; }
     .cs-route__codes{ display:flex; justify-content:space-between; align-items:flex-start; }
     .cs-route__code{ font-family:"IBM Plex Mono", monospace; font-size:18px; line-height:normal; }
@@ -314,7 +271,6 @@
     .cs-search__title{ font-size:24px; line-height:30px; }
     .cs-search__desc{ font-size:13px; line-height:18px; color:#6f8792; }
 
-    /* Radar — positions are the Figma coordinates inside a 210×186 box */
     .cs-radar{ position:relative; width:210px; height:186px; flex:none; overflow:hidden; }
     .cs-radar > *{ position:absolute; }
     .cs-radar__axis-h{ left:9px; top:93px; width:192px; height:1px; background:var(--line); }
@@ -348,7 +304,6 @@
     .cs-nav__badge{ position:absolute; left:48px; top:0; width:15px; height:15px; border-radius:8px; background:var(--amber); display:flex; align-items:center; justify-content:center; font-family:"Outfit", sans-serif; font-weight:600; font-size:9px; color:var(--ink); }
     .cs-nav__home{ width:126px; height:4px; border-radius:2px; background:var(--ink); }
 
-    /* ---- Motion — one 10s looping timeline, keyframes taken from Figma ---- */
     .cs-radar__sector{ transform-origin:50% 50%; animation:cs-spin 10s linear infinite; }
     .cs-radar__ray{ transform-origin:0 100%; animation:cs-spin 10s linear infinite; }
     .cs-radar__halo{ transform-origin:50% 50%; animation:cs-halo 10s linear infinite; }
@@ -387,15 +342,13 @@
       13.125%{opacity:.6;animation-timing-function:ease-out} 18.125%{opacity:.35} 52.875%{opacity:.35;animation-timing-function:ease-out}
       54.375%{opacity:1;animation-timing-function:ease-out} 63.125%{opacity:.6;animation-timing-function:ease-out} 68.125%{opacity:.35} 100%{opacity:.35}
     }
-    /* ---------- Shared: action buttons ---------- */
     .cs-btn{ height:48px; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:8px; font-family:"IBM Plex Mono", monospace; font-weight:600; font-size:12px; white-space:nowrap; }
     .cs-btn img{ width:17px; height:17px; }
     .cs-btn--amber{ background:var(--amber); border:1px solid var(--amber); }
     .cs-center{ text-align:center; }
     .cs-label.cs-center{ white-space:normal; letter-spacing:.4px; }
 
-    /* ---------- Dashboard (182:1930) ---------- */
-    .cs-dash{ height:695px; display:flex; flex-direction:column; gap:12px; padding:8px 24px 28px; }   /* Figma 182:1946 "Dashboard workspace" */
+    .cs-dash{ height:695px; display:flex; flex-direction:column; gap:12px; padding:8px 24px 28px; }
     .cs-dash > *{ flex:none; width:100%; }
     .cs-checkin{ border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:12px; }
     .cs-checkin__title{ font-size:24px; line-height:29px; color:rgba(11,20,27,.9); text-align:center; }
@@ -414,8 +367,6 @@
     .cs-results__won{ font-size:24px; line-height:normal; text-align:center; }
     .cs-results__gap{ height:5px; }
 
-    /* Entrance (Figma "once", 2.38s): each card rises 16px and fades in,
-       staggered 1.00s / 1.24s / 1.48s. Starts when the screen scrolls into view. */
     .cs-rise{ opacity:0; transform:translateY(16px); }
     .is-visible .cs-rise{
       animation:cs-rise .9s cubic-bezier(.22,1,.36,1) both, cs-fade .6s cubic-bezier(.22,1,.36,1) both;
@@ -426,7 +377,6 @@
     @keyframes cs-rise{ from{ transform:translateY(16px); } to{ transform:translateY(0); } }
     @keyframes cs-fade{ from{ opacity:0; } to{ opacity:1; } }
 
-    /* ---------- Challenges — opponent found (182:76) ---------- */
     .cs-head-block{ height:117px; flex:none; }
     .cs-found-area{ height:714px; flex:none; }
     .cs-found{ height:707px; display:flex; flex-direction:column; gap:12px; padding:8px 24px 20px; }
@@ -467,7 +417,6 @@
       40%{transform:scale(1)} 100%{transform:scale(1)}
     }
 
-    /* Avatar crops — the portraits share one sprite (avatars.webp) */
     .cs-avatar{ position:relative; flex:none; overflow:hidden; border-radius:50%; }
     .cs-avatar img{ position:absolute; max-width:none; }
     .cs-avatar--84{ width:84px; height:84px; }
@@ -476,11 +425,10 @@
     .cs-avatar--me img{ left:-750.31px; top:-137.49px; width:1012px; height:721.689px; }
     .cs-avatar--jan img{ left:-310.5px; top:-214.44px; width:669.706px; height:477.588px; }
 
-    /* ---------- Duel (182:274) — no motion in Figma ---------- */
     .cs-duel{ display:flex; flex-direction:column; align-items:center; gap:12px; padding:8px 24px 20px; }
     .cs-duel > *{ flex:none; }
     .cs-duel > :not(.cs-duel__gap):not(.cs-next){ width:100%; }
-    .cs-duel__head{ height:58px; display:flex; align-items:center; gap:12px; }   /* Figma 182:283 "Duel heading" */
+    .cs-duel__head{ height:58px; display:flex; align-items:center; gap:12px; }
     .cs-duel__titles{ flex:1 0 0; min-width:0; display:flex; flex-direction:column; gap:6px; }
     .cs-duel__titles .cs-label{ letter-spacing:.4px; }
     .cs-duel__title{ font-size:27px; line-height:1.05; }
@@ -520,13 +468,6 @@
       .cs-rise, .is-visible .cs-rise{ animation:none; opacity:1; transform:none; }
     }
 
-    /* =================================================================
-       Live Deu Quest screens (Figma "Portfolio", page "Deu Quest Mobile"):
-       Aktivitäten 190:436, Quests 190:553, Rally map 191:4079, Profil 190:951.
-       Each covers one phone of 3.webp. Screens are 402×874 and every element
-       sits at its Figma position (see the templates). The numbers in the
-       comments below are the micro-interaction IDs of the motion spec.
-    ================================================================= */
     .live-slot--dq{ aspect-ratio:402 / 874; }
     .dq{
       position:relative; width:402px; height:874px;
@@ -537,10 +478,9 @@
       color:#fff;
       font-family:"Inter", system-ui, sans-serif;
       -webkit-font-smoothing:antialiased;
-      /* motion tokens */
-      --ease-out:cubic-bezier(.22,1,.36,1);       /* entrances (iOS "smooth") */
-      --ease-spring:cubic-bezier(.34,1.56,.64,1); /* small overshoot (iOS "bouncy") */
-      --ease-io:cubic-bezier(.65,0,.35,1);        /* drawing strokes */
+      --ease-out:cubic-bezier(.22,1,.36,1);
+      --ease-spring:cubic-bezier(.34,1.56,.64,1);
+      --ease-io:cubic-bezier(.65,0,.35,1);
     }
     .dq img{ display:block; max-width:none; }
     .dq-a, .dq-t, .dq-clip, .dq-shine, .dq-layer, .dq-pulse, .dq-medals, .dq-route-svg{ position:absolute; }
@@ -550,7 +490,6 @@
     .dq-clip > img{ position:absolute; }
     .dq-layer{ inset:0; pointer-events:none; }
     .dq-streets{ transform:rotate(-12deg); }
-    /* "Ich" tile border and bar: white, to match the white ring of the "Ich" marker on the map */
     .dq-white{ filter:brightness(0) invert(1); }
     .dq-medals{ display:flex; gap:26px; align-items:center; justify-content:center; }
     .dq-medal{ display:inline-grid; place-items:start; }
@@ -560,13 +499,10 @@
     @keyframes dq-rise{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:none; } }
     @keyframes dq-fadein{ to{ opacity:1; } }
 
-    /* 4 · 8 — staggered entrance of cards / tiles (--i = order) */
     .dq-in{ opacity:0; transform:translateY(12px); }
     .is-visible .dq-in{ animation:dq-rise .55s var(--ease-out) both; animation-delay:calc(.15s + var(--i) * .07s); }
 
-    /* 2 · 8 — photos move with a scroll parallax (JS sets --py) */
     .dq-parallax{ transform:translateY(var(--py, 0px)) scale(1.1); will-change:transform; }
-    /* 2 — one light sweep across the speedometer */
     .dq-hero::after{
       content:""; position:absolute; inset:0; pointer-events:none;
       background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.22) 50%, transparent 65%);
@@ -575,12 +511,10 @@
     .is-visible .dq-hero::after{ animation:dq-sweep 1.2s cubic-bezier(.45,0,.2,1) .35s both; }
     @keyframes dq-sweep{ from{ transform:translateX(-100%); } to{ transform:translateX(100%); } }
 
-    /* 1 — "Pkt" pops once the counter lands (JS adds .is-done) */
     .dq-pop{ transform-origin:0 100%; }
     .dq-pop.is-done{ animation:dq-pop .32s ease-out; }
     @keyframes dq-pop{ 50%{ transform:scale(1.08); } }
 
-    /* 3 — progress bars fill in turn; the points value appears as each bar lands */
     .dq-fill{ clip-path:inset(0 100% 0 0); }
     .is-visible .dq-fill{ animation:dq-fill .7s cubic-bezier(.33,1,.68,1) both; animation-delay:calc(.45s + var(--i) * .06s); }
     @keyframes dq-fill{ from{ clip-path:inset(0 100% 0 0); } to{ clip-path:inset(0 0 0 0); } }
@@ -588,7 +522,6 @@
     .is-visible .dq-num{ animation:dq-num .35s var(--ease-spring) both; animation-delay:calc(1.05s + var(--i) * .06s); }
     @keyframes dq-num{ from{ opacity:0; transform:scale(.8); } to{ opacity:1; transform:none; } }
 
-    /* 5 — category icons: one short gesture on first view, replayed on hover / tap */
     .dq-tile > :first-child{ pointer-events:auto; cursor:pointer; }
     .dq-icon{ transform-origin:50% 50%; }
     .is-visible .dq-icon{ animation-duration:.9s; animation-timing-function:ease-in-out; animation-fill-mode:both; animation-delay:calc(.75s + var(--i) * .07s); }
@@ -602,23 +535,17 @@
     @keyframes dq-icon-bob{ 25%{ transform:translateY(-3px); } 50%{ transform:none; } 75%{ transform:translateY(-1.5px); } }
     @keyframes dq-icon-shake{ 20%{ transform:translateX(-2px); } 40%{ transform:translateX(2px); } 60%{ transform:translateX(-1.5px); } 80%{ transform:translateX(1.5px); } }
 
-    /* 9 · 16 — "live" pulse: a ring grows out of the status dot, forever */
     .dq-pulse{ border-radius:50%; background:#fff; opacity:0; }
     .dq-pulse--green{ background:#10b981; }
     .is-visible .dq-pulse{ animation:dq-pulse 1.6s cubic-bezier(0,0,.2,1) infinite; }
     @keyframes dq-pulse{ 0%{ transform:scale(1); opacity:.7; } 100%{ transform:scale(2.4); opacity:0; } }
 
-    /* 10 — participant avatars pop in one after another (--a = place in the stack) */
     .dq-av{ opacity:0; transform:scale(.6); }
     .is-visible .dq-av{ animation:dq-av .4s var(--ease-spring) both; animation-delay:calc(.4s + var(--i) * .07s + var(--a) * .04s); }
     @keyframes dq-av{ from{ opacity:0; transform:scale(.6); } to{ opacity:1; transform:none; } }
     .dq-more.is-done{ animation:dq-tick .4s var(--ease-spring); }
     @keyframes dq-tick{ 40%{ transform:translateX(-50%) scale(1.4); } }
 
-    /* 11 — one shine across the points pill when its card has arrived */
-    /* Points pills: the Figma SVG draws its 1px white edge as a masked inner
-       stroke, which renders soft and uneven once the screen is scaled down.
-       A CSS border on top keeps the edge crisp at every size. */
     .dq-pill-edge{ position:absolute; inset:0; border:1px solid #fff; border-radius:inherit; box-sizing:border-box; pointer-events:none; }
     .dq-shine::after{
       content:""; position:absolute; inset:0;
@@ -628,9 +555,6 @@
     .is-visible .dq-shine::after{ animation:dq-shine .9s ease-in-out both; animation-delay:calc(.8s + var(--i) * .07s); }
     @keyframes dq-shine{ from{ transform:translateX(-110%); } to{ transform:translateX(110%); } }
 
-    /* 13 — routes draw from Start to the finish, one by one, then a light runs
-       along each route in the direction of travel. JS inlines the route SVGs and
-       sets --len (path length) and --r (route index). */
     .dq-route-draw{ stroke-dasharray:var(--len); stroke-dashoffset:var(--len); }
     .is-visible .dq-route-draw{ animation:dq-draw 1s var(--ease-io) forwards; animation-delay:calc(.3s + var(--r) * .8s); }
     @keyframes dq-draw{ to{ stroke-dashoffset:0; } }
@@ -641,12 +565,10 @@
     }
     @keyframes dq-flow{ from{ stroke-dashoffset:22px; } to{ stroke-dashoffset:calc(var(--len) * -1); } }
 
-    /* 15 — the finish flag waves (JS groups the flag paths of the inlined marker) */
     .dq-flag{ transform-box:view-box; transform-origin:35.5px 1px; }
     .is-visible .dq-flag{ animation:dq-wave 2s ease-in-out infinite alternate; }
     @keyframes dq-wave{ from{ transform:rotate(-4deg); } to{ transform:rotate(4deg); } }
 
-    /* 19 — the profile ring draws round the photo, then the online dot pops */
     @property --dq-sweep{ syntax:"<angle>"; inherits:false; initial-value:0deg; }
     .dq-ring{
       -webkit-mask:conic-gradient(#000 var(--dq-sweep), transparent 0);
@@ -658,15 +580,12 @@
     .is-visible .dq-online{ animation:dq-online .45s var(--ease-spring) .95s both; }
     @keyframes dq-online{ from{ transform:scale(0); } to{ transform:none; } }
 
-    /* 20 — the red "on the road" dot breathes */
     .is-visible .dq-blink{ animation:dq-blink 1.2s ease-in-out infinite alternate; }
     @keyframes dq-blink{ to{ opacity:.35; } }
 
-    /* 21 — the rank lifts once its counter lands (JS adds .is-done) */
     .dq-rank.is-done{ animation:dq-lift .5s var(--ease-spring); }
     @keyframes dq-lift{ 45%{ transform:translateX(-50%) translateY(-5px); } }
 
-    /* 23 — recent actions slide in; their points flash the category colour */
     .dq-row{ opacity:0; transform:translateY(10px); }
     .is-visible .dq-row{ animation:dq-rise .5s var(--ease-out) both; animation-delay:calc(.5s + var(--r) * .08s); }
     .is-visible .dq-flash{ animation:dq-flash .9s ease both; animation-delay:calc(.95s + var(--r) * .08s); }
@@ -682,14 +601,6 @@
       .dq-route-draw{ stroke-dasharray:none; stroke-dashoffset:0; }
     }
 
-    /* =================================================================
-       Surprise Me screens (Figma "Portfolio", page "SurpriseMe - portfolio"):
-       slot machine 228:3, envelope chosen 228:1755, VIP e-mail confirmation
-       228:1996, submission sent 228:2214. 402×874 frames exported at 2×
-       (surprise-me/1–4.webp), placed like the Deu Quest screens: same slot
-       size and gaps, same corner radius; hairline as on the light flight-quiz
-       screens so the off-white screens keep an edge on the gray section.
-    ================================================================= */
     .sm{
       width:402px; height:874px;
       transform-origin:top left;
@@ -699,12 +610,6 @@
     }
     .sm img{ display:block; width:402px; height:874px; max-width:none; }
 
-    /* =================================================================
-       Urban traffic patrol screens (Android, Desktop/Urban/urban-mobile.svg):
-       four 412×917 screens exported at 2× (urban/1–4.webp). Shown 402 wide
-       like every other phone (fitLiveScreens scales by 402), so 894.74 tall.
-       Corners 32px like the flight-quiz phones: 44px would clip the status bar.
-    ================================================================= */
     .live-slot--ua{ aspect-ratio:412 / 917; }
     .ua{
       width:402px; height:894.74px;
@@ -715,16 +620,6 @@
     }
     .ua img{ display:block; width:402px; height:894.74px; max-width:none; }
 
-    /* =================================================================
-       Mobile (≤759px): 4-phone sections as a 2 × 2 grid.
-       Image sections: the same 4-phone image is shown in 4 tiles, each
-       cropped to one phone (one download). Crop per tile = phone width
-       22.95% + 0.8% margin each side = 24.55% of the image, so the image
-       is 100 / 24.55 = 407.33% of the tile, shifted by --x (crop start).
-       Live section: the 4 live screens drop into the same grid, with the
-       same margins the phones have inside the image tiles.
-       Desktop keeps the single wide image (tiles stay hidden).
-    ================================================================= */
     .gallery__tiles{ display:none; }
     @media (max-width:759px){
       .gallery__media--phones > .gallery__img{ display:none; }
@@ -748,19 +643,12 @@
         position:relative;
         left:auto !important; top:auto !important; width:auto !important;
         min-width:0;
-        margin:4.89% 3.26% 6.9%;    /* = the phone's margins inside an image tile */
+        margin:4.89% 3.26% 6.9%;
       }
     }
 
-    /* Mobile-only markup stays hidden on desktop; subpage-mobile.css reveals it. */
     .m-only{ display:none; }
 
-    /* =========================================================
-       NEW HEADER (homepage "portfolio-layout-new").
-       Shared styles apply at every width; the desktop-only block
-       places it like the homepage canvas. Mobile layout lives in
-       subpage-mobile.css (≤759px).
-       ========================================================= */
     .hn-title{ margin:0; display:flex; align-items:baseline; white-space:nowrap; }
     .hn-name{ font-family:"Space Grotesk", system-ui, sans-serif; font-weight:400; font-size:32px; line-height:normal; color:#1F2E25; }
     .hn-loc{ margin-left:11.8px; font-family:"JetBrains Mono", ui-monospace, monospace; font-size:12px; line-height:normal; color:#1A1A1A; }
@@ -787,9 +675,8 @@
     .hn-link--mail{ gap:8.65px; }
     .hn-icon-mail{ display:block; width:12.7938px; height:9.6px; margin:-0.8px; }
     .hn-icon-ext{ display:block; width:12.8px; height:12.8px; margin:-0.9px; }
-    .hn-m-icon{ display:none; }                 /* mobile icon buttons, see subpage-mobile.css */
+    .hn-m-icon{ display:none; }
 
-    /* Title band: Back · title over subtitle (card typography of the homepage) */
     .pagehead__title{
       margin:0; font-family:"Space Grotesk", system-ui, sans-serif; font-weight:400;
       font-size:22px; line-height:26.39px; letter-spacing:0; color:#1F2E25; white-space:nowrap;
@@ -799,7 +686,6 @@
       font-size:11px; line-height:14.52px; color:#8A5A44; white-space:nowrap;
     }
 
-    /* Back — the homepage VIEW button mirrored: arrow on the left */
     .back-btn{
       display:inline-flex; align-items:center; gap:14.65px;
       height:44px; padding:0 16px 0 18px; border:0; border-radius:22px;
@@ -824,9 +710,9 @@
     .back-btn:focus-visible{ outline:2px solid #2E4637; outline-offset:2px; border-color:transparent; box-shadow:none; color:#1F2E25; }
 
     @media (min-width:760px){
-      .frame{ padding-top:30px; }                 /* header box 30→107, like the homepage */
+      .frame{ padding-top:30px; }
       .topnav{ height:77px; align-items:center; }
-      .content{ margin-top:17px; }                /* panel starts at 124, like the homepage cards */
+      .content{ margin-top:17px; }
       .hn-intro{ flex:none; height:87px; display:flex; flex-direction:column; align-items:flex-start; }
       .hn-roles{ margin-top:8px; }
       .hn-right{ display:flex; flex-direction:column; align-items:flex-end; }
@@ -835,9 +721,7 @@
       .pagehead__text{ margin-left:24px; }
     }
   </style>
-  <!-- Mobile layout (≤759px), shared by all subpages -->
   <link rel="stylesheet" href="subpage-mobile.css?v=20261115d" media="(max-width: 759px)" />
-  <!-- motion layer (assets/motion-demo/) -->
   <link rel="icon" href="assets/motion-demo/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="assets/motion-demo/motion-demo.css?v=slot1" />
   <link rel="stylesheet" href="assets/slot-palette/slot-palette.css?v=slot5" />
@@ -848,7 +732,6 @@
    <div class="wrap">
     <div class="frame">
 
-      <!-- ============ TOP NAVIGATION BAR (matches homepage header) ============ -->
       <nav class="topnav" aria-label="Site header">
         <div class="hn-intro">
           <p class="hn-title"><span class="hn-name">Jacek Waz</span> <span class="hn-loc">Kraków, PL</span></p>
@@ -880,10 +763,8 @@
         </div>
       </nav>
 
-      <!-- ============ PANEL: HEADER + GALLERY (one continuous panel) ============ -->
       <main class="content">
 
-        <!-- Header band (title level) -->
         <header class="pagehead">
           <a class="back-btn" href="./#native-mobile-apps" data-confetti aria-label="Back to homepage">
             <img class="back-btn__arrow" src="assets/new-layout/group6.svg" width="8" height="8" alt="" />
@@ -895,9 +776,7 @@
           </div>
         </header>
 
-        <!-- Vertical image gallery -->
         <div class="gallery" id="gallery" role="region" aria-label="Native mobile apps gallery">
-          <!-- Sections are injected here by the script below -->
         </div>
 
       </main>
@@ -906,7 +785,6 @@
    </div>
   </div>
 
-  <!-- Live screen 1: Dashboard (Figma 182:1930) -->
   <template id="tpl-dashboard">
     <div class="cs">
       <div class="cs-content">
@@ -989,7 +867,6 @@
     </div>
   </template>
 
-  <!-- Live screen 3: Challenges — opponent found (Figma 182:76) -->
   <template id="tpl-opponent-found">
     <div class="cs">
       <div class="cs-head-block">
@@ -1091,7 +968,6 @@
     </div>
   </template>
 
-  <!-- Live screen 4: Duel (Figma 182:274) -->
   <template id="tpl-duel">
     <div class="cs">
       <div class="cs-content">
@@ -1159,7 +1035,6 @@
     </div>
   </template>
 
-  <!-- Live screen 2: Challenges — finding your opponent (Figma 182:172) -->
   <template id="tpl-challenges-search">
     <div class="cs">
       <div class="cs-content">
@@ -1275,7 +1150,6 @@
     </div>
   </template>
 
-  <!-- Live Deu Quest screen: Aktivitäten (Figma 190:436) -->
   <template id="tpl-dq-activities">
     <div class="dq" data-dq>
       <img class="dq-a" src="./NATIVE MOBILE APPS/deu-quest/s1-shape.svg" style="left:0px;top:0px;width:402px;height:874px" alt="" />
@@ -1302,7 +1176,6 @@
       <img class="dq-a" src="./NATIVE MOBILE APPS/deu-quest/s1-frame.svg" style="left:-0.5px;top:-0.5px;width:403px;height:875px" alt="" />
     </div>
   </template>
-  <!-- Live Deu Quest screen: Quests (Figma 190:553) -->
   <template id="tpl-dq-quests">
     <div class="dq" data-dq>
       <img class="dq-a" src="./NATIVE MOBILE APPS/deu-quest/s2-shape.svg" style="left:0px;top:0px;width:402px;height:874px" alt="" />
@@ -1326,7 +1199,6 @@
       <img class="dq-a" src="./NATIVE MOBILE APPS/deu-quest/s2-frame.svg" style="left:-0.5px;top:-0.5px;width:403px;height:875px" alt="" />
     </div>
   </template>
-  <!-- Live Deu Quest screen: Berlin Weihnachtsrally map (Figma 191:4079) -->
   <template id="tpl-dq-rally">
     <div class="dq" data-dq>
       <img class="dq-a" src="./NATIVE MOBILE APPS/deu-quest/s3-shape.svg" style="left:0px;top:0px;width:402px;height:874px" alt="" />
@@ -1402,7 +1274,6 @@
       <img class="dq-a" src="./NATIVE MOBILE APPS/deu-quest/s3-frame.svg" style="left:-0.5px;top:-0.5px;width:403px;height:875px" alt="" />
     </div>
   </template>
-  <!-- Live Deu Quest screen: Profil (Figma 190:951) -->
   <template id="tpl-dq-profile">
     <div class="dq" data-dq>
       <img class="dq-a" src="./NATIVE MOBILE APPS/deu-quest/s4-shape.svg" style="left:0px;top:0px;width:402px;height:874px" alt="" />
@@ -1449,7 +1320,6 @@
     </div>
   </template>
 
-  <!-- Surprise Me screens (Figma 228:3, 228:1755, 228:1996, 228:2214), exported at 2× -->
   <template id="tpl-sm-slot">
     <div class="sm"><img src="./NATIVE MOBILE APPS/surprise-me/1.webp" width="402" height="874" alt="" decoding="async" /></div>
   </template>
@@ -1463,8 +1333,6 @@
     <div class="sm"><img src="./NATIVE MOBILE APPS/surprise-me/4.webp" width="402" height="874" alt="" decoding="async" /></div>
   </template>
 
-  <!-- RTA Dubai screens (Figma page "RTA Dubai": 243:2, 244:2, 245:2, 246:2), exported at 2×,
-       shown with the Surprise Me phone style (.sm) -->
   <template id="tpl-rta-tap">
     <div class="sm"><img src="./NATIVE MOBILE APPS/rta-dubai/1.webp?v=5" width="402" height="874" alt="" decoding="async" /></div>
   </template>
@@ -1478,7 +1346,6 @@
     <div class="sm"><img src="./NATIVE MOBILE APPS/rta-dubai/4.webp?v=3" width="402" height="874" alt="" decoding="async" /></div>
   </template>
 
-  <!-- Urban traffic patrol screens (Android, Desktop/Urban/urban-mobile.svg), exported at 2× -->
   <template id="tpl-ua-patrol">
     <div class="ua"><img src="./NATIVE MOBILE APPS/urban/1.webp?v=3" width="402" height="895" alt="" decoding="async" /></div>
   </template>
@@ -1493,21 +1360,10 @@
   </template>
 
   <script>
-    /* -----------------------------------------------------------------
-       Gallery sections.
-       The images live in the local folder "NATIVE MOBILE APPS".
-       Each entry renders as a titled section, in the order listed.
-       --> To add/remove sections, just edit the SECTIONS array below. <--
-    ----------------------------------------------------------------- */
     var IMAGE_DIR = './NATIVE MOBILE APPS/';
 
     var SECTIONS = [
       {"file": "2.webp", "title": "Native iOS application", "alt": "Native iOS in-flight quiz game: a flight-deck dashboard with the flight route, the last played category and a winning streak, an animated radar searching for a duel opponent for the Brussels challenge, the opponent found with their rankings, and a trivia question about Brussels sprouts",
-       /* Live screens instead of the image. Geometry copied from the phones in
-          the other sections (3.webp, 2000px wide): each phone 459px wide
-          (22.95%), 33px gaps (1.65%), first phone at x 32 (1.6%), top 24px.
-          A 402×920 Figma screen at that width is 1050.4px tall, so the box is
-          2000 × (24 + 1050.4 + 36) = 2000 × 1110.4. */
        "layout": {"aspect": "2000 / 1110.4", "top": 2.161, "width": 22.95},
        "overlays": [
          {"template": "tpl-dashboard",         "left": 1.6},
@@ -1517,9 +1373,6 @@
        ]},
       {"file": "1.webp", "title": "Native iOS application", "phones": true, "alt": "Native iOS fitness coaching game: notifications, avatar configuration and two My player screens with food, training and energy levels"},
       {"title": "Native Android application", "link": {"text": "View the prototype", "href": "https://drdrelich.github.io/portfolio/urban/mobile/"}, "alt": "Native Android traffic patrol app for Kraków's road authority, in Polish: the ul. Opolska corridor with travel times in both directions, the route axis with nodes W0 to W6 and the patrol's position, field interventions to confirm, and a Where are you? sheet to set the position by GPS or by node, in light and dark mode",
-       /* Urban traffic patrol app (Desktop/Urban/urban-mobile.svg): four 412×917
-          Android screens, shown 459 wide like the other phones, so 1021.6 tall
-          and the box is 2000 × (24 + 1021.6 + 36) = 2000 × 1081.6. */
        "layout": {"aspect": "2000 / 1081.6", "top": 2.219, "width": 22.95, "slot": "live-slot--ua"},
        "overlays": [
          {"template": "tpl-ua-patrol",      "left": 1.6},
@@ -1528,8 +1381,6 @@
          {"template": "tpl-ua-where-dark",  "left": 75.4}
        ]},
       {"title": "Native iOS application", "link": {"text": "View the prototype", "href": "https://drdrelich.github.io/your-destiny/"}, "alt": "Surprise Me mobile flow: a slot machine to choose your destiny, a box with five envelopes and the chosen offer, a VIP invitation asking to confirm the e-mail address, and the confirmation that the e-mail was sent",
-       /* Figma "SurpriseMe - portfolio" (228:2): four 402×874 screens, the same
-          size as the Deu Quest screens, so the same box and phone geometry. */
        "layout": {"aspect": "2000 / 1057.9", "top": 2.269, "width": 22.95, "slot": "live-slot--dq"},
        "overlays": [
          {"template": "tpl-sm-slot",     "left": 1.6},
@@ -1538,8 +1389,6 @@
          {"template": "tpl-sm-sent",     "left": 75.4}
        ]},
       {"title": "Native iOS application", "alt": "Dubai transport and parking app: tapping in with a nol Gold card in Apple Wallet, a trip in progress with the live fare estimate, parking zone 318A in Dubai Marina with free spaces and tariffs, and paying for two hours of parking with Apple Pay",
-       /* Figma "RTA Dubai" (238:2): four 402×874 screens, same box and phone
-          geometry as Surprise Me and Deu Quest. */
        "layout": {"aspect": "2000 / 1057.9", "top": 2.269, "width": 22.95, "slot": "live-slot--dq"},
        "overlays": [
          {"template": "tpl-rta-tap",  "left": 1.6},
@@ -1548,9 +1397,6 @@
          {"template": "tpl-rta-pay",  "left": 75.4}
        ]},
       {"file": "3.webp", "title": "Native iOS application", "alt":"Native iOS driving rewards app in German: daily activities with points, a quests list, the Berlin Christmas rally map and a driver profile with badges",
-       /* Live screens instead of the image (Figma "Deu Quest Mobile"), same phone
-          geometry as above. A 402×874 screen at 459px is 997.9px tall, so the
-          box is 2000 × (24 + 997.9 + 36) = 2000 × 1057.9. */
        "layout": {"aspect": "2000 / 1057.9", "top": 2.269, "width": 22.95, "slot": "live-slot--dq"},
        "overlays": [
          {"template": "tpl-dq-activities", "left": 1.6},
@@ -1561,22 +1407,12 @@
       {"file": "4.webp", "title": "Native iOS application", "phones": true, "alt": "Native iOS group hunting app: joining a group hunt with Frank on a map, hunting history, and success and failure result screens"},
       {"file": "5.webp", "title": "Responsive website", "alt": "Responsive website: Forex account onboarding in ten mobile screens, from benefits and preferences through account creation, identity, personal details and document checks to the success screen"}
     ];
-    /* -----------------------------------------------------------------
-       Responsive scaling — mirrors the homepage's fit() exactly so the
-       shared gray header bar sits at the identical position and size on
-       both pages at every viewport size. A 1440px design frame is scaled
-       by s = min(availW/1440, availH/837, 1); the wrapper is sized to the
-       SCALED frame (width via CSS, height here) and the tall gallery
-       scrolls vertically below.
-    ----------------------------------------------------------------- */
-    // Mobile breakpoint — must match the media attribute on subpage-mobile.css.
     var MOBILE = window.matchMedia('(max-width: 759px)');
     var fit = (function(){
       var DESIGN_W = 1440, DESIGN_H = 837, MARGIN = 24;
       var wrap = document.querySelector('.wrap');
       var frame = document.querySelector('.frame');
       return function fit(){
-        // Mobile: no scaling — the frame flows at real size (subpage-mobile.css)
         if (MOBILE.matches) {
           wrap.style.removeProperty('--s');
           wrap.style.width = '';
@@ -1588,15 +1424,12 @@
         var s = Math.min(availW / DESIGN_W, availH / DESIGN_H, 1);
         wrap.style.setProperty('--s', s);
         wrap.style.width  = (DESIGN_W * s) + 'px';
-        wrap.style.height = (frame.offsetHeight * s) + 'px';  // reserve scaled height
+        wrap.style.height = (frame.offsetHeight * s) + 'px';
       };
     })();
 
     var liveSlots = [];
 
-    /* Mobile 2 × 2 tiles: where each phone's crop starts, as a fraction of the
-       image width (phone left − 0.8% margin). Phones sit at 1.6 / 26.2 / 50.75 /
-       75.4% in all three 4-phone images (same geometry as the live overlays). */
     var PHONE_CROPS = [0.008, 0.254, 0.4995, 0.746];
 
     (function renderGallery(){
@@ -1627,17 +1460,15 @@
 
         var img = document.createElement('img');
         img.className = 'gallery__img';
-        if (!section.layout) img.src = IMAGE_DIR + section.file;   // live sections skip the image
+        if (!section.layout) img.src = IMAGE_DIR + section.file;
         img.alt = section.alt;
         img.decoding = 'async';
-        // Each image grows the frame height, so re-fit once it has loaded.
         img.addEventListener('load', fit);
 
         var media = document.createElement('div');
         media.className = 'gallery__media';
         var L = section.layout;
         if (L){
-          // Live section: no image; the box carries the description instead.
           media.style.aspectRatio = L.aspect;
           media.classList.add('gallery__media--live');
           media.setAttribute('role', 'img');
@@ -1646,7 +1477,6 @@
           media.appendChild(img);
         }
 
-        // Mobile only (CSS): one tile per phone, cropped from the same image.
         if (section.phones){
           media.classList.add('gallery__media--phones');
           var tiles = document.createElement('div');
@@ -1670,7 +1500,7 @@
         (section.overlays || []).forEach(function (o){
           var slot = document.createElement('div');
           slot.className = 'live-slot' + (L.slot ? ' ' + L.slot : '');
-          slot.setAttribute('aria-hidden', 'true');   // the box label describes it
+          slot.setAttribute('aria-hidden', 'true');
           slot.style.left = o.left + '%';
           slot.style.top = L.top + '%';
           slot.style.width = L.width + '%';
@@ -1687,9 +1517,6 @@
       gallery.appendChild(frag);
     })();
 
-    /* Scale each live 402×920 screen to the width of its slot. The slot
-       is measured untransformed (offsetWidth), so the desktop frame's own
-       scale is applied once, by the frame, not twice. */
     function fitLiveScreens(){
       liveSlots.forEach(function (slot){
         var screen = slot.firstElementChild;
@@ -1706,9 +1533,6 @@
     }
     fitLiveScreens();
 
-    /* Deu Quest screens: the parts CSS cannot do alone — counters, the "+6"
-       tick, scroll parallax, icon replay on hover/tap, and inlining the route
-       and finish-flag SVGs so their strokes can be drawn / the flag waved. */
     var DQ = (function (){
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var parallax = [];
@@ -1727,21 +1551,13 @@
           svg.setAttribute('aria-hidden', 'true');
           img.parentNode.replaceChild(svg, img);
           done(svg);
-        }).catch(function (){ /* keep the static <img> */ });
+        }).catch(function (){  });
       }
 
-      // 13 — each route SVG has a faint wide glow (1st path) and the coloured
-      // dashes (2nd path, pre-cut into segments). The two do not always follow
-      // the same line (route B's glow takes another way round Robert), so the
-      // draw reveal and the cut at the leading participant use a "track"
-      // rebuilt from the dash segments, and the running light follows that
-      // track up to the participant, then the glow on to the finish. Figma exports the start piece first, then the end piece,
-      // then the rest in order; the track joins them in travel order.
-      // stop = leading participant's marker centre (screen coords), ox/oy = route offset.
       function track(dashes){
         var segs = dashes.getAttribute('d').split('M').filter(Boolean);
         if (segs.length < 3) return null;
-        var end = segs[1].match(/-?[\d.]+/g);                 // "x1 y1 L x2 y2", from the finish inwards
+        var end = segs[1].match(/-?[\d.]+/g);
         var d = 'M' + segs[0] + segs.slice(2).map(function (s){ return 'L' + s; }).join('')
               + 'L' + end[2] + ' ' + end[3] + 'L' + end[0] + ' ' + end[1];
         var path = dashes.cloneNode();
@@ -1771,12 +1587,11 @@
         var path = track(dashes) || glow;
         var defs = document.createElementNS(NS, 'defs');
         svg.insertBefore(defs, svg.firstChild);
-        defs.appendChild(path);                                // in the DOM, so it can be measured
+        defs.appendChild(path);
         var len = Math.ceil(path.getTotalLength());
         var glowLen = Math.ceil(glow.getTotalLength());
         var id = 'dq-route-' + (++uid);
 
-        // Draw from Start: reveal the glow along its own line and the dashes along the track.
         var mask = document.createElementNS(NS, 'mask');
         mask.setAttribute('id', id);
         mask.setAttribute('maskUnits', 'userSpaceOnUse');
@@ -1789,13 +1604,10 @@
         defs.appendChild(mask);
         g.setAttribute('mask', 'url(#' + id + ')');
 
-        // Keep the coloured dashes only from Start to the leading participant.
         var lightPath = path, lightLen = len;
         if (stop){
           var p = stop.split(',').map(Number), sx = p[0] - ox, sy = p[1] - oy;
           var cut = nearest(path, len, sx, sy);
-          // The light: along the dashes up to the participant, then along the
-          // glow (the faint route still visible) from there to the finish.
           var at = path.getPointAtLength(cut);
           var from = nearest(glow, glowLen, at.x, at.y), pts = [];
           for (var a = 0; a < cut; a += 2) pts.push(path.getPointAtLength(a));
@@ -1816,7 +1628,6 @@
           dashes.setAttribute('mask', 'url(#' + id + '-stop)');
         }
 
-        // The light runs all the way to the finish.
         var flow = stroke(lightPath, 'dq-route-flow', 3, '#fff', '.75');
         flow.setAttribute('stroke-linecap', 'round');
         flow.setAttribute('stroke-linejoin', 'round');
@@ -1825,7 +1636,6 @@
         svg.style.setProperty('--r', index);
       }
 
-      // Length along `path` of the point closest to (x, y), to 1px.
       function nearest(path, len, x, y){
         var at = 0, best = Infinity;
         for (var l = 0; l <= len; l++){
@@ -1835,7 +1645,6 @@
         return at;
       }
 
-      // 15 — group the four flag paths so they can swing round the top of the pole
       function flag(svg){
         var NS = 'http://www.w3.org/2000/svg';
         var parts = ['Vector_4', 'Vector_5', 'Vector_6', 'Vector_7']
@@ -1863,7 +1672,6 @@
           inlineSvg(img, function (svg){ route(svg, i, stop, ox, oy); });
         });
         if (!reduce) slot.querySelectorAll('img.dq-ziel').forEach(function (img){ inlineSvg(img, flag); });
-        // 5 — replay the icon gesture on hover / tap
         slot.querySelectorAll('.dq-tile').forEach(function (tile){
           var icon = tile.querySelector('.dq-icon');
           var hit = tile.firstElementChild;
@@ -1880,7 +1688,6 @@
         });
       }
 
-      // 1 · 21 — count up with an ease-out, then let the neighbour / the rank react
       function count(el){
         var from = +(el.dataset.from || 0), to = +el.dataset.to;
         var delay = el.dataset.delay != null ? +el.dataset.delay : 250, dur = 900;
@@ -1900,13 +1707,11 @@
       function play(slot){
         if (reduce || !slot.querySelector('[data-dq]')) return;
         slot.querySelectorAll('.dq-count').forEach(count);
-        // 10 — one more participant joins after the avatars have arrived
         slot.querySelectorAll('.dq-more').forEach(function (el){
           setTimeout(function (){ el.textContent = el.dataset.to; el.classList.add('is-done'); }, 1700);
         });
       }
 
-      // 2 · 8 — photos drift up to ±10px against the scroll (they are scaled 1.1, so no edge shows)
       var ticking = false;
       function updateParallax(){
         ticking = false;
@@ -1930,11 +1735,6 @@
     liveSlots.forEach(DQ.init);
     DQ.update();
 
-    /* One-shot entrance motion (Flight Quiz dashboard, Deu Quest screens) plays
-       the first time its screen is mostly in view — not on page load, when it
-       may be far below. Observing starts only after every gallery image has
-       loaded: before that the sections above are still short, so screens far
-       down the page would briefly sit in the viewport and play unseen. */
     (function startEntrances(){
       var slots = liveSlots.filter(function (s){ return s.querySelector('.cs-rise, [data-dq]'); });
       function show(s){ s.classList.add('is-visible'); DQ.play(s); }
@@ -1942,8 +1742,6 @@
         slots.forEach(show);
         return;
       }
-      // A slot starts once half of it is on screen, or half of the viewport for a slot
-      // taller than that (large mockups on short or zoomed windows).
       function enough(el){
         var r = el.getBoundingClientRect(), vh = window.innerHeight || document.documentElement.clientHeight;
         var seen = Math.min(r.bottom, vh) - Math.max(r.top, 0);
@@ -1985,7 +1783,6 @@
   </script>
   <link rel="stylesheet" href="confetti.css" />
   <script>
-    // Confetti only on the Back button (the handoff spec has a decorative element with class "cta").
     window.CONFETTI_SELECTOR = '.back-btn[data-confetti]';
   </script>
   <script src="confetti.js?v=20261115" defer></script>

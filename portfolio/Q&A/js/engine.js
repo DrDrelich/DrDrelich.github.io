@@ -1,25 +1,9 @@
-/*!
- * Q&A — Sovereign MK-II slot machine
- * engine.js — a small, dependency-free WebGL 2 renderer.
- *
- * The original Stitch export ran on three.js r169. To keep this page strictly
- * vanilla, this file re-implements only the parts that scene uses, following
- * three.js' own formulas so the picture matches the original:
- *   - geometry: RoundedBox, Box, Cylinder, Sphere, Plane, Tube (centripetal Catmull-Rom)
- *   - MeshPhysical / MeshStandard lighting (GGX, clearcoat, multi-scatter IBL)
- *   - the studio environment map, prefiltered on the GPU (PMREM equivalent)
- *   - directional-light PCF shadows, exp2 fog, additive sprites
- *   - UnrealBloom (5 mips) + ACES Filmic tone mapping + sRGB output
- */
 (function (global) {
   'use strict';
 
   const QA = (global.QA = global.QA || {});
   const PI = Math.PI;
 
-  /* ------------------------------------------------------------------ */
-  /* Colour (three.js ColorManagement: hex values are sRGB)              */
-  /* ------------------------------------------------------------------ */
   function srgbToLinear(c) {
     return c < 0.04045 ? c * 0.0773993808 : Math.pow(c * 0.9478672986 + 0.0521327014, 2.4);
   }
@@ -33,9 +17,6 @@
     ];
   }
 
-  /* ------------------------------------------------------------------ */
-  /* vec3                                                                */
-  /* ------------------------------------------------------------------ */
   const v3 = {
     add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
     sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
@@ -53,9 +34,6 @@
     }
   };
 
-  /* ------------------------------------------------------------------ */
-  /* mat4 (column-major, like WebGL and three.js)                        */
-  /* ------------------------------------------------------------------ */
   const m4 = {
     create() {
       const m = new Float32Array(16);
@@ -109,7 +87,6 @@
       return out;
     },
 
-    /* Perspective projection with an optional lens shift (sx, sy in NDC units). */
     perspective(out, fovy, aspect, near, far, sx, sy) {
       const f = 1 / Math.tan(fovy / 2);
       const nf = 1 / (near - far);
@@ -136,7 +113,6 @@
       return out;
     },
 
-    /* View matrix for a camera at `eye` looking at `target`. */
     lookAt(out, eye, target, up) {
       let z = v3.sub(eye, target);
       if (v3.length(z) === 0) z = [0, 0, 1];
@@ -155,7 +131,6 @@
       return out;
     },
 
-    /* position + Euler (order XYZ, as three.js) + scale */
     compose(out, p, r, s) {
       const a = Math.cos(r[0]), b = Math.sin(r[0]);
       const c = Math.cos(r[1]), d = Math.sin(r[1]);
@@ -180,7 +155,6 @@
       return out;
     },
 
-    /* Inverse-transpose of the upper 3x3 (mat3, column-major). */
     normalMatrix(out, m) {
       const a00 = m[0], a01 = m[1], a02 = m[2];
       const a10 = m[4], a11 = m[5], a12 = m[6];
@@ -223,9 +197,6 @@
     }
   };
 
-  /* ------------------------------------------------------------------ */
-  /* Scene graph                                                         */
-  /* ------------------------------------------------------------------ */
   class Node {
     constructor() {
       this.position = [0, 0, 0];
@@ -267,9 +238,6 @@
     }
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Geometry (ports of the three.js generators)                         */
-  /* ------------------------------------------------------------------ */
   function finishGeometry(pos, nor, uv, idx) {
     const positions = new Float32Array(pos);
     let min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
@@ -334,12 +302,12 @@
       numberOfVertices += vertexCounter;
     }
 
-    buildPlane(2, 1, 0, -1, -1, depth, height, width, dS, hS); // px
-    buildPlane(2, 1, 0, 1, -1, depth, height, -width, dS, hS); // nx
-    buildPlane(0, 2, 1, 1, 1, width, depth, height, wS, dS); // py
-    buildPlane(0, 2, 1, 1, -1, width, depth, -height, wS, dS); // ny
-    buildPlane(0, 1, 2, 1, -1, width, height, depth, wS, hS); // pz
-    buildPlane(0, 1, 2, -1, -1, width, height, -depth, wS, hS); // nz
+    buildPlane(2, 1, 0, -1, -1, depth, height, width, dS, hS);
+    buildPlane(2, 1, 0, 1, -1, depth, height, -width, dS, hS);
+    buildPlane(0, 2, 1, 1, 1, width, depth, height, wS, dS);
+    buildPlane(0, 2, 1, 1, -1, width, depth, -height, wS, dS);
+    buildPlane(0, 1, 2, 1, -1, width, height, depth, wS, hS);
+    buildPlane(0, 1, 2, -1, -1, width, height, -depth, wS, hS);
     return { pos, nor, uv, idx };
   }
 
@@ -348,7 +316,6 @@
     return finishGeometry(r.pos, r.nor, r.uv, r.idx);
   }
 
-  /* three/addons/geometries/RoundedBoxGeometry.js */
   function roundedBox(width, height, depth, segments, radius) {
     segments = segments * 2 + 1;
     radius = Math.min(width / 2, height / 2, depth / 2, radius);
@@ -368,7 +335,6 @@
       r.nor[i] = nx;
       r.nor[i + 1] = ny;
       r.nor[i + 2] = nz;
-      // front-face planar mapping (the only textured face used in this scene)
       r.uv[j] = 0.5 + r.pos[i] / width;
       r.uv[j + 1] = 0.5 + r.pos[i + 1] / height;
     }
@@ -492,7 +458,6 @@
     return finishGeometry(pos, nor, uv, idx);
   }
 
-  /* three.js CatmullRomCurve3 (centripetal, tension 0.5) with arc-length mapping */
   function catmullRomCurve(points) {
     const l = points.length;
 
@@ -645,9 +610,6 @@
     return geometry;
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Ray casting (Möller–Trumbore, two-sided)                            */
-  /* ------------------------------------------------------------------ */
   const _inv = new Float32Array(16);
 
   function rayTriangle(o, d, P, ia, ib, ic) {
@@ -684,9 +646,6 @@
     return false;
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Orbit controls (subset of three/addons/controls/OrbitControls.js)   */
-  /* ------------------------------------------------------------------ */
   class OrbitControls {
     constructor(dom, position, target) {
       this.dom = dom;
@@ -721,7 +680,7 @@
       dom.addEventListener('contextmenu', (e) => e.preventDefault());
       dom.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
-        try { dom.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        try { dom.setPointerCapture(e.pointerId); } catch (err) {  }
         this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (this.pointers.size === 2) this.pinchDistance = this._pinch();
       });
@@ -743,7 +702,7 @@
       });
       const end = (e) => {
         this.pointers.delete(e.pointerId);
-        try { dom.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        try { dom.releasePointerCapture(e.pointerId); } catch (err) {  }
         if (this.pointers.size === 2) this.pinchDistance = this._pinch();
       };
       dom.addEventListener('pointerup', end);
@@ -765,7 +724,6 @@
       return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
     }
 
-    /* Responsive framing: scale the whole zoom range, keeping the user's zoom ratio. */
     setDistanceScale(baseRadius, baseMin, baseMax, k) {
       const prevK = this._k || k;
       this._k = k;
@@ -810,9 +768,6 @@
     }
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Shaders                                                             */
-  /* ------------------------------------------------------------------ */
   const HEADER = '#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\n';
 
   const PBR_VS = HEADER + `
@@ -1079,7 +1034,6 @@ void main() {
   gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
 }`;
 
-  /* GGX-prefiltered equirect atlas of the studio light boxes (what PMREM produced). */
   const PREFILTER_FS = HEADER + `
 #define PI 3.141592653589793
 in vec2 vUv;
@@ -1231,9 +1185,6 @@ void main() {
   fragColor = vec4(c, 1.0);
 }`;
 
-  /* ------------------------------------------------------------------ */
-  /* Renderer                                                            */
-  /* ------------------------------------------------------------------ */
   function createRenderer(canvas) {
     let gl = null;
     try {
@@ -1298,7 +1249,6 @@ void main() {
 
     const U = (prog, name) => (prog.u[name] === undefined ? null : prog.u[name]);
 
-    /* ---------- geometry upload ---------- */
     function gpu(geometry) {
       if (geometry.gpu) return geometry.gpu;
       const vao = gl.createVertexArray();
@@ -1336,7 +1286,6 @@ void main() {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
-    /* ---------- textures ---------- */
     function uploadTexture(t, source) {
       const o = t.opts;
       gl.bindTexture(gl.TEXTURE_2D, t.tex);
@@ -1384,7 +1333,6 @@ void main() {
       if (t.color) gl.deleteRenderbuffer(t.color);
     }
 
-    /* ---------- environment (PMREM equivalent) ---------- */
     const ENV_W = 256, ENV_H = 128, ENV_LEVELS = 9;
     const ENV_SAMPLES = [96, 192, 256, 384, 512, 768, 1024, 1024, 1024];
     let envTex = null;
@@ -1427,7 +1375,6 @@ void main() {
       gl.deleteFramebuffer(fbo);
     }
 
-    /* ---------- shadow map ---------- */
     const SHADOW_SIZE = 2048;
     const shadowTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, shadowTex);
@@ -1444,7 +1391,6 @@ void main() {
     gl.drawBuffers([gl.NONE]);
     gl.readBuffer(gl.NONE);
 
-    /* ---------- screen-sized targets ---------- */
     let W = 0, H = 0;
     let sceneMS = null, sceneTarget = null, bright = null, mips = [];
 
@@ -1502,7 +1448,6 @@ void main() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
 
-    /* UnrealBloomPass: kernel sizes 3,5,7,9,11 with sigma = radius */
     const KERNELS = [3, 5, 7, 9, 11];
     const COEFS = KERNELS.map((r) => {
       const a = new Float32Array(11);
@@ -1510,7 +1455,6 @@ void main() {
       return a;
     });
 
-    /* ---------- draw helpers ---------- */
     function setSide(side) {
       if (side === 'double') {
         gl.disable(gl.CULL_FACE);
@@ -1562,7 +1506,6 @@ void main() {
     }
 
     function render(f) {
-      /* 1. Shadow map (back faces, like three.js' default shadowSide) */
       gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
       gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
       gl.disable(gl.BLEND);
@@ -1580,13 +1523,11 @@ void main() {
         drawGeometry(mesh.geometry);
       }
 
-      /* 2. Main HDR pass */
       gl.bindFramebuffer(gl.FRAMEBUFFER, sceneMS ? sceneMS.fbo : sceneTarget.fbo);
       gl.viewport(0, 0, W, H);
       gl.clearColor(f.clearColor[0], f.clearColor[1], f.clearColor[2], 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      // physically based meshes
       const P = progPBR;
       gl.useProgram(P.p);
       gl.uniformMatrix4fv(U(P, 'uView'), false, f.camera.view);
@@ -1635,7 +1576,6 @@ void main() {
         drawGeometry(mesh.geometry);
       }
 
-      // unlit opaque meshes
       gl.useProgram(progBasic.p);
       setFrameUniforms(progBasic, f);
       for (const mesh of f.opaque) {
@@ -1643,7 +1583,6 @@ void main() {
         drawBasic(progBasic, mesh, f);
       }
 
-      // transparent meshes, back to front
       gl.useProgram(progSprite.p);
       setFrameUniforms(progSprite, f);
       gl.depthMask(false);
@@ -1658,7 +1597,6 @@ void main() {
       gl.depthMask(true);
       gl.disable(gl.BLEND);
 
-      /* 3. MSAA resolve */
       if (sceneMS) {
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, sceneMS.fbo);
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, sceneTarget.fbo);
@@ -1667,7 +1605,6 @@ void main() {
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
       }
 
-      /* 4. UnrealBloomPass */
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.CULL_FACE);
       gl.bindFramebuffer(gl.FRAMEBUFFER, bright.fbo);
@@ -1700,7 +1637,6 @@ void main() {
         input = mip.vT;
       }
 
-      /* 5. Output: bloom composite + ACES Filmic + sRGB */
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, W, H);
       gl.useProgram(progFinal.p);

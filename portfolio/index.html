@@ -8,17 +8,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Space+Grotesk:wght@400&display=swap" rel="stylesheet" />
-  <!-- Same confetti files as the live page: identical particle count, colours, spread, timing. -->
   <link rel="stylesheet" href="confetti.css" />
   <style>
     :root{
-      --bg:        #F6F2EF;   /* page + inner panels */
+      --bg:        #F6F2EF;
       --card:      #FFFFFF;
-      --ink:       #1B2659;   /* titles, body */
+      --ink:       #1B2659;
       --ink-2:     #3A4572;
-      --ink-3:     #4D567A;   /* stat labels, footer labels */
+      --ink-3:     #4D567A;
       --ink-4:     #656D8C;
-      --accent:    #CC2B2E;   /* card subtitles */
+      --accent:    #CC2B2E;
       --forest:    #2E4637;
       --sage:      #F7CD34;
       --violet:    #F6A5C4;
@@ -27,7 +26,6 @@
       --line:      #B0A7A6;
       --r-card:    22px;
       --r-panel:   14px;
-      /* Same easing/timing as the live module hover */
       --lift-ease: cubic-bezier(.22,.61,.36,1);
     }
 
@@ -44,11 +42,10 @@
     ul{ list-style:none; }
     img{ display:block; }
 
-    /* ---------- Stage / canvas (identical to live) ---------- */
     .stage{
       min-height:100vh;
       display:flex; justify-content:center; align-items:flex-start;
-      padding:24px;              /* live value; fit() uses the same MARGIN */
+      padding:24px;
     }
     .canvas-wrap{
       --s:1;
@@ -62,15 +59,11 @@
       transform:scale(var(--s));
       transform-origin:top left;
     }
-    /* no-JS fallback, same steps as live */
     @media (max-width:1500px){ .canvas-wrap{ --s:.96; } }
     @media (max-width:1400px){ .canvas-wrap{ --s:.9; } }
     @media (max-width:1300px){ .canvas-wrap{ --s:.84; } }
     @media (max-width:1180px){ .canvas-wrap{ --s:.76; } }
 
-    /* =========================================================
-       HEADER  — canvas %: left/right 29/1440, top 30/837, h 77/837
-       ========================================================= */
     .header{
       position:absolute;
       left:2.0139%; right:2.0139%;
@@ -98,7 +91,6 @@
     .header__contact{ display:flex; align-items:center; gap:19px; height:31.645px; padding-right:3px; }
     .header__tags{ display:flex; gap:8px; margin-top:6.19px; }
 
-    /* ---------- Text links (header) ---------- */
     .text-link{
       display:inline-flex; align-items:center; gap:9px;
       font-size:12px; line-height:16px; color:var(--ink);
@@ -111,13 +103,10 @@
     .text-link:hover{ color:var(--accent); text-decoration-color:currentColor; }
     .text-link:active{ color:var(--forest); text-decoration-thickness:2px; opacity:.72; }
     .text-link:focus-visible{ outline:2px solid var(--forest); outline-offset:3px; }
-    .icon-mail{ width:12.7938px; height:9.6px; margin:-0.8px; }           /* 11.19×8 slot */
-    .icon-ext{ width:12.8px; height:12.8px; margin:-0.9px; }              /* 11×11 slot */
+    .icon-mail{ width:12.7938px; height:9.6px; margin:-0.8px; }
+    .icon-ext{ width:12.8px; height:12.8px; margin:-0.9px; }
     .text-link--mail{ gap:8.65px; }
 
-    /* =========================================================
-       CARD GRID — canvas %: top 124/837, bottom 28/837, 4 × 327.5, gap 24/1382
-       ========================================================= */
     .grid{
       position:absolute;
       left:2.0139%; right:2.0139%;
@@ -129,13 +118,11 @@
     }
     .col{ display:flex; flex-direction:column; justify-content:space-between; min-height:0; }
 
-    /* Card heights as % of the 685px column (gaps fall out at 24px) */
     .h-685{ height:100%; }
     .h-321{ height:46.8613%; }  .h-340{ height:49.6350%; }
     .h-400{ height:58.3942%; }  .h-261{ height:38.1022%; }
     .h-300{ height:43.7956%; }  .h-361{ height:52.7007%; }
 
-    /* ---------- Module / card + hover (exact live values) ---------- */
     .module{
       position:relative;
       transition:transform .28s var(--lift-ease);
@@ -146,7 +133,6 @@
       display:flex; flex-direction:column;
       background:var(--card);
       border-radius:var(--r-card);
-      /* padding % of the 327.5px column: 19 / 20 / 20 */
       padding:5.8015% 6.1069% 6.1069%;
       transition:box-shadow .28s var(--lift-ease);
     }
@@ -155,7 +141,6 @@
       box-shadow:0 16px 34px -10px rgba(17,17,17,.22),
                  0 6px 14px -8px rgba(17,17,17,.16);
     }
-    /* Fly-by auto-lift (live: invisible star swarm lifts two modules) */
     .module.is-auto-hover{ transform:translateY(-1.5px); }
     .module.is-auto-hover .card{
       box-shadow:0 16px 34px -10px rgba(17,17,17,.22),
@@ -164,25 +149,23 @@
     .module.is-demo{ transition:transform .16s var(--lift-ease); }
     .module.is-demo .card{ transition:box-shadow .16s var(--lift-ease); }
 
-    /* ---------- Card typography (spacing in % of 287.5 content width) ---------- */
     .card__title{
       font-family:"Space Grotesk", system-ui, sans-serif;
       font-weight:400; font-size:22px; line-height:26.39px; color:var(--ink);
       white-space:nowrap;
     }
     .card__sub{
-      margin-top:1.7391%;                       /* 5 / 287.5 */
+      margin-top:1.7391%;
       font-size:11px; line-height:14.52px; color:var(--accent); white-space:nowrap;
     }
     .panel{
       position:relative; flex:none;
-      margin-top:4.6887%;                       /* 13.48 / 287.5 */
+      margin-top:4.6887%;
       background:var(--bg);
       border-radius:var(--r-panel);
       overflow:hidden;
     }
 
-    /* ---------- Card footer ---------- */
     .card__foot{
       margin-top:auto;
       display:flex; align-items:center; justify-content:space-between;
@@ -198,7 +181,6 @@
     }
     .btns{ display:flex; gap:8px; margin-left:auto; }
 
-    /* ---------- Buttons: default / hover / pressed / focus ---------- */
     .cta{
       display:inline-flex; align-items:center; gap:14.65px;
       height:44px; padding:0 18px 0 16px;
@@ -215,7 +197,6 @@
     .cta__ext{ width:12.8px; height:12.8px; margin:-0.9px; transition:filter .18s ease; }
     .cta--ext{ gap:21.4px; padding-right:15.5px; }
 
-    /* Hover: same brown as text-link hover; white label + icon for contrast (≈6:1) */
     .cta:hover{ background:var(--accent); color:#fff; }
     .cta:hover .cta__arrow{ transform:translate(1.5px,-1.5px); filter:brightness(0) invert(1); }
     .cta:hover .cta__ext{ filter:brightness(0) invert(1); }
@@ -228,15 +209,12 @@
     .cta:active .cta__ext{ filter:brightness(0) invert(1); }
     .cta:focus-visible{ outline:2px solid var(--forest); outline-offset:2px; }
 
-    /* =========================================================
-       1 · B2B SAAS DASHBOARDS & UX/UI FINTECH WORK (327.5 × 685)
-       ========================================================= */
-    .b2b__panel{ height:360.22px; padding:4.1739%; display:flex; gap:3.4783%; } /* 12/287.5, 10/287.5 */
+    .b2b__panel{ height:360.22px; padding:4.1739%; display:flex; gap:3.4783%; }
     .b2b__side{ width:36px; height:336.22px; flex:none; }
     .b2b__main{ width:217.5px; display:flex; flex-direction:column; gap:10px; padding-top:1.06px; }
     .b2b__row{ display:flex; gap:8px; }
     .b2b__stats{
-      margin-top:4.8696%;                       /* 14 / 287.5 */
+      margin-top:4.8696%;
       display:grid; grid-template-columns:143.75px 1fr; row-gap:14px;
     }
     .stat__num{
@@ -245,9 +223,6 @@
     }
     .stat__label{ margin-top:2.82px; font-size:11px; line-height:14px; color:var(--ink-3); }
 
-    /* =========================================================
-       2 · FOREX. WITHDRAWAL PROCESS (321)
-       ========================================================= */
     .fx__progress{ margin-top:4.6887%; width:287.5px; height:54.61px; flex:none; }
     .fx__stats{ margin-top:4.8696%; display:flex; flex-direction:column; gap:5.93px; }
     .fx__row{ display:flex; align-items:flex-start; }
@@ -258,9 +233,6 @@
     }
     .fx__label{ padding-top:8px; font-size:11px; line-height:14px; color:var(--ink-3); white-space:nowrap; }
 
-    /* =========================================================
-       3 · NATIVE MOBILE APPS (340)
-       ========================================================= */
     .mob__panel{ height:183.61px; }
     .abs{ position:absolute; }
     .chip{
@@ -271,9 +243,6 @@
     .chip img{ position:absolute; inset:0; width:100%; height:100%; z-index:0; }
     .chip span{ position:relative; }
 
-    /* =========================================================
-       4 · UX FLOW MAPS (400)
-       ========================================================= */
     .flow__panel{ height:243.61px; }
     .flow{ position:absolute; left:52.34px; top:21.8px; width:184px; height:200px; }
     .node{ position:absolute; display:flex; align-items:center; font-size:11px; line-height:14px; white-space:nowrap; }
@@ -282,34 +251,24 @@
     .hline{ position:absolute; height:1px; display:flex; align-items:center; justify-content:center; }
     .hline img{ width:1px; transform:rotate(90deg); flex:none; }
 
-    /* =========================================================
-       5 · SAAS DASHBOARD WORKFLOW (261)
-       ========================================================= */
     .wf__panel{ height:78.22px; }
     .wf__col{ position:absolute; top:10px; width:81.17px; height:60px; }
     .wf__head{ display:flex; align-items:flex-start; gap:6px; font-size:11px; line-height:14px; color:var(--ink-2); }
     .wf__head img{ width:7px; height:7px; margin-top:3.5px; }
 
-    /* =========================================================
-       6 · INTERACTION DESIGN (300)
-       ========================================================= */
     .ix__panel{ height:143.61px; }
     .ix__clip{ position:absolute; left:0; top:25.24px; width:286.2px; height:99px; overflow:hidden; }
     .ix__label{ position:absolute; font-size:9px; line-height:12px; white-space:nowrap; }
     .cta--case{ padding:0 18px 0 15px; gap:14.05px; }
     .cta--spec{ padding:0 18px 0 13.45px; gap:14.85px; }
 
-    /* =========================================================
-       7 · DESIGN SYSTEM (361)
-       ========================================================= */
-    .ds__panel{ width:287px; height:204px; margin-top:4.9009%; padding:22.61px 16px 0; } /* 14.09 / 287.5 */
+    .ds__panel{ width:287px; height:204px; margin-top:4.9009%; padding:22.61px 16px 0; }
     .ds__rows{ display:flex; flex-direction:column; gap:12px; }
     .ds__row{ display:flex; align-items:center; height:30px; font-size:12px; line-height:16px; }
     .ds__row img{ width:30px; height:30px; flex:none; margin-right:12px; }
     .ds__token{ color:var(--ink-2); }
     .ds__value{ margin-left:auto; color:var(--ink-4); }
 
-    /* Hidden star-swarm canvas (live keeps it at opacity 0; it only drives the auto-lift) */
     #starSwarmCanvas{ position:absolute; pointer-events:none; z-index:10; }
     .lift-top{ z-index:20; }
 
@@ -317,14 +276,8 @@
       .module, .card, .cta, .cta__arrow{ transition:none; }
     }
 
-    /* =========================================================
-       MICRO-ANIMATIONS — play once each time the cursor
-       enters a module (or focus enters it). Without hover nothing moves.
-       JS adds .is-play for 1.8 s; every animation ends in the static
-       design state. Off for touch screens and "reduce motion".
-       ========================================================= */
     svg.b2b__kpi, svg.b2b__chart, svg.fx__progress{ display:block; }
-    .fx__progress .seg--last{ opacity:0; }          /* clay "completed" overlay, only visible while playing */
+    .fx__progress .seg--last{ opacity:0; }
     .wf__mover{ position:absolute; z-index:2; left:12px; top:29px; width:81.17px; height:14px; opacity:0; pointer-events:none; }
     .wf__look{ position:absolute; left:0; top:0; }
     .wf__look--doing, .wf__look--done{ opacity:0; }
@@ -338,7 +291,7 @@
     .phone--r{ transform-origin:50% 100%; }
     .ds__row{ position:relative; border-radius:8px; }
     .ds__dark{ position:absolute; left:0; top:0; width:30px; height:30px; border-radius:50%; background:var(--dk); box-shadow:0 0 0 1px rgba(242,244,239,.22); opacity:0; pointer-events:none; }
-    .ix__playhead{ position:absolute; z-index:3; left:9.05px; top:39.24px; width:2px; height:76px; margin-left:-.5px; border-radius:1px; background:var(--clay); opacity:0; } /* above all three bars */
+    .ix__playhead{ position:absolute; z-index:3; left:9.05px; top:39.24px; width:2px; height:76px; margin-left:-.5px; border-radius:1px; background:var(--clay); opacity:0; }
     .ix__spin{
       position:absolute; left:263px; top:68px; width:12px; height:12px; border-radius:50%;
       border:2px solid rgba(46,70,55,.18); border-top-color:var(--forest);
@@ -346,11 +299,9 @@
     }
 
     @media (prefers-reduced-motion: no-preference){
-      /* 1 · B2B */
       .is-play .b2b__kpi path{ animation:a-fadeup .45s var(--lift-ease) calc(var(--i) * 80ms) both; }
       .is-play .bar{ animation:a-grow .6s var(--lift-ease) calc(120ms + var(--i) * 60ms) both; }
 
-      /* 2 · Forex */
       .is-play .fx__progress .seg{ animation:a-drawx .3s ease-out var(--d) both; }
       .is-play .fx__progress .seg--last{ animation:a-drawx-hold 1.25s ease-out var(--d) both; }
       .is-play .fx__progress .dot{ animation:a-pop .35s var(--lift-ease) var(--d) both; }
@@ -358,14 +309,11 @@
       .is-play .fx__progress .dot--done{ animation:a-done 1.3s ease 400ms both; }
       .is-play .fx__progress .ring--done{ animation:a-done-ring 1.3s ease 400ms both; }
 
-      /* 3 · Native */
-      /* 1) screens load top → bottom (like the bar chart), 2) then reactions + shake */
       .is-play .phone .ui{ animation:a-fadeup .4s var(--lift-ease) calc(100ms + var(--i) * 110ms) both; }
       .is-play .phone--l{ animation:a-shake .6s ease-in-out 880ms both; }
       .is-play .phone--r{ animation:a-shake-r .6s ease-in-out 920ms both; }
       .is-play .chip{ animation:a-pop .45s cubic-bezier(.34,1.56,.64,1) var(--d) both; }
 
-      /* 4 · Flow */
       .is-play .fa-pulse{ animation:a-pulse .38s ease var(--d) both; }
       .is-play .fa-dy{ transform-origin:50% 0; animation:a-drawy .22s ease-out var(--d) both; }
       .is-play .fa-dx{ transform-origin:var(--o) 50%; animation:a-drawx .2s ease-out var(--d) both; }
@@ -374,7 +322,6 @@
       .is-play .flow__dot--r{ animation:a-path-r 1.25s linear both, a-travel 1.25s linear both; }
       .is-play .fa-pop{ animation:a-pop .45s cubic-bezier(.34,1.56,.64,1) var(--d) both; }
 
-      /* 5 · Workflow */
       .is-play .wf__task{ animation:a-wf-orig 1.6s ease both; }
       .is-play .wf__mover{ animation:a-wf-move 1.6s var(--lift-ease) both; }
       .is-play .wf__look--todo{ animation:a-wf-todo 1.6s ease both; }
@@ -385,17 +332,15 @@
       .is-play .wf-done{ animation:a-wf-push-done 1.6s var(--lift-ease) both; }
       .is-play .wf__dot{ animation:a-dot .45s ease var(--d) both; }
 
-      /* 6 · Interaction — spec replayed at ½ speed (500 ms → 1 s) */
       .is-play .ix-bar{ animation:a-reveal var(--t) linear var(--d) both; }
       .is-play .ix-lab{ animation:a-wipe 1661ms linear var(--d) both; }
       .is-play .ix__playhead{ animation:a-sweep 1.3s linear both; }
       .module:hover .ix__spin{ opacity:1; transition-delay:.5s; animation:a-spin .8s linear infinite; }
       @media (hover: none){
-        .module:hover .ix__spin{ opacity:0; animation:none; }                     /* no sticky hover after a tap */
+        .module:hover .ix__spin{ opacity:0; animation:none; }
         .is-play .ix__spin{ opacity:1; transition-delay:.5s; animation:a-spin .8s linear infinite; }
       }
 
-      /* 7 · Design System */
       .is-play .ds__row{ animation:a-flash .5s ease calc(var(--i) * 90ms) both; }
       .is-play .ds__panel{ animation:a-ds-bg 1.2s ease 600ms both; }
       .is-play .ds__token{ animation:a-ds-ink 1.2s ease 600ms both; }
@@ -406,12 +351,11 @@
     @keyframes a-fadeup{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
     @keyframes a-grow{ from{ transform:scaleY(0); } to{ transform:scaleY(1); } }
     @keyframes a-drawx{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
-    @keyframes a-drawx-hold{ 0%{ transform:scaleX(0); opacity:1; } 22%{ transform:scaleX(1); opacity:1; } 60%{ opacity:1; } 78%,100%{ transform:scaleX(1); opacity:0; } }  /* fades back with the dots */
+    @keyframes a-drawx-hold{ 0%{ transform:scaleX(0); opacity:1; } 22%{ transform:scaleX(1); opacity:1; } 60%{ opacity:1; } 78%,100%{ transform:scaleX(1); opacity:0; } }
     @keyframes a-drawy{ from{ transform:scaleY(0); } to{ transform:scaleY(1); } }
     @keyframes a-pop{ 0%{ opacity:0; transform:scale(.4); } 70%{ opacity:1; transform:scale(1.12); } 100%{ opacity:1; transform:scale(1); } }
     @keyframes a-pulse{ 0%,100%{ transform:scale(1); filter:none; } 45%{ transform:scale(1.1); filter:brightness(1.08) drop-shadow(0 2px 4px rgba(27,38,89,.25)); } }
     @keyframes a-rot90{ from{ transform:rotate(0); } to{ transform:rotate(90deg); } }
-    /* All four steps completed → every dot and segment dark; then back to the design state */
     @keyframes a-done{ 0%,40%{ fill:#fff; } 50%,82%{ fill:#2E4637; } 100%{ fill:#fff; } }
     @keyframes a-done-ring{ 0%,40%{ stroke:#DAD1CC; } 50%,82%{ stroke:#2E4637; } 100%{ stroke:#DAD1CC; } }
     @keyframes a-current{ 0%,40%{ fill:#E5432F; } 50%,82%{ fill:#2E4637; } 100%{ fill:#E5432F; } }
@@ -419,8 +363,8 @@
     @keyframes a-shake-r{ 0%,100%{ transform:none; } 18%{ transform:rotate(3deg); } 38%{ transform:rotate(-2.5deg); } 58%{ transform:rotate(1.5deg); } 78%{ transform:rotate(-.8deg); } }
     @keyframes a-task{
       0%{ transform:none; opacity:1; }
-      28%,40%{ transform:translate(91.16px, 38px); }      /* next free slot in Doing */
-      68%,80%{ transform:translate(182.33px, 38px); opacity:1; }   /* next free slot in Done */
+      28%,40%{ transform:translate(91.16px, 38px); }
+      68%,80%{ transform:translate(182.33px, 38px); opacity:1; }
       88%{ transform:translate(182.33px, 38px); opacity:0; }
       89%{ transform:none; opacity:0; }
       100%{ transform:none; opacity:1; }
@@ -429,14 +373,10 @@
     @keyframes a-wipe{ from{ clip-path:inset(0 100% 0 0); } to{ clip-path:inset(0 calc(100% - 400px) 0 0); } }
     @keyframes a-reveal{ from{ clip-path:inset(0 100% 0 0); } to{ clip-path:inset(0 0 0 0); } }
     @keyframes a-fade{ from{ opacity:0; } to{ opacity:1; } }
-    @keyframes a-sweep{ 0%{ opacity:1; transform:translateX(0); } 88.79%{ opacity:1; transform:translateX(278.05px); } 100%{ opacity:0; transform:translateX(278.05px); } }  /* playhead leads; bars and labels are revealed under it (0.241 px/ms) */
+    @keyframes a-sweep{ 0%{ opacity:1; transform:translateX(0); } 88.79%{ opacity:1; transform:translateX(278.05px); } 100%{ opacity:0; transform:translateX(278.05px); } }
     @keyframes a-spin{ to{ transform:rotate(360deg); } }
     @keyframes a-flash{ 0%,100%{ background:transparent; box-shadow:0 0 0 6px transparent; } 35%{ background:rgba(247,205,52,.55); box-shadow:0 0 0 6px rgba(247,205,52,.55); } }
     @keyframes a-travel{ 0%{ opacity:0; } 6%,94%{ opacity:1; } 100%{ opacity:0; } }
-    /* Dot centre follows the connector lines (design px, so it scales with the card).
-       Stops are placed by path length so the dot moves at a constant speed.
-       Left:  Start (91.41,12) ↓ (91.41,49.31) ← (40.66,49.31) ↓ (40.66,134.31) → (90.66,134.31) ↓ Success (90.66,187)
-       Right: Start (91.41,12) ↓ (91.41,49.31) → (141.66,49.31) ↓ (141.66,134.31) ← (90.66,134.31) ↓ Success (90.66,187) */
     @keyframes a-path-l{
       0%{ transform:translate(88.41px, 9px); }
       13.53%{ transform:translate(88.41px, 46.31px); }
@@ -465,32 +405,21 @@
     @keyframes a-wf-doing{ 0%,14%{ opacity:0; } 24%,54%{ opacity:1; } 64%,100%{ opacity:0; } }
     @keyframes a-wf-done{ 0%,54%{ opacity:0; } 64%,100%{ opacity:1; } }
     @keyframes a-wf-up{ 0%,8%{ transform:none; } 22%,90%{ transform:translateY(-14.75px); } 100%{ transform:none; } }
-    @keyframes a-wf-push-doing{ 0%,12%{ transform:none; } 26%,50%{ transform:translateY(var(--sh)); }   /* compressed: slots 19 / 35.5 / 52 */ 64%,100%{ transform:none; } }
+    @keyframes a-wf-push-doing{ 0%,12%{ transform:none; } 26%,50%{ transform:translateY(var(--sh)); }    64%,100%{ transform:none; } }
     @keyframes a-wf-push-done{ 0%,52%{ transform:none; } 66%,90%{ transform:translateY(var(--sh)); } 100%{ transform:none; } }
     @keyframes a-ds-bg{ 0%,100%{ background-color:#F6F2EF; } 20%,75%{ background-color:#1B2659; } }
     @keyframes a-ds-ink{ 0%,100%{ color:#3A4572; } 20%,75%{ color:#F6F2EF; } }
     @keyframes a-ds-muted{ 0%,100%{ color:#656D8C; } 20%,75%{ color:#F7CD34; } }
     @keyframes a-dark{ 0%,100%{ opacity:0; } 20%,75%{ opacity:1; } }
 
-    /* =========================================================
-       MOBILE (≤759px) — derived from the new desktop layout
-       (no mobile frame exists in Figma for the new layout).
-       Header reflows into one column; cards stack in one column.
-       Each card keeps its 327.5px design geometry and is scaled
-       as a unit to the phone width (--mz, set by fit()), the same
-       way the desktop canvas is scaled to the viewport.
-       ========================================================= */
     @media (max-width:759px){
       html, body{ overflow-x:hidden; overflow-y:auto; }
       body{ -webkit-text-size-adjust:100%; text-size-adjust:100%; -webkit-tap-highlight-color:transparent; }
-      .stage{ display:block; min-height:0; padding:16px; }   /* 16px gutters, like the live mobile page */
+      .stage{ display:block; min-height:0; padding:16px; }
       .canvas-wrap{ width:auto; height:auto; }
       .canvas{ position:static; width:auto; height:auto; transform:none; }
       #starSwarmCanvas{ display:none; }
 
-      /* Header card — layout idea from the previous mobile header
-         (card, location under the name, plain-text specialties, divider,
-         contact below), styled with the new palette and type. */
       .header{
         position:static; height:auto;
         flex-direction:column; align-items:stretch; justify-content:flex-start;
@@ -503,13 +432,11 @@
       .header__loc{ margin:2px 0 0; color:var(--ink-3); }
       .header__roles{ order:2; margin:16px 0 0; flex-wrap:wrap; gap:8px; }
       .header__roles .pill{ height:auto; min-height:28px; padding:6px 12px; white-space:normal; line-height:16px; }
-      /* Specialties: no pill background, one flowing line separated by " · " */
       .header__tags{ order:3; display:block; margin:16px 0 0; font-size:0; }
       .header__tags .pill{
         display:inline; height:auto; padding:0; border-radius:0; background:none;
-        font-size:12px; line-height:18px; color:var(--ink-2); white-space:nowrap;   /* each specialty stays whole */
+        font-size:12px; line-height:18px; color:var(--ink-2); white-space:nowrap;
       }
-      /* Separator sticks to the item before it, so no line starts with "·" */
       .header__tags .pill:not(:last-child)::after{ content:"\00a0· "; content:"\00a0· " / ""; white-space:normal; color:var(--ink-3); }
       .header__contact{
         order:4; height:auto;
@@ -517,11 +444,10 @@
         border-top:1px solid #DAD1CC;
         flex-direction:column; align-items:flex-start; gap:0;
       }
-      .header .text-link{ min-height:40px; text-decoration-color:rgba(27,38,89,.4); }   /* underline visible: no hover on touch */
+      .header .text-link{ min-height:40px; text-decoration-color:rgba(27,38,89,.4); }
       .header .text-link:hover{ text-decoration-color:currentColor; }
-      .header .icon-ext{ order:-1; }                 /* icon left of the text, like the email link */
+      .header .icon-ext{ order:-1; }
 
-      /* Cards: one column, design geometry, scaled per card */
       .grid{
         position:static;
         display:flex; flex-direction:column; align-items:center;
@@ -533,26 +459,18 @@
       .h-400{ height:400px; } .h-261{ height:261px; } .h-300{ height:300px; }
       .h-361{ height:361px; }
     }
-    /* One-column range (≤599px): the cards stop growing at 420px (M_CARD_MAX in
-       fit()), so the header card stops there too and their edges line up. */
     @media (max-width:599px){
       .header{ max-width:420px; margin-left:auto; margin-right:auto; }
     }
-    /* Tablets in portrait (600–759px): one 420px column looked lost, so the four
-       desktop columns sit in a 2 × 2 grid (B2B | Forex+Native, Flow+Workflow |
-       Interaction+Design System); fit() scales each card to its column width. */
     @media (min-width:600px) and (max-width:759px){
-      /* grid-template-rows: the desktop rule's single 100% row would squash row 2 to 0 */
       .grid{ display:grid; grid-template-columns:1fr 1fr; grid-template-rows:none; grid-auto-rows:auto; align-items:start; justify-items:center; gap:16px; }
       .col{ display:flex; flex-direction:column; gap:16px; }
     }
-    /* Touch screens: no sticky hover lift after a tap */
     @media (hover:none){
       .module:hover{ transform:none; }
       .module:hover .card{ box-shadow:none; }
     }
   </style>
-  <!-- motion layer (assets/motion-demo/) -->
   <link rel="icon" href="assets/motion-demo/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="assets/motion-demo/motion-demo.css?v=slot1" />
   <link rel="stylesheet" href="assets/slot-palette/slot-palette.css?v=slot5" />
@@ -572,7 +490,6 @@
     <main class="canvas" aria-label="Portfolio">
       <canvas id="starSwarmCanvas" aria-hidden="true"></canvas>
 
-      <!-- ============ HEADER ============ -->
       <header class="header">
         <div class="header__intro">
           <h1 class="header__title">
@@ -605,10 +522,8 @@
         </div>
       </header>
 
-      <!-- ============ CARD GRID ============ -->
       <div class="grid">
 
-        <!-- Column 1 -->
         <div class="col">
           <section class="module h-685 lift-top" id="b2b-saas">
             <div class="card">
@@ -663,7 +578,6 @@
           </section>
         </div>
 
-        <!-- Column 2 -->
         <div class="col">
           <section class="module h-321" id="forex-withdrawal">
             <div class="card">
@@ -730,7 +644,6 @@
           </section>
         </div>
 
-        <!-- Column 3 -->
         <div class="col">
           <section class="module h-400" id="ux-flow-maps">
             <div class="card">
@@ -817,7 +730,6 @@
           </section>
         </div>
 
-        <!-- Column 4 -->
         <div class="col">
           <section class="module h-300" id="interaction-design">
             <div class="card">
@@ -884,16 +796,13 @@
   </div>
 
   <script>
-    // Scale the fixed-size design to fit the viewport — same logic as the live page.
-    // Mobile (≤759px): no canvas scaling; each card is scaled to the phone width
-    // instead (--mz = card width / 327.5 design width, cards max 420px wide).
     window.PORTFOLIO_MOBILE = window.matchMedia('(max-width: 759px)');
     (function () {
       var DESIGN_W = 1440, DESIGN_H = 837, MARGIN = 24;
       var CARD_W = 327.5, M_GUTTER = 16, M_CARD_MAX = 420;
       var wrap = document.querySelector('.canvas-wrap');
       var mq = window.PORTFOLIO_MOBILE;
-      var twoCol = window.matchMedia('(min-width: 600px)');   // tablet portrait: 2 × 2 columns (CSS)
+      var twoCol = window.matchMedia('(min-width: 600px)');
       function fit() {
         if (mq.matches) {
           wrap.style.removeProperty('--s');
@@ -902,10 +811,6 @@
           document.documentElement.style.setProperty('--mz', (w / CARD_W).toFixed(4));
           return;
         }
-        // The desktop layout never scrolls (the canvas is fitted to the window and
-        // scrolling is off). A scroll offset left from the phone layout (a tablet
-        // turned to landscape) or from the #card jump after BACK would cut off the
-        // top with no way to scroll back, so always return to the top.
         if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
         var availW = window.innerWidth - MARGIN * 2;
         var availH = window.innerHeight - MARGIN * 2 - 1;
@@ -914,8 +819,8 @@
       }
       fit();
       window.addEventListener('resize', fit);
-      window.addEventListener('load', fit);           // after the browser's #card jump
-      window.addEventListener('pageshow', fit);       // back/forward cache, rotated meanwhile
+      window.addEventListener('load', fit);
+      window.addEventListener('pageshow', fit);
       window.addEventListener('scroll', function () {
         if (!mq.matches && (window.scrollX || window.scrollY)) window.scrollTo(0, 0);
       }, { passive: true });
@@ -923,9 +828,6 @@
       if (twoCol.addEventListener) twoCol.addEventListener('change', fit);
     })();
 
-    // Mobile: BACK on a subpage links to index.html#<module>. The browser jumps there
-    // before the web fonts finish loading (the header can still change height), so the
-    // module is re-aligned once fonts are ready — unless the visitor has scrolled already.
     (function () {
       var id = decodeURIComponent(location.hash.slice(1));
       var target = id && document.getElementById(id);
@@ -940,8 +842,6 @@
   </script>
 
   <script>
-    // Live-page "fly-by" auto-lift, ported unchanged: an invisible swarm crosses the
-    // screen every 7 s (2.9 s flight) and lifts the B2B SaaS Dashboards module only.
     (function () {
       var canvas = document.getElementById('starSwarmCanvas');
       var design = canvas.parentElement;
@@ -963,7 +863,6 @@
       window.addEventListener('load', resize);
       resize();
 
-      // Mobile: cards are stacked, so the fly-by lift is desktop-only (as on the live page).
       function setLift(m, on) { if (m) m.classList.toggle('is-auto-hover', on && !window.PORTFOLIO_MOBILE.matches); }
       function clearLift() { setLift(modA1, false); }
       function launch() { active = true; start = performance.now(); last = Date.now(); }
@@ -986,8 +885,6 @@
     })();
   </script>
   <script>
-    // Micro-animation trigger: plays once per pointer entry (mouse), per tap (touch screens)
-    // or when keyboard focus enters a module.
     (function () {
       var canHover = window.matchMedia('(hover: hover)');
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -1013,14 +910,11 @@
           setTimeout(function () { m.classList.remove('is-play'); }, PLAY_MS);
         }
         m.addEventListener('mouseenter', function () { if (canHover.matches) play(); });
-        m.addEventListener('click', function () { if (!canHover.matches) play(); });   // tap
+        m.addEventListener('click', function () { if (!canHover.matches) play(); });
         m.addEventListener('focusin', play);
         m._play = play;
       });
 
-      // Mobile layout: also play automatically, once per visit, when a module's
-      // illustration is fully in view for 0.2 s (a quick scroll past doesn't trigger it).
-      // A tap still replays it any time.
       var mobile = window.PORTFOLIO_MOBILE;
       if (!('IntersectionObserver' in window) || !mobile) return;
       var ART = '.b2b__panel, .fx__progress, .mob__panel, .flow__panel, .wf__panel, .ix__panel, .ds__panel';
@@ -1033,11 +927,11 @@
             if (timers.has(art)) return;
             timers.set(art, setTimeout(function () {
               timers.delete(art);
-              io.unobserve(art);                                  // once per visit
+              io.unobserve(art);
               art.closest('.module')._play();
             }, DWELL_MS));
           } else if (timers.has(art)) {
-            clearTimeout(timers.get(art));                        // left the view before 0.2 s
+            clearTimeout(timers.get(art));
             timers.delete(art);
           }
         });
@@ -1045,7 +939,6 @@
       document.querySelectorAll(ART).forEach(function (art) { io.observe(art); });
     })();
   </script>
-  <!-- Exact live confetti: selector '.cta, [data-confetti]', 13 particles, same colours/timing/navigation delay. -->
   <script src="confetti.js" defer></script>
   <script src="assets/motion-demo/motion-demo.js" defer></script>
   <script src="assets/destiny-toast/destiny-toast.js?v=11" defer></script>

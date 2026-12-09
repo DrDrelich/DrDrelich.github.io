@@ -1,10 +1,5 @@
-/* Urban mobile patrol (portfolio/urban/mobile/): blue palette, light + dark. Colours only;
-   the values are the desktop ones (blue-palette.css). Linked right after the page's own
-   <style>, so these tokens win. */
 
-/* ── light ───────────────────────────────────────────────────────────────── */
 :root:not([data-theme=dark]) {
-  /* neutrals */
   --s-canvas: #EEF2F8;
   --s-on-canvas: #0F1B2D;
   --s-surface: #F8FAFD;
@@ -20,29 +15,21 @@
   --s-on-inverse: #FFFFFF;
   --s-shadow-card: 0 1px 0 #0F1B2D0A;
 
-  /* interactive accent: teal/coral -> blue, as on desktop (tabs, selected junction,
-     focus ring, selected report type border) */
   --s-primary: #006CB7;
   --s-primary-text: #006CB7;
   --c-segmented-active-bg: #006CB7;
   --c-chip-selected-bg: #006CB7;
   --c-chip-on-selected: #FFFFFF;
 
-  /* tags and selected states on --s-primary-container: blue at 50%, text unchanged
-     (desktop tags) */
   --s-primary-container: #8FB8F480;
 
-  /* traffic: slow -> blue; free #4E9E8B and jam #F17355 stay */
   --s-traffic-slow: #8FB8F4;
 
-  /* mobile-only helpers */
-  --m-live: #1FA58C;        /* Live dot: palette green (desktop "Ruch płynny") */
-  --m-free-text: #4E9E8B;   /* free-flow travel time keeps its traffic teal */
+  --m-live: #1FA58C;
+  --m-free-text: #4E9E8B;
 }
 
-/* ── dark ────────────────────────────────────────────────────────────────── */
 :root[data-theme=dark] {
-  /* neutrals: navy ramp */
   --s-canvas: #0F1620;
   --s-on-canvas: #EDF1F6;
   --s-surface: #131C29;
@@ -57,49 +44,39 @@
   --s-inverse: #EDF1F6;
   --s-on-inverse: #0F1B2D;
 
-  /* interactive accent */
   --s-primary: #006CB7;
   --s-primary-text: #8FB8F4;
   --c-segmented-active-bg: #006CB7;
   --c-chip-selected-bg: #006CB7;
   --c-chip-on-selected: #FFFFFF;
 
-  /* tags and selected states: blue at 20%, light blue text (desktop dark tags) */
   --s-primary-container: #8FB8F433;
   --s-on-primary-container: #D2E3FA;
 
-  /* traffic */
   --s-traffic-slow: #8FB8F4;
 
-  /* mobile-only helpers */
-  --m-live: #1FA58C;        /* same palette green as light (desktop dark free-flow) */
-  --m-free-text: #7FBCAC;   /* the live dark free-flow teal */
+  --m-live: #1FA58C;
+  --m-free-text: #7FBCAC;
 }
 
-/* logo tile: coral -> blue (desktop logo tile) */
 .brand-mark {
   background: #006CB7;
 }
 
-/* Live dot: palette green #1FA58C in both themes */
 .live-dot {
   background: var(--m-live);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-live) 25%, transparent);
 }
 
-/* free-flow travel time keeps the traffic teal (it shared --s-primary-text before) */
 .is-free {
   color: var(--m-free-text);
 }
 
-/* bottom-sheet scrim: green-black -> navy */
 .scrim {
   background: rgb(15 27 45 / .45);
 }
 
 
-/* text on coral containers: the same text colour as the blue "Zsynchronizowany /
-   Synchronised" tag, in both themes. Coral backgrounds and dots stay. */
 :root:not([data-theme=dark]) {
   --s-on-alert-container: var(--s-on-primary-container);
 }
@@ -107,9 +84,6 @@
   --s-on-alert-container: #D2E3FA;
 }
 
-/* text on light-blue info containers: the same text colour as the "Zsynchronizowany" tag.
-   Only where the text sits on the container; the slow-traffic text colour (.is-slow,
-   info eyebrows) keeps the info token. */
 .pill-info,
 .weather-ico {
   color: var(--s-on-primary-container);

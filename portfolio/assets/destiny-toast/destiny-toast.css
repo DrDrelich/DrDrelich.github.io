@@ -1,27 +1,9 @@
 @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap");
-/* =========================================================
-   YOUR DESTINY — notification banner with the crystal ball,
-   floating ball, modal with the Crystal Ball page.
-   Homepage only. Built from Figma 46lctKh6wasTjWgJhZNssQ,
-   page BANNER (353:2), "Group 2" 363:5: the blue bar
-   (363:7, 488 × 62) with the clear-shape crystal ball (image
-   363:27, 86 × 83) hanging over its top-left corner, title,
-   subtitle, TRY IT, ×. The ball is its own element (.dz-cube):
-   it stays on screen when the bar leaves and floats there.
-   Added on top of index.html by destiny-toast.js — the page's
-   own HTML, CSS and scripts are unchanged.
 
-   Desktop: banner and ball live inside .canvas, so every value
-   below is a 1440×837 design px and scales with the page (--s).
-   Phone layout (≤759px): real CSS px; the banner sits at the top of
-   the page and a spacer before the header pushes the layout down.
-   ========================================================= */
-
-/* ---------------- Banner (Figma bar 488 × 62) ---------------- */
 .dz-toast{
   position:absolute; z-index:30;
-  left:436px;          /* centred where the banner always was (x 680) */
-  top:0;               /* where the bar always was; the ball rises 24 px above it, into the window's 24 px margin */
+  left:436px;
+  top:0;
   width:488px; height:62px;
   color:#fff;
   font-family:"JetBrains Mono", ui-monospace, monospace;
@@ -41,11 +23,10 @@
   font:700 18px/23px "Space Grotesk", system-ui, sans-serif;
   white-space:nowrap;
 }
-.dz-toast__sub{ margin:1.75px 0 0; font-size:11px; line-height:15px; white-space:nowrap; }   /* Figma y 34.75 */
+.dz-toast__sub{ margin:1.75px 0 0; font-size:11px; line-height:15px; white-space:nowrap; }
 .dz-nw{ white-space:nowrap; }
 .dz-spacer{ display:none; }
 
-/* TRY IT — the site's pill button (Figma x 383) */
 .dz-try{
   position:absolute; left:383px; top:13px;
   width:66.14px; height:36px; padding:0;
@@ -56,13 +37,10 @@
   cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent;
   transition:background-color .18s ease, color .18s ease, transform .12s ease, box-shadow .18s ease;
 }
-/* the site's hover is blue (#2667C4): on this blue bar it would vanish, so here it is navy ink
-   (one class heavier than .dz-try, and this file loads after slot-palette.css) */
 .dz-toast .dz-try:hover{ background:#1B2659; color:#fff; }
 .dz-toast .dz-try:active{ background:#BCD5B6; color:#1F2E25; transform:scale(.96); box-shadow:inset 0 2px 4px rgba(0,0,0,.18); }
 .dz-try:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
 
-/* × — Figma glyph box 12 × 23 at (461, 21); the button is a 32 px target around it */
 .dz-x{
   position:absolute; left:451px; top:16.5px;
   width:32px; height:32px; padding:0;
@@ -77,17 +55,13 @@
 .dz-x:active{ transform:scale(.9); }
 .dz-x:focus-visible{ outline:2px solid #fff; outline-offset:0; }
 
-/* ---------------- The crystal ball (Figma 363:27: 86 × 83 at (5, −21) from the bar) ----------------
-   The clear-shape render (no halo), a square image covering the 86 × 83 box as in Figma;
-   glass centre at (38.34, 42.8), radius 31. It sits in .dz-cube (below). */
 .dz-ball{
   position:absolute; left:0; top:0;
   width:86px; height:83px;
   pointer-events:none;
-  transform-origin:38.34px 42.8px;                      /* the glass' centre */
+  transform-origin:38.34px 42.8px;
 }
 .dz-ball img{ position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; }
-/* light gliding over the glass on hover */
 .dz-ball__shine{
   position:absolute; left:7.3px; top:11.8px; width:62px; height:62px;
   border-radius:50%; overflow:hidden;
@@ -100,15 +74,10 @@
   transform:translateX(-75%);
 }
 
-/* Hover micro-animation (the banner, or the floating ball; JS sets .is-hot): the ball rises
-   and tips toward the words on a spring, wobbles back like something floating, a soft light
-   breathes round its clear edge, and a glint sweeps once across the glass. When it ends,
-   destiny-toast.js eases the ball from wherever it is back to its resting size. */
 @media (hover:hover) and (prefers-reduced-motion: no-preference){
   .dz-ball{ transition:transform .45s cubic-bezier(.34,1.56,.64,1), filter .35s ease; }
   .dz-cube.is-hot .dz-ball{
     transform:translateY(-3px) scale(1.07) rotate(-7deg);
-    /* the wobble starts after the spring has landed (forwards only, so the spring runs first) */
     animation:dz-ball-wobble 1.1s cubic-bezier(.36,.07,.19,.97) .45s forwards, dz-ball-glow 1.8s ease-in-out .2s infinite;
   }
   .dz-cube.is-hot .dz-ball__shine{ opacity:1; }
@@ -122,18 +91,14 @@
   100%{ transform:translateY(-3px) scale(1.07) rotate(-2deg); }
 }
 @keyframes dz-ball-glow{
-  /* pale light, not the blue halo: the clear shape stays clear */
   0%,100%{ filter:drop-shadow(0 0 2px rgba(228,238,255,.35)) brightness(1.03); }
   50%{ filter:drop-shadow(0 0 7px rgba(228,238,255,.75)) brightness(1.08); }
 }
 @keyframes dz-ball-shine{ from{ transform:translateX(-75%); } to{ transform:translateX(75%); } }
 
-/* ---------------- The ball's element: on the bar's corner, or floating after × ----------------
-   data-mode="banner": part of the banner (not clickable; the banner's hover animates it).
-   data-mode="float": the banner is gone, the ball stays put and is a button that brings it back. */
 .dz-cube{
-  position:absolute; z-index:31;   /* above the bar */
-  left:441px; top:-21px;           /* the bar at (436, 0) + Figma (5, −21) */
+  position:absolute; z-index:31;
+  left:441px; top:-21px;
   width:86px; height:83px; padding:0;
   border:0; border-radius:50%; background:none;
   cursor:pointer; -webkit-tap-highlight-color:transparent;
@@ -158,7 +123,6 @@
 .dz-cube[data-mode="float"]:focus-visible .dz-cube__tip{ opacity:1; transform:translate(0,-50%); }
 @media (hover:none){ .dz-cube__tip{ display:none; } }
 
-/* ---------------- Modal ---------------- */
 .dz-modal{
   --dz-s:1;
   position:fixed; inset:auto; margin:0; padding:0;
@@ -172,11 +136,7 @@
   position:relative;
   display:flex; flex-direction:column;
   width:100%; height:100%;
-  /* homepage module card (22 px corners); only the top keeps its padding —
-     the Crystal Ball page runs edge to edge and the card's corners clip it */
   padding:calc(19px * var(--dz-s)) 0 0;
-  /* the header strip has the Crystal Ball page's own colour (the top edge of its backdrop),
-     in light and dark mode, so the strip and the page read as one surface */
   background:#020306;
   border-radius:calc(22px * var(--dz-s));
   overflow:hidden;
@@ -186,14 +146,13 @@
 .dz-card__title{
   margin:0 calc(20px * var(--dz-s)); padding-right:calc(40px * var(--dz-s));
   font:400 calc(22px * var(--dz-s))/calc(26.39px * var(--dz-s)) "Space Grotesk", system-ui, sans-serif;
-  color:#F4EFEA; white-space:nowrap;                   /* the site's light text on dark */
+  color:#F4EFEA; white-space:nowrap;
 }
 .dz-card__sub{
   margin:calc(5px * var(--dz-s)) calc(20px * var(--dz-s)) 0;
   font-size:calc(11px * var(--dz-s)); line-height:calc(14.52px * var(--dz-s));
-  color:#D2857C; white-space:nowrap;                   /* the site's dark-mode subtitle colour (readable on the dark strip) */
+  color:#D2857C; white-space:nowrap;
 }
-/* × — round version of the site's VIEW button (same colours and states) */
 .dz-card__close{
   position:absolute; top:calc(12px * var(--dz-s)); right:calc(12px * var(--dz-s));
   width:calc(44px * var(--dz-s)); height:calc(44px * var(--dz-s));
@@ -215,7 +174,7 @@ html[data-theme="dark"] .dz-card__close:active{ background:#BCD5B6; color:#1F2E2
 .dz-card__panel{
   position:relative; flex:1 1 auto; min-height:0;
   margin-top:calc(13.48px * var(--dz-s));
-  background:#020306;                 /* the same colour while the page loads */
+  background:#020306;
   overflow:hidden;
   isolation:isolate;
 }
@@ -230,30 +189,21 @@ html[data-theme="dark"] .dz-card__close:active{ background:#BCD5B6; color:#1F2E2
 
 html.dz-lock, html.dz-lock body{ overflow:hidden !important; }
 
-/* ---------------- Dark tokens (motion layer) ----------------
-   Figma has the light banner only. In dark mode the blue is toned down the way the site's
-   other dark accents are (OKLCH lightness ×0.9, chroma ×0.6), with the dark cards' hairline. */
 html[data-theme="dark"] .dz-toast__bg{ background:#2C5092; border-color:rgba(244,239,234,.16); box-shadow:5px 5px 14px rgba(0,0,0,.25), 10px 10px 14px rgba(0,0,0,.25); }
-/* TRY IT in dark mode = the site's dark buttons (.cta): #26332B surface with paper text,
-   bubblegum hover and yellow pressed state, both with a navy label */
 html[data-theme="dark"] .dz-try{ background:var(--btn, #26332B); color:var(--ink, #F4EFEA); }
 html[data-theme="dark"] .dz-toast .dz-try:hover{ background:#C898A9; color:#1B2659; }
 html[data-theme="dark"] .dz-toast .dz-try:active{ background:#CCB46A; color:#1B2659; }
 html[data-theme="dark"] .dz-cube__tip{ background:#2C5092; }
 
-/* ---------------- Motion ---------------- */
 @keyframes dz-spin{ to{ transform:rotate(360deg); } }
 @keyframes dz-fade-in{ from{ opacity:0; } }
 @keyframes dz-fade-out{ to{ opacity:0; } }
 
 @media (prefers-reduced-motion: no-preference){
-  /* the bar drops in (spring) under the ball; the first time, the ball tumbles in after it */
   .dz-toast[data-state="in"]{ animation:dz-drop .7s cubic-bezier(.34,1.4,.64,1) both; }
   .dz-cube.is-arriving .dz-ball{ animation:dz-tumble .65s cubic-bezier(.34,1.56,.64,1) .22s both; }
-  /* dismissed: the bar dips, then goes up and out of the window; the ball stays */
   .dz-toast[data-state="out"]{ animation:dz-lift .55s both; }
 
-  /* floating ball: levitates (pops in only when the visit starts without the banner) */
   .dz-cube.is-popping{ animation:dz-pop .55s cubic-bezier(.34,1.56,.64,1) both; }
   .dz-cube[data-mode="float"] .dz-cube__float{ animation:dz-float 3.6s ease-in-out .6s infinite; }
 
@@ -279,11 +229,7 @@ html[data-theme="dark"] .dz-cube__tip{ background:#2C5092; }
 @keyframes dz-modal-in{ from{ opacity:0; transform:translateY(10px) scale(.94); } }
 @keyframes dz-modal-out{ to{ opacity:0; transform:translateY(6px) scale(.97); } }
 
-/* ---------------- Phone layout (≤759px) ---------------- */
 @media (max-width:759px){
-  /* At the top of the page, as wide as the header card (16 px gutters); the ball hangs over
-     the top-left corner as in Figma, and the spacer before the header reserves the height,
-     so nothing is covered. Scrolls with the page. */
   .dz-toast{
     position:absolute; z-index:30;
     top:40px; left:16px; right:16px;
@@ -298,17 +244,15 @@ html[data-theme="dark"] .dz-cube__tip{ background:#2C5092; }
   .dz-toast__title, .dz-toast__sub{ white-space:normal; }
   .dz-try, .dz-x{ position:relative; left:auto; top:auto; flex:none; }
   .dz-x{ margin-left:-6px; }
-  /* the ball on the bar's corner (the bar: top 40, 16 px gutters) … */
   .dz-cube[data-mode="banner"]{ top:19px; left:21px; }
-  /* … and, after ×, in the window's top-right corner (it glides there) */
   .dz-cube[data-mode="float"]{ position:fixed; z-index:900; top:6px; right:6px; left:auto; width:72px; height:69.5px; }
   .dz-cube[data-mode="float"] .dz-ball{ width:72px; height:69.5px; transform-origin:32.1px 35.83px; }
   .dz-cube[data-mode="float"] .dz-ball__shine{ left:6.1px; top:9.88px; width:51.9px; height:51.9px; }
   .dz-cube__tip{ left:auto; right:100%; margin:0 4px 0 0; }
 }
 @media (max-width:599px){
-  .dz-toast{ max-width:420px; }                      /* same 420 px cap as the header card */
-  .dz-cube[data-mode="banner"]{ left:calc(max(16px, 50% - 210px) + 5px); }   /* follows the centred bar */
+  .dz-toast{ max-width:420px; }
+  .dz-cube[data-mode="banner"]{ left:calc(max(16px, 50% - 210px) + 5px); }
 }
 @media (prefers-reduced-motion: reduce){
   .dz-spacer{ transition:none !important; }

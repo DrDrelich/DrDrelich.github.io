@@ -1,12 +1,3 @@
-/*!
- * Crystal Ball — fortune-telling crystal ball (formerly the Q&A Sovereign MK-II slot machine)
- * app.js — scene, interaction and audio, ported from the original Stitch
- * export (sections keep the original numbering). Rendering goes through
- * engine.js instead of three.js. The slot-machine cabinet is replaced by a
- * floating glass ball (sections 6-8) holding the same answer drum; the lever,
- * backdrop, copy and interaction are unchanged. The responsive camera
- * framing (section 14) follows the ball and lever.
- */
 (function () {
   'use strict';
 
@@ -37,9 +28,6 @@
   const reduceMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const reduceMotion = () => !!(reduceMotionQuery && reduceMotionQuery.matches);
 
-  // -------------------------------------------------------------------------
-  // 1. Renderer, Scene & Camera
-  // -------------------------------------------------------------------------
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   container.appendChild(canvas);
@@ -57,7 +45,7 @@
 
   const pixelRatio = () => Math.min(window.devicePixelRatio || 1, 2);
   const TONE_MAPPING_EXPOSURE = 1.12;
-  const SCENE_BACKGROUND = lin(0x010308); // top colour of the backdrop artwork (seamless on tall screens)
+  const SCENE_BACKGROUND = lin(0x010308);
   const FOG = { color: lin(0x06142b), density: 0.024 };
 
   const scene = new Node();
@@ -77,12 +65,7 @@
     invViewProj: m4.create()
   };
 
-  // The camera never moves (no orbit, no zoom): the curtains and the slogan stay
-  // put. Dragging turns the crystal ball itself (section 13b).
 
-  // -------------------------------------------------------------------------
-  // 2. Clean Industrial Studio Environment Map (PMREM)
-  // -------------------------------------------------------------------------
   function lookAtPanel(position, target, width, height, color) {
     const z = v3.normalize(v3.sub(target, position));
     const x = v3.normalize(v3.cross([0, 1, 0], z));
@@ -94,29 +77,21 @@
     renderer.buildEnvironment({
       background: lin(0x14161b),
       panels: [
-        // Overhead crisp white studio softbox (14 x 8, rotated flat)
         { center: [0, 8, 1], normal: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1], half: [7, 4], color: lin(0xffffff, 2.6) },
-        // Left cool-blue studio fill panel
         lookAtPanel([-9, 3, 4], [0, 1.2, 0], 6, 10, lin(0x9ecaff, 1.8)),
-        // Right warm-neutral rim strip
         lookAtPanel([9, 3.5, -1], [0, 1.2, 0], 4, 10, lin(0xffe7c2, 2.1))
       ]
     });
   }
   const ENVIRONMENT_INTENSITY = 1.15;
 
-  // -------------------------------------------------------------------------
-  // 3. Studio Lighting
-  // -------------------------------------------------------------------------
   const hemiLight = { sky: lin(0xe2ecff), ground: lin(0x181b22), intensity: 0.7 };
   const keyLight = { color: lin(0xffffff), intensity: 2.5, position: [-3.5, 8.5, 5.5], target: [0, 0, 0] };
 
-  // Cool blue glow in front of the ball
   const cyanBayLight = { color: lin(0x1ea7ff), intensity: 5.5, distance: 5.5, decay: 1.6, node: new Node() };
   cyanBayLight.node.position = [0.65, 1.05, 1.35];
   scene.add(cyanBayLight.node);
 
-  // Warm spotlight on the knurled gold grip
   const goldGripLight = { color: lin(0xffcf70), intensity: 3.5, distance: 4.5, decay: 1.5, node: new Node() };
   goldGripLight.node.position = [2.2, 2.6, 1.6];
   scene.add(goldGripLight.node);
@@ -134,15 +109,8 @@
     emissive: [0, 0, 0], emissiveIntensity: 1
   }, props);
 
-  // (No desk: the crystal ball levitates in the open, in front of the curtains.)
 
-  // -------------------------------------------------------------------------
-  // 4. Photorealistic Shallow-DOF Electric-Blue Lounge Backdrop with Curtains
-  // -------------------------------------------------------------------------
 
-  // Canvas `filter: blur()` is not available in every browser (e.g. older Safari).
-  // Where it is missing, the same blur is reproduced with a 3-pass box blur so the
-  // artwork looks the same everywhere.
   const canvasFilterSupported = (() => {
     try {
       const t = document.createElement('canvas').getContext('2d');
@@ -207,7 +175,6 @@
     cx.putImageData(img, 0, 0);
   }
 
-  /* Draws `paint(ctx)` through a Gaussian blur of `radius` px onto ctx. */
   function withBlur(ctx, radius, paint) {
     if (canvasFilterSupported) {
       ctx.save();
@@ -237,7 +204,6 @@
     c.height = 1024;
     const ctx = c.getContext('2d');
 
-    // Deep obsidian-navy to rich midnight-cobalt vertical gradient
     const bg = ctx.createLinearGradient(0, 0, 0, c.height);
     bg.addColorStop(0, '#010308');
     bg.addColorStop(0.32, '#020918');
@@ -247,7 +213,6 @@
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, c.width, c.height);
 
-    // Center-stage atmospheric cobalt-cyan halo behind the machine silhouette
     const centerHalo = ctx.createRadialGradient(1024, 540, 40, 1024, 540, 560);
     centerHalo.addColorStop(0, 'rgba(38, 152, 245, 0.28)');
     centerHalo.addColorStop(0.45, 'rgba(18, 86, 184, 0.16)');
@@ -255,7 +220,6 @@
     ctx.fillStyle = centerHalo;
     ctx.fillRect(0, 0, c.width, c.height);
 
-    // Softly out-of-focus architectural light pools & recessed lounge glow
     withBlur(ctx, 52, (g) => {
       [
         [680, 460, 210, 'rgba(23, 118, 224, 0.42)'],
@@ -270,7 +234,6 @@
         g.fill();
       });
 
-      // Blurred horizontal distant lounge bar-shelf & architectural cove-light strips
       [
         [720, 390, 200, 10, 'rgba(125, 218, 255, 0.30)'],
         [740, 465, 170, 8, 'rgba(48, 162, 248, 0.26)'],
@@ -283,7 +246,6 @@
       });
     });
 
-    // Soft photographic lens bokeh disc (creamy Gaussian-like falloff)
     function drawOpticalBokeh(x, y, radius, alpha, isSoftBloom) {
       const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
       if (isSoftBloom) {
@@ -303,7 +265,6 @@
       ctx.fill();
     }
 
-    // Intentional architectural bokeh clusters framed between the curtains
     const clusters = [
       { cx: 740, cy: 430, rx: 130, ry: 115, count: 26 },
       { cx: 1305, cy: 445, rx: 135, ry: 120, count: 28 },
@@ -323,13 +284,11 @@
       }
     });
 
-    // Soft draped midnight-blue velvet curtains framing the left & right sides
     function drawCurtainSide(g, startX, endX, foldCount, inwardDir) {
       const totalW = Math.abs(endX - startX);
       const foldW = totalW / foldCount;
       const minX = Math.min(startX, endX);
 
-      // Deep velvet curtain base shadow
       const baseGrad = g.createLinearGradient(startX, 0, endX, 0);
       baseGrad.addColorStop(0, 'rgba(1, 3, 10, 0.96)');
       baseGrad.addColorStop(0.72, 'rgba(3, 10, 26, 0.88)');
@@ -337,7 +296,6 @@
       g.fillStyle = baseGrad;
       g.fillRect(minX, 0, totalW, c.height);
 
-      // Undulating vertical velvet pleats catching soft cobalt & cyan rim light
       for (let f = 0; f < foldCount; f++) {
         const fx = minX + f * foldW;
         const sway = Math.sin(f * 1.4) * 10 * inwardDir;
@@ -372,9 +330,6 @@
   const refreshTexture = (tex, cnv) => { if (renderer) renderer.updateTexture(tex, cnv); };
 
   const backdropCanvas = createBlueBokehBackdropTexture();
-  // The blur thins the curtains in the last rows of the artwork. Those rows used
-  // to sit behind the desk; now they meet the extension below, so they repeat a
-  // clean row from just above the blur's edge (nothing visible before changes).
   const BACKDROP_SEAM_ROWS = 24;
   backdropCanvas.getContext('2d').drawImage(
     backdropCanvas,
@@ -388,9 +343,6 @@
   );
   backdropMesh.position = [0, 3.2, -1.5];
 
-  // Without the desk the lower part of the frame is open: the backdrop runs on
-  // below its old edge (its bottom row stretched down, so the curtains continue)
-  // and fades into the dark.
   const backdropExtCanvas = document.createElement('canvas');
   backdropExtCanvas.width = backdropCanvas.width;
   backdropExtCanvas.height = 256;
@@ -410,7 +362,6 @@
   );
   backdropExt.position = [0, 3.2 - 7.5 - BACKDROP_EXT_H / 2, -1.5];
 
-  // Giant ultra-bold modern slogan in pearl-ceramic white behind the top of the machine
   const sloganCanvas = document.createElement('canvas');
   sloganCanvas.width = 2560;
   sloganCanvas.height = 520;
@@ -458,7 +409,6 @@
     });
     slCtx.restore();
 
-    // measured extents, used by the responsive framing (section 14)
     const m = slCtx.measureText(text);
     const unit = SLOGAN_PLANE_H / sloganCanvas.height;
     sloganMetrics.width = (totalWidth * SLOGAN_PLANE_W) / sloganCanvas.width;
@@ -471,14 +421,13 @@
   drawSloganTexture();
   sloganTex = makeTexture(sloganCanvas, { srgb: true, anisotropy: renderer ? renderer.maxAnisotropy : 1 });
 
-  const SLOGAN_OPACITY = 0.15; // 85% transparent
+  const SLOGAN_OPACITY = 0.15;
   const sloganMesh = new Mesh(geo.plane(SLOGAN_PLANE_W, SLOGAN_PLANE_H), {
     type: 'basic', color: [1, 1, 1], map: sloganTex, opacity: SLOGAN_OPACITY, transparent: true, depthWrite: false, fog: false, blending: 'normal'
   });
   sloganMesh.position = [0.08, 3.14, -1.15];
   scene.add(sloganMesh);
 
-  // Soft optical-disc bokeh sprites for subtle 3D parallax depth
   const spriteCanvas = document.createElement('canvas');
   spriteCanvas.width = 128;
   spriteCanvas.height = 128;
@@ -513,32 +462,17 @@
     sprites.push(sprite);
   }
 
-  // -------------------------------------------------------------------------
-  // 5. Shared Industrial-Luxury Materials
-  // -------------------------------------------------------------------------
-  // (three.js r169 replaces each material's envMapIntensity with
-  //  scene.environmentIntensity when scene.environment is used, so the
-  //  per-material values of the original all render at 1.15.)
   const matGunmetal = pbr({ color: lin(0x262a30), metalness: 0.82, roughness: 0.28, clearcoat: 0.25 });
   const matTitanium = pbr({ color: lin(0x7a818c), metalness: 0.92, roughness: 0.2 });
   const matKnurledGold = pbr({ color: lin(0xe6a122), metalness: 0.94, roughness: 0.24, clearcoat: 0.4 });
   const matCobaltCollar = pbr({ color: lin(0x1678ff), metalness: 0.88, roughness: 0.22 });
 
-  // -------------------------------------------------------------------------
-  // 6. Floating Crystal Ball (replaces the slot-machine cabinet)
-  // A polished glass sphere about the size of the old cabinet levitates in
-  // mid-air. The answer wheel from the machine is suspended on an axle at
-  // its centre; the original pull lever stays on the right, now driving
-  // that axle through the glass.
-  // -------------------------------------------------------------------------
   const machine = new Node();
 
   const BALL_R = 1.24;
   const BALL_CENTER = [0, 1.62, 0.05];
   const FLOAT_AMP = 0.05;
 
-  // Dragging turns the ball (with its smoke and lever) about its own centre:
-  // scene > spinRig (at the ball's centre, turned by the drag) > spinPivot > machine
   const spinRig = new Node();
   spinRig.position = BALL_CENTER.slice();
   scene.add(spinRig);
@@ -570,9 +504,6 @@
   const glassBall = new Mesh(geo.sphere(BALL_R, 128, 96), glassMat);
   ball.add(glassBall);
 
-  // -------------------------------------------------------------------------
-  // 7. The wheel's mount inside the glass: axle, end plates, gold trim
-  // -------------------------------------------------------------------------
   const DRUM_SCALE = 1.06;
   const DRUM_HALF = 0.76 * DRUM_SCALE;
   const xDisc = (r, len, segs) => geo.rotateZ(geo.cylinder(r, r, len, segs || 48), Math.PI / 2);
@@ -591,7 +522,6 @@
     boss.position = [side * (DRUM_HALF + 0.17), 0, 0];
   });
 
-  // Left bearing cap on the outside of the glass (the lever hub is on the right)
   const leftBearing = addMesh(machine, xDisc(0.17, 0.12, 36), matGunmetal);
   leftBearing.position = [BALL_CENTER[0] - BALL_R - 0.03, BALL_CENTER[1], BALL_CENTER[2]];
   leftBearing.castShadow = true;
@@ -653,13 +583,10 @@
     const slotH = 512;
     const maxAnisotropy = renderer ? renderer.maxAnisotropy : 1;
     const texCache = new Map();
-    const DIM = lin(0x8a7d68); // warm dimming for the faces that did not win
+    const DIM = lin(0x8a7d68);
 
     function drawSlotToCanvas(canvas, text) {
       const sctx = canvas.getContext('2d');
-      // Gold drum face, in the gold of the lever's grip. The stops are chosen so
-      // that after exposure, ACES tone mapping and the glass' faint blue tint the
-      // face renders as #8a5a1a (edges) -> #d79a2e -> pale gold (centre).
       const grad = sctx.createLinearGradient(0, 0, slotW, 0);
       grad.addColorStop(0, '#7a4f1c');
       grad.addColorStop(0.2, '#d08422');
@@ -754,7 +681,6 @@
       }
     }
 
-    /* the winning face lights up a little with the gold flare (k = 0..1) */
     function glow(activeFaceIdx, k) {
       const normIdx = ((activeFaceIdx % slotCount) + slotCount) % slotCount;
       faceMeshes[normIdx].material.color = [1 + 0.32 * k, 1 + 0.26 * k, 1 + 0.14 * k];
@@ -779,7 +705,6 @@
     };
   }
 
-  // The same 4-face answer reel, suspended at the very centre of the ball
   const drumTexCtrl = createCyberDrumController(drumPhrases);
   const drum = drumTexCtrl.drumGroup;
   drum.position = [0, 0, 0];
@@ -787,9 +712,6 @@
   drum.scale = [DRUM_SCALE, DRUM_SCALE, DRUM_SCALE];
   ball.add(drum);
 
-  // -------------------------------------------------------------------------
-  // 8. Mystic aura: back-light behind the wheel, rim halo, smoke, glitter
-  // -------------------------------------------------------------------------
   function radialTexture(size, stops) {
     const c = document.createElement('canvas');
     c.width = c.height = size;
@@ -801,14 +723,12 @@
     return c;
   }
 
-  // colours of the aura at rest and in the gold flare (see updateOrb)
   const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
   const SMOKE_COLORS = { a: lin(0x3f8cff, 0.5), b: lin(0x8c7dff, 0.5), c: lin(0xdfeaff, 0.75) };
   const SMOKE_GOLD = { a: lin(0xffb84a, 0.62), b: lin(0xffd27a, 0.6), c: lin(0xfff0c8, 0.95) };
   const GLITTER_BLUE = lin(0x9cc8ff, 1.8), GLITTER_GOLD = lin(0xffc65a, 2.6);
   const CORE_GLOW = 1.3;
 
-  // warm-white core light behind the wheel: makes the answer the brightest thing in the frame
   const coreGlowTex = makeTexture(radialTexture(256, [
     [0, 'rgba(255, 244, 214, 1)'],
     [0.22, 'rgba(255, 196, 102, 0.85)'],
@@ -823,7 +743,6 @@
   coreGlow.scale = [2.25, 2.25, 1];
   ball.add(coreGlow);
 
-  // halo ring around the silhouette: gold at the glass, fading out into blue
   const auraTex = makeTexture(radialTexture(512, [
     [0, 'rgba(0, 0, 0, 0)'],
     [0.6, 'rgba(40, 110, 255, 0)'],
@@ -840,8 +759,6 @@
   aura.scale = [AURA_SIZE * 2, AURA_SIZE * 2, 1];
   ball.add(aura);
 
-  // The gold flare's ring of light leaving the glass when the answer lands: a faint
-  // band of scattered gold dust that thins out in places, not a solid hoop.
   function flareRingCanvas(size) {
     const c = document.createElement('canvas');
     c.width = c.height = size;
@@ -861,7 +778,6 @@
     const k = size / 512;
     for (let i = 0; i < 1500; i++) {
       const a = rnd() * Math.PI * 2;
-      // denser in some arcs, almost empty in others
       const density = 0.15 + 0.85 * Math.pow(Math.max(0, 0.5 + 0.5 * Math.sin(a * 3 + 1.3) * Math.sin(a * 5 + 0.4)), 1.6);
       if (rnd() > density) continue;
       const r = (0.69 + gauss() * 0.045) * h;
@@ -884,13 +800,10 @@
   flashRing.visible = false;
   ball.add(flashRing);
 
-  // smoke curling around the ball: one card behind it (seen refracted through the
-  // glass) and one in front that wraps the rim but leaves the answer wheel clear
   const smokeMat = (props) => Object.assign({
     type: 'smoke', unit: BALL_R, intensity: 1,
     colorA: SMOKE_COLORS.a, colorB: SMOKE_COLORS.b, colorC: SMOKE_COLORS.c
   }, props);
-  // the wheel's front face moves down, its back face up: the air follows
   const smokeBack = new Mesh(spriteQuad, smokeMat({ depthOffset: -1.5, seed: 0.0, front: false, flowDir: 1 }));
   smokeBack.scale = [BALL_R * 6.4, BALL_R * 4.2, 1];
   ball.add(smokeBack);
@@ -898,7 +811,6 @@
   smokeFront.scale = [BALL_R * 5.2, BALL_R * 3.6, 1];
   ball.add(smokeFront);
 
-  // fine glitter: a shell of particles in the glass plus a sparse cloud of dust around it
   const glitterPos = [], glitterAttr = [];
   const rand = (() => {
     let s = 20261201;
@@ -930,14 +842,9 @@
   const glitter = new Mesh(geo.points(glitterPos, glitterAttr), glitterMat);
   ball.add(glitter);
 
-  // blue light from inside the ball (lights the lever, never blinks)
   const orbLight = { color: lin(0x4d86ff), intensity: 3.2, distance: 4.6, decay: 1.5, node: new Node() };
   ball.add(orbLight.node);
 
-  // -------------------------------------------------------------------------
-  // 9. Easy-to-Reach Vertical Pull Lever with Knurled Amber-Gold Grip
-  //    (unchanged; its hub now sits on the glass, on the wheel's axle)
-  // -------------------------------------------------------------------------
   const leverPivot = new Node();
   leverPivot.position = [BALL_CENTER[0] + BALL_R + 0.06, BALL_CENTER[1], BALL_CENTER[2]];
   machine.add(leverPivot);
@@ -945,7 +852,6 @@
   const pivotHub = addMesh(leverPivot, geo.cylinder(0.18, 0.2, 0.18, 28), matGunmetal);
   pivotHub.rotation[2] = Math.PI / 2;
 
-  // Curved heavy-duty titanium arm rising cleanly on the right side
   const armMesh = addMesh(leverPivot, geo.tube([
     [0.06, 0.0, 0],
     [0.38, 0.16, 0],
@@ -954,32 +860,23 @@
   ], 40, 0.055, 18), matTitanium);
   armMesh.castShadow = true;
 
-  // Knurled amber-gold cylindrical grip handle at top of lever
   const goldGrip = addMesh(leverPivot, geo.cylinder(0.115, 0.115, 0.36, 32), matKnurledGold);
   goldGrip.position = [0.42, 1.38, 0];
   goldGrip.castShadow = true;
 
-  // Rounded gold cap + cobalt-blue anodized collar at base of grip
   const gripCap = addMesh(leverPivot, geo.sphere(0.115, 24, 24), matKnurledGold);
   gripCap.position = [0.42, 1.56, 0];
 
   const collar = addMesh(leverPivot, geo.cylinder(0.125, 0.125, 0.06, 32), matCobaltCollar);
   collar.position = [0.42, 1.18, 0];
 
-  // Invisible hit target around the gold grip only (a little larger than the grip, for fingers)
   const leverHit = new Mesh(geo.cylinder(0.18, 0.18, 0.62, 16), { type: 'none' });
   leverHit.position = [0.42, 1.44, 0];
   leverHit.visible = false;
   leverPivot.add(leverHit);
 
-  // -------------------------------------------------------------------------
-  // 11. Post-Processing Pipeline (ACES + Crisp Bloom)
-  // -------------------------------------------------------------------------
-  // UnrealBloomPass(strength 0.32, radius 0.5, threshold 0.85). With radius 0.5
-  // every mip factor lerps to 0.6, so the composite is 0.32 * 0.6 * sum(mips).
   const BLOOM = { strength: 0.32, factor: 0.6, threshold: 0.85 };
 
-  // Directional-light shadow camera (left -5, right 5, top 5, bottom -2, near 1, far 25)
   const shadowView = m4.lookAt(m4.create(), keyLight.position, keyLight.target, [0, 1, 0]);
   const shadowProj = m4.ortho(m4.create(), -5, 5, -2, 5, 1, 25);
   const shadowViewProj = m4.multiply(m4.create(), shadowProj, shadowView);
@@ -988,9 +885,6 @@
   const shadowCasters = meshes.filter((m) => m.castShadow);
   const keyDir = v3.normalize(v3.sub(keyLight.position, keyLight.target));
 
-  // The backdrop, its blurred lights and the slogan form a background layer that is
-  // drawn first: the ball, its smoke and the lever always cover it, however far
-  // the ball is turned (the lever can swing back past the slogan's plane).
   const backgroundList = [backdropMesh, backdropExt, ...sprites, sloganMesh];
   const opaqueList = meshes.filter((m) => (m.material.type === 'pbr' || m.material.type === 'basic') && !backgroundList.includes(m));
   const transparentList = [smokeBack, coreGlow, aura, flashRing];
@@ -998,9 +892,6 @@
   const overlayList = [smokeFront];
   const pointsList = [glitter];
 
-  // -------------------------------------------------------------------------
-  // 12. Pull Lever Animation, Lottery Audio & Interaction API
-  // -------------------------------------------------------------------------
   let audioCtx = null;
   let audioOut = null;
   let tickNoiseBuffer = null;
@@ -1066,7 +957,6 @@
     if (now - lastTickAudioTime < 0.075) return;
     lastTickAudioTime = now;
 
-    // Filtered mechanical flapper transient
     const noise = ctx.createBufferSource();
     noise.buffer = tickNoiseBuffer;
     const filter = ctx.createBiquadFilter();
@@ -1081,7 +971,6 @@
     noise.start(now);
     noise.stop(now + 0.026);
 
-    // Subtle low-end wooden/metal body tap
     const body = ctx.createOscillator();
     const bGain = ctx.createGain();
     body.type = 'sine';
@@ -1099,7 +988,7 @@
     const ctx = getAudioCtx();
     if (!ctx || !audioOut) return;
     const now = ctx.currentTime;
-    const notes = [523.25, 659.25, 783.99, 987.77, 1174.66]; // C5 E5 G5 B5 D6
+    const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
     notes.forEach((freq, i) => {
       const start = now + i * 0.065;
       const osc = ctx.createOscillator();
@@ -1126,14 +1015,11 @@
   let spinStartFaceIdx = 0;
   let spinStartPhraseOffset = 0;
   let lastUpdatedStep = 0;
-  // The moment the answer lands the ball flares up in gold once and slowly
-  // settles: rim, mist, glitter, smoke, the winning face and a ring of light
-  // leaving the glass. It is the ball's own glow; no light flashes onto the scene.
-  const FLASH_RISE = 0.09, FLASH_DECAY = 0.5, FLASH_LEN = 3.0; // seconds
+  const FLASH_RISE = 0.09, FLASH_DECAY = 0.5, FLASH_LEN = 3.0;
   let orbPulseStart = -1;
-  let orbPulse = 0;   // overall glow boost, follows the flare
-  let goldFlash = 0;  // 0..1
-  let flashAge = 0;   // seconds since the flare started
+  let orbPulse = 0;
+  let goldFlash = 0;
+  let flashAge = 0;
 
   function resetOrbPulse() {
     orbPulseStart = -1;
@@ -1154,7 +1040,6 @@
     if (leverTooltipEl) leverTooltipEl.classList.remove('visible');
   }
 
-  /* near = 'lever': show the hint next to the gold grip instead of above the button */
   function showQuestionTooltip(near) {
     const el = near === 'lever' && leverTooltipEl && renderer ? leverTooltipEl : questionTooltipEl;
     if (!el) return;
@@ -1167,7 +1052,6 @@
     }, 2800);
   }
 
-  /* keeps the lever hint just above the grip cap, inside the viewport */
   function positionLeverTooltip() {
     if (!leverTooltipEl || !renderer) return;
     const tip = m4.transformPoint(gripCap.world, [0, 0.14, 0]);
@@ -1181,13 +1065,6 @@
     leverTooltipEl.style.top = `${y.toFixed(1)}px`;
   }
 
-  // -------------------------------------------------------------------------
-  // 12a. Question checks (all local, nothing leaves the browser)
-  // The question is always "Should I …", so a valid continuation is a decision
-  // by construction. Two cases still get a message on the drum instead of an
-  // answer: gibberish, and continuations that turn it into a factual question
-  // ("Should I what is 2+2?"). When unsure, the question is accepted.
-  // -------------------------------------------------------------------------
   const MSG_INVALID = 'FORMULATE A CORRECT QUESTION.';
   const MSG_NOT_DECISION = 'SORRY, THIS IS NOT A QUESTION ABOUT A LIFE DECISION.';
 
@@ -1198,7 +1075,7 @@
         for (let i = 0; i + len <= r.length; i++) runs.push(r.slice(i, i + len));
       }
     };
-    add('qwertyuiop', 5); // 5 letters: 4-letter runs occur in real words ("property")
+    add('qwertyuiop', 5);
     add('asdfghjkl', 4);
     add('zxcvbnm', 4);
     add('qazwsxedc', 4);
@@ -1217,7 +1094,6 @@
     /\b(what time|capital of|how many|how much is|meaning of|population of|square root)\b/
   ];
 
-  // whole-word keyboard / alphabet fragments ("asd", "qwe", "abc", "xyz", "abcdef")
   const KEYBOARD_TRIGRAMS = (() => {
     const set = new Set();
     for (const row of ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']) {
@@ -1228,31 +1104,28 @@
     return set;
   })();
   const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
-  // filler / test words: an input made only of these is not a question
   const JUNK_WORDS = new Set(('test testing tests asdf lol lmao rofl xd ok okay k yes no maybe hi hello hey yo ' +
     'bla blah blabla haha hehe hihi hmm hm idk whatever nothing something anything random text word words ' +
     'lorem ipsum dolor foo bar baz qwerty sth tak nie dupa cos coś nic').split(' '));
   const SHORT_VERBS = new Set(['go', 'do', 'be']);
 
-  /* 0 = looks like a word, 0.5 = suspicious, 1 = clearly not a word */
   function wordBadness(w) {
     if (w.length > 24) return 1;
-    if (/^(.)\1+$/u.test(w)) return 1;                       // "aaa", "dd"
-    if (w.length >= 4 && /^(.{1,4})\1+$/u.test(w)) return 1;  // "asdasd", "hahaha", "jiji"
+    if (/^(.)\1+$/u.test(w)) return 1;
+    if (w.length >= 4 && /^(.{1,4})\1+$/u.test(w)) return 1;
     if (KEYBOARD_RUNS.some((run) => w.includes(run))) return 1;
     if (w.length >= 3 && w.length <= 4 && KEYBOARD_TRIGRAMS.has(w.slice(0, 3)) && KEYBOARD_TRIGRAMS.has(w.slice(-3))) return 1;
-    if (w.length >= 3 && ALPHABET.includes(w)) return 1;    // "abc", "xyz", "abcdef"
-    if (!/^[a-z]+$/.test(w)) return 0;                       // accented / other scripts: generic checks only
+    if (w.length >= 3 && ALPHABET.includes(w)) return 1;
+    if (!/^[a-z]+$/.test(w)) return 0;
     if (w.length >= 3 && !/[aeiouy]/.test(w)) return 1;
     if (/[bcdfghjklmnpqrstvwxz]{5,}/.test(w)) return 1;
     let rare = 0;
     for (let i = 0; i + 2 <= w.length; i++) if (RARE_BIGRAMS.has(w.slice(i, i + 2))) rare++;
     if (rare >= 2 || (rare === 1 && w.length <= 5)) return 1;
-    if (w.length >= 6 && new Set(w).size / w.length <= 0.5) return 0.5; // "sadasd", "ewrwer"
+    if (w.length >= 6 && new Set(w).size / w.length <= 0.5) return 0.5;
     return 0;
   }
 
-  /* 'ok' | 'invalid' | 'not-decision' for the text typed after "Should I" */
   function classifyQuestion(raw) {
     const core = raw.normalize('NFC').replace(/\s+/g, ' ').trim().replace(/[\s?!.,;:…]+$/u, '');
     const compact = core.replace(/\s/g, '');
@@ -1273,16 +1146,11 @@
     if (NOT_DECISION_PATTERNS.some((re) => re.test(lower))) return 'not-decision';
     return 'ok';
   }
-  window.classifySlotQuestion = classifyQuestion; // handy for checking phrases in the console
+  window.classifySlotQuestion = classifyQuestion;
 
   let questionVerdict = 'ok';
   let spinMessage = null;
 
-  // -------------------------------------------------------------------------
-  // 12b. Rotating hint after "Should I" — wiped out to the left, then wiped
-  // in to the right behind a playhead (the portfolio's Interaction Design motion)
-  // -------------------------------------------------------------------------
-  // an array = [full, short]: the short wording is used when the full one does not fit (phones)
   const HINT_PHRASES = [
     'call him?',
     'change my job?',
@@ -1299,7 +1167,6 @@
 
   const hintIdle = () => !questionInput.value && !questionField.classList.contains('locked');
 
-  /* shows the longest wording that fits the field; shrinks the last one only as a final resort */
   function setHint(entry) {
     const variants = Array.isArray(entry) ? entry : [entry];
     const avail = questionInput.clientWidth;
@@ -1335,7 +1202,6 @@
     }
     const linear = { easing: 'linear', fill: 'forwards' };
     const w0 = hintText.offsetWidth;
-    // constant wipe speed, so long hints take proportionally longer
     const eraseMs = Math.max(HINT_ERASE, w0 / 0.45);
     const erase = hintText.animate(
       [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 100% 0 0)' }],
@@ -1379,8 +1245,6 @@
 
   scheduleHint(HINT_HOLD);
 
-  // The asked question stays in the field during the spin and after the answer,
-  // until "Ask again" or until the user starts typing a new one.
   let staleQuestion = false;
 
   function holdQuestionForSpin() {
@@ -1399,7 +1263,6 @@
     staleQuestion = true;
   }
 
-  /* typing over the previous question starts a new round, like "Ask again" */
   function startNewQuestion() {
     staleQuestion = false;
     resetOrbPulse();
@@ -1468,7 +1331,6 @@
     dTarget = dStart + totalSpinSteps * step;
     lastTickStep = Math.floor(dStart / (step * 0.5));
 
-    // the drum still spins for every question, but lands on a message when the check failed
     spinMessage = questionVerdict === 'invalid' ? MSG_INVALID
       : questionVerdict === 'not-decision' ? MSG_NOT_DECISION : null;
 
@@ -1539,7 +1401,6 @@
   let pointerDownPos = { x: 0, y: 0 };
   const mouseNorm = { x: 0, y: 0 };
   let isHoveringLever = false;
-  // only the gold grip pulls the lever; clicking the ball or the arm does nothing
   const leverTargets = [goldGrip, gripCap, leverHit];
 
   function rayFromPointer(clientX, clientY) {
@@ -1571,25 +1432,17 @@
   }
   window.addEventListener('pointerleave', resetPointerParallax);
   document.addEventListener('mouseleave', resetPointerParallax);
-  // touch has no hover: let the machine settle back once the finger lifts
   window.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') resetPointerParallax(); });
   window.addEventListener('pointercancel', resetPointerParallax);
 
-  // -------------------------------------------------------------------------
-  // 13b. Turning the ball: drag (mouse or finger) turns the ball, its smoke and
-  // the lever about the ball's centre, with a little glide after release. A
-  // moment after letting go (and as soon as the lever is pulled) it turns back
-  // to face the viewer, so the answer is always readable.
-  // The camera, the curtains and the slogan never move.
-  // -------------------------------------------------------------------------
   const SPIN_YAW_MAX = Math.PI * 0.35;
   const SPIN_PITCH_MIN = -Math.PI * 0.14, SPIN_PITCH_MAX = Math.PI * 0.2;
-  const SPIN_PER_PX = 0.8 * Math.PI; // radians per screen height of drag
-  const SPIN_RETURN_DELAY = 1500;    // ms after the last touch before it turns back
+  const SPIN_PER_PX = 0.8 * Math.PI;
+  const SPIN_RETURN_DELAY = 1500;
   const spin = {
-    yaw: 0, pitch: 0,         // target angles
+    yaw: 0, pitch: 0,
     shownYaw: 0, shownPitch: 0,
-    vYaw: 0, vPitch: 0,       // glide after release (rad/s)
+    vYaw: 0, vPitch: 0,
     dragging: false, id: null, lastX: 0, lastY: 0, lastT: 0, lastFrame: performance.now(), lastTouch: 0
   };
 
@@ -1630,7 +1483,7 @@
     spin.lastY = e.clientY;
     spin.lastT = performance.now();
     spin.vYaw = spin.vPitch = 0;
-    try { pickSurface.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    try { pickSurface.setPointerCapture(e.pointerId); } catch (err) {  }
   });
 
   pickSurface.addEventListener('pointermove', (e) => {
@@ -1642,7 +1495,6 @@
     spin.yaw += dYaw;
     spin.pitch += dPitch;
     const dt = Math.max(0.008, (now - spin.lastT) / 1000);
-    // glide speed is capped, so a quick flick does not throw the ball round to its stop
     spin.vYaw = clamp(lerp(spin.vYaw, dYaw / dt, 0.5), -2.2, 2.2);
     spin.vPitch = clamp(lerp(spin.vPitch, dPitch / dt, 0.5), -1.6, 1.6);
     spin.lastX = e.clientX;
@@ -1655,9 +1507,8 @@
     if (!spin.dragging || (e && e.pointerId !== spin.id)) return;
     spin.dragging = false;
     spin.lastTouch = performance.now();
-    // no glide if the finger or mouse rested before letting go
     if (performance.now() - spin.lastT > 90) spin.vYaw = spin.vPitch = 0;
-    try { pickSurface.releasePointerCapture(spin.id); } catch (err) { /* ignore */ }
+    try { pickSurface.releasePointerCapture(spin.id); } catch (err) {  }
     container.style.cursor = isHoveringLever ? 'pointer' : 'grab';
   }
   pickSurface.addEventListener('pointercancel', endSpinDrag);
@@ -1665,25 +1516,15 @@
   pickSurface.addEventListener('pointerup', (e) => {
     endSpinDrag(e);
     if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) return;
-    if (!renderer) return; // without 3D only the button pulls the lever
+    if (!renderer) return;
     const ray = rayFromPointer(e.clientX, e.clientY);
     if (QA.raycast(ray.origin, ray.dir, leverTargets)) triggerPull('lever');
   });
 
-  // -------------------------------------------------------------------------
-  // 14. Responsive framing (RWD)
-  // Desktop keeps the original camera exactly. When the machine would not fit
-  // between the question form and the button (phones, tablets, short windows),
-  // the camera dollies out along its original direction and the lens is
-  // shifted so the machine sits in the free area. On narrow screens the
-  // slogan is scaled to stay fully readable and lifted above the crown.
-  // -------------------------------------------------------------------------
   const DEFAULT_OFFSET = v3.sub(defaultCamPos, defaultTarget);
   const D0 = v3.length(DEFAULT_OFFSET);
   const DEFAULT_DIR = v3.normalize(DEFAULT_OFFSET);
   const TAN_V = Math.tan(FOV / 2);
-  // points that outline the ball (with its hover range and the gold rim glow
-  // around the glass, so the glow never touches the button) and the lever
   const BOUND_POINTS = (() => {
     const pts = [];
     const c = BALL_CENTER, r = BALL_R * 1.08 + FLOAT_AMP;
@@ -1706,14 +1547,11 @@
   const layout = { d: D0, shiftX: 0, shiftY: 0, sloganScale: 1, sloganY: SLOGAN_Y };
   const _view = m4.create(), _proj = m4.create(), _vp = m4.create();
 
-  // usableX: share of the half-width the slogan may use; centerNdc: where its
-  // centre lands on screen after the lens shift (so it never runs off an edge)
   function sloganLayoutFor(d, aspect, usableX, centerNdc) {
     const camY = defaultTarget[1] + DEFAULT_DIR[1] * d;
     const camZ = defaultTarget[2] + DEFAULT_DIR[2] * d;
     const visibleW = 2 * (camZ - SLOGAN_Z) * TAN_V * aspect * Math.max(0.2, usableX - Math.abs(centerNdc || 0));
     const s = Math.min(1, visibleW / sloganMetrics.width);
-    // height on the slogan plane hidden behind the crown / lever grip, seen from the camera
     const behind = (y, z) => camY + ((y - camY) * (camZ - SLOGAN_Z)) / (camZ - z);
     const occluded = Math.max(behind(CROWN_TOP_Y, CROWN_FRONT_Z), behind(LEVER_TOP_Y, LEVER_FRONT_Z));
     const lifted = occluded + sloganMetrics.descent * s + 0.12;
@@ -1756,7 +1594,7 @@
       safeTop = mid - H * 0.15;
       safeBottom = mid + H * 0.15;
     }
-    const mx = Math.max(12, W * 0.035, Math.min(W * 0.07, 28)); // side margin for the machine
+    const mx = Math.max(12, W * 0.035, Math.min(W * 0.07, 28));
     const usableX = 1 - (2 * mx) / W;
     const sloganUsableX = 1 - (2 * Math.max(12, W * 0.012)) / W;
     const yTop = 1 - (2 * safeTop) / H;
@@ -1791,7 +1629,6 @@
     layout.d = d;
     layout.shiftX = lerp(sx0, sxC, t);
     layout.shiftY = lerp(sy0, syC, t);
-    // re-fit the slogan now that its on-screen centre (after the shift) is known
     const sl = sloganLayoutFor(d, aspect, sloganUsableX, b.sloganCenterX + layout.shiftX);
     layout.sloganScale = sl.s;
     layout.sloganY = sl.y;
@@ -1807,8 +1644,6 @@
     if (renderer) renderer.setSize(W * pixelRatio(), H * pixelRatio());
     else resize2D(W, H);
   }
-  // applied at the start of the next animation frame, right before it renders,
-  // so a resize never shows a cleared (black) canvas for a frame
   function queueResize() {
     layoutQueued = true;
   }
@@ -1817,7 +1652,6 @@
   if (window.visualViewport) window.visualViewport.addEventListener('resize', queueResize);
   if (window.ResizeObserver) new ResizeObserver(queueResize).observe(heroTopEl);
 
-  // Web fonts: redraw the canvas artwork once Anton / Space Grotesk are ready
   function onFontsReady() {
     drawSloganTexture();
     if (!isSpinning) drumTexCtrl.rebuildCache();
@@ -1830,10 +1664,6 @@
     ]).catch(() => {}).then(() => document.fonts.ready).then(onFontsReady, onFontsReady);
   }
 
-  // -------------------------------------------------------------------------
-  // 2D fallback (only when WebGL 2 is unavailable): the same drum faces,
-  // painted flat, driven by the same spin state.
-  // -------------------------------------------------------------------------
   let ctx2d = null, canvas2d = null;
   function resize2D(W, H) {
     if (!canvas2d) {
@@ -1857,8 +1687,6 @@
       backdropCanvas.width * coverScale, backdropCanvas.height * coverScale);
     const top = heroTopEl.getBoundingClientRect().bottom * pixelRatio();
     const bottom = bottomBarEl.getBoundingClientRect().top * pixelRatio();
-    // slogan first, right under the question form; the ball fills the space below it
-    // (the reel sits inside the ball, as in 3D)
     const pr = pixelRatio();
     const avail = Math.max(1, bottom - top);
     let sw = Math.min(W * 0.92, 1100 * pr);
@@ -1896,7 +1724,6 @@
       g.restore();
     }
     g.restore();
-    // the glass ball around the reel: rim halo and a soft studio sheen
     const halo = g.createRadialGradient(cx, cy, br * 0.9, cx, cy, br * 1.28);
     halo.addColorStop(0, 'rgba(255, 200, 120, 0.4)');
     halo.addColorStop(0.3, 'rgba(70, 140, 255, 0.25)');
@@ -1917,9 +1744,6 @@
     g.fill();
   }
 
-  // -------------------------------------------------------------------------
-  // 13. Animation Loop
-  // -------------------------------------------------------------------------
   function easeOutQuart(t) {
     return 1 - Math.pow(1 - t, 4);
   }
@@ -1944,7 +1768,7 @@
     pointDistance: new Float32Array(3),
     pointDecay: new Float32Array(3)
   };
-  const pointLights = [cyanBayLight, goldGripLight, orbLight]; // the shader has 3 slots
+  const pointLights = [cyanBayLight, goldGripLight, orbLight];
 
   function updateCamera() {
     camera.position = v3.add(defaultTarget, v3.scale(DEFAULT_DIR, layout.d));
@@ -2007,14 +1831,7 @@
     });
   }
 
-  // -------------------------------------------------------------------------
-  // 13a. Crystal ball: hover, smoke that rides the wheel's draught, glow
-  // The smoke reacts to the wheel the way air would: it picks up the spin a
-  // little late (gust), is dragged faster close to the glass than further out
-  // (done in the shaders), churns harder while the draught blows (turbTime)
-  // and coasts on for a few seconds after the wheel has stopped.
-  // -------------------------------------------------------------------------
-  const DRUM_TOP_SPEED = 10.5; // rad/s, the wheel's cruising speed during a draw
+  const DRUM_TOP_SPEED = 10.5;
   let fxTime = 0, fxPhase = 0, turbTime = 0, spinFlow = 0, gust = 0;
   let prevDrumAngle = null, lastFrame = performance.now();
   const prevTurn = [0, 0];
@@ -2028,17 +1845,15 @@
     const angle = drum.rotation[0];
     const drumSpeed = prevDrumAngle === null ? 0 : Math.abs(angle - prevDrumAngle) / rawDt;
     prevDrumAngle = angle;
-    // turning the ball by hand stirs the smoke as well
     const turn = Math.hypot(spinRig.rotation[0] - prevTurn[0], spinRig.rotation[1] - prevTurn[1]) / rawDt;
     prevTurn[0] = spinRig.rotation[0];
     prevTurn[1] = spinRig.rotation[1];
     const target = Math.min(1.4, Math.max(drumSpeed / DRUM_TOP_SPEED, turn / 2.5));
-    const tau = target > gust ? 0.6 : 2.6; // slow to pick up, slower to settle
+    const tau = target > gust ? 0.6 : 2.6;
     gust += (target - gust) * (1 - Math.exp(-dt / tau));
     if (!calm) {
       fxTime += dt;
       fxPhase += dt * 0.16;
-      // the draught comes in uneven puffs, not as a steady wind
       const puff = 0.8 + 0.35 * Math.sin(fxTime * 2.3) * Math.sin(fxTime * 1.37 + 1.0);
       turbTime += dt * (1 + gust * 2.4 * puff);
       spinFlow += dt * (0.06 + gust * 2.4 * puff);
@@ -2052,7 +1867,6 @@
     smokeBack.material.intensity = (1 + orbPulse * 0.6 + gust * 0.35) * breathe;
     smokeFront.material.intensity = 0.75 * (1 + orbPulse * 0.6 + gust * 0.35) * breathe;
 
-    // the gold flare when the answer lands
     const f = goldFlash;
     glassMat.flash = f;
     flashRing.visible = f > 0.002;
@@ -2070,7 +1884,6 @@
     }
     if (!isSpinning && orbPulseStart >= 0) drumTexCtrl.glow(faceIdx, f);
 
-    // levitating: a slow rise and fall in mid-air
     machine.position[1] = calm ? 0 : Math.sin(fxTime * 0.9) * FLOAT_AMP;
   }
 
@@ -2083,12 +1896,9 @@
 
     const nowSec = performance.now() * 0.001;
     const calm = reduceMotion();
-    // The slogan keeps its own gentle levitation; it is not attached to the ball,
-    // so turning the ball never moves it (nor the backdrop)
     sloganMesh.position[1] = layout.sloganY + (calm ? 0 : Math.sin(nowSec * 1.15) * SLOGAN_BOB);
     sloganMesh.rotation[2] = calm ? 0 : Math.sin(nowSec * 0.7) * 0.004;
 
-    // Expressive mouse-responsive spatial movement & tilt; locks smoothly when hovering the lever
     if (!isHoveringLever) {
       const mx = calm ? 0 : mouseNorm.x;
       const my = calm ? 0 : mouseNorm.y;
@@ -2186,7 +1996,6 @@
     canvas.addEventListener('webglcontextrestored', () => window.location.reload());
   }
 
-  // ?still: no loader (used for review stills)
   if (/[?&]still\b/.test(location.search)) loaderEl.remove();
 
   resize();

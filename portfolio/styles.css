@@ -1,7 +1,3 @@
-/* =========================================================
-   Jacek Waz — Portfolio
-   Desktop-only, pixel-faithful bento layout (1440 design width)
-   ========================================================= */
 
 :root{
   --page-bg:      #F2EFEF;
@@ -29,7 +25,6 @@ html,body{
   text-rendering:optimizeLegibility;
 }
 
-/* ---------- Stage / canvas ---------- */
 .stage{
   min-height:100vh;
   display:flex;
@@ -39,9 +34,6 @@ html,body{
   box-sizing:border-box;
 }
 
-/* Wrapper occupies the SCALED layout size, so a scaled-down canvas no longer
-   reserves its full un-scaled height — this is what prevents a stray vertical
-   scrollbar when the interface shrinks responsively. */
 .canvas-wrap{
   --s:1;
   width:calc(1440px * var(--s));
@@ -49,8 +41,6 @@ html,body{
   flex:0 0 auto;
 }
 
-/* The design canvas keeps the exact Figma proportions and is scaled to fit
-   the viewport (see the fit() script; media queries are the no-JS fallback). */
 .canvas{
   position:relative;
   width:1440px;
@@ -59,7 +49,6 @@ html,body{
   transform-origin:top left;
 }
 
-/* ---------- Generic module / card ---------- */
 .module{
   position:absolute;
   transition:transform .28s cubic-bezier(.22,.61,.36,1);
@@ -73,15 +62,12 @@ html,body{
 }
 .pad{ position:absolute; inset:0; padding:24px; }
 
-/* Hover lift + shadow — shadow only on the white/gray card shape,
-   never on protruding decorations (they are siblings of .card). */
 .module:not(.module--header):hover{ transform:translateY(-6px); }
 .module:not(.module--header):hover .card{
   box-shadow:0 16px 34px -10px rgba(17,17,17,.22),
              0 6px 14px -8px rgba(17,17,17,.16);
 }
 
-/* ---------- Positions (Figma-accurate) ---------- */
 .module--header{ left:29px;  top:40px;  width:1382px; height:83px; }
 .module--a1{     left:29px;  top:147px; width:666px;  height:313px; }
 .module--b1{     left:719px; top:147px; width:333px;  height:313px; }
@@ -91,15 +77,12 @@ html,body{
 .module--a2{     left:29px;  top:484px; width:345px;  height:313px; }
 .module--b2{     left:398px; top:484px; width:654px;  height:313px; }
 
-/* Card fills */
 .module--header .card,
 .module--c3 .card{ background:var(--card-gray); }
 
-/* ---------- Header (desktop, Figma "Header New" 167:400) ---------- */
-/* Desktop only: mobile.css (≤759px) keeps its own header block and card. */
 @media (min-width:760px){
-  .module--header{ top:28px; height:95px; }      /* bottom stays at 123px: same 24px gap to the cards */
-  .module--header .card{ display:none; }        /* new header has no gray card */
+  .module--header{ top:28px; height:95px; }
+  .module--header .card{ display:none; }
 }
 .header__inner{
   position:absolute; inset:0;
@@ -130,8 +113,8 @@ html,body{
 .header__link:hover,
 .header__link:focus-visible{ color:var(--blue); outline:none; }
 .header__icon{ display:block; flex:none; }
-.header__icon--mail{ margin:-.75px; }      /* 16.5×13.17 SVG in a 15×11.67 slot (stroke overflow) */
-.header__icon--linkedin{ margin:-.75px; }  /* 16.5×16.5 SVG in a 15×15 slot */
+.header__icon--mail{ margin:-.75px; }
+.header__icon--linkedin{ margin:-.75px; }
 
 .text-link{
   color:#2c2c2c;
@@ -142,7 +125,6 @@ html,body{
 .text-link:hover,
 .text-link:focus-visible{ color:var(--blue); text-decoration:underline; outline:none; }
 
-/* ---------- Typography ---------- */
 .title{
   margin:0;
   font-family:"ADLaM Display", system-ui, sans-serif;
@@ -164,7 +146,6 @@ html,body{
 .bullets strong{ color:var(--ink); font-weight:600; }
 strong{ font-weight:600; }
 
-/* ---------- CTA buttons ---------- */
 .cta{
   display:inline-flex;
   align-items:center;
@@ -201,16 +182,13 @@ strong{ font-weight:600; }
 .cta__icon--ext svg line,
 .cta__icon--ext svg polyline{ stroke-width:2; }
 
-/* Default: gray text + gray icon, light-gray border (inherited above) */
 
-/* Hover: text + icon turn vibrant blue, border unchanged, subtle fill */
 .cta:hover{
   color:var(--blue);
   background:#FAFAFA;
   border-color:var(--border-soft);
 }
 
-/* Focused (keyboard): text + icon stay dark gray, border turns blue */
 .cta:focus-visible{
   outline:none;
   color:var(--ink-body);
@@ -218,13 +196,10 @@ strong{ font-weight:600; }
   box-shadow:0 0 0 1px var(--blue);
 }
 
-/* ---------- A1 · UX/UI B2B SAAS ---------- */
 .a1__top{ display:flex; justify-content:space-between; align-items:flex-start; }
 .module--a1 .a1__top .cta{ margin-top:2px; }
 .a1__subtitle{ margin-top:12px; }
 .a1__body{ position:static; }
-/* Picture: dropped toward the bottom of the card, 24px visual left padding
-   aligned with the title/text above it. */
 .a1__dashboard{
   position:absolute;
   left:24px;
@@ -233,7 +208,6 @@ strong{ font-weight:600; }
   height:auto;
   border-radius:8px;
 }
-/* Copy: raised up to start near the subtitle level */
 .a1__copy{
   position:absolute;
   top:86px;
@@ -244,10 +218,7 @@ strong{ font-weight:600; }
 .a1__copy .bullets{ margin-top:10px; font-size:12.5px; line-height:1.42; }
 .a1__copy .bullets li{ margin-bottom:6px; }
 
-/* ---------- B1 · Command Deck ---------- */
 .module--b1 .cta{ margin-top:17px; }
-/* Planets graphic aligned to the right edge of the white module and clipped
-   to the card's rounded rectangle (the teal sphere is cut at the right edge). */
 .module--b1 .card{ overflow:hidden; }
 .b1__graphic{
   position:absolute;
@@ -257,8 +228,6 @@ strong{ font-weight:600; }
   height:auto;
 }
 
-/* ---------- C1 · Saas Workflow ---------- */
-/* C1/C2/C3 CTA buttons anchored to the bottom-left of the module (24px padding) */
 .module--c1 .cta,
 .module--c2 .cta,
 .module--c3 .cta{
@@ -270,28 +239,21 @@ strong{ font-weight:600; }
 .deco{ position:absolute; pointer-events:none; z-index:3; }
 .deco--loveit{ width:118px; height:auto; right:-27px; top:30px; }
 
-/* ---------- C2 · Forex Online Mobile ---------- */
-/* Phones sit bottom-right and are clipped by the card's rounded rectangle. */
 .module--c2 .card{ overflow:hidden; }
 .c2__phones{
   position:absolute;
   width:224px;
   height:auto;
-  right:-27px;    /* nudged 7px right to hide a small black element at the edge */
+  right:-27px;
   top:122px;
   pointer-events:none;
 }
-/* This CTA overlaps the phone graphic, so give it an opaque white fill
-   (exception — all other CTAs are transparent by default). */
 .module--c2 .cta{ background:#ffffff; }
 .module--c2 .cta:hover{ background:#fafafa; }
 
-/* ---------- C3 · Native Mobile Apps ---------- */
 .deco--b2c{ width:116px; height:auto; right:-24px; top:22px; }
 
-/* ---------- A2 · Design System — Samples ---------- */
 .module--a2 .cta{ margin-top:14px; }
-/* Token rows anchored to the bottom of the card (24px padding), full content width. */
 .ds__rows{
   position:absolute;
   left:24px; right:24px; bottom:24px;
@@ -329,11 +291,8 @@ strong{ font-weight:600; }
 .ds__swatch--sky{ background:#38BDF8; border-color:#38BDF8; }
 .deco--great{ width:94px; height:auto; right:-22px; top:128px; }
 
-/* ---------- B2 · Forex Withdrawal ---------- */
 .b2__top{ display:flex; justify-content:space-between; align-items:flex-start; }
 .b2__body{ position:static; }
-/* Picture: down + left. PNG has ~6px built-in whitespace, so left:18 gives
-   a 24px visual padding aligned with the title/subtitle above it. */
 .b2__screens{
   position:absolute;
   left:18px;
@@ -342,9 +301,6 @@ strong{ font-weight:600; }
   height:auto;
   border-radius:8px;
 }
-/* Copy sits to the right of the picture with a 14px gap (image right edge is
-   at 318px; copy starts at 332px) and never crosses that internal padding.
-   Both picture and copy are anchored to the bottom with a 24px padding. */
 .b2__copy{
   position:absolute;
   bottom:24px;
@@ -355,9 +311,6 @@ strong{ font-weight:600; }
 .b2__copy .bullets{ margin-top:10px; font-size:12px; line-height:1.44; }
 .b2__copy .bullets li{ margin-bottom:6px; }
 
-/* ---------- Responsive desktop scaling ---------- */
-/* Keeps exact proportions; only scales the whole canvas so the design
-   remains fully visible on smaller desktop displays. Not a mobile layout. */
 @media (max-width:1500px){
   .canvas-wrap{ --s:.96; }
 }

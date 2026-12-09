@@ -1,15 +1,5 @@
-/* =========================================================
-   SLOT-MACHINE PALETTE · 2026-11-29
-   Source: Figma 46lctKh6wasTjWgJhZNssQ, page "NEW LAYOUT MAIN PAGE colorfull":
-   290:2 Homepage light, 299:307 Homepage dark, banners = live originals.
-   Hex values in index.html, motion-demo.css and the illustration SVGs were
-   swapped in place; this file holds what a 1:1 swap can't express and the
-   subpages' shared header / title band / Back button. Loaded after
-   motion-demo.css on every page. Backup of the previous site: /portfolio2/.
-   ========================================================= */
 
-/* ---------------- Homepage ---------------- */
-.pill--sage{ background:rgba(93,191,126,.5); }                 /* mint: kelly 50 % */
+.pill--sage{ background:rgba(93,191,126,.5); }
 #interaction-design .ix__panel{ --ink:#1F2E25; --clay:#B97A5E; --forest:#2E4637; }
 @keyframes a-done{ 0%,40%{ fill:#fff; } 50%,82%{ fill:#2667C4; } 100%{ fill:#fff; } }
 @keyframes a-done-ring{ 0%,40%{ stroke:#DAD1CC; } 50%,82%{ stroke:#2667C4; } 100%{ stroke:#DAD1CC; } }
@@ -19,14 +9,12 @@ html[data-theme="dark"]{ --forest:#CCB46A; }
 html[data-theme="dark"] .pill--sage{ background:#9EB9A5; }
 html[data-theme="dark"] .pill--violet{ background:#C898A9; }
 html[data-theme="dark"] .md-switch[aria-checked="true"] .md-switch__track{ background:#CCB46A; }
-/* inline artwork in dark: toned-down inks (OKLCH lightness x0.9, chroma x0.6) */
 html[data-theme="dark"] .canvas svg [fill="#F7CD34" i]{ fill:#CCB46A; }
 html[data-theme="dark"] .canvas svg [fill="#F6A5C4" i]{ fill:#C898A9; }
 html[data-theme="dark"] .canvas svg [fill="#E5432F" i]{ fill:#AF5446; }
 html[data-theme="dark"] .canvas svg [fill="#2667C4" i]{ fill:#6384AC; }
 html[data-theme="dark"] .b2b__chart .bar[style*="--i:0"]{ fill:#D0C086; fill-opacity:1; }
 html[data-theme="dark"] .b2b__chart .bar[style*="--i:2"]{ fill:#88AE93; }
-/* calmer phones in dark: outlines and placeholders */
 html[data-theme="dark"] .canvas svg.phone [stroke]{ stroke:#37453D; }
 html[data-theme="dark"] .canvas svg.phone .ui[fill="#E6DEDA" i],
 html[data-theme="dark"] .canvas svg.phone .ui[fill="#F4EEEA" i]{ fill:#37453D; }
@@ -36,9 +24,6 @@ html[data-theme="dark"] #interaction-design .ix__label[style*="var(--ink)"]{ col
 @keyframes md-done-ring-d{ 0%,40%{ stroke:#55615A; } 50%,82%{ stroke:#6384AC; } 100%{ stroke:#55615A; } }
 @keyframes md-current-d{ 0%,40%{ fill:#AF5446; } 50%,82%{ fill:#6384AC; } 100%{ fill:#AF5446; } }
 
-/* Design System card (light): the hover preview of the dark tokens shows the
-   real dark mode: panel #121A15, token #D6D3DC, value #9094AE and the actual
-   dark swatch artwork (the same SVGs dark mode loads). */
 @keyframes a-ds-bg{ 0%,100%{ background-color:#F6F2EF; } 20%,75%{ background-color:#121A15; } }
 @keyframes a-ds-ink{ 0%,100%{ color:#3A4572; } 20%,75%{ color:#D6D3DC; } }
 @keyframes a-ds-muted{ 0%,100%{ color:#656D8C; } 20%,75%{ color:#9094AE; } }
@@ -48,10 +33,9 @@ html[data-theme="dark"] #interaction-design .ix__label[style*="var(--ink)"]{ col
 #design-system .ds__row:nth-child(3) .ds__dark{ background-image:url("../motion-demo/dark/vector51.svg"); }
 #design-system .ds__row:nth-child(4) .ds__dark{ background-image:url("../motion-demo/dark/vector52.svg"); }
 
-/* ---------------- Subpages: header, title band, Back ---------------- */
-:root{ --page-bg:#F6F2EF; }                                    /* warm paper, as the homepage */
+:root{ --page-bg:#F6F2EF; }
 .hn-name, .hn-loc, .hn-pill, .hn-pill--lg, .hn-link,
-.pagehead__title, .back-btn, .back-btn:focus-visible, .gallery__title{ color:#1B2659; }   /* navy ink */
+.pagehead__title, .back-btn, .back-btn:focus-visible, .gallery__title{ color:#1B2659; }
 .hn-pill--sage{ background:rgba(93,191,126,.5); }
 .hn-pill--violet{ background:#F6A5C4; }
 .hn-link:hover{ color:#CC2B2E; }
@@ -59,13 +43,10 @@ html[data-theme="dark"] #interaction-design .ix__label[style*="var(--ink)"]{ col
 .back-btn{ background:#EDE6E2; }
 html[data-theme="dark"] .hn-pill--sage{ background:#9EB9A5; }
 
-/* Fintech dashboards case study: the site-palette tokens of its text blocks
-   (orange / blue accents belong to the case study and stay) */
 :root{ --cs-green:#1B2659; --cs-brown:#CC2B2E; --cs-soft:#F6F2EF; --cs-line:#E6DEDA; }
 .cs-chips li{ color:#1B2659; }
 html[data-theme="dark"] .cs-foot{ color:#AEB0C4; }
 
-/* Subpages on phones (subpage-mobile.css) */
 @media (max-width:759px){
   :root{ --m-ink:#1B2659; }
   .topnav{ background:#EDE6E2; }
@@ -73,9 +54,6 @@ html[data-theme="dark"] .cs-foot{ color:#AEB0C4; }
   .hn-link{ color:#1B2659; }
 }
 
-/* Button hover (2026-11-29): light = cobalt #2667C4 with white label (5.5:1),
-   dark = toned-down bubblegum #C898A9 with navy label (5.6:1).
-   Homepage .cta, subpage Back, subpage phone header icon buttons. */
 .cta:hover, .back-btn:hover{ background:#2667C4; color:#fff; }
 html[data-theme="dark"] .cta:hover,
 html[data-theme="dark"] .back-btn:hover{ background:#C898A9; color:#1B2659; }
@@ -84,15 +62,10 @@ html[data-theme="dark"] .back-btn:hover{ background:#C898A9; color:#1B2659; }
   html[data-theme="dark"] .hn-link:hover{ background:#C898A9; color:#1B2659; }
 }
 
-/* Your Destiny banner: TRY IT and the prototype window's round close button get
-   the same hover (destiny-toast.css is added later by JS, hence one more class) */
 .dz-toast .dz-try:hover, .dz-modal .dz-card__close:hover{ background:#2667C4; color:#fff; }
 html[data-theme="dark"] .dz-toast .dz-try:hover,
 html[data-theme="dark"] .dz-modal .dz-card__close:hover{ background:#C898A9; color:#1B2659; }
 
-/* Copy-email toast + "Copied" label (motion layer). Light: navy ink toast with
-   a mint success tick and link (mint = the key pills). Dark: the dark-mode
-   surface #26332B with a hairline, toned-down mint. */
 .md-toast a{ color:#8BCEA0; }
 .md-toast__tick{ background:#8BCEA0; color:#1B2659; }
 html[data-theme="dark"] .md-toast{ background:#26332B; color:#F4EFEA; box-shadow:0 14px 30px -12px rgba(0,0,0,.6), 0 0 0 1px rgba(244,239,234,.1); }
@@ -102,6 +75,5 @@ html[data-theme="dark"] .md-toast__tick{ background:#9EB9A5; color:#1B2659; }
 html[data-theme="dark"] .md-copied,
 html[data-theme="dark"] .md-copied:hover{ color:#9EB9A5 !important; }
 
-/* 3D phones (native-mobile-apps): the back keeps its forest gradient, mint label */
 .md-back{ background:radial-gradient(120% 80% at 30% 20%, #3a4a40, #1F2E25 60%, #141d17); color:#8BCEA0; }
 .md-back::before{ box-shadow:inset 0 0 0 1px rgba(139,206,160,.25); }

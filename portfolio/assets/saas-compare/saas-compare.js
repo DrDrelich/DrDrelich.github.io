@@ -1,15 +1,3 @@
-/* =========================================================
-   SX Partner EA Module — wireframe vs hi-fi split comparison
-   (4th item of the saas-fintech-work.html gallery, see saas-compare.css)
-
-   · fills the 14 matching table rows of both layers
-   · scales the 1334 x 728 stage to the width it gets (--k) and keeps
-     the divider handle a usable size when that is small (--hs, --lw)
-   · drag: mouse/pen anywhere on the stage (a click jumps there);
-     touch on the handle drags at once, elsewhere only after a
-     sideways swipe, so scrolling the page past it still works
-   · keyboard on the handle: ← → (Shift = 10%), Home, End
-   ========================================================= */
 (function () {
   'use strict';
 
@@ -81,23 +69,21 @@
     if (hifi) hifi.innerHTML = ROWS.map(hifiRow).join('');
     if (wire) wire.innerHTML = ROWS.map(wireRow).join('');
 
-    /* ---- scale to the available width ---- */
     function fitStage() {
-      var layoutW = root.clientWidth;                         // CSS width (desktop: 1334, the frame scales it later)
+      var layoutW = root.clientWidth;
       if (!layoutW) return;
       var k = layoutW / DESIGN_W;
-      var seen = root.getBoundingClientRect().width / DESIGN_W; // what the eye gets, frame scale included
+      var seen = root.getBoundingClientRect().width / DESIGN_W;
       if (!seen) seen = k;
       root.style.setProperty('--k', k);
-      stage.style.setProperty('--hs', Math.max(1, 30 / (38 * seen)).toFixed(3));   // handle ≥ 30 px on screen
-      stage.style.setProperty('--lw', Math.max(2, 1.5 / seen).toFixed(2) + 'px');   // line ≥ 1.5 px on screen
+      stage.style.setProperty('--hs', Math.max(1, 30 / (38 * seen)).toFixed(3));
+      stage.style.setProperty('--lw', Math.max(2, 1.5 / seen).toFixed(2) + 'px');
     }
     fitStage();
     if (window.ResizeObserver) new ResizeObserver(fitStage).observe(root);
     window.addEventListener('resize', fitStage);
     window.addEventListener('load', fitStage);
 
-    /* ---- split ---- */
     var pct = START, raf = 0, nextPct = START;
 
     function apply(p) {
@@ -110,14 +96,13 @@
     }
 
     function fromClientX(x) {
-      var r = stage.getBoundingClientRect();                  // includes every scale, so no maths with --k / --s
+      var r = stage.getBoundingClientRect();
       if (!r.width) return;
       nextPct = (x - r.left) / r.width * 100;
       if (!raf) raf = requestAnimationFrame(function () { raf = 0; apply(nextPct); });
     }
 
-    /* ---- pointer ---- */
-    var drag = null;   // { id, x, y, live }
+    var drag = null;
 
     function start(e, live) {
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, live: live };
@@ -139,7 +124,7 @@
     stage.addEventListener('pointerdown', function (e) {
       if (e.button > 0) return;
       var onHandle = handle.contains(e.target);
-      if (e.pointerType === 'touch' && !onHandle) { start(e, false); return; }   // wait: maybe it's a scroll
+      if (e.pointerType === 'touch' && !onHandle) { start(e, false); return; }
       start(e, true);
       if (onHandle) handle.focus({ preventScroll: true });
       e.preventDefault();
@@ -148,7 +133,7 @@
       if (!drag || e.pointerId !== drag.id) return;
       if (!drag.live) {
         var dx = Math.abs(e.clientX - drag.x), dy = Math.abs(e.clientY - drag.y);
-        if (dy > 8 && dy > dx) { drag = null; return; }       // vertical: let the page scroll
+        if (dy > 8 && dy > dx) { drag = null; return; }
         if (dx < 6) return;
         begin(e);
       }
@@ -158,7 +143,6 @@
     stage.addEventListener('pointercancel', end);
     stage.addEventListener('lostpointercapture', function (e) { if (drag && drag.live) end(e); });
 
-    /* ---- keyboard ---- */
     handle.addEventListener('keydown', function (e) {
       var step = e.shiftKey ? 10 : 2, to = null;
       if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') to = pct - step;

@@ -1,12 +1,3 @@
-/* =========================================================
-   Jacek Waz — Portfolio · SUBPAGES MOBILE LAYOUT (≤759px)
-   Shared by the 8 gallery/case-study pages. Loaded with
-   media="(max-width: 759px)", so the scaled 1440px desktop
-   frame above that width is untouched.
-   Header, Back button and page title follow the new homepage
-   layout (index.html mobile): Space Grotesk / JetBrains Mono,
-   16px gutters, 20px card radius, 36–44px touch targets.
-   ========================================================= */
 
 :root{
   --m-ink:    #1A1A1A;
@@ -22,15 +13,13 @@ body{
   -webkit-tap-highlight-color:transparent;
 }
 
-/* ---------- Mobile/desktop-only markup ---------- */
 .d-only{ display:none !important; }
 .toc-m.m-only{ display:block; }
 
-/* ---------- Frame: normal flow, no scaling ---------- */
 .wrap{
-  width:auto;               /* desktop: calc(1440px * var(--s)) */
+  width:auto;
   margin:0 auto;
-  max-width:720px;          /* phones in landscape: wide but not stretched */
+  max-width:720px;
 }
 .frame{
   width:auto;
@@ -38,10 +27,6 @@ body{
   transform:none;
 }
 
-/* ---------- Header card (new layout) ----------
-   Layout idea from the previous mobile header: card, location under the
-   name, round icon buttons for email/LinkedIn top-right, plain-text
-   specialties. Colours, type and button states from the new layout. */
 .topnav{
   height:auto;
   padding:20px;
@@ -60,10 +45,8 @@ body{
 .hn-loc{ margin:2px 0 0; color:#4F5651; }
 .hn-roles{ grid-area:roles; margin-top:16px; flex-wrap:wrap; gap:8px; }
 .hn-roles .hn-pill{ height:auto; min-height:28px; padding:6px 12px; white-space:normal; line-height:16px; }
-/* Specialties line: homepage only — hidden on mobile subpages */
 .hn-tags{ display:none; }
 
-/* Email / LinkedIn as round icon buttons */
 .hn-contact{ grid-area:contact; display:flex; gap:8px; }
 .hn-link{
   width:44px; height:44px; padding:0; gap:0;
@@ -87,7 +70,6 @@ body{
 .hn-link:active{ background:#2E4637; color:#fff; opacity:1; transform:scale(.96); }
 .hn-link:focus-visible{ outline:2px solid #2E4637; outline-offset:2px; }
 
-/* ---------- Content card ---------- */
 .content{
   margin-top:16px;
   border-radius:var(--m-radius);
@@ -103,7 +85,6 @@ body{
 .pagehead__title{ white-space:normal; }
 .pagehead__desc{ white-space:normal; }
 
-/* ---------- Gallery ---------- */
 .gallery__img{ border-radius:10px; }
 .gallery__section{ border-radius:10px; }
 .gallery__title{
@@ -111,9 +92,6 @@ body{
   font-size:18px;
 }
 
-/* ---------- Contents list (case study + handoff spec) ----------
-   The cover's contents rows are tiny at phone width, so mobile
-   also lists them as full-size links (same #page-N targets). */
 .toc-m{
   margin:0;
   padding:16px 16px 8px;
@@ -151,9 +129,6 @@ body{
 .toc-m__link:active{ color:var(--blue); }
 .toc-m__link:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; border-radius:6px; }
 
-/* ---------- Handoff spec · live easing page, reflowed ----------
-   Desktop scales a 1122px print page; on a phone that is ~30% scale,
-   so the page is laid out in normal flow at real size instead. */
 .mip-wrap{
   aspect-ratio:auto;
   overflow:visible;

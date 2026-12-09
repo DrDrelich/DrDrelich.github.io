@@ -1,9 +1,5 @@
-/* Urban corridor map: blue palette, light and dark (see "DARK MODE" at the end).
-   Map size and layout rules apply to both themes.
-   Loaded after index-*.css so these values win. */
 
 :root:not([data-theme=dark]) {
-  /* neutrals */
   --s-canvas: #EEF2F8;
   --s-on-canvas: #0F1B2D;
   --s-surface: #F8FAFD;
@@ -19,20 +15,16 @@
   --s-on-inverse: #FFFFFF;
   --s-shadow-card: 0 1px 0 #0F1B2D0A;
 
-  /* accent text (weather values, active nav icon) */
   --s-primary-text: #006CB7;
 
-  /* traffic scale: free #4E9E8B and jam #F17355 stay as they are */
   --s-traffic-none: #E9EEF5;
   --s-on-traffic-none: #5B6B82;
   --s-traffic-slow: #8FB8F4;
   --s-on-traffic-slow: #0F1B2D;
   --s-traffic-gridlock: #0F1B2D;
 
-  /* segmented tabs: active is blue instead of coral */
   --c-segmented-active-bg: #006CB7;
 
-  /* corridor map (live React layer on top of the baked map image) */
   --c-map-frame-bg: #EEF2F8;
   --c-map-selected: #006CB7;
   --c-map-accent: #006CB7;
@@ -43,26 +35,14 @@
   --c-map-chip-bg: #FFFFFF;
   --c-map-chip-hover-bg: #F1F5FA;
   --c-map-tab-idle-bg: #E1E8F1;
-  /* hover of the map tabs (layers, "Oba kierunki", arrow squares): #D4DEEA, so the hover
-     stays visible on #E1E8F1 */
   --c-map-tab-hover-bg: #C6D6EC;
   --c-map-panel-bg: #EEF2F8;
-  /* the tint rect is drawn at fill-opacity .5 over the panel; #D4DEEA gives #E1E8F1 */
   --c-map-panel-tint: #D4DEEA;
   --c-map-card-bg: #FFFFFF;
   --c-map-road: #FFFFFF;
-  /* "Zdarzenia i fale" layer: FALA / INCYDENT pills */
   --c-map-event: #F17355;
 }
 
-/* LAYOUT, both themes: the map is enlarged and aligned with the page title. The frame has
-   the page colour in both themes, so it is invisible. The map frame loses its side padding,
-   so the map starts at the left edge of the page title (h1 "Mapa korytarza") and ends at the
-   right edge of the column (Raport dowodowy button, heatmap card). The image has 20/1671 of
-   empty space on its right, so the svg is made that much wider and the figure (overflow
-   hidden) clips the empty strip. Top padding stays. Bottom padding 20px -> 2px:
-   legend -> panels below goes from ~36.7px (20 padding + 16 column gap) to ~18.7px.
-   Radius 0 (invisible on the page colour) so the corner no longer clips the first legend dot. */
 :root figure[class*="c-map-frame-bg"] {
   padding-left: 0 !important;
   padding-right: 0 !important;
@@ -74,25 +54,17 @@
   max-width: none;
 }
 
-/* green tags -> blue: every tag on --s-primary-container, e.g. the view header badges
-   ("Program aktywny: P3-SZCZYT (110 s)", "Aktywne zdarzenia: 3") and the green status tags.
-   Tags are spans; the "v85 międzyszczyt" div tile is styled separately at the end.
-   Background at 50% transparency; the text stays fully opaque. */
 :root:not([data-theme=dark]) span.bg-primary-container {
   background-color: #8FB8F480;
 }
 
-/* logo tile: coral -> blue */
 :root:not([data-theme=dark]) aside span.bg-alert {
   background-color: #006CB7;
 }
 
-/* map: the animated stripes of the active (selected) route are always blue, on every layer,
-   like the node rings; the baked jam lanes under it stay coral */
 :root:not([data-theme=dark]) .corridor-map .map-zone {
   stroke: #1F5FD6 !important;
 }
-/* map: node rings, pulse halo and the Live dot use the brighter blue */
 :root:not([data-theme=dark]) .corridor-map .map-hotspot-pulse,
 :root:not([data-theme=dark]) .corridor-map circle[r="4.5"][style*="--c-map-selected"] {
   fill: #1F5FD6 !important;
@@ -101,13 +73,10 @@
   stroke: #1F5FD6 !important;
 }
 
-/* map: "81%" shares the accent variable with the blue tabs but is navy */
 :root:not([data-theme=dark]) .corridor-map text[style*="--c-map-accent"] {
   fill: #0F1B2D !important;
 }
 
-/* map: direction arrow buttons (square #E7EDF5, arrow black); a selected arrow button is
-   blue with a white arrow */
 :root:not([data-theme=dark]) .corridor-map .map-btn:has(path) rect.map-tab-idle {
   fill: #E7EDF5 !important;
 }
@@ -121,12 +90,10 @@
   stroke: #FFFFFF !important;
 }
 
-/* weather card: "TERAZ" tag */
 :root:not([data-theme=dark]) article span.text-primary-text {
   color: #1F5FD6;
 }
 
-/* travel-time chart: p50 line and legend swatch, axis labels */
 :root:not([data-theme=dark]) path[stroke="var(--s-traffic-free)"] {
   stroke: #1FA58C;
 }
@@ -137,19 +104,7 @@
   fill: #0F1B2D;
 }
 
-/* ------------------------------------------------------------------------------------------
-   DARK MODE. The dark roles stay; only the hues follow the light palette:
-   - the green-grey ink ramp becomes a navy ramp (hue of the ink #0F1B2D, the same
-     lightness steps, text contrast equal or higher)
-   - coral accents (segmented tabs, map tabs, logo tile) -> blue #006CB7; accent text, nav
-     icon, weather values -> #8FB8F4 (the light blue; #006CB7 is too dark on navy)
-   - tags -> #8FB8F4 at 20% with light blue text (light mode: 50% with dark text)
-   - map: selected = blue, FALA / INCYDENT pills coral, active-route stripes, node rings and
-     Live dot a brighter blue #4A8CF0 (#1F5FD6 has 2:1 on the navy road)
-   The dark map images use the same navy ramp.
-   ------------------------------------------------------------------------------------------ */
 :root[data-theme=dark] {
-  /* neutrals */
   --s-canvas: #0F1620;
   --s-on-canvas: #EDF1F6;
   --s-surface: #131C29;
@@ -164,10 +119,8 @@
   --s-inverse: #EDF1F6;
   --s-on-inverse: #0F1B2D;
 
-  /* accent text (weather values, active nav icon) */
   --s-primary-text: #8FB8F4;
 
-  /* traffic scale: free #4E9E8B and jam #F17355 stay as they are */
   --s-traffic-none: #1A2639;
   --s-on-traffic-none: #7F93B0;
   --s-traffic-slow: #8FB8F4;
@@ -175,12 +128,8 @@
   --s-traffic-gridlock: #EDF1F6;
   --s-on-traffic-gridlock: #0F1B2D;
 
-  /* segmented tabs: active is blue instead of coral */
   --c-segmented-active-bg: #006CB7;
 
-  /* corridor map (live React layer on top of the baked dark map image). Frame and panel
-     have the page colour (no card under the map, as in light); the panel
-     tint at fill-opacity .5 over the canvas gives #182437, the raised surface */
   --c-map-frame-bg: #0F1620;
   --c-map-selected: #006CB7;
   --c-map-accent: #006CB7;
@@ -200,19 +149,15 @@
   --c-map-event: #F17355;
 }
 
-/* tags (view header badges, status tags): blue at 20%, light blue text; the div tile
-   "v85 międzyszczyt" is not a tag and keeps its colours, as in light */
 :root[data-theme=dark] span.bg-primary-container {
   background-color: #8FB8F433;
   color: #D2E3FA;
 }
 
-/* logo tile: coral -> blue */
 :root[data-theme=dark] aside span.bg-alert {
   background-color: #006CB7;
 }
 
-/* map: active-route stripes, node rings, pulse halo and the Live dot: brighter blue */
 :root[data-theme=dark] .corridor-map .map-zone {
   stroke: #4A8CF0 !important;
 }
@@ -224,17 +169,14 @@
   stroke: #4A8CF0 !important;
 }
 
-/* map: "81%" shares the accent variable with the blue tabs; plain map text as in light */
 :root[data-theme=dark] .corridor-map text[style*="--c-map-accent"] {
   fill: #E6EBF2 !important;
 }
 
-/* map: direction arrow buttons, light arrow on the idle tab colour */
 :root[data-theme=dark] .corridor-map .map-btn:has(path) path {
   stroke: #E6EBF2 !important;
 }
 
-/* travel-time chart: p50 line and legend swatch as in light */
 :root[data-theme=dark] path[stroke="var(--s-traffic-free)"] {
   stroke: #1FA58C;
 }
@@ -243,8 +185,6 @@
 }
 
 
-/* text on coral containers: the same text colour as the blue "Zsynchronizowany /
-   Synchronised" tag, in both themes. Coral backgrounds and dots stay. */
 :root:not([data-theme=dark]) {
   --s-on-alert-container: var(--s-on-primary-container);
 }
@@ -252,8 +192,6 @@
   --s-on-alert-container: #D2E3FA;
 }
 
-/* text on light-blue info containers, e.g. "Wysokie obciążenie": the same text colour
-   as the "Zsynchronizowany" tag, in both themes */
 :root:not([data-theme=dark]) {
   --s-on-info-container: var(--s-on-primary-container);
 }
@@ -261,8 +199,6 @@
   --s-on-info-container: #D2E3FA;
 }
 
-/* "v85 międzyszczyt" tile (the one div on --s-primary-container): the same fill and text
-   as the blue tags, next to the coral "v85 noc" tile */
 :root:not([data-theme=dark]) main div.bg-primary-container {
   background-color: #8FB8F480;
 }

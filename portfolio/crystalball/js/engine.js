@@ -1,28 +1,9 @@
-/*!
- * Crystal Ball (formerly the Q&A Sovereign MK-II slot machine)
- * engine.js — a small, dependency-free WebGL 2 renderer.
- *
- * The original Stitch export ran on three.js r169. To keep this page strictly
- * vanilla, this file re-implements only the parts that scene uses, following
- * three.js' own formulas so the picture matches the original:
- *   - geometry: RoundedBox, Box, Cylinder, Sphere, Plane, Tube (centripetal Catmull-Rom)
- *   - MeshPhysical / MeshStandard lighting (GGX, clearcoat, multi-scatter IBL)
- *   - the studio environment map, prefiltered on the GPU (PMREM equivalent)
- *   - directional-light PCF shadows, exp2 fog, additive sprites
- *   - UnrealBloom (5 mips) + ACES Filmic tone mapping + sRGB output
- * Crystal-ball additions: a glass material (screen-space refraction with
- * dispersion, studio reflections, ray-marched inner smoke), point-cloud
- * glitter and billboard smoke wisps, using small 2D/3D noise textures.
- */
 (function (global) {
   'use strict';
 
   const QA = (global.QA = global.QA || {});
   const PI = Math.PI;
 
-  /* ------------------------------------------------------------------ */
-  /* Colour (three.js ColorManagement: hex values are sRGB)              */
-  /* ------------------------------------------------------------------ */
   function srgbToLinear(c) {
     return c < 0.04045 ? c * 0.0773993808 : Math.pow(c * 0.9478672986 + 0.0521327014, 2.4);
   }
@@ -36,9 +17,6 @@
     ];
   }
 
-  /* ------------------------------------------------------------------ */
-  /* vec3                                                                */
-  /* ------------------------------------------------------------------ */
   const v3 = {
     add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
     sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
@@ -56,9 +34,6 @@
     }
   };
 
-  /* ------------------------------------------------------------------ */
-  /* mat4 (column-major, like WebGL and three.js)                        */
-  /* ------------------------------------------------------------------ */
   const m4 = {
     create() {
       const m = new Float32Array(16);
@@ -112,7 +87,6 @@
       return out;
     },
 
-    /* Perspective projection with an optional lens shift (sx, sy in NDC units). */
     perspective(out, fovy, aspect, near, far, sx, sy) {
       const f = 1 / Math.tan(fovy / 2);
       const nf = 1 / (near - far);
@@ -139,7 +113,6 @@
       return out;
     },
 
-    /* View matrix for a camera at `eye` looking at `target`. */
     lookAt(out, eye, target, up) {
       let z = v3.sub(eye, target);
       if (v3.length(z) === 0) z = [0, 0, 1];
@@ -158,7 +131,6 @@
       return out;
     },
 
-    /* position + Euler (order XYZ, as three.js) + scale */
     compose(out, p, r, s) {
       const a = Math.cos(r[0]), b = Math.sin(r[0]);
       const c = Math.cos(r[1]), d = Math.sin(r[1]);
@@ -183,7 +155,6 @@
       return out;
     },
 
-    /* Inverse-transpose of the upper 3x3 (mat3, column-major). */
     normalMatrix(out, m) {
       const a00 = m[0], a01 = m[1], a02 = m[2];
       const a10 = m[4], a11 = m[5], a12 = m[6];
@@ -226,9 +197,6 @@
     }
   };
 
-  /* ------------------------------------------------------------------ */
-  /* Scene graph                                                         */
-  /* ------------------------------------------------------------------ */
   class Node {
     constructor() {
       this.position = [0, 0, 0];
@@ -270,9 +238,6 @@
     }
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Geometry (ports of the three.js generators)                         */
-  /* ------------------------------------------------------------------ */
   function finishGeometry(pos, nor, uv, idx) {
     const positions = new Float32Array(pos);
     let min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
@@ -337,12 +302,12 @@
       numberOfVertices += vertexCounter;
     }
 
-    buildPlane(2, 1, 0, -1, -1, depth, height, width, dS, hS); // px
-    buildPlane(2, 1, 0, 1, -1, depth, height, -width, dS, hS); // nx
-    buildPlane(0, 2, 1, 1, 1, width, depth, height, wS, dS); // py
-    buildPlane(0, 2, 1, 1, -1, width, depth, -height, wS, dS); // ny
-    buildPlane(0, 1, 2, 1, -1, width, height, depth, wS, hS); // pz
-    buildPlane(0, 1, 2, -1, -1, width, height, -depth, wS, hS); // nz
+    buildPlane(2, 1, 0, -1, -1, depth, height, width, dS, hS);
+    buildPlane(2, 1, 0, 1, -1, depth, height, -width, dS, hS);
+    buildPlane(0, 2, 1, 1, 1, width, depth, height, wS, dS);
+    buildPlane(0, 2, 1, 1, -1, width, depth, -height, wS, dS);
+    buildPlane(0, 1, 2, 1, -1, width, height, depth, wS, hS);
+    buildPlane(0, 1, 2, -1, -1, width, height, -depth, wS, hS);
     return { pos, nor, uv, idx };
   }
 
@@ -351,7 +316,6 @@
     return finishGeometry(r.pos, r.nor, r.uv, r.idx);
   }
 
-  /* three/addons/geometries/RoundedBoxGeometry.js */
   function roundedBox(width, height, depth, segments, radius) {
     segments = segments * 2 + 1;
     radius = Math.min(width / 2, height / 2, depth / 2, radius);
@@ -371,7 +335,6 @@
       r.nor[i] = nx;
       r.nor[i + 1] = ny;
       r.nor[i + 2] = nz;
-      // front-face planar mapping (the only textured face used in this scene)
       r.uv[j] = 0.5 + r.pos[i] / width;
       r.uv[j + 1] = 0.5 + r.pos[i + 1] / height;
     }
@@ -495,7 +458,6 @@
     return finishGeometry(pos, nor, uv, idx);
   }
 
-  /* three.js CatmullRomCurve3 (centripetal, tension 0.5) with arc-length mapping */
   function catmullRomCurve(points) {
     const l = points.length;
 
@@ -632,7 +594,6 @@
     return finishGeometry(pos, nor, uv, idx);
   }
 
-  /* A point cloud: xyz per point plus two per-point values (seed, size). Drawn as gl.POINTS. */
   function points(positions, attribs) {
     return {
       isPoints: true,
@@ -658,9 +619,6 @@
     return geometry;
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Ray casting (Möller–Trumbore, two-sided)                            */
-  /* ------------------------------------------------------------------ */
   const _inv = new Float32Array(16);
 
   function rayTriangle(o, d, P, ia, ib, ic) {
@@ -697,9 +655,6 @@
     return false;
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Orbit controls (subset of three/addons/controls/OrbitControls.js)   */
-  /* ------------------------------------------------------------------ */
   class OrbitControls {
     constructor(dom, position, target) {
       this.dom = dom;
@@ -734,7 +689,7 @@
       dom.addEventListener('contextmenu', (e) => e.preventDefault());
       dom.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
-        try { dom.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        try { dom.setPointerCapture(e.pointerId); } catch (err) {  }
         this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (this.pointers.size === 2) this.pinchDistance = this._pinch();
       });
@@ -756,7 +711,7 @@
       });
       const end = (e) => {
         this.pointers.delete(e.pointerId);
-        try { dom.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        try { dom.releasePointerCapture(e.pointerId); } catch (err) {  }
         if (this.pointers.size === 2) this.pinchDistance = this._pinch();
       };
       dom.addEventListener('pointerup', end);
@@ -778,7 +733,6 @@
       return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
     }
 
-    /* Responsive framing: scale the whole zoom range, keeping the user's zoom ratio. */
     setDistanceScale(baseRadius, baseMin, baseMax, k) {
       const prevK = this._k || k;
       this._k = k;
@@ -823,9 +777,6 @@
     }
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Shaders                                                             */
-  /* ------------------------------------------------------------------ */
   const HEADER = '#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\n';
 
   const PBR_VS = HEADER + `
@@ -1092,7 +1043,6 @@ void main() {
   gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
 }`;
 
-  /* GGX-prefiltered equirect atlas of the studio light boxes (what PMREM produced). */
   const PREFILTER_FS = HEADER + `
 #define PI 3.141592653589793
 in vec2 vUv;
@@ -1244,9 +1194,6 @@ void main() {
   fragColor = vec4(c, 1.0);
 }`;
 
-  /* ------------------------------------------------------------------ */
-  /* Crystal ball: glass shell + inner mist (screen-space refraction)    */
-  /* ------------------------------------------------------------------ */
   const GLASS_VS = HEADER + `
 layout(location = 0) in vec3 aPosition;
 layout(location = 1) in vec3 aNormal;
@@ -1290,24 +1237,24 @@ uniform float uPointDistance[3];
 uniform float uPointDecay[3];
 uniform vec3 uFogColor;
 uniform float uFogDensity;
-uniform float uBackFace;   // 1 = inner wall (drawn before the grab), 0 = outer wall
-uniform vec3 uCenter;      // sphere centre (world)
-uniform float uRadius;     // sphere radius (world)
-uniform mat3 uToLocal;     // world -> sphere-local rotation
-uniform vec3 uCoreHalf;    // half extents of the inner wheel's box (radius = 1 units)
-uniform float uLens;       // sphere radius on screen, in uv-y units
+uniform float uBackFace;
+uniform vec3 uCenter;
+uniform float uRadius;
+uniform mat3 uToLocal;
+uniform vec3 uCoreHalf;
+uniform float uLens;
 uniform float uRefraction;
 uniform float uReflect;
 uniform float uTime;
-uniform float uPhase;      // slow drift angle
-uniform float uTurb;       // turbulence clock (faster while the wheel's draught blows)
-uniform float uSpin;       // accumulated draught from the wheel
-uniform float uGust;       // current strength of the draught
-uniform float uGlow;       // aura strength
+uniform float uPhase;
+uniform float uTurb;
+uniform float uSpin;
+uniform float uGust;
+uniform float uGlow;
 uniform float uMist;
 uniform vec3 uGlowBlue;
 uniform vec3 uGlowGold;
-uniform float uFlash;      // gold flare when the answer lands (0..1)
+uniform float uFlash;
 uniform vec3 uSmokeViolet;
 uniform vec3 uTint;
 out vec4 fragColor;
@@ -1357,7 +1304,7 @@ float hash13(vec3 p) {
   p += dot(p, p.zyx + 31.32);
   return fract((p.x + p.y) * p.z);
 }
-uniform highp sampler3D uNoise3D;   // 64^3 random lattice, linear + repeat
+uniform highp sampler3D uNoise3D;
 float vnoise(vec3 p) {
   vec3 i = floor(p);
   vec3 f = fract(p);
@@ -1374,7 +1321,7 @@ float fbm(vec3 p) {
   return s;
 }
 
-/* a rectangular studio softbox seen in direction R (yaw/pitch window with soft edges) */
+
 float softbox(vec3 R, float yaw0, float pitch0, float hw, float hh) {
   float yaw = atan(R.x, R.z);
   float pitch = asin(clamp(R.y, -1.0, 1.0));
@@ -1382,22 +1329,21 @@ float softbox(vec3 R, float yaw0, float pitch0, float hw, float hh) {
   float dy = abs(pitch - pitch0) - hh;
   return (1.0 - smoothstep(-0.02, 0.02, dx)) * (1.0 - smoothstep(-0.03, 0.03, dy));
 }
-/* a large rounded studio window (the big highlight of a product shot) */
+
 float studioWindow(vec3 R, float yaw0, float pitch0, vec2 halfSize, float corner) {
   vec2 d = abs(vec2(atan(R.x, R.z) - yaw0, asin(clamp(R.y, -1.0, 1.0)) - pitch0)) - halfSize + corner;
   float sd = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - corner;
   return 1.0 - smoothstep(-0.03, 0.02, sd);
 }
 
-/* where inner smoke now at p was before c units of draught: carried round the axle (x),
-   fastest next to the wheel (top moves toward the viewer, the front face downward) */
+
 vec3 axleUpstream(vec3 p, float c) {
   float d2 = dot(p.yz, p.yz);
   float a = -c * 1.25 / (0.3 + d2 * 2.5);
   float cs = cos(a), sn = sin(a);
   return vec3(p.x, cs * p.y - sn * p.z, sn * p.y + cs * p.z);
 }
-/* silky filaments of the inner smoke: (unused, filament, veil, colour mix) */
+
 vec4 mistSample(vec3 p, float r) {
   vec3 q = vec3(p.x, p.y * 4.2, p.z);
   float ang = r * 2.6 + uPhase * 0.3;
@@ -1409,7 +1355,7 @@ vec4 mistSample(vec3 p, float r) {
   return vec4(0.0, pow(ridge, 9.0), smoothstep(0.58, 0.8, n) * 0.13, warp.x);
 }
 
-/* specular glints of the studio key light and the point lights */
+
 vec3 glints(vec3 N, vec3 V, float rough) {
   vec3 s = uDirColor * clamp(dot(N, uDirDir), 0.0, 1.0) * BRDF_GGX(uDirDir, V, N, vec3(0.04), rough);
   for (int i = 0; i < 3; i++) {
@@ -1430,12 +1376,10 @@ void main() {
   float fog = 1.0 - exp(-uFogDensity * uFogDensity * vFogDepth * vFogDepth);
 
   if (uBackFace > 0.5) {
-    // inner surface of the far wall: faint mirrored studio light + a rim of aura
     N = -N;
     float ndv = clamp(dot(N, V), 0.0, 1.0);
     float F = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
     vec3 refl = sampleEnv(reflect(-V, N), 0.05) * uEnvIntensity * F * 0.32 * uReflect;
-    // (no point-light glints on the inner wall: they showed as small hard white squares)
     float edge = pow(1.0 - ndv, 2.5);
     vec3 aura = mix(uGlowBlue, uGlowGold, 0.5 + 0.5 * sin(atan(local.y, local.x) * 2.0 + uPhase * 1.3)) * edge * 0.18 * uGlow;
     aura = mix(aura, uGlowGold * vec3(1.0, 0.78, 0.42) * edge * 0.6, uFlash);
@@ -1446,7 +1390,7 @@ void main() {
   float ndv = clamp(dot(N, V), 0.0, 1.0);
   float edge = 1.0 - ndv;
 
-  /* refraction: a thick glass shell bends the view toward the centre near the rim */
+  
   vec3 Nv = normalize((uView * vec4(N, 0.0)).xyz);
   vec2 uv = gl_FragCoord.xy * uInvRes;
   vec2 aspect = vec2(uInvRes.x / uInvRes.y, 1.0);
@@ -1457,7 +1401,7 @@ void main() {
     texture(uGrab, uv - off * 1.13).b);
   refr *= mix(vec3(1.0), uTint, 0.18 + 0.82 * pow(edge, 1.6));
 
-  /* volumetric mist inside the ball: swirling blue & gold, thinner in front of the wheel */
+  
   vec3 ro = uToLocal * (uCameraPos - uCenter) / uRadius;
   vec3 rd = normalize(uToLocal * (vWorldPos - uCameraPos));
   float b = dot(ro, rd);
@@ -1471,15 +1415,13 @@ void main() {
     float dt = (t1 - t0) / float(STEPS);
     float minD = 10.0;
     float jitter = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-    // two staggered phases of the draught round the axle (see the smoke cards)
     const float P = 1.1;
     float ca = fract(uSpin / P), cb = fract(uSpin / P + 0.5);
     float wa = 1.0 - abs(2.0 * ca - 1.0);
     float wb = 1.0 - wa;
-    float wn = 1.0 / sqrt(wa * wa + wb * wb);   // contrast-preserving blend (see the smoke cards)
+    float wn = 1.0 / sqrt(wa * wa + wb * wb);
     for (int i = 0; i < STEPS; i++) {
       vec3 p = ro + rd * (t0 + (float(i) + jitter) * dt);
-      // the wheel (a cylinder along x) is opaque: stop there, and remember how close the ray came
       float sdCore = max(length(p.yz) - uCoreHalf.y, abs(p.x) - uCoreHalf.x);
       if (sdCore < 0.0) { minD = 0.0; break; }
       minD = min(minD, sdCore);
@@ -1491,37 +1433,34 @@ void main() {
       float shell = smoothstep(1.0, 0.82, r) * smoothstep(0.32, 0.62, r);
       float core = exp(-r * r * 4.0);
       vec3 low = p - vec3(0.0, -0.78, 0.12);
-      float ember = exp(-dot(low, low) * 9.0);       // a light low inside the ball, lighting the smoke above it
+      float ember = exp(-dot(low, low) * 9.0);
       float dens = (fil * 1.7 + veil * 0.7) * shell * (0.55 + ember * 1.2 + smoothstep(0.2, -0.9, p.y) * 0.3) + core * 0.08 + ember * 0.35;
       vec3 tint = mix(uGlowBlue, uSmokeViolet, smoothstep(0.3, 0.8, warpX));
-      vec3 col = mix(tint, vec3(0.9, 0.94, 1.0), clamp(0.35 + fil * 0.5 + ember, 0.0, 1.0));   // silvery-white smoke
+      vec3 col = mix(tint, vec3(0.9, 0.94, 1.0), clamp(0.35 + fil * 0.5 + ember, 0.0, 1.0));
       col = mix(col, uGlowGold * 1.3, smoothstep(0.62, 0.2, r) * 0.8);
-      col = mix(col, uGlowGold * vec3(1.0, 0.78, 0.42) * 1.4, uFlash * 0.75);      // the smoke catches the gold flare
+      col = mix(col, uGlowGold * vec3(1.0, 0.78, 0.42) * 1.4, uFlash * 0.75);
       mist += col * dens * dt;
     }
-    mist *= mix(0.3, 1.0 + uFlash * 0.4, smoothstep(0.0, 0.22, minD));   // thinner in front of the answer
+    mist *= mix(0.3, 1.0 + uFlash * 0.4, smoothstep(0.0, 0.22, minD));
     mist *= uMist * uGlow;
   }
 
-  /* reflections: studio softboxes in the polished surface + sharp light glints */
+  
   float F = 0.045 + 0.955 * pow(edge, 5.0);
   vec3 R = reflect(-V, N);
   vec3 refl = sampleEnv(R, 0.03) * uEnvIntensity * F * uReflect;
-  // photo-studio light: a wide box overhead-right (the tall white strip at the left was removed on request)
   refl += vec3(1.0, 0.97, 0.92) * studioWindow(R, 1.32, 0.78, vec2(0.36, 0.27), 0.12) * 24.0 * F;
-  // rim crescents (solid crystal catches the light behind it at the edges)
   refl += (vec3(0.78, 0.88, 1.0) * softbox(R, -2.3, 0.05, 0.34, 0.95)
          + vec3(1.0, 0.9, 0.75) * softbox(R, 2.3, 0.15, 0.34, 0.95)) * F * 2.6;
-  vec3 spec = vec3(0.0); // point-light glints removed on request (small hard white squares on the glass)
+  vec3 spec = vec3(0.0);
 
-  /* the aura hugging the rim, drifting between blue and gold */
+  
   float hue = 0.5 + 0.5 * sin(atan(local.y, local.x) * 2.0 - uPhase * 1.3 + local.z * 2.0);
-  // deep gold for the flare: bright gold turns white after tone mapping, so it stays rich
   vec3 flareGold = uGlowGold * vec3(1.0, 0.78, 0.42);
   vec3 rim = mix(mix(uGlowBlue, uGlowGold, hue), flareGold * 1.6, uFlash) * pow(edge, 3.0) * (0.55 + uFlash * 1.6) * uGlow;
-  vec3 flare = flareGold * uFlash * (0.03 + 0.55 * pow(edge, 2.5));   // the glass itself glows gold, mostly at the rim
+  vec3 flare = flareGold * uFlash * (0.03 + 0.55 * pow(edge, 2.5));
 
-  /* fine glitter in the glass, so the shell reads as made of tiny particles */
+  
   vec3 cell = floor(local * 150.0);
   float sparkle = step(0.999, hash13(cell + floor(uTime * 3.0 + hash13(cell * 1.7) * 3.0)));
   vec3 glitter = mix(uGlowGold, vec3(1.0), 0.5) * sparkle * 1.1 * uGlow * (0.15 + 0.85 * edge) * (1.0 + uFlash * 2.0);
@@ -1530,7 +1469,6 @@ void main() {
   fragColor = vec4(refr * (1.0 - F) + add * (1.0 - fog), 1.0);
 }`;
 
-  /* Smoke wisps: a camera-facing card around the ball, filled with curling, domain-warped noise */
   const SMOKE_VS = HEADER + `
 layout(location = 0) in vec3 aPosition;
 uniform mat4 uView;
@@ -1561,12 +1499,12 @@ uniform float uFront;
 uniform vec3 uColA;
 uniform vec3 uColB;
 uniform vec3 uColC;
-uniform float uTurb;      // turbulence clock: runs faster while the draught blows
-uniform float uSpin;      // accumulated draught from the spinning wheel
-uniform float uGust;      // current, lagging strength of the draught (0..1.4)
-uniform float uFlowDir;   // +1 behind the ball (air rises), -1 in front (air is pulled down)
+uniform float uTurb;
+uniform float uSpin;
+uniform float uGust;
+uniform float uFlowDir;
 out vec4 fragColor;
-uniform sampler2D uNoise2D;          // 256^2 random lattice, linear + repeat
+uniform sampler2D uNoise2D;
 float n2(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
@@ -1583,7 +1521,7 @@ float fbm2(vec2 p, int oct) {
   }
   return s / norm;
 }
-/* the smoke pattern itself: curling filaments and a soft veil, in a frozen twist round the ball */
+
 float smokeField(vec2 p, vec2 o) {
   float r = length(p);
   float ang = 1.1 / (0.45 + r * r * 0.45) + uSeed;
@@ -1592,13 +1530,12 @@ float smokeField(vec2 p, vec2 o) {
   vec2 w = vec2(fbm2(q * 1.05 + vec2(uSeed, uTurb * 0.035), 3), fbm2(q * 1.05 + vec2(5.2 - uTurb * 0.03, uSeed * 1.7), 3));
   float n = fbm2(q * 1.6 + w * (2.8 + uGust * 1.8) + vec2(-uTurb * 0.07, uTurb * 0.025), 4);
   float ridge = 1.0 - abs(2.0 * n - 1.0);
-  float fil = pow(ridge, 12.0);                      // thin curling filaments
-  float body = smoothstep(0.56, 0.86, n) * 0.18;     // soft veil around them
+  float fil = pow(ridge, 12.0);
+  float body = smoothstep(0.56, 0.86, n) * 0.18;
   float lanes = smoothstep(0.42, 0.66, fbm2(q * 0.5 + vec2(uSeed * 3.1, -uTurb * 0.02), 2));
   return (fil + body) * lanes;
 }
-/* where the smoke now at p was before c units of draught: dragged round the ball and
-   along the wheel's surface (down in front, up behind), strongest close to the glass */
+
 vec2 upstream(vec2 p, float c) {
   float near = exp(-max(length(p) - 0.95, 0.0) * 1.4);
   float a = -c * 0.45 * near * uFlowDir;
@@ -1606,26 +1543,20 @@ vec2 upstream(vec2 p, float c) {
   return mat2(cs, -sn, sn, cs) * p - vec2(0.0, uFlowDir * c * 0.8 * near);
 }
 void main() {
-  vec2 p = vP * uInvR;             // in ball radii, origin at the ball's centre
-  // where the smoke lives: hugging the glass and trailing off to the sides;
-  // the draught billows it outwards a little
+  vec2 p = vP * uInvR;
   vec2 pz = p * (1.0 - 0.1 * uGust);
   float r = length(pz);
   float ring = exp(-pow((r - 1.12) / 0.42, 2.0));
   float drift = (1.0 - smoothstep(0.9, 1.75, length(pz * vec2(0.5, 1.05)))) * 0.42;
   float zone = max(ring, drift);
-  if (uFront > 0.5) zone *= smoothstep(0.97, 1.14, length(p));   // in front: only outside the glass
+  if (uFront > 0.5) zone *= smoothstep(0.97, 1.14, length(p));
   zone *= (1.0 - smoothstep(0.7, 1.0, abs(vQuad.x))) * (1.0 - smoothstep(0.7, 1.0, abs(vQuad.y)));
   if (zone < 0.003) discard;
-  // two staggered phases of the same flow, cross-faded, so the draught can run on
-  // indefinitely without winding the smoke into stripes
   const float P = 1.1;
   float ca = fract(uSpin / P);
   float cb = fract(uSpin / P + 0.5);
   float wa = 1.0 - abs(2.0 * ca - 1.0);
   float wb = 1.0 - wa;
-  // contrast-preserving blend: a plain mix would halve the filaments mid-way
-  // between the phases, so the smoke would slowly dim and brighten at rest
   float d = (smokeField(upstream(p, ca * P), vec2(0.0)) * wa
            + smokeField(upstream(p, cb * P), vec2(0.0)) * wb) / sqrt(wa * wa + wb * wb);
   d *= zone * 1.25;
@@ -1655,7 +1586,6 @@ void main() {
   float c = cos(a), sn = sin(a);
   vec3 p = aPosition;
   p = vec3(c * p.x + sn * p.z, p.y + 0.025 * sin(uTime * 0.7 + s * 40.0), -sn * p.x + c * p.z);
-  // carried round the axle by the wheel's draught, slower the further out
   float d = length(p.yz) * uInvR;
   float b = uSpin * (0.35 + 0.65 * s) * 1.1 / (0.45 + d * d);
   float cb = cos(b), sb = sin(b);
@@ -1681,9 +1611,6 @@ void main() {
   fragColor = vec4(vColor * (a * vAlpha * uIntensity), 1.0);
 }`;
 
-  /* ------------------------------------------------------------------ */
-  /* Renderer                                                            */
-  /* ------------------------------------------------------------------ */
   function createRenderer(canvas) {
     let gl = null;
     try {
@@ -1748,7 +1675,6 @@ void main() {
     const progPoints = program(POINTS_VS, POINTS_FS);
     const progSmoke = program(SMOKE_VS, SMOKE_FS);
 
-    /* ---------- random lattices for the smoke and mist noise ---------- */
     const noiseRand = (() => {
       let seed = 1234567;
       return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -1776,7 +1702,6 @@ void main() {
 
     const U = (prog, name) => (prog.u[name] === undefined ? null : prog.u[name]);
 
-    /* ---------- geometry upload ---------- */
     function gpu(geometry) {
       if (geometry.gpu) return geometry.gpu;
       const vao = gl.createVertexArray();
@@ -1832,7 +1757,6 @@ void main() {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
-    /* ---------- textures ---------- */
     function uploadTexture(t, source) {
       const o = t.opts;
       gl.bindTexture(gl.TEXTURE_2D, t.tex);
@@ -1880,7 +1804,6 @@ void main() {
       if (t.color) gl.deleteRenderbuffer(t.color);
     }
 
-    /* ---------- environment (PMREM equivalent) ---------- */
     const ENV_W = 256, ENV_H = 128, ENV_LEVELS = 9;
     const ENV_SAMPLES = [96, 192, 256, 384, 512, 768, 1024, 1024, 1024];
     let envTex = null;
@@ -1923,7 +1846,6 @@ void main() {
       gl.deleteFramebuffer(fbo);
     }
 
-    /* ---------- shadow map ---------- */
     const SHADOW_SIZE = 2048;
     const shadowTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, shadowTex);
@@ -1940,10 +1862,9 @@ void main() {
     gl.drawBuffers([gl.NONE]);
     gl.readBuffer(gl.NONE);
 
-    /* ---------- screen-sized targets ---------- */
     let W = 0, H = 0;
     let sceneMS = null, sceneTarget = null, bright = null, mips = [];
-    let grabTarget = null; // copy of the frame behind the glass, for refraction
+    let grabTarget = null;
 
     function allocMSAA(w, h) {
       if (msaaSamples <= 0) return null;
@@ -2001,7 +1922,6 @@ void main() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
 
-    /* UnrealBloomPass: kernel sizes 3,5,7,9,11 with sigma = radius */
     const KERNELS = [3, 5, 7, 9, 11];
     const COEFS = KERNELS.map((r) => {
       const a = new Float32Array(11);
@@ -2009,7 +1929,6 @@ void main() {
       return a;
     });
 
-    /* ---------- draw helpers ---------- */
     function setSide(side) {
       if (side === 'double') {
         gl.disable(gl.CULL_FACE);
@@ -2067,7 +1986,6 @@ void main() {
       const m = mesh.material;
       const w = mesh.world;
       const c = [w[12], w[13], w[14]];
-      // world -> local rotation = transpose of the (unit-scale) upper 3x3
       const sx = Math.hypot(w[0], w[1], w[2]) || 1, sy = Math.hypot(w[4], w[5], w[6]) || 1, sz = Math.hypot(w[8], w[9], w[10]) || 1;
       _toLocal[0] = w[0] / sx; _toLocal[1] = w[4] / sy; _toLocal[2] = w[8] / sz;
       _toLocal[3] = w[1] / sx; _toLocal[4] = w[5] / sy; _toLocal[5] = w[9] / sz;
@@ -2094,7 +2012,6 @@ void main() {
       gl.uniform3fv(U(G, 'uTint'), m.tint || [1, 1, 1]);
     }
 
-    /* Glass: inner wall first (additive), then a copy of the frame, then the outer wall refracting that copy */
     function drawGlass(f) {
       const G = progGlass;
       gl.useProgram(G.p);
@@ -2126,7 +2043,6 @@ void main() {
       gl.bindTexture(gl.TEXTURE_3D, noise3D);
       gl.uniform1i(U(G, 'uNoise3D'), 4);
 
-      // inner (far) wall
       gl.enable(gl.BLEND);
       gl.blendEquation(gl.FUNC_ADD);
       gl.blendFunc(gl.ONE, gl.ONE);
@@ -2139,7 +2055,6 @@ void main() {
         drawGeometry(mesh.geometry);
       }
 
-      // copy everything drawn so far
       if (!grabTarget) grabTarget = colorTarget(W, H);
       const sceneFBO = sceneMS ? sceneMS.fbo : sceneTarget.fbo;
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, sceneFBO);
@@ -2148,7 +2063,6 @@ void main() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFBO);
       gl.viewport(0, 0, W, H);
 
-      // outer (near) wall
       gl.disable(gl.BLEND);
       gl.cullFace(gl.BACK);
       gl.activeTexture(gl.TEXTURE3);
@@ -2209,7 +2123,6 @@ void main() {
       drawBasic(prog, mesh, f);
     }
 
-    /* Additive glitter particles */
     function drawPointClouds(f) {
       const Pp = progPoints;
       gl.useProgram(Pp.p);
@@ -2237,7 +2150,6 @@ void main() {
     }
 
     function render(f) {
-      /* 1. Shadow map (back faces, like three.js' default shadowSide) */
       gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
       gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
       gl.disable(gl.BLEND);
@@ -2255,14 +2167,11 @@ void main() {
         drawGeometry(mesh.geometry);
       }
 
-      /* 2. Main HDR pass */
       gl.bindFramebuffer(gl.FRAMEBUFFER, sceneMS ? sceneMS.fbo : sceneTarget.fbo);
       gl.viewport(0, 0, W, H);
       gl.clearColor(f.clearColor[0], f.clearColor[1], f.clearColor[2], 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      // background layer, drawn first, in order: whatever comes after it always
-      // covers it, wherever it is in depth (the backdrop, its lights and the slogan)
       if (f.background && f.background.length) {
         for (const mesh of f.background) {
           if (!mesh.visible) continue;
@@ -2283,7 +2192,6 @@ void main() {
         gl.depthMask(true);
       }
 
-      // physically based meshes
       const P = progPBR;
       gl.useProgram(P.p);
       gl.uniformMatrix4fv(U(P, 'uView'), false, f.camera.view);
@@ -2332,7 +2240,6 @@ void main() {
         drawGeometry(mesh.geometry);
       }
 
-      // unlit opaque meshes
       gl.useProgram(progBasic.p);
       setFrameUniforms(progBasic, f);
       for (const mesh of f.opaque) {
@@ -2340,7 +2247,6 @@ void main() {
         drawBasic(progBasic, mesh, f);
       }
 
-      // transparent meshes, back to front
       gl.useProgram(progSprite.p);
       setFrameUniforms(progSprite, f);
       gl.depthMask(false);
@@ -2355,7 +2261,6 @@ void main() {
       gl.depthMask(true);
       gl.disable(gl.BLEND);
 
-      /* 3. MSAA resolve */
       if (sceneMS) {
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, sceneMS.fbo);
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, sceneTarget.fbo);
@@ -2364,7 +2269,6 @@ void main() {
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
       }
 
-      /* 4. UnrealBloomPass */
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.CULL_FACE);
       gl.bindFramebuffer(gl.FRAMEBUFFER, bright.fbo);
@@ -2397,7 +2301,6 @@ void main() {
         input = mip.vT;
       }
 
-      /* 5. Output: bloom composite + ACES Filmic + sRGB */
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, W, H);
       gl.useProgram(progFinal.p);

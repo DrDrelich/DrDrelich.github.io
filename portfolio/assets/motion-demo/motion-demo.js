@@ -1,7 +1,3 @@
-/* =========================================================
-   MOTION LAYER — added on top of the existing pages without
-   changing their own scripts. See motion-demo.css.
-   ========================================================= */
 (function () {
   'use strict';
 
@@ -15,10 +11,8 @@
 
   function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
 
-  if (params.has('shot')) return;                    // clean render for the og:image screenshot
+  if (params.has('shot')) return;
 
-  // Confetti stays on VIEW / BACK with its 1 s delay, exactly as each page set it up
-  // (or confetti.js's default); the copy-email burst is added on top.
   window.CONFETTI_SELECTOR = (window.CONFETTI_SELECTOR || '.cta, [data-confetti]') + ', [data-md-confetti]';
 
   followSystem();
@@ -30,11 +24,11 @@
     whenReady(function () {
       cascade(false);
       cleanHomeUrl();
-      delete root.dataset.mdFrom;            // fallback morph: the returning cards have faded in
+      delete root.dataset.mdFrom;
     });
   }
   if (isNative) whenReady(setupDevices);
-  window.addEventListener('pageshow', function (e) {   // back/forward cache: undo a half-played fallback morph
+  window.addEventListener('pageshow', function (e) {
     if (!e.persisted) return;
     document.querySelectorAll('.md-morph').forEach(function (o) { o.remove(); });
     document.querySelectorAll('.md-morph-away').forEach(function (m) { m.classList.remove('md-morph-away'); });
@@ -42,33 +36,20 @@
     if (panel) panel.style.visibility = '';
   });
 
-  /* -------------------------------------------------------
-     5 · after BACK — BACK links point to index.html#<card> so the
-     phone layout can scroll back to that card. Once that's done,
-     show the plain address (…/portfolio/) instead.
-     ------------------------------------------------------- */
   function cleanHomeUrl() {
     if (!location.hash && !/\/index\.html$/.test(location.pathname)) return;
     try { history.replaceState(history.state, '', location.pathname.replace(/index\.html$/, '') + location.search); } catch (e) {}
   }
 
-  /* -------------------------------------------------------
-     5 · MORPH FALLBACK — for browsers without cross-page View
-     Transitions (Firefox, Safari before 18.2). It plays inside the
-     1 s confetti delay: the card grows into the case-study panel
-     (BACK: the panel shrinks into its card) and ends just as the
-     page changes, so the new page opens where the motion stopped.
-     Desktop layout only; reduced motion skips it.
-     ------------------------------------------------------- */
   var CONFETTI_MS = 1000, MORPH_MS = 430;
 
-  function frameBox() {                     // the scaled 1440-px design frame, on screen
+  function frameBox() {
     var f = document.querySelector('.canvas, .frame');
     if (!f) return null;
     var r = f.getBoundingClientRect();
     return { left: r.left, top: r.top, s: r.width / 1440 };
   }
-  function storeCardRects() {               // homepage: each card's box in design px
+  function storeCardRects() {
     var b = frameBox();
     if (!b || mobile.matches) return;
     var out = {};
@@ -93,10 +74,10 @@
   }
 
   function setupFallbackMorph() {
-    if (typeof CSSViewTransitionRule !== 'undefined') return;   // native morph available
+    if (typeof CSSViewTransitionRule !== 'undefined') return;
     if (isHome) { whenReady(storeCardRects); window.addEventListener('resize', storeCardRects); }
     document.addEventListener('click', function (e) {
-      if (reduce.matches || mobile.matches) return;              // confetti adds no delay then
+      if (reduce.matches || mobile.matches) return;
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       var a = e.target.closest && e.target.closest('a.cta, a.back-btn');
       if (!a || (a.target && a.target !== '_self') || a.origin !== location.origin) return;
@@ -110,7 +91,7 @@
         var card = m.querySelector('.card');
         setTimeout(function () {
           var r = card.getBoundingClientRect();
-          var top = b.top + 124 * b.s;                            // case-study panel: x 29, y 124, w 1382 (design px)
+          var top = b.top + 124 * b.s;
           playMorph(r, { left: b.left + 29 * b.s, top: top, width: 1382 * b.s, height: window.innerHeight - top + 24 },
                     22 * b.s, 14 * b.s, getComputedStyle(card).backgroundColor);
           document.querySelectorAll('.module').forEach(function (x) { if (x !== m) x.classList.add('md-morph-away'); });
@@ -126,7 +107,6 @@
           var pr = panel.getBoundingClientRect();
           var t = Math.max(pr.top, 0);
           var from = { left: pr.left, top: t, width: pr.width, height: Math.min(pr.bottom, window.innerHeight) - t };
-          // the homepage opens at the top, its canvas 24 px down and centred like this frame
           var to = { left: b.left + c[0] * b.s, top: 24 + c[1] * b.s, width: c[2] * b.s, height: c[3] * b.s };
           store('md-arrive', id);
           playMorph(from, to, 14 * b.s, 22 * b.s, getComputedStyle(panel).backgroundColor,
@@ -136,9 +116,6 @@
     }, true);
   }
 
-  /* -------------------------------------------------------
-     Helpers
-     ------------------------------------------------------- */
   function whenReady(fn) {
     var go = function () { requestAnimationFrame(function () { requestAnimationFrame(fn); }); };
     var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
@@ -146,7 +123,6 @@
     else window.addEventListener('load', function () { fonts.then(go); }, { once: true });
   }
 
-  // Fires the site's own confetti.js burst from an element's position.
   function confettiAt(el) {
     var r = el.getBoundingClientRect();
     var h = document.createElement('span');
@@ -173,10 +149,6 @@
     toastEl.style.left = '0px'; toastEl.style.top = '0px';
     var w = toastEl.offsetWidth, h = toastEl.offsetHeight;
     var W = window.innerWidth, gap = 12;
-    // Keep the toast on the clicked link's own row so it never covers the next
-    // link (LinkedIn): left of the link when there is room (desktop header),
-    // else right after its visible label, else at the row's right end as long
-    // as no other link sits there; only failing all that, below the link.
     var y = r.top + (r.height - h) / 2;
     var label = anchor.querySelector('.md-copied__label');
     var textRight = label ? label.getBoundingClientRect().right : r.right;
@@ -196,10 +168,6 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove('is-in'); }, ms || 3600);
   }
 
-  /* -------------------------------------------------------
-     1 · OPENING SEQUENCE — each card's own micro-animation,
-     once, left to right. Once per visit.
-     ------------------------------------------------------- */
   var ORDER = ['b2b-saas', 'forex-withdrawal', 'native-mobile-apps', 'ux-flow-maps', 'saas-dashboard-workflow', 'interaction-design', 'design-system'];
   function cascade(force) {
     if (reduce.matches || mobile.matches) return;
@@ -214,10 +182,6 @@
     });
   }
 
-  /* -------------------------------------------------------
-     2 · COPY EMAIL — click copies; the label confirms;
-     a toast offers the mail app as the fallback.
-     ------------------------------------------------------- */
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) {
       return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
@@ -244,7 +208,6 @@
         e.preventDefault();
         copyText(EMAIL).then(function (ok) {
           if (!ok) { window.location.href = a.href; return; }
-          // only where the address is shown as text (phone case studies use a round icon button)
           var showsText = label && getComputedStyle(label).display !== 'none';
           if (showsText) {
             if (!label.dataset.mdW) label.dataset.mdW = label.getBoundingClientRect().width / currentScale(a);
@@ -252,7 +215,7 @@
             label.style.minWidth = label.dataset.mdW + 'px';
             label.innerHTML = '<span class="md-copied__label">Copied ✓</span>';
           }
-          if (showsText) a.classList.add('md-copied');   // icon buttons keep their own pressed colours
+          if (showsText) a.classList.add('md-copied');
           confettiAt(a);
           toast(a, '<span class="md-toast__tick">✓</span><span>Email copied</span><a href="mailto:' + EMAIL + '">Open mail app</a>');
           clearTimeout(timer);
@@ -264,7 +227,6 @@
       });
     });
   }
-  // Header lives inside the scaled canvas; convert screen px back to design px.
   function currentScale(el) {
     var c = el.closest('.canvas, .frame');
     if (!c) return 1;
@@ -272,17 +234,8 @@
     return s || 1;
   }
 
-  /* -------------------------------------------------------
-     4 · TOKEN FLIP — the Design System card re-themes the
-     whole page, revealed in a circle from the click point.
-     ------------------------------------------------------- */
-  // The page starts in the visitor's saved choice, else the system setting —
-  // boot.js decides that before the first paint. Illustration SVGs have
-  // pre-coloured copies in assets/motion-demo/dark/; inline SVG colours are
-  // mapped in CSS ([data-theme="dark"] ... [fill="…"]).
   var DARK_DIR = 'assets/motion-demo/dark/';
   var LIGHT_SVG = /(^|\/)assets\/new-layout\/([\w-]+\.svg)$/;
-  // Native Mobile Apps mock-ups with a light backdrop baked in (see boot.js)
   var GALLERY_IMG = /^(.*NATIVE(?: |%20)MOBILE(?: |%20)APPS\/)([145]\.webp)$/;
 
   function savedTheme() { try { return localStorage.getItem('md-theme'); } catch (e) { return null; } }
@@ -298,7 +251,7 @@
   }
 
   var preloaded = null;
-  function prepareDark() {          // warm the cache so a flip has nothing left to fetch
+  function prepareDark() {
     if (preloaded) return preloaded;
     var seen = {};
     preloaded = Promise.all([].map.call(document.querySelectorAll('img'), function (img) {
@@ -327,24 +280,21 @@
     return Promise.all(swapped.map(function (img) { return img.decode ? img.decode().catch(function () {}) : null; }));
   }
 
-  // No saved choice yet → keep following the system if it changes while the page is open.
   function followSystem() {
-    var sysDark = window.matchMedia('(prefers-color-scheme: dark)');   // local: this runs before the vars above are assigned
+    var sysDark = window.matchMedia('(prefers-color-scheme: dark)');
     var on = function (e) {
       var s = savedTheme();
-      if (!s) applyTheme(e.matches);                       // following the system
-      else if ((s === 'dark') === e.matches) clearTheme(); // system now agrees with the choice: follow it from here on
+      if (!s) applyTheme(e.matches);
+      else if ((s === 'dark') === e.matches) clearTheme();
     };
     if (sysDark.addEventListener) sysDark.addEventListener('change', on); else sysDark.addListener(on);
   }
 
   function flipTheme(x, y) {
     var dark = root.dataset.theme !== 'dark';
-    // Only a choice that differs from the system is remembered (and then wins over it);
-    // switching back to the system's theme forgets it, so the page follows the system again.
     if (dark === systemIsDark()) clearTheme(); else saveTheme(dark ? 'dark' : 'light');
     var ds = document.getElementById('design-system');
-    if (ds) ds.classList.remove('is-play');      // stop the card's own dark preview mid-way
+    if (ds) ds.classList.remove('is-play');
     return prepareDark().then(function () {
       if (!document.startViewTransition || reduce.matches) return applyTheme(dark);
       root.classList.add('md-theme-vt');
@@ -353,7 +303,7 @@
         var r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
         root.animate(
           { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'] },
-          { duration: 950, easing: 'cubic-bezier(.22,.61,.36,1)', pseudoElement: '::view-transition-new(root)' }   // a touch slower than first tried (700 ms)
+          { duration: 950, easing: 'cubic-bezier(.22,.61,.36,1)', pseudoElement: '::view-transition-new(root)' }
         );
       }).catch(function () {});
       return t.finished.catch(function () {}).then(function () { root.classList.remove('md-theme-vt'); });
@@ -370,30 +320,23 @@
     sw.setAttribute('aria-checked', root.dataset.theme === 'dark' ? 'true' : 'false');
     sw.setAttribute('aria-label', 'Dark tokens: re-theme the portfolio');
     sw.innerHTML = '<span class="md-switch__track"><span class="md-switch__knob"></span></span><span class="md-switch__label">Dark tokens</span>';
-    // takes the place of the footer tag ("TOKENS / COMPONENTS"), left of VIEW
     var tag = card.querySelector('.card__foot .tag');
     if (tag) tag.replaceWith(sw);
     else card.querySelector('.card__foot').prepend(sw);
     sw.addEventListener('click', function (e) {
       e.stopPropagation();
       var r = sw.querySelector('.md-switch__track').getBoundingClientRect();
-      flipTheme(r.left + r.width / 2, r.top + r.height / 2);   // reveal grows from the toggle
+      flipTheme(r.left + r.width / 2, r.top + r.height / 2);
     });
     card.querySelectorAll('.ds__row').forEach(function (row) {
       row.addEventListener('click', function (e) { flipTheme(e.clientX, e.clientY); });
     });
-    // Warm the dark (or light) artwork while idle so the first flip is instant.
     setTimeout(function () {
       if (window.requestIdleCallback) window.requestIdleCallback(function () { prepareDark(); });
       else prepareDark();
     }, 1500);
   }
 
-  /* -------------------------------------------------------
-     7 · EXPLODED DASHBOARD — hover the B2B illustration.
-     The hit area is the panel's resting rectangle, so the
-     tilted layers can't make the pointer "leave" and flicker.
-     ------------------------------------------------------- */
   var explodeLock = false;
   function setupExplode() {
     var module = document.getElementById('b2b-saas');
@@ -407,7 +350,7 @@
     var LAYERS = [
       ['.b2b__kpi', 'KPI layer'],
       ['.b2b__chart', 'components'],
-      ['.b2b__side', 'navigation', 'left'],   // the bar runs diagonally: label it from the free grid on its left
+      ['.b2b__side', 'navigation', 'left'],
       [null, 'layout grid']
     ];
     var rest = null, timer = 0, tagTimer = 0, on = false;
@@ -419,7 +362,7 @@
       panel.classList.toggle('md-explode', v);
       card.classList.remove('md-tags-on');
       clearTimeout(tagTimer);
-      if (v) tagTimer = setTimeout(placeTags, 1100);   // after the last layer (KPI, .3 s delay + .75 s) has landed
+      if (v) tagTimer = setTimeout(placeTags, 1100);
     }
     function placeTags() {
       var s = currentScale(card);
@@ -436,9 +379,6 @@
         t.textContent = L[1];
 
         if (L[2] === 'left') {
-          // A tilted element's bounding box is much wider than the element, so find
-          // the bar's real left edge at its mid-height by hit-testing, and end the
-          // label's line there.
           var cy = r.top + r.height / 2, edge = null;
           for (var x = r.left; x < r.right; x += 2) {
             if (document.elementFromPoint(x, cy) === el) { edge = x; break; }
@@ -451,7 +391,6 @@
           return;
         }
 
-        // label at the layer's right-most corner, kept inside the card
         var y = (r.top + r.height * (L[0] ? .5 : .78) - c.top) / s;
         while (used.some(function (u) { return Math.abs(u - y) < 15; })) y += 15;
         used.push(y);
@@ -476,13 +415,7 @@
     module._mdExplode = function (v) { explodeLock = v; rest = null; set(v); };
   }
 
-  /* -------------------------------------------------------
-     8 · 3D PHONES — drag a live screen to turn the device;
-     it springs back to face you. Hover tilts it slightly.
-     ------------------------------------------------------- */
   function setupDevices() {
-    // Desktop with a real mouse only. On phones and touch screens the live screens
-    // stay exactly as designed (some mobile browsers mis-draw the 3D layer stack).
     var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
     if (reduce.matches || mobile.matches || !fine.matches) return;
     var slots = [].slice.call(document.querySelectorAll('.live-slot'));
@@ -523,7 +456,7 @@
       var start = null;
       function render() {
         slot.style.transform = 'perspective(1500px) rotateX(' + st.rx.toFixed(2) + 'deg) rotateY(' + st.ry.toFixed(2) + 'deg)';
-        var ny = ((st.ry % 360) + 540) % 360 - 180;   // -180..180
+        var ny = ((st.ry % 360) + 540) % 360 - 180;
         var facing = Math.abs(ny) < 90;
         slot.style.setProperty('--gx', (50 - ny * 1.6) + '%');
         slot.style.setProperty('--gy', (35 + st.rx * 1.6) + '%');
@@ -539,7 +472,6 @@
         if (moving) st.raf = requestAnimationFrame(frame);
         else { st.raf = 0; if (st.tx === 0 && st.ty === 0 && Math.abs(st.ry) < .05) { st.ry = 0; slot.style.transform = ''; slot.classList.remove('is-3d'); } }
       }
-      // the 3D layers (edge, back, glare) exist only while the phone moves or is hovered
       function kick() { slot.classList.add('is-3d'); if (!st.raf) st.raf = requestAnimationFrame(frame); }
 
       slot.addEventListener('pointermove', function (e) {
@@ -567,7 +499,6 @@
         if (!st.drag) return;
         st.drag = false; start = null;
         slot.classList.remove('is-dragging');
-        // settle on the nearest "facing you" turn, so a flick can spin it all the way round
         var base = Math.round((st.ry + st.vy * 6) / 360) * 360;
         st.ry -= base; st.ty = 0; st.tx = 0;
         kick();
