@@ -108,3 +108,11 @@
 :root[data-theme=dark] {
   --s-on-alert-container: #D2E3FA;
 }
+
+/* text on light-blue info containers (user, 2026-12-09): the same text colour as the
+   "Zsynchronizowany" tag. Only where the text sits on the container; the slow-traffic
+   text colour (.is-slow, info eyebrows) keeps the info token. */
+.pill-info,
+.weather-ico {
+  color: var(--s-on-primary-container);
+}
