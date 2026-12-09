@@ -1,8 +1,6 @@
-/* Urban mobile patrol (portfolio/urban/mobile/): blue palette, light + dark.
-   User, 2026-12-06: "adjust the mobile versions, both light and dark, to the new colors.
-   Don't change anything else." Colours only. The values are the desktop ones
-   (blue-palette.css): Figma "Blue Public" in light, the navy re-hue in dark.
-   Linked by build.py right after the page's own <style>, so these tokens win. */
+/* Urban mobile patrol (portfolio/urban/mobile/): blue palette, light + dark. Colours only;
+   the values are the desktop ones (blue-palette.css). Linked right after the page's own
+   <style>, so these tokens win. */
 
 /* ── light ───────────────────────────────────────────────────────────────── */
 :root:not([data-theme=dark]) {
@@ -34,11 +32,11 @@
      (desktop tags) */
   --s-primary-container: #8FB8F480;
 
-  /* traffic: slow -> Figma blue; free #4E9E8B and jam #F17355 stay */
+  /* traffic: slow -> blue; free #4E9E8B and jam #F17355 stay */
   --s-traffic-slow: #8FB8F4;
 
   /* mobile-only helpers */
-  --m-live: #1FA58C;        /* Live dot: palette green (desktop "Ruch płynny"), user 2026-12-08 */
+  --m-live: #1FA58C;        /* Live dot: palette green (desktop "Ruch płynny") */
   --m-free-text: #4E9E8B;   /* free-flow travel time keeps its traffic teal */
 }
 
@@ -83,7 +81,7 @@
   background: #006CB7;
 }
 
-/* Live dot: palette green #1FA58C in both themes (user, 2026-12-08) */
+/* Live dot: palette green #1FA58C in both themes */
 .live-dot {
   background: var(--m-live);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-live) 25%, transparent);
@@ -100,8 +98,8 @@
 }
 
 
-/* text on coral containers (user, 2026-12-09): the same text colour as the blue
-   "Zsynchronizowany / Synchronised" tag, in both themes. Coral backgrounds and dots stay. */
+/* text on coral containers: the same text colour as the blue "Zsynchronizowany /
+   Synchronised" tag, in both themes. Coral backgrounds and dots stay. */
 :root:not([data-theme=dark]) {
   --s-on-alert-container: var(--s-on-primary-container);
 }
@@ -109,9 +107,9 @@
   --s-on-alert-container: #D2E3FA;
 }
 
-/* text on light-blue info containers (user, 2026-12-09): the same text colour as the
-   "Zsynchronizowany" tag. Only where the text sits on the container; the slow-traffic
-   text colour (.is-slow, info eyebrows) keeps the info token. */
+/* text on light-blue info containers: the same text colour as the "Zsynchronizowany" tag.
+   Only where the text sits on the container; the slow-traffic text colour (.is-slow,
+   info eyebrows) keeps the info token. */
 .pill-info,
 .weather-ico {
   color: var(--s-on-primary-container);
