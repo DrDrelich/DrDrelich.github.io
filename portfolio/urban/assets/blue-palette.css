@@ -267,3 +267,14 @@
 :root[data-theme=dark] {
   --s-on-info-container: #D2E3FA;
 }
+
+/* "v85 międzyszczyt" tile (the one div on --s-primary-container, user 2026-12-09):
+   olive -> blue, the same fill as the blue tags, so it sits in the page palette next to
+   the coral "v85 noc" tile; text as on the tags */
+:root:not([data-theme=dark]) main div.bg-primary-container {
+  background-color: #8FB8F480;
+}
+:root[data-theme=dark] main div.bg-primary-container {
+  background-color: #8FB8F433;
+  color: #D2E3FA;
+}
