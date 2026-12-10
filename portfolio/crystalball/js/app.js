@@ -43,6 +43,22 @@
     canvas.remove();
   }
 
+  // Curtain opening (js/curtains.js): while the curtains are up the page's own opening, the
+  // copy and the slogan wait, and the ball hangs far back on the stage, still small. Past a quarter
+  // open it comes forward as far as the curtains are open (and back again if they close); fully
+  // open, it stands where it always does, the page comes in, and the curtains, now drawn inside the
+  // scene behind the ball, close and melt into the backdrop (see updateStage).
+  const curtainsApi = window.CB_CURTAINS && window.CB_CURTAINS.active ? window.CB_CURTAINS : null;
+  if (curtainsApi && !renderer) curtainsApi.cancel();
+  const curtainsOn = !!(curtainsApi && renderer);
+  const stage = {
+    ballBack: 0, ballX: 0, phase: curtainsOn ? 'closed' : 'off', grow: 0, lastT: 0,
+    revealAt: 0, uiDone: false, layer: null, tex: null
+  };
+  // The page's copy and controls start hidden the way the opening hides them, so when the curtains
+  // open they only come in (adding the class later would first fade them out in plain sight).
+  if (curtainsOn) document.documentElement.classList.add('cb-intro');
+
   const pixelRatio = () => Math.min(window.devicePixelRatio || 1, 2);
   const TONE_MAPPING_EXPOSURE = 1.12;
   const SCENE_BACKGROUND = lin(0x010308);
@@ -427,6 +443,7 @@
   });
   sloganMesh.position = [0.08, 3.14, -1.15];
   scene.add(sloganMesh);
+  if (curtainsOn) sloganMesh.visible = false;
 
   const spriteCanvas = document.createElement('canvas');
   spriteCanvas.width = 128;
@@ -946,6 +963,16 @@
   const keyDir = v3.normalize(v3.sub(keyLight.position, keyLight.target));
 
   const backgroundList = [backdropMesh, backdropExt, ...sprites, sloganMesh];
+  // The curtains' own canvas as a layer over the whole view, drawn after the backdrop and its bokeh
+  // and before everything else, so the slogan and the ball stand in front of it.
+  if (curtainsOn) {
+    stage.tex = makeTexture(curtainsApi.canvas, { srgb: true });
+    stage.layer = new Mesh(geo.plane(2, 2), {
+      type: 'basic', color: [4, 4, 4], map: stage.tex, transparent: true, side: 'double', fog: false, opacity: 1
+    });
+    stage.layer.visible = false;
+    backgroundList.splice(backgroundList.indexOf(sloganMesh), 0, stage.layer);
+  }
   const opaqueList = meshes.filter((m) => (m.material.type === 'pbr' || m.material.type === 'basic') && !backgroundList.includes(m));
   const transparentList = [smokeBack, coreGlow, aura, flashRing];
   const glassList = [glassBall];
@@ -1588,7 +1615,7 @@
   const SHOW_YAW = -1.0, SHOW_PITCH = 0;
   const SHOW_DELAY = 0.6, SHOW_RISE = 0.9, SHOW_HOLD = 0.8, SHOW_BACK = 1.05;
   const leverShow = {
-    state: renderer && !/[?&]still\b/.test(location.search) ? 'wait' : 'off',
+    state: renderer && !curtainsOn && !/[?&]still\b/.test(location.search) ? 'wait' : 'off',
     at: 0, yaw: 0, pitch: 0, userTurned: false
   };
   let pageLoaded = document.readyState === 'complete';
@@ -1721,7 +1748,7 @@
     const s = typer;
     if (s.state === 'off') return;
     if (s.state === 'wait') {
-      if (intro.active ? !leadLines[0].classList.contains('is-in') : loaderEl.isConnected) return;
+      if (curtainsOn || intro.active ? !leadLines[0].classList.contains('is-in') : loaderEl.isConnected) return;
       s.state = 'run';
       s.nextAt = now;
       getAudioCtx();
@@ -1771,7 +1798,7 @@
   // on its own, apart from the ball), the glass rim, the gold grip, a soft pulse of the halo when
   // the ball is complete, the slogan and finally the interface. Every value ends at the live page's.
   const INTRO_END = 5.8;
-  const introOn = !!renderer && !/[?&](nointro|still)\b/.test(location.search) && !reduceMotion();
+  const introOn = !!renderer && !curtainsOn && !/[?&](nointro|still)\b/.test(location.search) && !reduceMotion();
   const FX_FINAL = {
     core: 1, mist: 1, gust: 0, glitter: 1, gather: 0, smoke: 1, smokeSpread: 0, hole: 1, back: 1,
     drift: 0, env: 1, sweep: 0, sweepAngle: 1, aura: 1, reflect: 1, drum: 1, drumTurn: 0,
@@ -1780,6 +1807,10 @@
   const DRUM_REST = drum.rotation[0], DRUM_TURN = Math.PI / 2;
   const SMOKE_BACK_SCALE = smokeBack.scale.slice(), SMOKE_FRONT_SCALE = smokeFront.scale.slice();
   const introFx = Object.assign({}, FX_FINAL);
+  if (curtainsOn) {
+    introFx.slogan = 0;
+    sloganMesh.material.opacity = 0;
+  }
   const bokehFx = sprites.map(() => 1);
   const spriteBase = sprites.map((s) => ({ opacity: s.material.opacity, position: s.position.slice() }));
   const BOKEH_ORDER = sprites.map((_, i) => (i * 7) % sprites.length);
@@ -1916,6 +1947,64 @@
     gripFlare.scale[0] = gripFlare.scale[1] = fs;
   }
 
+  // ---- Curtains, screen 2 --------------------------------------------------------------------------
+  // The page comes in on the opening's own rhythm, as if its first 3.6 s had already played.
+  const REVEAL_UI = UI_TIMES.map((t) => t - 3.6);
+
+  function updateStage(now) {
+    const dt = stage.lastT ? Math.min(0.1, (now - stage.lastT) / 1000) : 0;
+    stage.lastT = now;
+    if (stage.phase === 'closed') {
+      const p = Math.max(curtainsApi.progress[0], curtainsApi.progress[1]);
+      const want = clamp((p - 0.25) / 0.75, 0, 1);
+      stage.grow += (want - stage.grow) * (1 - Math.exp(-dt * 7));
+      if (curtainsApi.opened) startReveal(now);
+      return;
+    }
+    if (stage.phase !== 'reveal') return;
+    stage.grow += (1 - stage.grow) * (1 - Math.exp(-dt * 7));
+    if (stage.grow > 0.9995) stage.grow = 1;
+    const t = (now - stage.revealAt) / 1000;
+    introFx.slogan = rise(t, 0.1, 1.5);
+    sloganMesh.material.opacity = SLOGAN_OPACITY * introFx.slogan;
+    for (let i = 0; i < introUi.length; i++) {
+      if (t >= REVEAL_UI[i]) introUi[i].classList.add('is-in');
+    }
+    if (!stage.uiDone && t >= REVEAL_UI[REVEAL_UI.length - 1] + 1.4) {
+      stage.uiDone = true;
+      document.documentElement.classList.remove('cb-intro');
+      introUi.forEach((el) => el.classList.remove('is-in'));
+      if (leverShow.state === 'off' && !/[?&]still\b/.test(location.search)) leverShow.state = 'wait';
+    }
+    if (curtainsApi.finished && stage.layer.visible) {
+      stage.layer.visible = false;
+      backgroundList.splice(backgroundList.indexOf(stage.layer), 1);
+      curtainsApi.cancel();
+    }
+    if (stage.uiDone && stage.grow === 1 && !stage.layer.visible) {
+      stage.phase = 'done';
+      placeStageBall();
+    }
+  }
+
+  function startReveal(now) {
+    stage.phase = 'reveal';
+    stage.revealAt = now;
+    curtainsApi.toScene();
+    stage.layer.visible = true;
+    sloganMesh.visible = true;
+    document.documentElement.classList.remove('cb-curtains');
+  }
+
+  // Apparent size grows evenly from the far, small ball to the full one; sideways it drifts from
+  // the middle of the screen to its usual place.
+  function placeStageBall() {
+    const D = layout.d, g = stage.grow;
+    const size = lerp(D / (D + stage.ballBack), 1, g);
+    spinRig.position[0] = BALL_CENTER[0] + stage.ballX * (1 - g);
+    spinRig.position[2] = BALL_CENTER[2] - (D / size - D);
+  }
+
   // Called after scene.updateWorld: the rim light faces the camera wherever the ball floats,
   // and the veil's opening follows the ball on screen.
   function updateIntroOverlays() {
@@ -2043,6 +2132,15 @@
     const c1 = m4.transformPoint(_vp, [SLOGAN_X + 1, SLOGAN_Y, SLOGAN_Z])[0];
     const centredX = Math.abs(c1 - c0) > 1e-6 ? SLOGAN_X - (c0 + layout.shiftX) / (c1 - c0) : SLOGAN_X;
     sloganMesh.position[0] = lerp(SLOGAN_X, centredX, t);
+
+    // Behind the curtains the ball stands far back on the stage, in the middle of the screen.
+    if (curtainsOn) {
+      stage.ballBack = Math.min(d * 1.75, 15.5);
+      const bz = BALL_CENTER[2] - stage.ballBack;
+      const b0 = m4.transformPoint(_vp, [BALL_CENTER[0], BALL_CENTER[1], bz])[0];
+      const b1 = m4.transformPoint(_vp, [BALL_CENTER[0] + 1, BALL_CENTER[1], bz])[0];
+      stage.ballX = Math.abs(b1 - b0) > 1e-6 ? -(b0 + layout.shiftX) / (b1 - b0) : 0;
+    }
 
     sloganMesh.scale = [layout.sloganScale, layout.sloganScale, 1];
     return { W, H };
@@ -2415,7 +2513,15 @@
     updateLeverShow(performance.now());
     updateLeadTyping(performance.now());
     updateCamera();
+    if (stage.phase !== 'off' && stage.phase !== 'done') {
+      updateStage(performance.now());
+      if (stage.phase !== 'done') placeStageBall();
+    }
     scene.updateWorld(null);
+    if (stage.layer && stage.layer.visible) {
+      stage.layer.world.set(camera.invViewProj);
+      if (curtainsApi.drawScene()) refreshTexture(stage.tex, curtainsApi.canvas);
+    }
     if (introWasActive) updateIntroOverlays();
     if (leverTooltipEl && leverTooltipEl.classList.contains('visible')) positionLeverTooltip();
     if (renderer) renderFrame();

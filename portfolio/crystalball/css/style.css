@@ -840,3 +840,108 @@ html.cb-intro-fast #cta-initial {
     transition-duration: 0.01ms;
   }
 }
+
+/* Curtain opening, screen 1 (js/curtains.js): two closed velvet curtains drawn on their own canvas
+   over the scene, each with a gold handle on its leading edge. The page's copy and controls wait
+   behind them. */
+html.cb-curtains .hero-overlay,
+html.cb-curtains #lever-tooltip {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.curtain-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.curtain-handle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 21;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 104px;
+  margin: -52px 0 0 -23px;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+}
+
+.curtain-handle.is-dragging {
+  cursor: grabbing;
+}
+
+.curtain-handle:focus-visible {
+  outline: none;
+}
+
+.curtain-handle__plate {
+  position: relative;
+  width: 18px;
+  height: 74px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #5c380b 0%, #b97c1c 16%, #f2cd6e 34%, #fff3c9 44%, #e4ae3f 58%, #9c6716 80%, #d7a446 100%);
+  box-shadow:
+    -5px 8px 14px rgba(0, 3, 12, 0.65),
+    inset 0 0 0 1px rgba(255, 236, 176, 0.35),
+    inset 0 -6px 8px rgba(80, 45, 5, 0.35);
+  transition: filter 0.2s ease;
+}
+
+.curtain-handle:hover .curtain-handle__plate,
+.curtain-handle.is-dragging .curtain-handle__plate {
+  filter: brightness(1.14) saturate(1.05);
+}
+
+.curtain-handle:focus-visible .curtain-handle__plate {
+  box-shadow:
+    0 0 0 3px rgba(140, 224, 255, 0.85),
+    -5px 8px 14px rgba(0, 3, 12, 0.65),
+    inset 0 0 0 1px rgba(255, 236, 176, 0.35);
+}
+
+.curtain-handle__plate::before,
+.curtain-handle__plate::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #fff7d6 0%, #e9bb55 42%, #8a5710 100%);
+  box-shadow: 0 1px 1px rgba(40, 22, 2, 0.55), inset 0 0 0 0.5px rgba(70, 40, 4, 0.6);
+}
+
+.curtain-handle__plate::before {
+  top: 10px;
+}
+
+.curtain-handle__plate::after {
+  bottom: 10px;
+}
+
+@media (max-width: 600px) {
+  .curtain-handle__plate {
+    width: 16px;
+    height: 62px;
+  }
+}
+
+/* Screen 2: the curtains are drawn inside the scene, behind the ball (js/app.js). */
+html.cb-curtains-behind .curtain-canvas {
+  visibility: hidden;
+}
+
+html.cb-curtains-behind .curtain-handle__plate {
+  opacity: 0;
+}
