@@ -359,34 +359,6 @@ html, body {
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), 0 0 20px rgba(64, 168, 245, 0.25);
 }
 
-/* Attention glint: a small comet of light that travels round the field's border while the
-   field waits for a question. js/app.js builds the SVG, runs each pass and toggles .is-glinting. */
-.field-glint {
-  position: absolute;
-  top: -1px;
-  left: -1px;
-  width: calc(100% + 2px);
-  height: calc(100% + 2px);
-  overflow: visible;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.45s ease;
-  filter: drop-shadow(0 0 3px rgba(150, 222, 255, 0.95)) drop-shadow(0 0 10px rgba(64, 168, 245, 0.75));
-}
-
-.question-field.is-glinting .field-glint {
-  opacity: 1;
-}
-
-.field-glint g {
-  opacity: 0;
-}
-
-.field-glint rect {
-  fill: none;
-  stroke-linecap: round;
-}
-
 .question-field.locked {
   border-color: rgba(140, 224, 255, 0.6);
   background: rgba(12, 24, 44, 0.82);
@@ -860,10 +832,6 @@ html.cb-intro-fast #cta-initial {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .field-glint {
-    display: none;
-  }
-
   .question-tooltip,
   .btn-spin,
   .btn-spin-again,

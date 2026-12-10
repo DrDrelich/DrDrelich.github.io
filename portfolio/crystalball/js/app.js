@@ -1224,7 +1224,6 @@
   let hintIndex = 0;
   let hintTimer = null;
   let hintAnims = [];
-  let hintSettledAt = performance.now(); // when the example in the field was last fully typed
 
   const hintIdle = () => !questionInput.value && !questionField.classList.contains('locked');
 
@@ -1252,19 +1251,12 @@
       scheduleHint(HINT_HOLD);
       return;
     }
-    // The example holds still while the border glint is running (see syncFieldGlint).
-    const glintLeft = glintBusyUntil - performance.now();
-    if (glintLeft > 0) {
-      scheduleHint(glintLeft + 120);
-      return;
-    }
     hintIndex = (hintIndex + 1) % HINT_PHRASES.length;
     const next = HINT_PHRASES[hintIndex];
     hintAnims.forEach((a) => a.cancel());
     hintAnims = [];
     if (reduceMotion() || !hintText.animate) {
       setHint(next);
-      hintSettledAt = performance.now();
       scheduleHint(HINT_HOLD);
       return;
     }
@@ -1298,7 +1290,6 @@
             Object.assign({ duration: typeMs / 0.88 }, linear)
           )
         ];
-        hintSettledAt = performance.now() + typeMs;
         scheduleHint(HINT_HOLD);
       }, HINT_GAP);
     };
@@ -1647,11 +1638,11 @@
     spinRig.rotation[1] += s.yaw;
   }
 
-  // Typewriter lead: the text above the field is typed one letter at a time at a typist's pace,
-  // each key with the clack of a manual typewriter. Every letter already sits in its final place
-  // (hidden until typed), so nothing reflows. Screen readers get the whole text at once. It starts
-  // when the lead would appear (in the opening, or as soon as the loader has gone). Browsers keep
-  // sound off until the visitor first taps, clicks or presses a key; from then on the keys are heard.
+  // Typewriter lead: the text above the field is typed one letter at a time, silently, at a
+  // typist's pace. Every letter already sits in its final place (hidden until typed), so nothing
+  // reflows. Screen readers get the whole text at once. It starts when the lead would appear (in
+  // the opening, or as soon as the loader has gone). A typewriter bell rings once at the end;
+  // browsers keep sound off until the visitor first taps, clicks or presses a key.
   const leadEl = document.querySelector('.hero-lead');
   const leadLines = leadEl ? [...leadEl.querySelectorAll('.lead-line')] : [];
   const typer = { state: 'off', chars: [], i: 0, nextAt: 0 };
@@ -1685,67 +1676,6 @@
     return d;
   }
 
-  let typeNoise = null;
-  function playTypeKey(space) {
-    const ctx = audioCtx;
-    if (!ctx || ctx.state !== 'running' || !audioOut) return;
-    if (!typeNoise) {
-      const len = Math.floor(ctx.sampleRate * 0.08);
-      typeNoise = ctx.createBuffer(1, len, ctx.sampleRate);
-      const d = typeNoise.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    }
-    const t0 = ctx.currentTime + 0.005;
-    const v = 0.85 + Math.random() * 0.3;
-    const p = 0.92 + Math.random() * 0.16;
-    const env = (g, at, peak, attack, decay) => {
-      g.gain.setValueAtTime(0.0001, at);
-      g.gain.linearRampToValueAtTime(peak, at + attack);
-      g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
-    };
-    const burst = (at, type, freq, q, peak, decay) => {
-      const src = ctx.createBufferSource();
-      src.buffer = typeNoise;
-      src.playbackRate.value = p;
-      const f = ctx.createBiquadFilter();
-      f.type = type;
-      f.frequency.value = freq * p;
-      f.Q.value = q;
-      const g = ctx.createGain();
-      env(g, at, peak, 0.0015, decay);
-      src.connect(f).connect(g).connect(audioOut);
-      src.start(at, Math.random() * 0.03);
-      src.stop(at + decay + 0.01);
-    };
-    const tone = (at, type, f0, f1, peak, decay) => {
-      const o = ctx.createOscillator();
-      o.type = type;
-      o.frequency.setValueAtTime(f0 * p, at);
-      if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1 * p, at + decay);
-      const g = ctx.createGain();
-      env(g, at, peak, 0.002, decay);
-      o.connect(g).connect(audioOut);
-      o.start(at);
-      o.stop(at + decay + 0.01);
-    };
-    if (space) {
-      // Space bar: a broad, dull thump, then the escapement letting the carriage step on.
-      burst(t0, 'lowpass', 900, 0.7, 0.2 * v, 0.05);
-      tone(t0, 'sine', 130, 70, 0.14 * v, 0.07);
-      burst(t0 + 0.018, 'bandpass', 3400, 2.5, 0.06 * v, 0.012);
-    } else {
-      // Key: the key lever going down, the type bar hitting the platen with a hard metallic
-      // clack and a short ring, then the escapement letting the carriage step on.
-      tone(t0, 'sine', 170, 90, 0.1 * v, 0.045);
-      const hit = t0 + 0.012;
-      burst(hit, 'bandpass', 2600, 1.4, 0.4 * v, 0.024);
-      burst(hit, 'highpass', 5500, 0.7, 0.12 * v, 0.008);
-      tone(hit, 'triangle', 2350, 2350, 0.022 * v, 0.05);
-      tone(hit, 'triangle', 3480, 3480, 0.014 * v, 0.035);
-      burst(t0 + 0.036, 'bandpass', 4200, 3, 0.07 * v, 0.01);
-    }
-  }
-
   // The typewriter's bell, rung once when the typing ends, as the carriage would be pushed back:
   // a small struck bell (a few inharmonic partials, the lowest one slightly detuned so it
   // shimmers) with a short metallic tap at the strike.
@@ -1767,9 +1697,13 @@
       o.start(t0);
       o.stop(t0 + decay + 0.02);
     });
-    if (typeNoise) {
+    {
+      const len = Math.floor(ctx.sampleRate * 0.01);
+      const tap = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = tap.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
       const src = ctx.createBufferSource();
-      src.buffer = typeNoise;
+      src.buffer = tap;
       const f = ctx.createBiquadFilter();
       f.type = 'highpass';
       f.frequency.value = 4500;
@@ -1800,7 +1734,6 @@
     }
     const c = s.chars[s.i++];
     c.el.classList.add('is-typed');
-    playTypeKey(c.ch === ' ');
     if (s.i >= s.chars.length) {
       s.state = 'bell';
       s.nextAt = now + 260;
@@ -1915,7 +1848,6 @@
 
   function endIntro() {
     intro.active = false;
-    glintReadyAt = performance.now() + 400;
     Object.assign(introFx, FX_FINAL);
     bokehFx.fill(1);
     SKIP_EVENTS.forEach((ev) => window.removeEventListener(ev, skipIntro));
@@ -2014,88 +1946,6 @@
       'rgba(1, 3, 8, 0.45) ' + (r + soft * 0.35).toFixed(1) + 'px, ' +
       'rgba(1, 3, 8, 0.84) ' + (r + soft * 0.7).toFixed(1) + 'px, ' +
       'rgb(1, 3, 8) ' + (r + soft).toFixed(1) + 'px)';
-  }
-
-  // Attention glint: a comet of light runs round the question field's border while the field
-  // waits for a question (empty, not focused, not sent). Three dashes of falling length share
-  // one leading end, which gives the head and its fading tail. A few passes come at a calm
-  // rhythm, then rarer ones, so it nudges rather than nags; each pass starts just after the
-  // example in the field has finished typing, so the two never move at the same time.
-  const SVG_NS = 'http://www.w3.org/2000/svg';
-  const fieldGlint = document.createElementNS(SVG_NS, 'svg');
-  fieldGlint.setAttribute('class', 'field-glint');
-  fieldGlint.setAttribute('aria-hidden', 'true');
-  const glintGroup = document.createElementNS(SVG_NS, 'g');
-  fieldGlint.appendChild(glintGroup);
-  const GLINT_LAYERS = [
-    { len: 26, width: 3, color: 'rgba(64, 168, 245, 0.42)' },
-    { len: 12, width: 2.2, color: 'rgba(140, 224, 255, 0.85)' },
-    { len: 4, width: 2.2, color: '#f6fcff' }
-  ];
-  const glintRects = GLINT_LAYERS.map((layer) => {
-    const r = document.createElementNS(SVG_NS, 'rect');
-    r.setAttribute('pathLength', '100');
-    r.setAttribute('stroke', layer.color);
-    r.setAttribute('stroke-width', String(layer.width));
-    r.setAttribute('stroke-dasharray', layer.len + ' ' + (100 - layer.len));
-    glintGroup.appendChild(r);
-    return r;
-  });
-  questionField.insertBefore(fieldGlint, questionField.firstChild);
-
-  function sizeFieldGlint() {
-    const w = questionField.offsetWidth, h = questionField.offsetHeight;
-    if (!w || !h) return;
-    fieldGlint.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-    for (const r of glintRects) {
-      r.setAttribute('x', '0.5');
-      r.setAttribute('y', '0.5');
-      r.setAttribute('width', String(w - 1));
-      r.setAttribute('height', String(h - 1));
-      r.setAttribute('rx', String((h - 1) / 2));
-    }
-  }
-  sizeFieldGlint();
-  if (window.ResizeObserver) new ResizeObserver(sizeFieldGlint).observe(questionField);
-  else window.addEventListener('resize', sizeFieldGlint);
-
-  const GLINT_RUN = 2350, GLINT_EARLY_PASSES = 3, GLINT_EARLY_GAP = 5000, GLINT_LATE_GAP = 15000;
-  const GLINT_EASE = 'cubic-bezier(0.45, 0.05, 0.3, 1)';
-  let glintReadyAt = introOn ? Infinity : performance.now() + 1500;
-  let glintCount = 0, glintNextAt = 0, glintBusyUntil = 0, glintSawInput = false;
-
-  function runGlintPass() {
-    glintRects.forEach((r, i) => {
-      const len = GLINT_LAYERS[i].len;
-      r.animate(
-        [{ strokeDashoffset: len + 'px' }, { strokeDashoffset: len - 100 + 'px' }],
-        { duration: GLINT_RUN, easing: GLINT_EASE }
-      );
-    });
-    glintGroup.animate(
-      [{ opacity: 0 }, { opacity: 1, offset: 0.14 }, { opacity: 1, offset: 0.79 }, { opacity: 0 }],
-      { duration: GLINT_RUN, easing: 'linear' }
-    );
-  }
-
-  function syncFieldGlint(now) {
-    const idle = hintIdle();
-    if (!idle) glintSawInput = true;
-    const on = now >= glintReadyAt && idle && document.activeElement !== questionInput;
-    if (on !== questionField.classList.contains('is-glinting')) questionField.classList.toggle('is-glinting', on);
-    if (!on || !glintGroup.animate || reduceMotion()) return;
-    // After a question was typed or sent, the field waits afresh: start the calm rhythm again.
-    if (glintSawInput) {
-      glintSawInput = false;
-      glintCount = 0;
-      glintNextAt = 0;
-    }
-    const sinceTyped = now - hintSettledAt;
-    if (now < glintNextAt || now < glintBusyUntil || sinceTyped < 120 || sinceTyped > 450) return;
-    runGlintPass();
-    glintCount++;
-    glintBusyUntil = now + GLINT_RUN;
-    glintNextAt = now + (glintCount < GLINT_EARLY_PASSES ? GLINT_EARLY_GAP : GLINT_LATE_GAP);
   }
 
   const _view = m4.create(), _proj = m4.create(), _vp = m4.create();
@@ -2567,7 +2417,6 @@
     updateCamera();
     scene.updateWorld(null);
     if (introWasActive) updateIntroOverlays();
-    syncFieldGlint(performance.now());
     if (leverTooltipEl && leverTooltipEl.classList.contains('visible')) positionLeverTooltip();
     if (renderer) renderFrame();
     else render2D();
