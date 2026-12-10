@@ -1603,7 +1603,7 @@
   pickSurface.addEventListener('pointerup', (e) => {
     endSpinDrag(e);
     if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) return;
-    if (!renderer) return;
+    if (!renderer || stage.phase === 'closed') return;
     const ray = rayFromPointer(e.clientX, e.clientY);
     if (QA.raycast(ray.origin, ray.dir, leverTargets)) triggerPull('lever');
   });

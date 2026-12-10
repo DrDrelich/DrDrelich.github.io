@@ -850,6 +850,8 @@ html.cb-curtains #lever-tooltip {
   visibility: hidden;
 }
 
+/* Only the handles take the pointer; everywhere else it goes through the cloth to the ball, so
+   the ball turns under the cursor at any opening. */
 .curtain-canvas {
   position: fixed;
   inset: 0;
@@ -857,7 +859,7 @@ html.cb-curtains #lever-tooltip {
   display: block;
   width: 100%;
   height: 100%;
-  touch-action: none;
+  pointer-events: none;
 }
 
 .curtain-handle {
