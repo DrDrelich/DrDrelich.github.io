@@ -466,6 +466,7 @@
   const matTitanium = pbr({ color: lin(0x7a818c), metalness: 0.92, roughness: 0.2 });
   const matKnurledGold = pbr({ color: lin(0xe6a122), metalness: 0.94, roughness: 0.24, clearcoat: 0.4 });
   const matCobaltCollar = pbr({ color: lin(0x1678ff), metalness: 0.88, roughness: 0.22 });
+  const matGripGold = pbr({ color: lin(0xe6a122), metalness: 0.94, roughness: 0.24, clearcoat: 0.4 });
 
   const machine = new Node();
 
@@ -488,12 +489,13 @@
   const GLOW_BLUE = lin(0x3f86ff, 1.0);
   const GLOW_GOLD = lin(0xffb547, 1.0);
 
+  const GLASS_REFLECT = 1.8;
   const glassMat = {
     type: 'glass',
     radius: BALL_R,
     coreHalf: [(0.76 * 1.06 + 0.1) / BALL_R, (0.5 * 1.06) / BALL_R, (0.5 * 1.06) / BALL_R],
     refraction: 0.34,
-    reflect: 1.8,
+    reflect: GLASS_REFLECT,
     glow: 1,
     mist: 1,
     glowBlue: GLOW_BLUE,
@@ -681,6 +683,10 @@
       }
     }
 
+    function tint(k) {
+      for (let i = 0; i < slotCount; i++) faceMeshes[i].material.color = [k, k, k];
+    }
+
     function glow(activeFaceIdx, k) {
       const normIdx = ((activeFaceIdx % slotCount) + slotCount) % slotCount;
       faceMeshes[normIdx].material.color = [1 + 0.32 * k, 1 + 0.26 * k, 1 + 0.14 * k];
@@ -699,7 +705,7 @@
     allPhrases.forEach(getSlotTexture);
 
     return {
-      drumGroup, render, glow, setFaceText, rebuildCache, slotCount,
+      drumGroup, render, glow, tint, setFaceText, rebuildCache, slotCount,
       faceCanvas: (i) => getSlotEntry(faceTexts[i]).canvas,
       faceColor: (i) => faceMeshes[i].material.color
     };
@@ -793,12 +799,52 @@
     return c;
   }
   const flashRingTex = makeTexture(flareRingCanvas(1024), { srgb: true });
+  const FLASH_RING_COLOR = [1.6, 1.2, 0.65], HALO_RING_COLOR = [1.15, 1.25, 1.6];
   const flashRing = new Mesh(spriteQuad, {
-    type: 'sprite', color: [1.6, 1.2, 0.65], map: flashRingTex, opacity: 0, blending: 'additive', side: 'double'
+    type: 'sprite', color: FLASH_RING_COLOR, map: flashRingTex, opacity: 0, blending: 'additive', side: 'double'
   });
   flashRing.scale = [AURA_SIZE * 2, AURA_SIZE * 2, 1];
   flashRing.visible = false;
   ball.add(flashRing);
+
+  // Intro only: a comet of light that travels along the glass rim; head at angle 0, tail behind it.
+  function rimSweepCanvas(size) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d');
+    const h = size / 2, r = 0.69 * h, k = size / 1024;
+    const TAIL = Math.PI * 1.15, N = 180;
+    const strokeArc = (ctx, width, color) => {
+      ctx.lineCap = 'round';
+      for (let i = 0; i < N; i++) {
+        const u0 = i / N, u1 = (i + 1.6) / N;
+        const a = Math.pow(1 - u0, 2.2);
+        ctx.strokeStyle = color(u0, a);
+        ctx.lineWidth = width * (0.45 + 0.55 * (1 - u0));
+        ctx.beginPath();
+        ctx.arc(h, h, r, -u1 * TAIL, -u0 * TAIL);
+        ctx.stroke();
+      }
+    };
+    const warm = (u, a) => `rgba(${Math.round(lerp(255, 120, u))}, ${Math.round(lerp(208, 172, u))}, ${Math.round(lerp(130, 255, u))}, ${a})`;
+    withBlur(g, 26 * k, (ctx) => strokeArc(ctx, 34 * k, (u, a) => warm(u, a * 0.55)));
+    withBlur(g, 7 * k, (ctx) => strokeArc(ctx, 10 * k, warm));
+    strokeArc(g, 2.6 * k, (u, a) => `rgba(255, 246, 228, ${a * 0.9})`);
+    const head = g.createRadialGradient(h + r, h, 0, h + r, h, 46 * k);
+    head.addColorStop(0, 'rgba(255, 244, 222, 0.75)');
+    head.addColorStop(0.35, 'rgba(255, 206, 128, 0.28)');
+    head.addColorStop(1, 'rgba(255, 180, 90, 0)');
+    g.fillStyle = head;
+    g.fillRect(h + r - 46 * k, h - 46 * k, 92 * k, 92 * k);
+    return c;
+  }
+  const rimSweep = new Mesh(spriteQuad, {
+    type: 'basic', color: [1.45, 1.32, 1.12], map: makeTexture(rimSweepCanvas(1024), { srgb: true }),
+    opacity: 0, blending: 'additive', side: 'double', fog: false
+  });
+  rimSweep.scale = [AURA_SIZE * 2, AURA_SIZE * 2, 1];
+  rimSweep.visible = false;
+  scene.add(rimSweep);
 
   const smokeMat = (props) => Object.assign({
     type: 'smoke', unit: BALL_R, intensity: 1,
@@ -860,12 +906,26 @@
   ], 40, 0.055, 18), matTitanium);
   armMesh.castShadow = true;
 
-  const goldGrip = addMesh(leverPivot, geo.cylinder(0.115, 0.115, 0.36, 32), matKnurledGold);
+  const goldGrip = addMesh(leverPivot, geo.cylinder(0.115, 0.115, 0.36, 32), matGripGold);
   goldGrip.position = [0.42, 1.38, 0];
   goldGrip.castShadow = true;
 
-  const gripCap = addMesh(leverPivot, geo.sphere(0.115, 24, 24), matKnurledGold);
+  const gripCap = addMesh(leverPivot, geo.sphere(0.115, 24, 24), matGripGold);
   gripCap.position = [0.42, 1.56, 0];
+
+  const gripFlare = new Mesh(spriteQuad, {
+    type: 'sprite', color: [2.2, 1.55, 0.75], opacity: 0, blending: 'additive', side: 'double',
+    map: makeTexture(radialTexture(128, [
+      [0, 'rgba(255, 246, 220, 1)'],
+      [0.18, 'rgba(255, 214, 140, 0.7)'],
+      [0.45, 'rgba(255, 170, 70, 0.2)'],
+      [1, 'rgba(255, 140, 40, 0)']
+    ]), { srgb: true })
+  });
+  gripFlare.position = [0.42, 1.47, 0.3];
+  gripFlare.scale = [0.7, 0.7, 1];
+  gripFlare.visible = false;
+  leverPivot.add(gripFlare);
 
   const collar = addMesh(leverPivot, geo.cylinder(0.125, 0.125, 0.06, 32), matCobaltCollar);
   collar.position = [0.42, 1.18, 0];
@@ -889,7 +949,7 @@
   const opaqueList = meshes.filter((m) => (m.material.type === 'pbr' || m.material.type === 'basic') && !backgroundList.includes(m));
   const transparentList = [smokeBack, coreGlow, aura, flashRing];
   const glassList = [glassBall];
-  const overlayList = [smokeFront];
+  const overlayList = [smokeFront, rimSweep, gripFlare];
   const pointsList = [glitter];
 
   let audioCtx = null;
@@ -1164,6 +1224,7 @@
   let hintIndex = 0;
   let hintTimer = null;
   let hintAnims = [];
+  let hintSettledAt = performance.now(); // when the example in the field was last fully typed
 
   const hintIdle = () => !questionInput.value && !questionField.classList.contains('locked');
 
@@ -1191,12 +1252,19 @@
       scheduleHint(HINT_HOLD);
       return;
     }
+    // The example holds still while the border glint is running (see syncFieldGlint).
+    const glintLeft = glintBusyUntil - performance.now();
+    if (glintLeft > 0) {
+      scheduleHint(glintLeft + 120);
+      return;
+    }
     hintIndex = (hintIndex + 1) % HINT_PHRASES.length;
     const next = HINT_PHRASES[hintIndex];
     hintAnims.forEach((a) => a.cancel());
     hintAnims = [];
     if (reduceMotion() || !hintText.animate) {
       setHint(next);
+      hintSettledAt = performance.now();
       scheduleHint(HINT_HOLD);
       return;
     }
@@ -1230,6 +1298,7 @@
             Object.assign({ duration: typeMs / 0.88 }, linear)
           )
         ];
+        hintSettledAt = performance.now() + typeMs;
         scheduleHint(HINT_HOLD);
       }, HINT_GAP);
     };
@@ -1545,6 +1614,271 @@
   const SLOGAN_X = 0.08, SLOGAN_Y = 3.14, SLOGAN_Z = -1.15, SLOGAN_BOB = 0.055;
 
   const layout = { d: D0, shiftX: 0, shiftY: 0, sloganScale: 1, sloganY: SLOGAN_Y };
+  // Opening: the camera never moves. Light reveals the scene: the glow inside the ball first while
+  // dust and smoke gather into it and the drum turns into place, then the backdrop (which settles
+  // on its own, apart from the ball), the glass rim, the gold grip, a soft pulse of the halo when
+  // the ball is complete, the slogan and finally the interface. Every value ends at the live page's.
+  const INTRO_END = 5.8;
+  const introOn = !!renderer && !/[?&](nointro|still)\b/.test(location.search) && !reduceMotion();
+  const FX_FINAL = {
+    core: 1, mist: 1, gust: 0, glitter: 1, gather: 0, smoke: 1, smokeSpread: 0, hole: 1, back: 1,
+    drift: 0, env: 1, sweep: 0, sweepAngle: 1, aura: 1, reflect: 1, drum: 1, drumTurn: 0,
+    grip: 1, gripFlash: 0, halo: 0, haloGrow: 1, slogan: 1
+  };
+  const DRUM_REST = drum.rotation[0], DRUM_TURN = Math.PI / 2;
+  const SMOKE_BACK_SCALE = smokeBack.scale.slice(), SMOKE_FRONT_SCALE = smokeFront.scale.slice();
+  const introFx = Object.assign({}, FX_FINAL);
+  const bokehFx = sprites.map(() => 1);
+  const spriteBase = sprites.map((s) => ({ opacity: s.material.opacity, position: s.position.slice() }));
+  const BOKEH_ORDER = sprites.map((_, i) => (i * 7) % sprites.length);
+  const intro = { active: introOn, start: 0, skipAt: -1, skipFx: null, skipBokeh: null };
+  // Review aid: ?introAt=2.4 holds the opening at that second.
+  const introAtMatch = /[?&]introAt=([\d.]+)/.exec(location.search);
+  const INTRO_HOLD = introOn && introAtMatch ? parseFloat(introAtMatch[1]) : -1;
+  const introUi = [
+    ...document.querySelectorAll('.hero-lead .lead-line'),
+    questionField, askBtn, ctaInitialEl
+  ];
+  const UI_TIMES = [3.95, 4.1, 4.25, 4.4, 4.6, 4.72, 4.95];
+  let introVeil = null;
+  if (introOn) {
+    document.documentElement.classList.add('cb-intro');
+    introVeil = document.createElement('div');
+    introVeil.className = 'intro-veil';
+    document.body.insertBefore(introVeil, document.querySelector('.hero-overlay'));
+  }
+
+  const easeS = (t) => t * t * (3 - 2 * t);
+  const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+  const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+  const easeS2 = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+  const rise = (t, a, b) => easeS2(seg(t, a, b));
+  const hump = (t, a, m, b) => (t < m ? rise(t, a, m) : 1 - rise(t, m, b));
+
+  function introFxAt(t, out) {
+    const ignite = rise(t, 0.4, 2.2);
+    out.core = ignite + 0.15 * hump(t, 1.6, 2.5, 3.4);
+    out.mist = rise(t, 0.6, 2.6);
+    out.gust = 0.75 * hump(t, 0.4, 1.6, 3.4);
+    out.glitter = rise(t, 0.5, 2.8);
+    out.gather = 1 - easeOutCubic(seg(t, 0.4, 2.9));
+    out.smoke = rise(t, 0.8, 3.2);
+    out.smokeSpread = 1 - easeOutCubic(seg(t, 0.6, 3.4));
+    out.drum = 0.12 * ignite + 0.88 * rise(t, 1.0, 3.0);
+    out.drumTurn = 1 - easeOutCubic(seg(t, 0.9, 3.5));
+    out.hole = easeInOutCubic(seg(t, 1.2, 3.9));
+    out.back = rise(t, 1.4, 4.0);
+    out.drift = 1 - easeOutCubic(seg(t, 0.8, INTRO_END));
+    out.env = rise(t, 1.7, 3.8);
+    out.sweepAngle = easeInOutCubic(seg(t, 1.7, 3.2));
+    out.sweep = rise(t, 1.7, 2.0) * (1 - rise(t, 2.8, 3.4));
+    out.aura = rise(t, 1.9, 3.3);
+    out.reflect = rise(t, 2.0, 3.6);
+    out.grip = rise(t, 2.9, 3.7);
+    out.gripFlash = hump(t, 3.0, 3.22, 4.0);
+    out.halo = hump(t, 3.7, 3.95, 5.4);
+    out.haloGrow = easeOutCubic(seg(t, 3.7, 5.2));
+    out.slogan = rise(t, 3.6, 5.0);
+    return out;
+  }
+
+  function skipIntro() {
+    if (!intro.active || intro.skipAt >= 0) return;
+    intro.skipAt = performance.now();
+    intro.skipFx = Object.assign({}, introFx);
+    intro.skipBokeh = bokehFx.slice();
+    document.documentElement.classList.add('cb-intro-fast');
+    introUi.forEach((el) => el.classList.add('is-in'));
+  }
+  const SKIP_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+  if (introOn && INTRO_HOLD < 0) SKIP_EVENTS.forEach((ev) => window.addEventListener(ev, skipIntro, { passive: true }));
+
+  function endIntro() {
+    intro.active = false;
+    glintReadyAt = performance.now() + 400;
+    Object.assign(introFx, FX_FINAL);
+    bokehFx.fill(1);
+    SKIP_EVENTS.forEach((ev) => window.removeEventListener(ev, skipIntro));
+    introUi.forEach((el) => el.classList.add('is-in'));
+    if (introVeil) introVeil.remove();
+    setTimeout(() => {
+      document.documentElement.classList.remove('cb-intro', 'cb-intro-fast');
+      introUi.forEach((el) => el.classList.remove('is-in'));
+    }, 1400);
+  }
+
+  function updateIntro(now) {
+    if (!intro.start) intro.start = now;
+    const t = INTRO_HOLD >= 0 ? INTRO_HOLD : (now - intro.start) / 1000;
+    if (intro.skipAt >= 0) {
+      const k = easeS(clamp((now - intro.skipAt) / 500, 0, 1));
+      for (const key in FX_FINAL) introFx[key] = lerp(intro.skipFx[key], FX_FINAL[key], k);
+      introFx.sweepAngle = intro.skipFx.sweepAngle;
+      for (let i = 0; i < bokehFx.length; i++) bokehFx[i] = lerp(intro.skipBokeh[i], 1, k);
+      if (k >= 1) endIntro();
+      return;
+    }
+    introFxAt(t, introFx);
+    for (let i = 0; i < bokehFx.length; i++) {
+      const d = 2.4 + BOKEH_ORDER[i] * 0.09;
+      bokehFx[i] = rise(t, d, d + 1.2);
+    }
+    for (let i = 0; i < introUi.length; i++) {
+      if (t >= UI_TIMES[i]) introUi[i].classList.add('is-in');
+    }
+    if (t >= INTRO_END && INTRO_HOLD < 0) endIntro();
+  }
+
+  function applyIntroScene() {
+    const b = introFx.back;
+    backdropMesh.material.color = [b, b, b];
+    backdropExt.material.color = [b, b, b];
+    const dz = introFx.drift * 1.6, dx = introFx.drift * 0.35;
+    backdropMesh.position[0] = dx;
+    backdropMesh.position[2] = -1.5 + dz;
+    backdropExt.position[0] = dx;
+    backdropExt.position[2] = -1.5 + dz;
+    for (let i = 0; i < sprites.length; i++) {
+      const s = sprites[i], base = spriteBase[i];
+      s.position[0] = base.position[0] + dx;
+      s.position[2] = base.position[2] + dz;
+      s.material.opacity = base.opacity * bokehFx[i] * b;
+    }
+    sloganMesh.material.opacity = SLOGAN_OPACITY * introFx.slogan;
+    if (!isSpinning) {
+      drumTexCtrl.tint(introFx.drum);
+      drum.rotation[0] = DRUM_REST - DRUM_TURN * introFx.drumTurn;
+    }
+    const gs = 1 + 0.9 * introFx.gather;
+    glitter.scale = [gs, gs, gs];
+    const ss = 1 + 0.3 * introFx.smokeSpread;
+    smokeBack.scale = [SMOKE_BACK_SCALE[0] * ss, SMOKE_BACK_SCALE[1] * ss, 1];
+    smokeFront.scale = [SMOKE_FRONT_SCALE[0] * ss, SMOKE_FRONT_SCALE[1] * ss, 1];
+    const as = AURA_SIZE * 2 * (1 + 0.05 * introFx.halo);
+    aura.scale = [as, as, 1];
+    const g = introFx.gripFlash;
+    matGripGold.emissive = [1.0 * g * 1.1, 0.62 * g * 1.1, 0.18 * g * 1.1];
+    gripFlare.material.opacity = Math.min(1, g * 0.6);
+    gripFlare.visible = g > 0.002;
+    const fs = 0.45 + 0.3 * g;
+    gripFlare.scale[0] = gripFlare.scale[1] = fs;
+  }
+
+  // Called after scene.updateWorld: the rim light faces the camera wherever the ball floats,
+  // and the veil's opening follows the ball on screen.
+  function updateIntroOverlays() {
+    const p = ball.worldPosition();
+    rimSweep.visible = introFx.sweep > 0.002;
+    if (rimSweep.visible) {
+      const v = v3.normalize(v3.sub(camera.position, p));
+      rimSweep.position = p.slice();
+      rimSweep.rotation = [Math.atan2(-v[1], v[2]), Math.asin(clamp(v[0], -1, 1)), 2.35 - introFx.sweepAngle * Math.PI * 1.9];
+      rimSweep.material.opacity = introFx.sweep;
+      rimSweep.updateWorld(null);
+    }
+    if (!introVeil || !intro.active) return;
+    const W = window.innerWidth || 1, H = window.innerHeight || 1;
+    const m = camera.viewProj;
+    const cx = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12];
+    const cy = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13];
+    const cw = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
+    const sx = (cx / cw * 0.5 + 0.5) * W;
+    const sy = (0.5 - cy / cw * 0.5) * H;
+    const rBall = (BALL_R * camera.proj[5] * 0.5 * H) / cw;
+    const far = Math.hypot(Math.max(sx, W - sx), Math.max(sy, H - sy));
+    const h = introFx.hole;
+    const r = lerp(rBall * 1.05, far * 1.05, h);
+    const soft = lerp(rBall * 1.1, far * 0.9, h);
+    introVeil.style.background = 'radial-gradient(circle at ' + sx.toFixed(1) + 'px ' + sy.toFixed(1) + 'px, ' +
+      'rgba(1, 3, 8, 0) ' + r.toFixed(1) + 'px, ' +
+      'rgba(1, 3, 8, 0.45) ' + (r + soft * 0.35).toFixed(1) + 'px, ' +
+      'rgba(1, 3, 8, 0.84) ' + (r + soft * 0.7).toFixed(1) + 'px, ' +
+      'rgb(1, 3, 8) ' + (r + soft).toFixed(1) + 'px)';
+  }
+
+  // Attention glint: a comet of light runs round the question field's border while the field
+  // waits for a question (empty, not focused, not sent). Three dashes of falling length share
+  // one leading end, which gives the head and its fading tail. A few passes come at a calm
+  // rhythm, then rarer ones, so it nudges rather than nags; each pass starts just after the
+  // example in the field has finished typing, so the two never move at the same time.
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const fieldGlint = document.createElementNS(SVG_NS, 'svg');
+  fieldGlint.setAttribute('class', 'field-glint');
+  fieldGlint.setAttribute('aria-hidden', 'true');
+  const glintGroup = document.createElementNS(SVG_NS, 'g');
+  fieldGlint.appendChild(glintGroup);
+  const GLINT_LAYERS = [
+    { len: 26, width: 3, color: 'rgba(64, 168, 245, 0.42)' },
+    { len: 12, width: 2.2, color: 'rgba(140, 224, 255, 0.85)' },
+    { len: 4, width: 2.2, color: '#f6fcff' }
+  ];
+  const glintRects = GLINT_LAYERS.map((layer) => {
+    const r = document.createElementNS(SVG_NS, 'rect');
+    r.setAttribute('pathLength', '100');
+    r.setAttribute('stroke', layer.color);
+    r.setAttribute('stroke-width', String(layer.width));
+    r.setAttribute('stroke-dasharray', layer.len + ' ' + (100 - layer.len));
+    glintGroup.appendChild(r);
+    return r;
+  });
+  questionField.insertBefore(fieldGlint, questionField.firstChild);
+
+  function sizeFieldGlint() {
+    const w = questionField.offsetWidth, h = questionField.offsetHeight;
+    if (!w || !h) return;
+    fieldGlint.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    for (const r of glintRects) {
+      r.setAttribute('x', '0.5');
+      r.setAttribute('y', '0.5');
+      r.setAttribute('width', String(w - 1));
+      r.setAttribute('height', String(h - 1));
+      r.setAttribute('rx', String((h - 1) / 2));
+    }
+  }
+  sizeFieldGlint();
+  if (window.ResizeObserver) new ResizeObserver(sizeFieldGlint).observe(questionField);
+  else window.addEventListener('resize', sizeFieldGlint);
+
+  const GLINT_RUN = 2350, GLINT_EARLY_PASSES = 3, GLINT_EARLY_GAP = 5000, GLINT_LATE_GAP = 15000;
+  const GLINT_EASE = 'cubic-bezier(0.45, 0.05, 0.3, 1)';
+  let glintReadyAt = introOn ? Infinity : performance.now() + 1500;
+  let glintCount = 0, glintNextAt = 0, glintBusyUntil = 0, glintSawInput = false;
+
+  function runGlintPass() {
+    glintRects.forEach((r, i) => {
+      const len = GLINT_LAYERS[i].len;
+      r.animate(
+        [{ strokeDashoffset: len + 'px' }, { strokeDashoffset: len - 100 + 'px' }],
+        { duration: GLINT_RUN, easing: GLINT_EASE }
+      );
+    });
+    glintGroup.animate(
+      [{ opacity: 0 }, { opacity: 1, offset: 0.14 }, { opacity: 1, offset: 0.79 }, { opacity: 0 }],
+      { duration: GLINT_RUN, easing: 'linear' }
+    );
+  }
+
+  function syncFieldGlint(now) {
+    const idle = hintIdle();
+    if (!idle) glintSawInput = true;
+    const on = now >= glintReadyAt && idle && document.activeElement !== questionInput;
+    if (on !== questionField.classList.contains('is-glinting')) questionField.classList.toggle('is-glinting', on);
+    if (!on || !glintGroup.animate || reduceMotion()) return;
+    // After a question was typed or sent, the field waits afresh: start the calm rhythm again.
+    if (glintSawInput) {
+      glintSawInput = false;
+      glintCount = 0;
+      glintNextAt = 0;
+    }
+    const sinceTyped = now - hintSettledAt;
+    if (now < glintNextAt || now < glintBusyUntil || sinceTyped < 120 || sinceTyped > 450) return;
+    runGlintPass();
+    glintCount++;
+    glintBusyUntil = now + GLINT_RUN;
+    glintNextAt = now + (glintCount < GLINT_EARLY_PASSES ? GLINT_EARLY_GAP : GLINT_LATE_GAP);
+  }
+
   const _view = m4.create(), _proj = m4.create(), _vp = m4.create();
 
   function sloganLayoutFor(d, aspect, usableX, centerNdc) {
@@ -1781,6 +2115,8 @@
   }
 
   function renderFrame() {
+    const fx = introFx;
+    const lightGain = [fx.env, fx.grip * (1 + 1.5 * fx.gripFlash), fx.core];
     for (let i = 0; i < 3; i++) {
       const L = pointLights[i];
       if (!L) {
@@ -1791,7 +2127,7 @@
       }
       const p = L.node.worldPosition();
       lightScratch.pointPos.set(p, i * 3);
-      lightScratch.pointColor.set(v3.scale(L.color, L.intensity), i * 3);
+      lightScratch.pointColor.set(v3.scale(L.color, L.intensity * lightGain[i]), i * 3);
       lightScratch.pointDistance[i] = L.distance;
       lightScratch.pointDecay[i] = L.decay;
     }
@@ -1803,13 +2139,13 @@
       camera,
       clearColor: SCENE_BACKGROUND,
       fog: FOG,
-      envIntensity: ENVIRONMENT_INTENSITY,
+      envIntensity: ENVIRONMENT_INTENSITY * fx.env,
       exposure: TONE_MAPPING_EXPOSURE,
       bloom: BLOOM,
       lights: {
-        hemiSky: v3.scale(hemiLight.sky, hemiLight.intensity),
-        hemiGround: v3.scale(hemiLight.ground, hemiLight.intensity),
-        dirColor: v3.scale(keyLight.color, keyLight.intensity),
+        hemiSky: v3.scale(hemiLight.sky, hemiLight.intensity * fx.env),
+        hemiGround: v3.scale(hemiLight.ground, hemiLight.intensity * fx.env),
+        dirColor: v3.scale(keyLight.color, keyLight.intensity * fx.env),
         dirDir: keyDir,
         pointPos: lightScratch.pointPos,
         pointColor: lightScratch.pointColor,
@@ -1848,7 +2184,7 @@
     const turn = Math.hypot(spinRig.rotation[0] - prevTurn[0], spinRig.rotation[1] - prevTurn[1]) / rawDt;
     prevTurn[0] = spinRig.rotation[0];
     prevTurn[1] = spinRig.rotation[1];
-    const target = Math.min(1.4, Math.max(drumSpeed / DRUM_TOP_SPEED, turn / 2.5));
+    const target = Math.min(1.4, Math.max(drumSpeed / DRUM_TOP_SPEED, turn / 2.5, introFx.gust));
     const tau = target > gust ? 0.6 : 2.6;
     gust += (target - gust) * (1 - Math.exp(-dt / tau));
     if (!calm) {
@@ -1860,20 +2196,31 @@
     }
 
     const breathe = calm ? 1 : 0.92 + 0.08 * Math.sin(fxTime * 1.3);
-    glassMat.glow = (1 + orbPulse * 1.2 + gust * 0.3) * breathe;
-    glitterMat.intensity = 0.9 + orbPulse * 1.6 + gust * 0.7;
-    aura.material.opacity = 0.8 * breathe * (1 + orbPulse * 1.0);
-    coreGlow.material.opacity = 0.8 * (1 + orbPulse * 0.45);
-    smokeBack.material.intensity = (1 + orbPulse * 0.6 + gust * 0.35) * breathe;
-    smokeFront.material.intensity = 0.75 * (1 + orbPulse * 0.6 + gust * 0.35) * breathe;
+    const fx = introFx;
+    const halo = fx.halo;
+    glassMat.glow = (1 + orbPulse * 1.2 + gust * 0.3) * breathe * fx.core * (1 + 0.45 * halo);
+    glassMat.mist = fx.mist;
+    glassMat.reflect = GLASS_REFLECT * fx.reflect;
+    glassMat.studio = fx.reflect;
+    glitterMat.intensity = (0.9 + orbPulse * 1.6 + gust * 0.7) * fx.glitter * (1 + 1.0 * halo);
+    aura.material.opacity = 0.8 * breathe * (1 + orbPulse * 1.0) * fx.aura * (1 + 1.3 * halo);
+    coreGlow.material.opacity = 0.8 * (1 + orbPulse * 0.45) * Math.min(1.25, fx.core);
+    smokeBack.material.intensity = (1 + orbPulse * 0.6 + gust * 0.35) * breathe * fx.smoke;
+    smokeFront.material.intensity = 0.75 * (1 + orbPulse * 0.6 + gust * 0.35) * breathe * fx.smoke;
 
     const f = goldFlash;
     glassMat.flash = f;
-    flashRing.visible = f > 0.002;
-    if (flashRing.visible) {
+    flashRing.visible = f > 0.002 || halo > 0.002;
+    if (f > 0.002) {
       const grow = 1 + 0.55 * (1 - Math.exp(-flashAge / 0.45));
       flashRing.scale[0] = flashRing.scale[1] = AURA_SIZE * 2 * grow;
       flashRing.material.opacity = Math.min(1, f * 0.85);
+      flashRing.material.color = FLASH_RING_COLOR;
+    } else if (halo > 0.002) {
+      // Intro: a faint, cooler ring of dust drifts out of the halo as it pulses.
+      flashRing.scale[0] = flashRing.scale[1] = AURA_SIZE * 2 * (1 + 0.4 * fx.haloGrow);
+      flashRing.material.opacity = Math.min(1, halo * 0.5);
+      flashRing.material.color = HALO_RING_COLOR;
     }
     coreGlow.material.color = [CORE_GLOW + f * 0.8, CORE_GLOW + f * 0.45, CORE_GLOW - f * 0.2];
     glitterMat.colorA = mix3(GLITTER_BLUE, GLITTER_GOLD, f);
@@ -1896,7 +2243,14 @@
 
     const nowSec = performance.now() * 0.001;
     const calm = reduceMotion();
-    sloganMesh.position[1] = layout.sloganY + (calm ? 0 : Math.sin(nowSec * 1.15) * SLOGAN_BOB);
+    const introWasActive = intro.active;
+    if (intro.active) {
+      updateIntro(performance.now());
+      applyIntroScene();
+    }
+    const sloganIn = 1 - easeOutCubic(introFx.slogan);
+    sloganMesh.scale[0] = layout.sloganScale * (1 + 0.07 * sloganIn);
+    sloganMesh.position[1] = layout.sloganY - 0.08 * sloganIn + (calm ? 0 : Math.sin(nowSec * 1.15) * SLOGAN_BOB);
     sloganMesh.rotation[2] = calm ? 0 : Math.sin(nowSec * 0.7) * 0.004;
 
     if (!isHoveringLever) {
@@ -1983,6 +2337,8 @@
     updateSpin(calm);
     updateCamera();
     scene.updateWorld(null);
+    if (introWasActive) updateIntroOverlays();
+    syncFieldGlint(performance.now());
     if (leverTooltipEl && leverTooltipEl.classList.contains('visible')) positionLeverTooltip();
     if (renderer) renderFrame();
     else render2D();
@@ -1996,13 +2352,19 @@
     canvas.addEventListener('webglcontextrestored', () => window.location.reload());
   }
 
-  if (/[?&]still\b/.test(location.search)) loaderEl.remove();
+  if (/[?&]still\b/.test(location.search) || /[?&]nointro\b/.test(location.search)) loaderEl.remove();
 
   resize();
   animate();
   requestAnimationFrame(() => {
-    setTimeout(() => {
+    if (!loaderEl.isConnected) return;
+    if (introOn) {
+      // The first frames are already black, so the loader can go at once.
+      loaderEl.remove();
+    } else {
+      loaderEl.style.transitionDuration = '0.6s';
       loaderEl.classList.add('fade-out');
-    }, 250);
+      setTimeout(() => loaderEl.remove(), 700);
+    }
   });
 })();

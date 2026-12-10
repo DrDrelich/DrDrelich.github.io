@@ -1245,6 +1245,7 @@ uniform vec3 uCoreHalf;
 uniform float uLens;
 uniform float uRefraction;
 uniform float uReflect;
+uniform float uStudio;
 uniform float uTime;
 uniform float uPhase;
 uniform float uTurb;
@@ -1449,9 +1450,9 @@ void main() {
   float F = 0.045 + 0.955 * pow(edge, 5.0);
   vec3 R = reflect(-V, N);
   vec3 refl = sampleEnv(R, 0.03) * uEnvIntensity * F * uReflect;
-  refl += vec3(1.0, 0.97, 0.92) * studioWindow(R, 1.32, 0.78, vec2(0.36, 0.27), 0.12) * 24.0 * F;
+  refl += vec3(1.0, 0.97, 0.92) * studioWindow(R, 1.32, 0.78, vec2(0.36, 0.27), 0.12) * 24.0 * F * uStudio;
   refl += (vec3(0.78, 0.88, 1.0) * softbox(R, -2.3, 0.05, 0.34, 0.95)
-         + vec3(1.0, 0.9, 0.75) * softbox(R, 2.3, 0.15, 0.34, 0.95)) * F * 2.6;
+         + vec3(1.0, 0.9, 0.75) * softbox(R, 2.3, 0.15, 0.34, 0.95)) * F * 2.6 * uStudio;
   vec3 spec = vec3(0.0);
 
   
@@ -2003,6 +2004,7 @@ void main() {
       gl.uniform1f(U(G, 'uLens'), (0.5 * f.camera.proj[5] * radius) / depth);
       gl.uniform1f(U(G, 'uRefraction'), m.refraction === undefined ? 0.35 : m.refraction);
       gl.uniform1f(U(G, 'uReflect'), m.reflect === undefined ? 1 : m.reflect);
+      gl.uniform1f(U(G, 'uStudio'), m.studio === undefined ? 1 : m.studio);
       gl.uniform1f(U(G, 'uGlow'), m.glow === undefined ? 1 : m.glow);
       gl.uniform1f(U(G, 'uMist'), m.mist === undefined ? 1 : m.mist);
       gl.uniform3fv(U(G, 'uGlowBlue'), m.glowBlue);
