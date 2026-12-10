@@ -1590,6 +1590,225 @@
     if (QA.raycast(ray.origin, ray.dir, leverTargets)) triggerPull('lever');
   });
 
+  // Lever showcase: once, after the whole page has loaded and the opening has finished, the ball
+  // turns its lever side towards the viewer, holds a moment and swings back, so the lever gets
+  // noticed. It rides on top of the drag rotation; grabbing the ball or pulling the lever hands
+  // the pose over to the drag rig without a jump. Skipped with reduced motion.
+  const SHOW_YAW = -1.0, SHOW_PITCH = 0;
+  const SHOW_DELAY = 0.6, SHOW_RISE = 0.9, SHOW_HOLD = 0.8, SHOW_BACK = 1.05;
+  const leverShow = {
+    state: renderer && !/[?&]still\b/.test(location.search) ? 'wait' : 'off',
+    at: 0, yaw: 0, pitch: 0, userTurned: false
+  };
+  let pageLoaded = document.readyState === 'complete';
+  if (!pageLoaded) window.addEventListener('load', () => { pageLoaded = true; }, { once: true });
+
+  function handOverLeverShow() {
+    spin.yaw += leverShow.yaw;
+    spin.shownYaw += leverShow.yaw;
+    spin.pitch += leverShow.pitch;
+    spin.shownPitch += leverShow.pitch;
+    spin.lastTouch = performance.now();
+    leverShow.yaw = leverShow.pitch = 0;
+    leverShow.state = 'off';
+  }
+  pickSurface.addEventListener('pointerdown', () => {
+    if (leverShow.state === 'run') handOverLeverShow();
+  });
+  pickSurface.addEventListener('pointermove', (e) => {
+    if (spin.dragging && Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) leverShow.userTurned = true;
+  });
+
+  function updateLeverShow(now) {
+    const s = leverShow;
+    if (s.state === 'off') return;
+    if (s.state === 'wait') {
+      if (!pageLoaded || intro.active || loaderEl.isConnected) return;
+      s.state = 'armed';
+      s.at = now + SHOW_DELAY * 1000;
+      return;
+    }
+    if (s.state === 'armed') {
+      if (reduceMotion() || s.userTurned) { s.state = 'off'; return; }
+      if (now < s.at || spin.dragging || isSpinning || now - spin.lastTouch < SPIN_RETURN_DELAY + 800) return;
+      s.state = 'run';
+      s.at = now;
+    }
+    if (isSpinning) { handOverLeverShow(); return; }
+    const t = (now - s.at) / 1000;
+    let k;
+    if (t < SHOW_RISE) k = easeS2(t / SHOW_RISE);
+    else if (t < SHOW_RISE + SHOW_HOLD) k = 1;
+    else if (t < SHOW_RISE + SHOW_HOLD + SHOW_BACK) k = 1 - easeS2((t - SHOW_RISE - SHOW_HOLD) / SHOW_BACK);
+    else { k = 0; s.state = 'off'; }
+    s.yaw = SHOW_YAW * k;
+    s.pitch = SHOW_PITCH * k;
+    spinRig.rotation[0] += s.pitch;
+    spinRig.rotation[1] += s.yaw;
+  }
+
+  // Typewriter lead: the text above the field is typed one letter at a time at a typist's pace,
+  // each key with the clack of a manual typewriter. Every letter already sits in its final place
+  // (hidden until typed), so nothing reflows. Screen readers get the whole text at once. It starts
+  // when the lead would appear (in the opening, or as soon as the loader has gone). Browsers keep
+  // sound off until the visitor first taps, clicks or presses a key; from then on the keys are heard.
+  const leadEl = document.querySelector('.hero-lead');
+  const leadLines = leadEl ? [...leadEl.querySelectorAll('.lead-line')] : [];
+  const typer = { state: 'off', chars: [], i: 0, nextAt: 0 };
+  if (leadLines.length && !reduceMotion() && !/[?&]still\b/.test(location.search)) {
+    const full = document.createElement('span');
+    full.className = 'sr-only';
+    full.textContent = leadLines.map((el) => el.textContent.trim()).join(' ');
+    leadLines.forEach((line, li) => {
+      const text = line.textContent;
+      line.textContent = '';
+      line.setAttribute('aria-hidden', 'true');
+      for (let c = 0; c < text.length; c++) {
+        const ch = document.createElement('span');
+        ch.className = 'tw-ch';
+        ch.textContent = text[c];
+        line.appendChild(ch);
+        typer.chars.push({ el: ch, ch: text[c], lineEnd: c === text.length - 1 && li < leadLines.length - 1 });
+      }
+    });
+    leadEl.appendChild(full);
+    leadEl.classList.add('tw');
+    typer.state = 'wait';
+  }
+
+  function typeDelay(c) {
+    let d = 80 + Math.random() * 60;
+    if (c.ch === ' ') d *= 0.8;
+    if (/[?!.,]/.test(c.ch)) d += 240;
+    if (c.lineEnd) d += 160;
+    if (Math.random() < 0.06) d += 120 + Math.random() * 120;
+    return d;
+  }
+
+  let typeNoise = null;
+  function playTypeKey(space) {
+    const ctx = audioCtx;
+    if (!ctx || ctx.state !== 'running' || !audioOut) return;
+    if (!typeNoise) {
+      const len = Math.floor(ctx.sampleRate * 0.08);
+      typeNoise = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = typeNoise.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const t0 = ctx.currentTime + 0.005;
+    const v = 0.85 + Math.random() * 0.3;
+    const p = 0.92 + Math.random() * 0.16;
+    const env = (g, at, peak, attack, decay) => {
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.linearRampToValueAtTime(peak, at + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+    };
+    const burst = (at, type, freq, q, peak, decay) => {
+      const src = ctx.createBufferSource();
+      src.buffer = typeNoise;
+      src.playbackRate.value = p;
+      const f = ctx.createBiquadFilter();
+      f.type = type;
+      f.frequency.value = freq * p;
+      f.Q.value = q;
+      const g = ctx.createGain();
+      env(g, at, peak, 0.0015, decay);
+      src.connect(f).connect(g).connect(audioOut);
+      src.start(at, Math.random() * 0.03);
+      src.stop(at + decay + 0.01);
+    };
+    const tone = (at, type, f0, f1, peak, decay) => {
+      const o = ctx.createOscillator();
+      o.type = type;
+      o.frequency.setValueAtTime(f0 * p, at);
+      if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1 * p, at + decay);
+      const g = ctx.createGain();
+      env(g, at, peak, 0.002, decay);
+      o.connect(g).connect(audioOut);
+      o.start(at);
+      o.stop(at + decay + 0.01);
+    };
+    if (space) {
+      // Space bar: a broad, dull thump, then the escapement letting the carriage step on.
+      burst(t0, 'lowpass', 900, 0.7, 0.2 * v, 0.05);
+      tone(t0, 'sine', 130, 70, 0.14 * v, 0.07);
+      burst(t0 + 0.018, 'bandpass', 3400, 2.5, 0.06 * v, 0.012);
+    } else {
+      // Key: the key lever going down, the type bar hitting the platen with a hard metallic
+      // clack and a short ring, then the escapement letting the carriage step on.
+      tone(t0, 'sine', 170, 90, 0.1 * v, 0.045);
+      const hit = t0 + 0.012;
+      burst(hit, 'bandpass', 2600, 1.4, 0.4 * v, 0.024);
+      burst(hit, 'highpass', 5500, 0.7, 0.12 * v, 0.008);
+      tone(hit, 'triangle', 2350, 2350, 0.022 * v, 0.05);
+      tone(hit, 'triangle', 3480, 3480, 0.014 * v, 0.035);
+      burst(t0 + 0.036, 'bandpass', 4200, 3, 0.07 * v, 0.01);
+    }
+  }
+
+  // The typewriter's bell, rung once when the typing ends, as the carriage would be pushed back:
+  // a small struck bell (a few inharmonic partials, the lowest one slightly detuned so it
+  // shimmers) with a short metallic tap at the strike.
+  function playTypeBell() {
+    const ctx = audioCtx;
+    if (!ctx || ctx.state !== 'running' || !audioOut) return;
+    const t0 = ctx.currentTime + 0.005;
+    const F0 = 1760;
+    const partials = [[1, 0.09, 1.6], [1.004, 0.06, 1.4], [2.32, 0.05, 0.9], [4.25, 0.025, 0.5], [6.63, 0.012, 0.3]];
+    partials.forEach(([ratio, peak, decay]) => {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(F0 * ratio, t0);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(peak, t0 + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+      o.connect(g).connect(audioOut);
+      o.start(t0);
+      o.stop(t0 + decay + 0.02);
+    });
+    if (typeNoise) {
+      const src = ctx.createBufferSource();
+      src.buffer = typeNoise;
+      const f = ctx.createBiquadFilter();
+      f.type = 'highpass';
+      f.frequency.value = 4500;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(0.08, t0 + 0.001);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.006);
+      src.connect(f).connect(g).connect(audioOut);
+      src.start(t0);
+      src.stop(t0 + 0.01);
+    }
+  }
+
+  function updateLeadTyping(now) {
+    const s = typer;
+    if (s.state === 'off') return;
+    if (s.state === 'wait') {
+      if (intro.active ? !leadLines[0].classList.contains('is-in') : loaderEl.isConnected) return;
+      s.state = 'run';
+      s.nextAt = now;
+      getAudioCtx();
+    }
+    if (now < s.nextAt) return;
+    if (s.state === 'bell') {
+      playTypeBell();
+      s.state = 'off';
+      return;
+    }
+    const c = s.chars[s.i++];
+    c.el.classList.add('is-typed');
+    playTypeKey(c.ch === ' ');
+    if (s.i >= s.chars.length) {
+      s.state = 'bell';
+      s.nextAt = now + 260;
+      return;
+    }
+    s.nextAt = now + typeDelay(c);
+  }
+
   const DEFAULT_OFFSET = v3.sub(defaultCamPos, defaultTarget);
   const D0 = v3.length(DEFAULT_OFFSET);
   const DEFAULT_DIR = v3.normalize(DEFAULT_OFFSET);
@@ -2335,6 +2554,8 @@
     updateOrb(calm);
 
     updateSpin(calm);
+    updateLeverShow(performance.now());
+    updateLeadTyping(performance.now());
     updateCamera();
     scene.updateWorld(null);
     if (introWasActive) updateIntroOverlays();

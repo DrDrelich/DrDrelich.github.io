@@ -627,6 +627,26 @@ html.cb-intro #cta-initial.is-in {
   transform: none;
 }
 
+.hero-lead .tw-ch {
+  visibility: hidden;
+}
+
+.hero-lead .tw-ch.is-typed {
+  visibility: visible;
+  animation: twStrike 0.14s ease-out;
+}
+
+@keyframes twStrike {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+
+html.cb-intro .hero-lead.tw .lead-line {
+  opacity: 1;
+  filter: none;
+  transition: none;
+}
+
 html.cb-intro-fast .hero-lead .lead-line,
 html.cb-intro-fast .question-field,
 html.cb-intro-fast .btn-ask,
