@@ -940,6 +940,14 @@ html.cb-curtains #lever-tooltip {
 }
 
 /* Screen 2: the curtains are drawn inside the scene, behind the ball (js/app.js). */
+/* "Open the curtain": the "First, ask your question" tag, over the curtains at the bottom centre;
+   curtains.js lines it up with the Pull the lever button. */
+.curtain-tip {
+  position: fixed;
+  bottom: 40px;
+  z-index: 22;
+}
+
 html.cb-curtains-behind .curtain-canvas {
   visibility: hidden;
 }

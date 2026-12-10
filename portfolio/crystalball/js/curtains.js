@@ -63,7 +63,7 @@
   const api = {
     active: true, opened: false, progress: [0, 0], canvas, layer: 'front', finished: false,
     cancel, toScene, drawScene,
-    hintState: () => hint.state, hintCount: () => hint.count, hintCurtain: () => hint.idx, hintIdle: () => hint.idle,
+    hintState: () => hint.state, hintCount: () => hint.count, hintCurtain: () => hint.idx, hintIdle: () => hint.idle, tipShown: () => tip.shown,
     outroState: () => outro.state
   };
   window.CB_CURTAINS = api;
@@ -586,6 +586,7 @@ void main() {
   // Any action of the visitor's (a pull, a click or tap anywhere, a key, a scroll) ends the hints for
   // good; a curtain caught half-way by one goes back. Merely moving the mouse does not count.
   function userTookOver(c) {
+    tip.armed = true;
     if (hint.state === 'off') return;
     if (hint.state === 'run') {
       const r = curtains[hint.idx];
@@ -597,6 +598,46 @@ void main() {
   const HINT_STOPPERS = ['pointerdown', 'keydown', 'wheel'];
   function anyAction() { userTookOver(null); }
   if (hint.state !== 'off') HINT_STOPPERS.forEach((ev) => window.addEventListener(ev, anyAction, { passive: true }));
+
+  // "Open the curtain": once the visitor has done something but the curtains are not yet open far
+  // enough for the page to come in, and nobody is moving a handle (they may be idle or turning the
+  // ball), the tag comes up after TIP_AFTER seconds at the bottom centre, where the Pull the lever
+  // button will be, in the look of the "First, ask your question" tag. Taking a handle hides it.
+  const TIP_AFTER = 3;
+  const tip = { armed: false, idle: 0, shown: false };
+  const tipEl = document.createElement('div');
+  tipEl.className = 'question-tooltip curtain-tip';
+  tipEl.setAttribute('role', 'status');
+  tipEl.setAttribute('aria-live', 'polite');
+  tipEl.textContent = 'Open the curtain';
+  document.body.appendChild(tipEl);
+
+  function placeTip() {
+    const cta = document.getElementById('cta-initial');
+    const r = cta && cta.getBoundingClientRect();
+    if (!r || !r.height) { tipEl.style.bottom = ''; return; }
+    let shift = 0;
+    try { shift = new DOMMatrixReadOnly(getComputedStyle(cta).transform).m42 || 0; } catch (err) {  }
+    const h = tipEl.offsetHeight || 28;
+    const bottom = window.innerHeight - (r.bottom - shift) + (r.height - h) / 2;
+    tipEl.style.bottom = `${Math.max(12, bottom).toFixed(1)}px`;
+  }
+
+  function updateTip(dt) {
+    const waiting = tip.armed && hint.state === 'off' && outro.state === 'off' && !api.opened &&
+      curtains.every((c) => c.mode === 'rest');
+    if (!waiting) {
+      tip.idle = 0;
+      if (tip.shown) { tip.shown = false; tipEl.classList.remove('visible'); }
+      return;
+    }
+    tip.idle += dt;
+    if (!tip.shown && tip.idle >= TIP_AFTER) {
+      tip.shown = true;
+      placeTip();
+      tipEl.classList.add('visible');
+    }
+  }
 
   // ---- Handles and the pair -------------------------------------------------------------------
   function moveHandle(c, dt) {
@@ -757,7 +798,7 @@ void main() {
     return { w: cw, h: ch };
   }
   let resizeQueued = false;
-  window.addEventListener('resize', () => { resizeQueued = true; });
+  window.addEventListener('resize', () => { resizeQueued = true; if (tip.shown) placeTip(); });
 
   function updateGeometry(c) {
     const { x, y, k, C, R, posData } = c;
@@ -894,6 +935,7 @@ void main() {
     last = now;
     updateHint(Math.min(0.25, realDt));
     updateOutro(Math.min(0.1, realDt));
+    updateTip(Math.min(0.25, realDt));
     for (const c of curtains) moveHandle(c, dt);
     if (outro.state === 'off') pairUp();
     acc += dt;
@@ -921,6 +963,7 @@ void main() {
     api.active = false;
     document.documentElement.classList.remove('cb-curtains', 'cb-curtains-open', 'cb-curtains-behind');
     canvas.remove();
+    tipEl.remove();
     for (const c of curtains) c.handleEl.remove();
   }
 
