@@ -2186,6 +2186,14 @@
     layout.sloganScale = sl.s;
     layout.sloganY = sl.y;
 
+    // On narrow screens the framing shifts the scene sideways (the lever on the right pulls the
+    // ball left) and the slogan would go with it: move it back to the middle of the screen.
+    // Same size; wide screens (t = 0) keep the original placement.
+    const c0 = b.sloganCenterX;
+    const c1 = m4.transformPoint(_vp, [SLOGAN_X + 1, SLOGAN_Y, SLOGAN_Z])[0];
+    const centredX = Math.abs(c1 - c0) > 1e-6 ? SLOGAN_X - (c0 + layout.shiftX) / (c1 - c0) : SLOGAN_X;
+    sloganMesh.position[0] = lerp(SLOGAN_X, centredX, t);
+
     sloganMesh.scale = [layout.sloganScale, layout.sloganScale, 1];
     return { W, H };
   }
