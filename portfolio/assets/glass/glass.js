@@ -34,16 +34,20 @@
     v2: { rib: 8, orient: 0, lens: -0.3, clear: 0.9, frost: 3.5, aniso: [0.7, 1], ca: 2.4, tex: 2, vary: 0,
           shade: [0.06, 0.03, 0.06, 0.12], shapeW: [0.70, 0.40, 0.16, 0.16],
           veilLight: [1, 1, 1, 0.05], veilDark: [0.80, 0.85, 0.85, 0.04] },
-    // v3: fine horizontal reeded glass (default): each reed squeezes a taller band of the page,
+    // v3: fine horizontal reeded glass (5 px reeds): each reed squeezes a taller band of the page,
     // smeared across the reeds only, cool grey-green glass tint, reeds slightly uneven
     v3: { rib: 5, orient: 1, lens: 0.7, clear: 0.2, frost: 6, aniso: [1, 0.15], lod: 0.6, ca: 0.8, tex: 1.5, vary: 1,
+          shade: [0.10, 0.06, 0.14, 0.18], shapeW: [0.72, 0.38, 0.12, 0.14],
+          veilLight: [0.80, 0.845, 0.835, 0.20], veilDark: [0.62, 0.68, 0.67, 0.11] },
+    // v4: v3 with grooves twice as wide (10 px reeds), the default; v3 stays at ?glass=v3
+    v4: { rib: 10, orient: 1, lens: 0.7, clear: 0.2, frost: 6, aniso: [1, 0.15], lod: 0.6, ca: 0.8, tex: 1.5, vary: 1,
           shade: [0.10, 0.06, 0.14, 0.18], shapeW: [0.72, 0.38, 0.12, 0.14],
           veilLight: [0.80, 0.845, 0.835, 0.20], veilDark: [0.62, 0.68, 0.67, 0.11] }
   };
   var ALIAS = { frost: 'v1', reeded: 'v2' };
   var pick = /[?&]glass=(\w+)/.exec(location.search);
-  var PRESET = pick ? (ALIAS[pick[1]] || pick[1]) : 'v3';
-  if (!PRESETS[PRESET]) PRESET = 'v3';
+  var PRESET = pick ? (ALIAS[pick[1]] || pick[1]) : 'v4';
+  if (!PRESETS[PRESET]) PRESET = 'v4';
   var P = PRESETS[PRESET];
   var DBG = window.__glass = { timeScale: 1, preset: PRESET, p: P };
   if (/[?&]shot\b/.test(location.search)) { root.classList.add('gl-done'); return; }
@@ -56,7 +60,7 @@
   } catch (e) {}
   root.classList.remove('gl-done');
   root.classList.add('gl-live');
-  if (PRESET !== 'v3') root.classList.add('gl-' + PRESET);
+  if (PRESET !== 'v4') root.classList.add('gl-' + PRESET);
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var DPR = Math.min(window.devicePixelRatio || 1, 2);

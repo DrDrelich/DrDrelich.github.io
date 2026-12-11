@@ -1,19 +1,35 @@
 /* Ribbed glass pane over the homepage (glass.js).
    The ::after cover is the glass from the first paint until the WebGL pane has a
    snapshot of the page; it also stays as the glass when WebGL is not available.
-   Default = v3, fine horizontal reeds; html.gl-v2 / html.gl-v1 = earlier variants (?glass=v2 / v1). */
+   Default = v4, horizontal reeds 10 px wide; html.gl-v3 / gl-v2 / gl-v1 = earlier variants
+   (?glass=v3 / v2 / v1). */
 html:not(.gl-done)::after{
   content:""; position:fixed; inset:0; z-index:2147483100; pointer-events:none;
   background:
     repeating-linear-gradient(180deg,
-      rgba(255,255,255,.34) 0px, rgba(255,255,255,.06) 1px, rgba(255,255,255,.14) 3px,
-      rgba(0,0,0,.05) 4px, rgba(255,255,255,.34) 5px),
+      rgba(255,255,255,.34) 0px, rgba(255,255,255,.06) 2px, rgba(255,255,255,.14) 6px,
+      rgba(0,0,0,.05) 8px, rgba(255,255,255,.34) 10px),
     rgba(204,215,213,.20);
   -webkit-backdrop-filter:blur(3px);
   backdrop-filter:blur(3px);
   animation:gl-failsafe .3s 9s forwards;
 }
 html[data-theme="dark"]:not(.gl-done)::after{
+  background:
+    repeating-linear-gradient(180deg,
+      rgba(255,255,255,.16) 0px, rgba(255,255,255,.02) 2px, rgba(255,255,255,.06) 6px,
+      rgba(0,0,0,.10) 8px, rgba(255,255,255,.16) 10px),
+    rgba(158,173,171,.11);
+}
+/* v3: horizontal reeds 5 px wide (?glass=v3) */
+html.gl-v3:not(.gl-done)::after{
+  background:
+    repeating-linear-gradient(180deg,
+      rgba(255,255,255,.34) 0px, rgba(255,255,255,.06) 1px, rgba(255,255,255,.14) 3px,
+      rgba(0,0,0,.05) 4px, rgba(255,255,255,.34) 5px),
+    rgba(204,215,213,.20);
+}
+html.gl-v3[data-theme="dark"]:not(.gl-done)::after{
   background:
     repeating-linear-gradient(180deg,
       rgba(255,255,255,.16) 0px, rgba(255,255,255,.02) 1px, rgba(255,255,255,.06) 3px,
