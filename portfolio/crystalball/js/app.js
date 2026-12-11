@@ -415,6 +415,7 @@
   const slCtx = sloganCanvas.getContext('2d');
   const SLOGAN_PLANE_W = 10.8, SLOGAN_PLANE_H = 2.2;
   const sloganMetrics = { width: SLOGAN_PLANE_W * 0.94, ascent: 0.42, descent: 0.42 };
+  const SLOGAN_TEXT_W = 2440;   // canvas px the slogan may take across
   let sloganTex = null;
 
   function drawSloganTexture() {
@@ -425,19 +426,23 @@
     let widths = [];
     let totalWidth = 0;
 
-    for (; fontSize >= 150; fontSize -= 4) {
-      slCtx.font = `400 ${fontSize}px "Anton", "Archivo Black", sans-serif`;
-      tracking = fontSize * 0.015;
+    // Thin, widely set Montserrat (weight 100); on narrow screens sloganLayoutFor scales it down.
+    for (; fontSize >= 150; fontSize -= 2) {
+      slCtx.font = `100 ${fontSize}px "Montserrat", sans-serif`;
+      tracking = fontSize * 0.037;
       widths = [...text].map((ch) => slCtx.measureText(ch).width);
       totalWidth = widths.reduce((a, b) => a + b, 0) + tracking * (text.length - 1);
-      if (totalWidth <= sloganCanvas.width - 80) break;
+      if (totalWidth <= SLOGAN_TEXT_W) break;
     }
 
-    slCtx.textBaseline = 'middle';
+    // The capitals sit centred on the plane.
+    slCtx.textBaseline = 'alphabetic';
     slCtx.textAlign = 'left';
 
     let cursorX = (sloganCanvas.width - totalWidth) / 2;
     const centerY = sloganCanvas.height / 2;
+    const capH = slCtx.measureText('D').actualBoundingBoxAscent || fontSize * 0.7;
+    const baseY = centerY + capH / 2;
 
     const textGrad = slCtx.createLinearGradient(0, centerY - 120, 0, centerY + 120);
     textGrad.addColorStop(0, '#f4f6fa');
@@ -445,13 +450,10 @@
     textGrad.addColorStop(1, '#c8d0dc');
 
     slCtx.save();
-    slCtx.shadowColor = 'rgba(2, 10, 28, 0.65)';
-    slCtx.shadowBlur = 24;
-    slCtx.shadowOffsetY = 8;
     slCtx.fillStyle = textGrad;
 
     [...text].forEach((ch, idx) => {
-      slCtx.fillText(ch, cursorX, centerY);
+      slCtx.fillText(ch, cursorX, baseY);
       cursorX += widths[idx] + tracking;
     });
     slCtx.restore();
@@ -459,8 +461,8 @@
     const m = slCtx.measureText(text);
     const unit = SLOGAN_PLANE_H / sloganCanvas.height;
     sloganMetrics.width = (totalWidth * SLOGAN_PLANE_W) / sloganCanvas.width;
-    sloganMetrics.ascent = (m.actualBoundingBoxAscent || fontSize * 0.4) * unit;
-    sloganMetrics.descent = (m.actualBoundingBoxDescent || fontSize * 0.4) * unit;
+    sloganMetrics.ascent = (centerY - baseY + (m.actualBoundingBoxAscent || capH)) * unit;
+    sloganMetrics.descent = (baseY - centerY + (m.actualBoundingBoxDescent || 0)) * unit;
 
     if (sloganTex) refreshTexture(sloganTex, sloganCanvas);
   }
@@ -468,7 +470,7 @@
   drawSloganTexture();
   sloganTex = makeTexture(sloganCanvas, { srgb: true, anisotropy: renderer ? renderer.maxAnisotropy : 1 });
 
-  const SLOGAN_OPACITY = 0.15;
+  const SLOGAN_OPACITY = 0.45;
   const sloganMesh = new Mesh(geo.plane(SLOGAN_PLANE_W, SLOGAN_PLANE_H), {
     type: 'basic', color: [1, 1, 1], map: sloganTex, opacity: SLOGAN_OPACITY, transparent: true, depthWrite: false, fog: false, blending: 'normal'
   });
@@ -2149,7 +2151,7 @@
     }
     const mx = Math.max(12, W * 0.035, Math.min(W * 0.07, 28));
     const usableX = 1 - (2 * mx) / W;
-    const sloganUsableX = 1 - (2 * Math.max(12, W * 0.012)) / W;
+    const sloganUsableX = 1 - (2 * Math.max(16, W * 0.05)) / W;
     const yTop = 1 - (2 * safeTop) / H;
     const yBot = 1 - (2 * safeBottom) / H;
     const fits = (b) => b.maxX - b.minX <= 2 * usableX && b.maxY - b.minY <= yTop - yBot;
@@ -2229,7 +2231,7 @@
   }
   if (document.fonts && document.fonts.load) {
     Promise.all([
-      document.fonts.load('400 248px "Anton"'),
+      document.fonts.load('100 248px "Montserrat"'),
       document.fonts.load('700 38px "Space Grotesk"')
     ]).catch(() => {}).then(() => document.fonts.ready).then(onFontsReady, onFontsReady);
   }
