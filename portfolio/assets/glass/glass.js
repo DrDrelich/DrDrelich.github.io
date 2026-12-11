@@ -9,6 +9,12 @@
    The real page stays underneath, so whatever the pieces uncover is the live site. */
 (function () {
   'use strict';
+  // a refresh always shows the glass again, even after it was broken in this visit
+  function reloaded() {
+    try { var n = performance.getEntriesByType('navigation')[0]; return !!n && n.type === 'reload'; } catch (e) { return false; }
+  }
+  // boot() builds one pane; a light/dark switch boots a fresh one once the last was broken
+  function boot(again) {
 
   var root = document.documentElement;
   var PRESETS = {
@@ -33,6 +39,14 @@
   var P = PRESETS[PRESET];
   var DBG = window.__glass = { timeScale: 1, preset: PRESET, p: P };
   if (/[?&]shot\b/.test(location.search)) { root.classList.add('gl-done'); return; }
+  // once per visit: after the pane has been broken, coming back to the homepage in this tab
+  // skips it; a refresh, a ?glass= link or a light/dark switch shows it again
+  // (the inline check in index.html hides the CSS cover early)
+  var SEEN = 'gl-seen';
+  try {
+    if (!again && sessionStorage.getItem(SEEN) === '1' && !pick && !reloaded()) { root.classList.add('gl-done'); return; }
+  } catch (e) {}
+  root.classList.remove('gl-done');
   root.classList.add('gl-live');
   if (PRESET !== 'v3') root.classList.add('gl-' + PRESET);
 
@@ -920,6 +934,8 @@
     pane.remove();
     root.classList.remove('gl-live', 'gl-webgl', 'gl-fall');
     root.classList.add('gl-done');
+    try { sessionStorage.setItem(SEEN, '1'); } catch (e) {}
+    if (themeMO) themeMO.disconnect();
   }
 
   function frame(now) {
@@ -1154,8 +1170,22 @@
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(snapPage);
     var later = function () { setTimeout(snapPage, 60); setTimeout(snapPage, 1500); setTimeout(snapPage, 3200); setTimeout(snapPage, 5000); };
     if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
-    new MutationObserver(function () { if (state === 'intact') { snapPage(); kick(); } })
-      .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    var themeMO = new MutationObserver(function () { if (state === 'intact') { snapPage(); kick(); } });
+    themeMO.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   }
   kick();
+  }
+
+  boot(false);
+  // light/dark switch after the glass was broken: a new pane goes up in the same instant the
+  // theme changes, so the circular reveal of the new mode already carries the glass
+  if (!/[?&]shot\b/.test(location.search)) {
+    var html = document.documentElement, mode = html.dataset.theme || 'light';
+    new MutationObserver(function () {
+      var now = html.dataset.theme || 'light';
+      if (now === mode) return;          // the same mode set again is not a switch
+      mode = now;
+      if (html.classList.contains('gl-done')) boot(true);
+    }).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
+  }
 })();
