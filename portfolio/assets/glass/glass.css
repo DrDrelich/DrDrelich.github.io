@@ -1,0 +1,70 @@
+/* Ribbed glass pane over the homepage (glass.js).
+   The ::after cover is the glass from the first paint until the WebGL pane has a
+   snapshot of the page; it also stays as the glass when WebGL is not available.
+   Default = v3, fine horizontal reeds; html.gl-v2 / html.gl-v1 = earlier variants (?glass=v2 / v1). */
+html:not(.gl-done)::after{
+  content:""; position:fixed; inset:0; z-index:2147483100; pointer-events:none;
+  background:
+    repeating-linear-gradient(180deg,
+      rgba(255,255,255,.34) 0px, rgba(255,255,255,.06) 1px, rgba(255,255,255,.14) 3px,
+      rgba(0,0,0,.05) 4px, rgba(255,255,255,.34) 5px),
+    rgba(204,215,213,.20);
+  -webkit-backdrop-filter:blur(3px);
+  backdrop-filter:blur(3px);
+  animation:gl-failsafe .3s 9s forwards;
+}
+html[data-theme="dark"]:not(.gl-done)::after{
+  background:
+    repeating-linear-gradient(180deg,
+      rgba(255,255,255,.16) 0px, rgba(255,255,255,.02) 1px, rgba(255,255,255,.06) 3px,
+      rgba(0,0,0,.10) 4px, rgba(255,255,255,.16) 5px),
+    rgba(158,173,171,.11);
+}
+/* v2: fine clear vertical reeds (?glass=v2) */
+html.gl-v2:not(.gl-done)::after{
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(255,255,255,.30) 0px, rgba(255,255,255,0) 1px, rgba(255,255,255,.06) 3px,
+      rgba(255,255,255,.12) 5px, rgba(0,0,0,.05) 7px, rgba(255,255,255,.30) 8px),
+    rgba(255,255,255,.05);
+  -webkit-backdrop-filter:blur(1.5px);
+  backdrop-filter:blur(1.5px);
+}
+html.gl-v2[data-theme="dark"]:not(.gl-done)::after{
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(255,255,255,.14) 0px, rgba(255,255,255,0) 1px, rgba(255,255,255,.03) 3px,
+      rgba(255,255,255,.06) 5px, rgba(0,0,0,.10) 7px, rgba(255,255,255,.14) 8px),
+    rgba(200,215,215,.04);
+}
+/* v1: wide frosted vertical ribs (?glass=v1) */
+html.gl-v1:not(.gl-done)::after{
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(255,255,255,.26) 0px, rgba(255,255,255,.06) 2px, rgba(255,255,255,.12) 6px,
+      rgba(255,255,255,.20) 9px, rgba(255,255,255,.05) 15px, rgba(0,0,0,.05) 20px,
+      rgba(255,255,255,.26) 22px),
+    rgba(250,249,247,.42);
+  -webkit-backdrop-filter:blur(10px) saturate(1.05);
+  backdrop-filter:blur(10px) saturate(1.05);
+}
+html.gl-v1[data-theme="dark"]:not(.gl-done)::after{
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(255,255,255,.12) 0px, rgba(255,255,255,.02) 2px, rgba(255,255,255,.05) 6px,
+      rgba(255,255,255,.09) 9px, rgba(255,255,255,.02) 15px, rgba(0,0,0,.10) 20px,
+      rgba(255,255,255,.12) 22px),
+    rgba(120,132,127,.16);
+}
+html.gl-live::after{ animation:none; }
+html.gl-webgl::after{ opacity:0; transition:opacity .2s linear; }
+html.gl-fall::after{ transform:translateY(110vh) rotate(3deg); transition:transform 1.5s cubic-bezier(.55,0,.85,.35); }
+@keyframes gl-failsafe{ to{ opacity:0; visibility:hidden; } }
+
+#gl-pane{
+  position:fixed; inset:0; z-index:2147483200;
+  touch-action:none; -webkit-user-select:none; user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+#gl-pane canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+html.gl-fall #gl-pane canvas{ transform:translateY(110vh) rotate(3deg); transition:transform 1.5s cubic-bezier(.55,0,.85,.35); }
