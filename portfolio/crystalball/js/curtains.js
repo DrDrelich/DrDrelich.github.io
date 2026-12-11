@@ -12,8 +12,11 @@
 // api.drawScene). From then on the colours here are written so that the scene's tone mapping and the
 // lens vignette over it give back exactly what the curtains looked like on top. The handles go at
 // that moment (even from a hand still holding one), and both curtains close by themselves behind
-// the ball, straighten out and dissolve into the stage backdrop; then everything here goes away
-// (cb:curtains-done).
+// the ball, but only as far as the stage backdrop's own side curtains hang (app.js hides those
+// while the opening runs and tells us every frame where they are, api.park): the tiebacks let go,
+// the rings run along the rail, each curtain hangs straight with its edge on the side curtain's
+// edge, settles, and the backdrop's curtains take over (api.cover goes to 0 under ours, then ours
+// dissolve). Then everything here goes away (cb:curtains-done).
 (function () {
   'use strict';
 
@@ -49,20 +52,29 @@
   // Let go of a handle with the curtain at least this far open and it finishes opening by itself.
   const AUTO_FINISH = 0.85;
   const HINT_RISE = 0.95, HINT_HOLD = 0.5, HINT_FALL = 1.15;
-  // Screen 2: behind the ball the curtains close by themselves, straighten and fade into the stage.
+  // Screen 2: behind the ball the curtains close by themselves into the place of the stage's own side
+  // curtains, straighten, and hand over to them.
   const CLOSE_DELAY = 0.45;      // seconds after the page starts coming in
   const PLATE_OUT = 0.4;         // the handles fade out over this, from the same moment
   const CLOSE_TIME = 1.9;        // the closing itself
-  const FADE_FROM = 0.45, FADE_TO = 1.35;   // the dissolve, in shares of CLOSE_TIME
+  const PARK_DAMP = 0.95;        // towards the end the cloth comes to rest (air drag per step)
+  const COVER_FROM = 0.8, COVER_TO = 1.0;   // the stage's own curtains come back under ours, in shares of CLOSE_TIME
+  const FADE_FROM = 1.0, FADE_TO = 1.45;    // then ours dissolve into them
 
   let curtains = [];
   const loaderEl = document.getElementById('loader');
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const hint = { state: reduceMotion ? 'off' : 'wait', idle: 0, t: 0, count: 0, idx: 1 };
-  const outro = { state: 'off', t: 0, wait: 0, from: [0, 0], flat: 0, fade: 1, plateFade: 1 };
+  const outro = { state: 'off', t: 0, wait: 0, e: 0, damp: DAMP, flat: 0, fade: 1, plateFade: 1 };
+  // Where the stage's own side curtains hang (api.park, from app.js): the inner edge of each, left
+  // first, as a line through two points in CSS px ({x0, y0, x1, y1}). Without it the curtains close
+  // all the way, as they used to.
+  let parkLines = null;
   const api = {
     active: true, opened: false, progress: [0, 0], canvas, layer: 'front', finished: false,
-    cancel, toScene, drawScene,
+    // How much of the stage's own side curtains app.js should keep hidden (1 until ours stand in their place).
+    cover: 1,
+    cancel, toScene, drawScene, park: (lines) => { parkLines = lines; }, parkLines: () => parkLines,
     hintState: () => hint.state, hintCount: () => hint.count, hintCurtain: () => hint.idx, hintIdle: () => hint.idle, tipShown: () => tip.shown,
     outroState: () => outro.state
   };
@@ -164,13 +176,14 @@ void main() {
     + vec3(0.32, 0.62, 1.00) * pow(diff, 10.0) * 0.26 * ao
     + vec3(0.22, 0.52, 1.00) * sheen * 0.24 * ao;
   float fall = mix(0.5, 1.06, smoothstep(1.05, 0.2, vY)) * mix(0.62, 1.0, smoothstep(-0.04, 0.14, vY));
-  col *= fall;
+  col *= mix(fall, 0.93, uFlat);
   col *= 0.9 + 0.1 * vnoise(vec2(u * uPleats * 24.0, v * 5.0));
   float edge = smoothstep(0.955, 1.0, u);
   col += vec3(0.18, 0.48, 1.0) * edge * (0.55 * uSeam + 0.45 * uOpen) * (1.0 - uFlat) * smoothstep(0.02, 0.3, vY) * smoothstep(1.02, 0.7, vY);
   col *= mix(1.0, 0.5, smoothstep(0.986, 1.0, v));
-  // Straightening out into the stage: the folds relax and the cloth sinks into the backdrop's navy.
-  col = mix(col, col * vec3(0.55, 0.6, 0.72), 0.6 * uFlat);
+  // Straightening out into the stage: the folds relax, the light evens out from top to bottom and the
+  // cloth sinks to the dark navy of the backdrop's own side curtains, which take over from it.
+  col = mix(col, col * vec3(0.15, 0.24, 0.3), uFlat);
   if (uScene > 0.5) col = sceneEncode(col, vPx);
   outColor = vec4(col * uFade, uFade);
 }`;
@@ -420,13 +433,14 @@ void main() {
     const L = layout;
     const g = GRAVITY * H * STEP * STEP;
     const wind = BREEZE * H * STEP * STEP * breeze;
+    const damp = c.mode === 'park' ? outro.damp : DAMP;
 
     for (let r = 1; r <= R; r++) {
       const sway = wind * (r / R);
       for (let col = 0; col <= C; col++) {
         const i = r * C1 + col;
-        const vx = (x[i] - ox[i]) * DAMP;
-        const vy = (y[i] - oy[i]) * DAMP;
+        const vx = (x[i] - ox[i]) * damp;
+        const vy = (y[i] - oy[i]) * damp;
         ox[i] = x[i];
         oy[i] = y[i];
         x[i] += vx + sway * Math.sin(simTime * 0.8 + col * 0.35 + r * 0.21 + c.seed);
@@ -503,7 +517,8 @@ void main() {
           if (d > diag) { const k = (d - diag) / d * 0.5; x[e] += dx * k; y[e] += dy * k; x[f] -= dx * k; y[f] -= dy * k; }
         }
       }
-      slideThroughHandle(c);
+      if (c.mode === 'park') parkPull(c);
+      else slideThroughHandle(c);
       for (let i = C1; i < x.length; i++) {
         if (x[i] < L.s0) x[i] = L.s0;
         else if (x[i] > maxS) x[i] = maxS;
@@ -552,6 +567,50 @@ void main() {
     if (br !== 0) y[a] += dy * (1 - bt) * wa * lam;
     x[b] += dx * bt * wb * lam;
     y[b] += dy * bt * wb * lam;
+  }
+
+  // ---- Screen 2: closing into the stage's side curtains --------------------------------------------
+  // Where this curtain's edge is to hang at screen height y, in its own frame (s).
+  function parkS(c, y) {
+    const l = parkLines && parkLines[c.side > 0 ? 0 : 1];
+    if (!l) return c.closedS;
+    const sx = l.x0 + (l.x1 - l.x0) * ((y - l.y0) / ((l.y1 - l.y0) || 1));
+    return c.side > 0 ? sx : W - sx;
+  }
+
+  // The tieback lets go and the curtain is drawn along the rail: from where its rings and its edge
+  // are now, the rings spread evenly up to the edge, and the edge comes to hang on the side curtain's
+  // edge (outro.e runs 0 to 1). Where that edge is closer to the screen's edge than a gathered curtain
+  // is wide (phones: off screen), the curtain is drawn at its gathered width and slides out that far
+  // (parkShift, applied in updateGeometry).
+  // A resize rebuilds the cloth; during the closing it is then hung straight in its final place.
+  function startPark(c, atOnce) {
+    const { x, y, C, R } = c, C1 = C + 1;
+    c.ringFrom = new Float32Array(C1);
+    c.edgeFrom = new Float32Array(R + 1);
+    c.parkShift = Math.min(0, parkS(c, H * 0.5) - c.openS);
+    c.parkAtOnce = !!atOnce;
+    c.mode = 'park';
+    for (let col = 0; col <= C; col++) c.ringFrom[col] = atOnce ? parkRing(c, col) : x[col];
+    for (let r = 0; r <= R; r++) c.edgeFrom[r] = atOnce ? parkEdge(c, y[r * C1 + C]) : x[r * C1 + C];
+    if (atOnce) for (let i = 0; i < 180; i++) simulate(c, 0);
+  }
+
+  const parkMax = (c) => c.closedS + c.restDx * 0.6;
+  function parkRing(c, col) {
+    const L = layout;
+    const top = clamp(parkS(c, L.y0) - c.parkShift, L.s0 + c.C * c.restDx * MIN_GAP * 1.1, parkMax(c));
+    return lerp(L.s0, top, col / c.C);
+  }
+  const parkEdge = (c, y) => clamp(parkS(c, y) - c.parkShift, layout.s0, parkMax(c));
+
+  function parkPull(c) {
+    const { x, y, C, R } = c, C1 = C + 1, e = outro.e;
+    for (let col = 1; col <= C; col++) x[col] = lerp(c.ringFrom[col], parkRing(c, col), e);
+    for (let r = 1; r <= R; r++) {
+      const i = r * C1 + C;
+      x[i] = lerp(c.edgeFrom[r], parkEdge(c, y[i]), e);
+    }
   }
 
   // ---- The hint --------------------------------------------------------------------------------
@@ -714,7 +773,12 @@ void main() {
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     layout = computeLayout();
-    for (const c of curtains) build(c, c.p);
+    for (const c of curtains) {
+      const parked = c.mode === 'park';
+      if (parked) c.mode = 'rest';
+      build(c, c.p);
+      if (parked) startPark(c, true);
+    }
     plate = paintPlate();
   }
 
@@ -803,10 +867,11 @@ void main() {
   function updateGeometry(c) {
     const { x, y, k, C, R, posData } = c;
     const C1 = C + 1;
+    const off = c.mode === 'park' ? c.parkShift * (c.parkAtOnce ? 1 : outro.e) : 0;
     for (let r = 0; r <= R; r++) {
       for (let col = 0; col <= C; col++) {
         const i = r * C1 + col;
-        posData[i * 2] = c.side > 0 ? x[i] : W - x[i];
+        posData[i * 2] = c.side > 0 ? x[i] + off : W - x[i] - off;
         posData[i * 2 + 1] = y[i];
         const lg = col > 0 ? x[i] - x[i - 1] : c.restDx;
         const rg = col < C ? x[i + 1] - x[i] : c.restDx;
@@ -899,23 +964,16 @@ void main() {
       if (outro.wait < CLOSE_DELAY) return;
       outro.state = 'close';
       outro.t = 0;
-      for (let i = 0; i < 2; i++) {
-        const c = curtains[i];
-        c.mode = 'close';
-        outro.from[i] = c.hs;
-        c.fromY = c.hy;
-      }
+      for (const c of curtains) startPark(c);
     }
     if (outro.state !== 'close') return;
     outro.t += dt;
     const k = outro.t / CLOSE_TIME;
-    const e = ease3(Math.min(1, k));
-    for (let i = 0; i < 2; i++) {
-      const c = curtains[i];
-      c.hs = lerp(outro.from[i], c.closedS, e);
-      c.hy = lerp(c.fromY, H * 0.5, e);
-    }
+    outro.e = ease3(Math.min(1, k));
+    outro.damp = lerp(DAMP, PARK_DAMP, ramp(k, 0.5, 1.0));
+    for (const c of curtains) c.parkShift = Math.min(0, parkS(c, H * 0.5) - c.openS);
     outro.flat = ramp(k, 0.15, 1.0);
+    api.cover = parkLines ? 1 - ramp(k, COVER_FROM, COVER_TO) : 0;
     outro.fade = 1 - ramp(k, FADE_FROM, FADE_TO);
     outro.plateFade = Math.min(outro.plateFade, outro.fade);
     if (k >= FADE_TO) {
@@ -942,7 +1000,7 @@ void main() {
     let steps = 0;
     while (acc >= STEP && steps < 6) {
       simTime += STEP;
-      for (const c of curtains) simulate(c, 1);
+      for (const c of curtains) simulate(c, 1 - outro.flat);
       acc -= STEP;
       steps++;
     }
@@ -961,6 +1019,7 @@ void main() {
   function cancel() {
     running = false;
     api.active = false;
+    api.cover = 0;
     document.documentElement.classList.remove('cb-curtains', 'cb-curtains-open', 'cb-curtains-behind');
     canvas.remove();
     tipEl.remove();

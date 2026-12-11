@@ -47,13 +47,14 @@
   // copy and the slogan wait, and the ball hangs far back on the stage, still small. Past a quarter
   // open it comes forward as far as the curtains are open (and back again if they close); fully
   // open, it stands where it always does, the page comes in, and the curtains, now drawn inside the
-  // scene behind the ball, close and melt into the backdrop (see updateStage).
+  // scene behind the ball, close until they hang where the backdrop's own side curtains hang, and
+  // hand over to them. Until then the backdrop is shown without its side curtains (see updateStage).
   const curtainsApi = window.CB_CURTAINS && window.CB_CURTAINS.active ? window.CB_CURTAINS : null;
   if (curtainsApi && !renderer) curtainsApi.cancel();
   const curtainsOn = !!(curtainsApi && renderer);
   const stage = {
     ballBack: 0, ballX: 0, phase: curtainsOn ? 'closed' : 'off', grow: 0, lastT: 0,
-    revealAt: 0, uiDone: false, layer: null, tex: null
+    revealAt: 0, uiDone: false, layer: null, tex: null, bare: []
   };
   // The page's copy and controls start hidden the way the opening hides them, so when the curtains
   // open they only come in (adding the class later would first fade them out in plain sight).
@@ -334,6 +335,14 @@
       }
     }
 
+    // The same backdrop without its side curtains, for while the curtain opening stands in for them.
+    if (curtainsOn) {
+      c.bare = document.createElement('canvas');
+      c.bare.width = c.width;
+      c.bare.height = c.height;
+      c.bare.getContext('2d').drawImage(c, 0, 0);
+    }
+
     withBlur(ctx, 9, (g) => {
       drawCurtainSide(g, 420, 710, 7, 1);
       drawCurtainSide(g, 1628, 1338, 7, -1);
@@ -347,36 +356,58 @@
 
   const backdropCanvas = createBlueBokehBackdropTexture();
   const BACKDROP_SEAM_ROWS = 24;
-  backdropCanvas.getContext('2d').drawImage(
-    backdropCanvas,
-    0, backdropCanvas.height - BACKDROP_SEAM_ROWS, backdropCanvas.width, 1,
-    0, backdropCanvas.height - BACKDROP_SEAM_ROWS, backdropCanvas.width, BACKDROP_SEAM_ROWS
+  const fixBackdropSeam = (cnv) => cnv.getContext('2d').drawImage(
+    cnv,
+    0, cnv.height - BACKDROP_SEAM_ROWS, cnv.width, 1,
+    0, cnv.height - BACKDROP_SEAM_ROWS, cnv.width, BACKDROP_SEAM_ROWS
   );
+  fixBackdropSeam(backdropCanvas);
+  // The backdrop is a slice of an upright cylinder round the stage, seen from inside.
+  const BACKDROP_R = 18, BACKDROP_H = 15, BACKDROP_THETA0 = Math.PI * 0.58, BACKDROP_THETA = Math.PI * 0.84;
   const backdropMesh = addMesh(
     scene,
-    geo.cylinder(18, 18, 15, 48, 1, true, Math.PI * 0.58, Math.PI * 0.84),
+    geo.cylinder(BACKDROP_R, BACKDROP_R, BACKDROP_H, 48, 1, true, BACKDROP_THETA0, BACKDROP_THETA),
     { type: 'basic', color: [1, 1, 1], map: makeTexture(backdropCanvas, { srgb: true }), side: 'back', fog: false }
   );
   backdropMesh.position = [0, 3.2, -1.5];
 
-  const backdropExtCanvas = document.createElement('canvas');
-  backdropExtCanvas.width = backdropCanvas.width;
-  backdropExtCanvas.height = 256;
-  const bxCtx = backdropExtCanvas.getContext('2d');
-  bxCtx.drawImage(backdropCanvas, 0, backdropCanvas.height - 1, backdropCanvas.width, 1, 0, 0, backdropExtCanvas.width, 256);
-  const bxFade = bxCtx.createLinearGradient(0, 0, 0, 256);
-  bxFade.addColorStop(0, 'rgba(1, 3, 8, 0)');
-  bxFade.addColorStop(0.6, 'rgba(1, 3, 8, 0.55)');
-  bxFade.addColorStop(1, 'rgba(1, 3, 8, 0.92)');
-  bxCtx.fillStyle = bxFade;
-  bxCtx.fillRect(0, 0, backdropExtCanvas.width, 256);
+  function makeBackdropExtCanvas(src) {
+    const ext = document.createElement('canvas');
+    ext.width = src.width;
+    ext.height = 256;
+    const bxCtx = ext.getContext('2d');
+    bxCtx.drawImage(src, 0, src.height - 1, src.width, 1, 0, 0, ext.width, 256);
+    const bxFade = bxCtx.createLinearGradient(0, 0, 0, 256);
+    bxFade.addColorStop(0, 'rgba(1, 3, 8, 0)');
+    bxFade.addColorStop(0.6, 'rgba(1, 3, 8, 0.55)');
+    bxFade.addColorStop(1, 'rgba(1, 3, 8, 0.92)');
+    bxCtx.fillStyle = bxFade;
+    bxCtx.fillRect(0, 0, ext.width, 256);
+    return ext;
+  }
+  const backdropExtCanvas = makeBackdropExtCanvas(backdropCanvas);
   const BACKDROP_EXT_H = 26;
   const backdropExt = addMesh(
     scene,
-    geo.cylinder(18, 18, BACKDROP_EXT_H, 48, 1, true, Math.PI * 0.58, Math.PI * 0.84),
+    geo.cylinder(BACKDROP_R, BACKDROP_R, BACKDROP_EXT_H, 48, 1, true, BACKDROP_THETA0, BACKDROP_THETA),
     { type: 'basic', color: [1, 1, 1], map: makeTexture(backdropExtCanvas, { srgb: true }), side: 'back', fog: false }
   );
   backdropExt.position = [0, 3.2 - 7.5 - BACKDROP_EXT_H / 2, -1.5];
+
+  // While the curtain opening runs, the backdrop without its side curtains lies over the one with
+  // them (same shape, same place); updateStage takes it away once the opening's curtains have closed
+  // into the side curtains' place.
+  if (curtainsOn) {
+    fixBackdropSeam(backdropCanvas.bare);
+    stage.bare = [[backdropMesh, backdropCanvas.bare], [backdropExt, makeBackdropExtCanvas(backdropCanvas.bare)]].map(([m, cnv]) => {
+      const bare = new Mesh(m.geometry, {
+        type: 'basic', color: [1, 1, 1], map: makeTexture(cnv, { srgb: true }), side: 'back', fog: false, transparent: true, opacity: 1
+      });
+      bare.position = m.position;
+      scene.add(bare);
+      return bare;
+    });
+  }
 
   const sloganCanvas = document.createElement('canvas');
   sloganCanvas.width = 2560;
@@ -972,6 +1003,7 @@
     });
     stage.layer.visible = false;
     backgroundList.splice(backgroundList.indexOf(sloganMesh), 0, stage.layer);
+    backgroundList.splice(backgroundList.indexOf(backdropExt) + 1, 0, ...stage.bare);
   }
   const opaqueList = meshes.filter((m) => (m.material.type === 'pbr' || m.material.type === 'basic') && !backgroundList.includes(m));
   const transparentList = [smokeBack, coreGlow, aura, flashRing];
@@ -1951,9 +1983,29 @@
   // The page comes in on the opening's own rhythm, as if its first 3.6 s had already played.
   const REVEAL_UI = UI_TIMES.map((t) => t - 3.6);
 
+  // The inner edges of the backdrop's side curtains (drawCurtainSide, px across the backdrop canvas),
+  // and where they stand on screen: each as a line through its top and bottom, in CSS px, left first.
+  const BACKDROP_CURTAIN_EDGES = [710, 1338];
+  function backdropCurtainLines() {
+    const W = window.innerWidth || 1, H = window.innerHeight || 1, pos = backdropMesh.position;
+    const toScreen = (th, y) => {
+      const n = m4.transformPoint(camera.viewProj, [pos[0] + BACKDROP_R * Math.sin(th), pos[1] + y, pos[2] + BACKDROP_R * Math.cos(th)]);
+      return [(n[0] + 1) / 2 * W, (1 - n[1]) / 2 * H];
+    };
+    return BACKDROP_CURTAIN_EDGES.map((px) => {
+      const th = BACKDROP_THETA0 + (px / backdropCanvas.width) * BACKDROP_THETA;
+      const a = toScreen(th, BACKDROP_H / 2), b = toScreen(th, -BACKDROP_H / 2);
+      return { x0: a[0], y0: a[1], x1: b[0], y1: b[1] };
+    }).sort((a, b) => a.x0 + a.x1 - b.x0 - b.x1);
+  }
+
   function updateStage(now) {
     const dt = stage.lastT ? Math.min(0.1, (now - stage.lastT) / 1000) : 0;
     stage.lastT = now;
+    if (curtainsApi.active) {
+      curtainsApi.park(backdropCurtainLines());
+      for (const b of stage.bare) b.material.opacity = curtainsApi.cover;
+    }
     if (stage.phase === 'closed') {
       const p = Math.max(curtainsApi.progress[0], curtainsApi.progress[1]);
       const want = clamp((p - 0.25) / 0.75, 0, 1);
@@ -1979,6 +2031,10 @@
     if (curtainsApi.finished && stage.layer.visible) {
       stage.layer.visible = false;
       backgroundList.splice(backgroundList.indexOf(stage.layer), 1);
+      for (const b of stage.bare) {
+        b.visible = false;
+        backgroundList.splice(backgroundList.indexOf(b), 1);
+      }
       curtainsApi.cancel();
     }
     if (stage.uiDone && stage.grow === 1 && !stage.layer.visible) {
