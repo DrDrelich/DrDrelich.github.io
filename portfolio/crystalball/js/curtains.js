@@ -672,7 +672,7 @@ void main() {
   function anyAction() { userTookOver(null); }
   if (hint.state !== 'off') HINT_STOPPERS.forEach((ev) => window.addEventListener(ev, anyAction, { passive: true }));
 
-  // "Open the curtain": once the visitor has done something but the curtains are not yet open far
+  // "Open the curtains": once the visitor has done something but the curtains are not yet open far
   // enough for the page to come in, and nobody is moving a handle (they may be idle or turning the
   // ball), the tag comes up after TIP_AFTER seconds at the bottom centre, where the Pull the lever
   // button will be, in the look of the "First, ask your question" tag. Taking a handle hides it.
@@ -682,7 +682,7 @@ void main() {
   tipEl.className = 'question-tooltip curtain-tip';
   tipEl.setAttribute('role', 'status');
   tipEl.setAttribute('aria-live', 'polite');
-  tipEl.textContent = 'Open the curtain';
+  tipEl.textContent = 'Open the curtains';
   document.body.appendChild(tipEl);
 
   function placeTip() {
