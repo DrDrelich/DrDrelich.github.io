@@ -771,8 +771,8 @@
   var FALL;
   function fallLook() {
     return root.dataset.theme === 'dark'
-      ? { shade: 0.84, rim: [0.84, 0.95, 0.91], rimW: 1.8 }
-      : { shade: 0.66, rim: [0.84, 0.95, 0.91], rimW: 1.8 };
+      ? { base: 1, shade: 0.84, rim: [0.84, 0.95, 0.91], rimW: 1.8 }
+      : { base: 0.9, shade: 0.62, rim: [0.84, 0.95, 0.91], rimW: 1.8 };
   }
   function veil() {
     return root.dataset.theme === 'dark' ? P.veilDark : P.veilLight;
@@ -840,7 +840,9 @@
       if (cys + (wcy - cys) * scC - s.r * 1.6 * scC > H + 10) { gone++; continue; }
       var nxn = -m02, nyn = -m12, nzn = -m22;
       var spec = Math.pow(Math.abs(nxn * HX + nyn * HY + nzn * HZ), 48);
-      var shade = FALL.shade + (1 - FALL.shade) * Math.abs(nzn);
+      // a piece darkens as it comes loose (over 150 ms) and more when it tilts; edges stay light
+      var loose = clamp((t - s.tDet) / 150, 0, 1);
+      var shade = (1 - (1 - FALL.base) * loose) * (FALL.shade + (1 - FALL.shade) * Math.abs(nzn));
       var al = Math.hypot(m00, m10) || 1, axx = m00 / al, axy = m10 / al;
       var pts = [];
       for (k = 0; k < T.length; k += 5) pts.push(s.cx, s.cy, T[k + 4], T[k], T[k + 1], 0, T[k + 2], T[k + 3], 0);
