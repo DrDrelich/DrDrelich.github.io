@@ -1984,18 +1984,23 @@
   const REVEAL_UI = UI_TIMES.map((t) => t - 3.6);
 
   // The inner edges of the backdrop's side curtains (drawCurtainSide, px across the backdrop canvas),
-  // and where they stand on screen: each as a line through its top and bottom, in CSS px, left first.
+  // and where they stand on screen: each as a line through its top and bottom, in CSS px, left first,
+  // with how wide (soft, CSS px) their blurred edge melts into the backdrop behind the ball.
   const BACKDROP_CURTAIN_EDGES = [710, 1338];
+  const BACKDROP_CURTAIN_SOFT = 40;   // px of the backdrop canvas
   function backdropCurtainLines() {
     const W = window.innerWidth || 1, H = window.innerHeight || 1, pos = backdropMesh.position;
     const toScreen = (th, y) => {
       const n = m4.transformPoint(camera.viewProj, [pos[0] + BACKDROP_R * Math.sin(th), pos[1] + y, pos[2] + BACKDROP_R * Math.cos(th)]);
       return [(n[0] + 1) / 2 * W, (1 - n[1]) / 2 * H];
     };
+    const thetaAt = (px) => BACKDROP_THETA0 + (px / backdropCanvas.width) * BACKDROP_THETA;
     return BACKDROP_CURTAIN_EDGES.map((px) => {
-      const th = BACKDROP_THETA0 + (px / backdropCanvas.width) * BACKDROP_THETA;
+      const th = thetaAt(px);
       const a = toScreen(th, BACKDROP_H / 2), b = toScreen(th, -BACKDROP_H / 2);
-      return { x0: a[0], y0: a[1], x1: b[0], y1: b[1] };
+      const body = thetaAt(px + (px < backdropCanvas.width / 2 ? -1 : 1) * BACKDROP_CURTAIN_SOFT);
+      const soft = Math.abs(toScreen(th, 0)[0] - toScreen(body, 0)[0]);
+      return { x0: a[0], y0: a[1], x1: b[0], y1: b[1], soft };
     }).sort((a, b) => a.x0 + a.x1 - b.x0 - b.x1);
   }
 

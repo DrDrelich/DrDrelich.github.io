@@ -87,14 +87,17 @@
 layout(location = 0) in vec2 aPos;
 layout(location = 1) in vec2 aUV;
 layout(location = 2) in float aK;
+layout(location = 3) in float aEdge;
 uniform vec2 uRes;
 out vec2 vUV;
 out float vK;
+out float vEdge;
 out float vY;
 out vec2 vPx;
 void main() {
   vUV = aUV;
   vK = aK;
+  vEdge = aEdge;
   vY = aPos.y / uRes.y;
   vPx = aPos;
   vec2 p = aPos / uRes * 2.0 - 1.0;
@@ -137,6 +140,7 @@ vec3 sceneEncode(vec3 s, vec2 px) {
 precision highp float;
 in vec2 vUV;
 in float vK;
+in float vEdge;
 in float vY;
 in vec2 vPx;
 uniform float uPleats;
@@ -145,6 +149,8 @@ uniform float uSeam;
 uniform float uOpen;
 uniform float uFlat;
 uniform float uFade;
+uniform float uSoft;
+uniform float uSoftPx;
 out vec4 outColor;
 ${SCENE_GLSL}
 float hash(vec2 p) {
@@ -185,7 +191,10 @@ void main() {
   // cloth sinks to the dark navy of the backdrop's own side curtains, which take over from it.
   col = mix(col, col * vec3(0.15, 0.24, 0.3), uFlat);
   if (uScene > 0.5) col = sceneEncode(col, vPx);
-  outColor = vec4(col * uFade, uFade);
+  // Hanging at the side of the stage, the leading edge thins out into the backdrop over the width the
+  // backdrop's own side curtains melt into it (vEdge: px from the leading edge), not a sharp cut.
+  float alpha = uFade * mix(1.0, smoothstep(0.0, uSoftPx, vEdge), uSoft);
+  outColor = vec4(col * alpha, alpha);
 }`;
 
   // The gold plates, drawn here only once the curtains are inside the scene (before that the page's
@@ -250,7 +259,7 @@ void main() {
     return;
   }
   const U = {}, PU = {};
-  ['uRes', 'uPleats', 'uSeed', 'uSeam', 'uOpen', 'uFlat', 'uFade', 'uScene'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+  ['uRes', 'uPleats', 'uSeed', 'uSeam', 'uOpen', 'uFlat', 'uFade', 'uScene', 'uSoft', 'uSoftPx'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
   ['uRes', 'uCenter', 'uSize', 'uAng', 'uTex', 'uBright', 'uFade', 'uScene'].forEach((n) => { PU[n] = gl.getUniformLocation(plateProg, n); });
 
   const plateVao = gl.createVertexArray();
@@ -277,7 +286,7 @@ void main() {
       hs: 0, hy: 0, ts: 0, ty: 0, seg: 0,
       mode: 'rest', target: 0, a0: 0, b0: 0, p: 0, ang: 0, pointerId: null, grabDs: 0, grabDy: 0, hover: false, px: 0,
       seed: Math.random() * 10,
-      vao: gl.createVertexArray(), pos: gl.createBuffer(), uv: gl.createBuffer(), kb: gl.createBuffer(), ibo: gl.createBuffer(),
+      vao: gl.createVertexArray(), pos: gl.createBuffer(), uv: gl.createBuffer(), kb: gl.createBuffer(), eb: gl.createBuffer(), ibo: gl.createBuffer(),
       posData: null, count: 0, handleEl: null
     };
     c.handleEl = makeHandle(c);
@@ -370,6 +379,7 @@ void main() {
     c.ox = new Float32Array(n);
     c.oy = new Float32Array(n);
     c.k = new Float32Array(n);
+    c.edge = new Float32Array(n);
     for (let r = 0; r <= R; r++) {
       for (let col = 0; col <= C; col++) {
         const i = r * C1 + col;
@@ -416,6 +426,10 @@ void main() {
     gl.bufferData(gl.ARRAY_BUFFER, c.k.byteLength, gl.DYNAMIC_DRAW);
     gl.enableVertexAttribArray(2);
     gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, c.eb);
+    gl.bufferData(gl.ARRAY_BUFFER, c.edge.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(3);
+    gl.vertexAttribPointer(3, 1, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, c.ibo);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
@@ -865,14 +879,16 @@ void main() {
   window.addEventListener('resize', () => { resizeQueued = true; if (tip.shown) placeTip(); });
 
   function updateGeometry(c) {
-    const { x, y, k, C, R, posData } = c;
+    const { x, y, k, edge, C, R, posData } = c;
     const C1 = C + 1;
     const off = c.mode === 'park' ? c.parkShift * (c.parkAtOnce ? 1 : outro.e) : 0;
     for (let r = 0; r <= R; r++) {
+      const lead = x[r * C1 + C];
       for (let col = 0; col <= C; col++) {
         const i = r * C1 + col;
         posData[i * 2] = c.side > 0 ? x[i] + off : W - x[i] - off;
         posData[i * 2 + 1] = y[i];
+        edge[i] = Math.abs(lead - x[i]);
         const lg = col > 0 ? x[i] - x[i - 1] : c.restDx;
         const rg = col < C ? x[i + 1] - x[i] : c.restDx;
         const want = 1 - clamp((lg + rg) / (2 * c.restDx), 0, 1);
@@ -883,6 +899,8 @@ void main() {
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, posData);
     gl.bindBuffer(gl.ARRAY_BUFFER, c.kb);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, k);
+    gl.bindBuffer(gl.ARRAY_BUFFER, c.eb);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, edge);
   }
 
   function draw() {
@@ -898,8 +916,12 @@ void main() {
     gl.uniform1f(U.uScene, scene);
     gl.uniform1f(U.uFlat, outro.flat);
     gl.uniform1f(U.uFade, outro.fade);
+    // The soft edge comes in as the curtains straighten behind the ball (only there).
+    gl.uniform1f(U.uSoft, scene && parkLines ? outro.flat : 0);
     for (const c of curtains) {
       updateGeometry(c);
+      const line = parkLines && parkLines[c.side > 0 ? 0 : 1];
+      gl.uniform1f(U.uSoftPx, Math.max(1, line && line.soft ? line.soft : 1));
       gl.uniform1f(U.uSeed, c.seed);
       gl.uniform1f(U.uSeam, 1 - Math.min(1, c.p * 4));
       gl.uniform1f(U.uOpen, Math.min(1, c.p * 3));
