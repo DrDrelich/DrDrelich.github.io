@@ -13,6 +13,14 @@
   function reloaded() {
     try { var n = performance.getEntriesByType('navigation')[0]; return !!n && n.type === 'reload'; } catch (e) { return false; }
   }
+  // the "break the glass" sign stuck on the pane; loaded once, so a re-boot can draw it at once
+  var signImg = new Image();
+  signImg.decoding = 'async';
+  signImg.src = (function () {
+    var me = document.currentScript && document.currentScript.src;
+    return me ? me.replace(/glass\.js(\?[^#]*)?$/, 'sign.png?v=2') : 'assets/glass/sign.png?v=2';
+  })();
+
   // boot() builds one pane; a light/dark switch boots a fresh one once the last was broken
   function boot(again) {
 
@@ -81,6 +89,55 @@
   if (!gl) { cv.remove(); pane.appendChild(markC); pane.appendChild(lineC); }
 
   sizeCanvases(false);
+
+  /* ---------- the sign on the glass ---------- */
+  // It is drawn into the marks layer, which lives in glass coordinates: it sits on the pane,
+  // scratches and cracks run over it, and its pieces fall with the glass.
+  var signAt = null;
+  function signRect() {
+    var nw = signImg.naturalWidth, nh = signImg.naturalHeight;
+    var grid = document.querySelector('.canvas > .grid');
+    // 72 to 117 CSS px wide; the PNG is drawn at 2x, so it stays sharp on retina screens
+    var w = clamp((grid ? grid.getBoundingClientRect().width : W) * 0.0766, 72, 117);
+    var h = w * nh / nw;
+    var cx = W / 2, cy = H * 0.867;
+    // between the Native Mobile Apps and SaaS Dashboard cards, its lower edge level with
+    // the middle of their buttons
+    var a = document.querySelector('#native-mobile-apps > .card');
+    var b = document.querySelector('#saas-dashboard-workflow > .card');
+    if (a && b) {
+      var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      var ctas = a.querySelectorAll('.cta'), cta = ctas.length ? ctas[ctas.length - 1].getBoundingClientRect() : null;
+      var y = cta ? (cta.top + cta.bottom) / 2 - h / 2 : Math.min(ra.bottom, rb.bottom) - w * 0.68;
+      if (rb.left >= ra.right - 1 && Math.abs(ra.bottom - rb.bottom) < 40 && y > h / 2 + 8 && y < H - h / 2 - 8) {
+        cx = (ra.right + rb.left) / 2;
+        cy = y;
+      }
+    }
+    cx = clamp(cx, w / 2 + 8, W - w / 2 - 8);
+    cy = clamp(cy, h / 2 + 8, H - h / 2 - 8);
+    return { x: cx - w / 2, y: cy - h / 2, w: w, h: h, W: W, H: H };
+  }
+  function drawSign() {
+    if (!signImg.complete || !signImg.naturalWidth) return;
+    if (signAt) {
+      // a resize stretched the old copy along with the marks: clear it before drawing anew
+      var sx = W / signAt.W, sy = H / signAt.H;
+      markX.clearRect(signAt.x * sx - 2, signAt.y * sy - 2, signAt.w * sx + 4, signAt.h * sy + 4);
+    }
+    signAt = signRect();
+    markX.save();
+    markX.imageSmoothingEnabled = true;
+    markX.imageSmoothingQuality = 'high';
+    markX.drawImage(signImg, signAt.x, signAt.y, signAt.w, signAt.h);
+    markX.restore();
+    marksUp = true;
+  }
+  if (signImg.complete && signImg.naturalWidth) drawSign();
+  else signImg.addEventListener('load', function () {
+    if (state === 'intact' || state === 'armed') { drawSign(); kick(); }
+  }, { once: true });
+  DBG.sign = function () { return signAt; };
 
   /* ---------- helpers ---------- */
   function cmInPx() {
@@ -1011,6 +1068,7 @@
   function onResize() {
     if (state !== 'intact') return;
     sizeCanvases(true);
+    drawSign();
     clearTimeout(resizeT);
     resizeT = setTimeout(snapPage, 200);
     kick();
