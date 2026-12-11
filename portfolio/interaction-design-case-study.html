@@ -330,14 +330,14 @@
     var IMAGE_DIR = './INTERACTION DESIGN. CASE STUDY/';
 
     var IMAGES = [
-      { file: "1.jpg", alt: "Cover — Interaction patterns & system states, with contents" },
-      { file: "2.png", alt: "Onboarding journey — 10-step happy path" },
-      { file: "3.png", alt: "Component state matrices — buttons and text fields" },
-      { file: "4.png", alt: "Component state matrices — input and progress controls with IxD tokens" },
-      { file: "5.png", alt: "Component state matrices — feedback and loading" },
-      { file: "6.png", alt: "Mobile system states — Flow A, account creation" },
-      { file: "7.png", alt: "Mobile system states — Flow B, verification" },
-      { file: "8.png", alt: "Mobile system states — Flow C, advanced patterns" }
+      { file: "1.jpg", w: 2668, h: 1886, alt: "Cover — Interaction patterns & system states, with contents" },
+      { file: "2.png", w: 2668, h: 1886, alt: "Onboarding journey — 10-step happy path" },
+      { file: "3.png", w: 2668, h: 1886, alt: "Component state matrices — buttons and text fields" },
+      { file: "4.png", w: 2668, h: 1886, alt: "Component state matrices — input and progress controls with IxD tokens" },
+      { file: "5.png", w: 2668, h: 1886, alt: "Component state matrices — feedback and loading" },
+      { file: "6.png", w: 2668, h: 1886, alt: "Mobile system states — Flow A, account creation" },
+      { file: "7.png", w: 2668, h: 1886, alt: "Mobile system states — Flow B, verification" },
+      { file: "8.png", w: 2668, h: 1886, alt: "Mobile system states — Flow C, advanced patterns" }
     ];
 
     var TOC_COLS = [ { left: 5.4, width: 43.4 }, { left: 50.2, width: 44.3 } ];
@@ -381,6 +381,7 @@
         img.className = 'gallery__img';
         img.id = 'page-' + (i + 1);
         img.src = IMAGE_DIR + item.file;
+        if (item.w) { img.width = item.w; img.height = item.h; }
         img.alt = "Interaction Design \u2014 " + item.alt;
         img.decoding = 'async';
         img.addEventListener('load', fit);

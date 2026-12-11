@@ -319,12 +319,12 @@
     var IMAGE_DIR = './DESIGN SYSTEM SAMPLES/';
 
     var IMAGES = [
-      {"file": "1.png", "alt": "Multi-brand design system primitives: slate, blue, emerald, violet, amber, rose and sky colour ramps from 50 to 950 in light and dark mode, 155 variables across 3 collections"},
-      {"file": "2.png", "alt": "Token architecture in four layers, primitives, brand, semantic and component, with semantic background, text, border and status tokens mapped for light and dark mode"},
-      {"file": "3.png", "alt": "One Upgrade to Pro card component rendered for three brands, blue, green and violet, in light and dark themes using the same tokens as in Figma"},
-      {"file": "4.png", "alt": "Figma variables: semantic colour tokens with light and dark values, and brand primary and accent ramps for Brand A, B and C"},
-      {"file": "5.png", "alt": "Component documentation for the Card Info component: purpose, functional requirements for structure, flexibility, states and responsiveness, plus do's and don'ts"},
-      {"file": "6.png", "alt": "Card component annotated with the variables applied to each element: font, size, weight, corner radius, padding, fill and stroke tokens"}
+      {"file": "1.png", "w": 1920, "h": 1080, "alt": "Multi-brand design system primitives: slate, blue, emerald, violet, amber, rose and sky colour ramps from 50 to 950 in light and dark mode, 155 variables across 3 collections"},
+      {"file": "2.png", "w": 1920, "h": 1080, "alt": "Token architecture in four layers, primitives, brand, semantic and component, with semantic background, text, border and status tokens mapped for light and dark mode"},
+      {"file": "3.png", "w": 1920, "h": 1080, "alt": "One Upgrade to Pro card component rendered for three brands, blue, green and violet, in light and dark themes using the same tokens as in Figma"},
+      {"file": "4.png", "w": 1920, "h": 1080, "alt": "Figma variables: semantic colour tokens with light and dark values, and brand primary and accent ramps for Brand A, B and C"},
+      {"file": "5.png", "w": 1920, "h": 1080, "alt": "Component documentation for the Card Info component: purpose, functional requirements for structure, flexibility, states and responsiveness, plus do's and don'ts"},
+      {"file": "6.png", "w": 1920, "h": 1080, "alt": "Card component annotated with the variables applied to each element: font, size, weight, corner radius, padding, fill and stroke tokens"}
     ];
 
     var MOBILE = window.matchMedia('(max-width: 759px)');
@@ -356,6 +356,7 @@
         var img = document.createElement('img');
         img.className = 'gallery__img';
         img.src = IMAGE_DIR + item.file;
+        if (item.w) { img.width = item.w; img.height = item.h; }
         img.alt = item.alt;
         img.decoding = 'async';
         img.addEventListener('load', fit);

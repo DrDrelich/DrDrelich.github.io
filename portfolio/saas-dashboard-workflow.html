@@ -319,18 +319,18 @@
     var IMAGE_DIR = './SAAS DASHBOARD. WORKFLOW/';
 
     var IMAGES = [
-      {"file": "2.png", "alt": "Introduction, meet the user: persona Andrew, an internal resource and data operator at a Forex broker who works across four monitors and gets real-time market data from 50+ separate applications"},
-      {"file": "3.png", "alt": "The problem, a fragmented data ecosystem: data scattered across 50+ legacy internal applications causes constant context switching; the goal and the journey from fragmented system to unified dashboards to measurable impact"},
-      {"file": "4.png", "alt": "Product requirements document created by business, product owner, developers, head of UX and product designer, with the KPI to increase daily task completion speed by at least 30% within 3 months"},
-      {"file": "5.png", "alt": "The solution: aggregating 50+ separate applications into unified, configurable dashboards that give the operator one source of truth"},
-      {"file": "6.png", "alt": "Start with a first draft: a low-fidelity dashboard wireframe with tabs, an Edit Mode toggle and empty widget placeholders"},
-      {"file": "7.png", "alt": "Design system, adaptation or from scratch: Figma variables for neutral colours, the font-size scale and corner radius tokens"},
-      {"file": "8.png", "alt": "Select the type of navigation: a collapsed sidebar with a flyout menu of pinned apps and the full My Apps list"},
-      {"file": "9.png", "alt": "Develop and validate, dashboard view V1: a data table widget with saved filters, app search and a natural gas storage chart"},
-      {"file": "10.png", "alt": "Develop and validate, dashboard view V2: commodity tickers, several dashboard tabs, a drag-and-drop chart widget and embed-URL configuration forms"},
-      {"file": "11.png", "alt": "Develop and validate, dashboard view V3: widgets for tickers, real-time and historic postings, balances with nested sub-accounts and market charts"},
-      {"file": "12.png", "alt": "Develop and validate, dashboard view V4: homepage with a total users chart, KPI cards, a recent transactions table and traffic, acquisition and revenue widgets"},
-      {"file": "13.png", "alt": "Measuring success and impact: 1.5 hours saved daily per operator, 45% faster task completion, SUS up from 54 to 82 and CSAT up from 48% to 88%"}
+      {"file": "2.png", "w": 1920, "h": 1080, "alt": "Introduction, meet the user: persona Andrew, an internal resource and data operator at a Forex broker who works across four monitors and gets real-time market data from 50+ separate applications"},
+      {"file": "3.png", "w": 1920, "h": 1080, "alt": "The problem, a fragmented data ecosystem: data scattered across 50+ legacy internal applications causes constant context switching; the goal and the journey from fragmented system to unified dashboards to measurable impact"},
+      {"file": "4.png", "w": 1920, "h": 1080, "alt": "Product requirements document created by business, product owner, developers, head of UX and product designer, with the KPI to increase daily task completion speed by at least 30% within 3 months"},
+      {"file": "5.png", "w": 1920, "h": 1080, "alt": "The solution: aggregating 50+ separate applications into unified, configurable dashboards that give the operator one source of truth"},
+      {"file": "6.png", "w": 1920, "h": 1080, "alt": "Start with a first draft: a low-fidelity dashboard wireframe with tabs, an Edit Mode toggle and empty widget placeholders"},
+      {"file": "7.png", "w": 1920, "h": 1080, "alt": "Design system, adaptation or from scratch: Figma variables for neutral colours, the font-size scale and corner radius tokens"},
+      {"file": "8.png", "w": 1920, "h": 1080, "alt": "Select the type of navigation: a collapsed sidebar with a flyout menu of pinned apps and the full My Apps list"},
+      {"file": "9.png", "w": 1920, "h": 1080, "alt": "Develop and validate, dashboard view V1: a data table widget with saved filters, app search and a natural gas storage chart"},
+      {"file": "10.png", "w": 1920, "h": 1080, "alt": "Develop and validate, dashboard view V2: commodity tickers, several dashboard tabs, a drag-and-drop chart widget and embed-URL configuration forms"},
+      {"file": "11.png", "w": 1920, "h": 1080, "alt": "Develop and validate, dashboard view V3: widgets for tickers, real-time and historic postings, balances with nested sub-accounts and market charts"},
+      {"file": "12.png", "w": 1920, "h": 1080, "alt": "Develop and validate, dashboard view V4: homepage with a total users chart, KPI cards, a recent transactions table and traffic, acquisition and revenue widgets"},
+      {"file": "13.png", "w": 1920, "h": 1080, "alt": "Measuring success and impact: 1.5 hours saved daily per operator, 45% faster task completion, SUS up from 54 to 82 and CSAT up from 48% to 88%"}
     ];
 
     var MOBILE = window.matchMedia('(max-width: 759px)');
@@ -362,6 +362,7 @@
         var img = document.createElement('img');
         img.className = 'gallery__img';
         img.src = IMAGE_DIR + item.file;
+        if (item.w) { img.width = item.w; img.height = item.h; }
         img.alt = item.alt;
         img.decoding = 'async';
         img.addEventListener('load', fit);

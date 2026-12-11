@@ -904,16 +904,16 @@
 
     var IMAGES = [
       {"template": "ucar-tpl"},
-      {"file": "2.png", "alt": "SaaS aggregator dashboard with live commodity tickers, a draggable natural gas managed-money chart and KPI cards for revenue, active users, conversion and bounce rate, shown with share-widget and user-settings dialogs"},
-      {"file": "6.png", "alt": "SaaS fintech dashboard homepage with a total users line chart, revenue and conversion KPIs and a filterable recent transactions table with approval statuses, next to the design token panel"},
-      {"file": "3.png", "alt": "Command Deck, a dark space-themed project management dashboard with planet-shaped project hubs, system status, a task overview donut chart, active projects and team status"},
-      {"file": "crystal-ball.webp", "alt": "Crystal Ball decision maker: a glass ball with a golden message reel and a lever on a blue curtained stage under the words Discover your destiny, with a Should I question field, an Ask your question button and a Pull the lever button"},
+      {"file": "2.png", "w": 1920, "h": 1080, "alt": "SaaS aggregator dashboard with live commodity tickers, a draggable natural gas managed-money chart and KPI cards for revenue, active users, conversion and bounce rate, shown with share-widget and user-settings dialogs"},
+      {"file": "6.png", "w": 1920, "h": 1080, "alt": "SaaS fintech dashboard homepage with a total users line chart, revenue and conversion KPIs and a filterable recent transactions table with approval statuses, next to the design token panel"},
+      {"file": "3.png", "w": 1920, "h": 1080, "alt": "Command Deck, a dark space-themed project management dashboard with planet-shaped project hubs, system status, a task overview donut chart, active projects and team status"},
+      {"file": "crystal-ball.webp", "w": 2000, "h": 1148, "alt": "Crystal Ball decision maker: a glass ball with a golden message reel and a lever on a blue curtained stage under the words Discover your destiny, with a Should I question field, an Ask your question button and a Pull the lever button"},
       {"template": "sxc-tpl", "alt": "SX Partner EA Module trading dashboard as a wireframe and hi-fi comparison. A divider, at 25% at first, splits the screen: the grey low-fidelity wireframe on the left and the finished hi-fi design on the right, a position manager table with OTE values and buy/sell badges, an order manager and a deal ticket with bid, offer, sell/buy controls and stop and limit orders. Move the divider with the arrow keys or by dragging."},
-      {"file": "7.png", "alt": "Status tracking dashboard over a world map: a Europe market treemap of equities, indices, FX, commodities and metals, clients logged in, accounts opened, cumulative payments and high-level stats"},
-      {"file": "8.png", "alt": "Fintech solutions screens: an internal transfer form, an Edit Product approval stepper across operations, risk, compliance and AML, and a My Requests table with a status pie chart"},
-      {"file": "9.png", "alt": "Online trading tools: a Germany 30 options chain, position history, a Wall Street candlestick chart with sell/buy buttons, open positions and a news feed"},
-      {"file": "10.png", "alt": "SaaS fintech dashboard with a positions table and deal ticket above a client profile panel showing personal details, vulnerability level and expandable account sections"},
-      {"file": "11.png", "alt": "SaaS fintech dashboard with transaction history, an audit log of changed client details with old and new values, client account balances and a posting manager for balance conversion"}
+      {"file": "7.png", "w": 1920, "h": 1080, "alt": "Status tracking dashboard over a world map: a Europe market treemap of equities, indices, FX, commodities and metals, clients logged in, accounts opened, cumulative payments and high-level stats"},
+      {"file": "8.png", "w": 1920, "h": 1080, "alt": "Fintech solutions screens: an internal transfer form, an Edit Product approval stepper across operations, risk, compliance and AML, and a My Requests table with a status pie chart"},
+      {"file": "9.png", "w": 1920, "h": 1080, "alt": "Online trading tools: a Germany 30 options chain, position history, a Wall Street candlestick chart with sell/buy buttons, open positions and a news feed"},
+      {"file": "10.png", "w": 1920, "h": 1080, "alt": "SaaS fintech dashboard with a positions table and deal ticket above a client profile panel showing personal details, vulnerability level and expandable account sections"},
+      {"file": "11.png", "w": 1920, "h": 1080, "alt": "SaaS fintech dashboard with transaction history, an audit log of changed client details with old and new values, client account balances and a posting manager for balance conversion"}
     ];
 
     var MOBILE = window.matchMedia('(max-width: 759px)');
@@ -954,6 +954,7 @@
         var img = document.createElement('img');
         img.className = 'gallery__img';
         img.src = IMAGE_DIR + item.file;
+        if (item.w) { img.width = item.w; img.height = item.h; }
         img.alt = item.alt;
         img.decoding = 'async';
         img.addEventListener('load', fit);

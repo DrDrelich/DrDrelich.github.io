@@ -319,13 +319,13 @@
     var IMAGE_DIR = './FOREX MARKET. WITHDRAWAL…/';
 
     var IMAGES = [
-      {"file": "2.png", "alt": "Introduction, meet the user: Sarah, a first-time trader who wants to withdraw her first profits; the problem of one withdrawal split across several deposit methods; and the AML back-to-source regulation"},
-      {"file": "3.png", "alt": "Key problem visualised: the user expects 100% of the funds to go to a bank transfer, but AML rules auto-split the withdrawal across two credit cards and a bank transfer"},
-      {"file": "4.png", "alt": "The challenge, the back-to-source barrier: the original withdrawal request screens and the goal of explaining the regulation without making users feel they have lost control of their funds"},
-      {"file": "5.png", "alt": "The solution, visualising the flow: a $300 withdrawal shown as payment cards, $200 back to a Visa debit card and $100 to a Mastercard debit card"},
-      {"file": "6.png", "alt": "User empowerment, the Edit Amount feature: inline editing of the amount for each card, with the total validated in real time before the request is sent"},
-      {"file": "7.png", "alt": "Success state, providing peace of mind: confirmation that the funds were transferred, expected review and bank processing times, and a help section"},
-      {"file": "8.png", "alt": "Summary, building trust through simplicity: 35% fewer support tickets, 72% lower user anxiety, 89% better understanding, a confidence flow chart and a quote from Sarah"}
+      {"file": "2.png", "w": 1920, "h": 1080, "alt": "Introduction, meet the user: Sarah, a first-time trader who wants to withdraw her first profits; the problem of one withdrawal split across several deposit methods; and the AML back-to-source regulation"},
+      {"file": "3.png", "w": 1920, "h": 1080, "alt": "Key problem visualised: the user expects 100% of the funds to go to a bank transfer, but AML rules auto-split the withdrawal across two credit cards and a bank transfer"},
+      {"file": "4.png", "w": 1920, "h": 1080, "alt": "The challenge, the back-to-source barrier: the original withdrawal request screens and the goal of explaining the regulation without making users feel they have lost control of their funds"},
+      {"file": "5.png", "w": 1920, "h": 1080, "alt": "The solution, visualising the flow: a $300 withdrawal shown as payment cards, $200 back to a Visa debit card and $100 to a Mastercard debit card"},
+      {"file": "6.png", "w": 1920, "h": 1080, "alt": "User empowerment, the Edit Amount feature: inline editing of the amount for each card, with the total validated in real time before the request is sent"},
+      {"file": "7.png", "w": 1920, "h": 1080, "alt": "Success state, providing peace of mind: confirmation that the funds were transferred, expected review and bank processing times, and a help section"},
+      {"file": "8.png", "w": 1920, "h": 1080, "alt": "Summary, building trust through simplicity: 35% fewer support tickets, 72% lower user anxiety, 89% better understanding, a confidence flow chart and a quote from Sarah"}
     ];
 
     var MOBILE = window.matchMedia('(max-width: 759px)');
@@ -357,6 +357,7 @@
         var img = document.createElement('img');
         img.className = 'gallery__img';
         img.src = IMAGE_DIR + item.file;
+        if (item.w) { img.width = item.w; img.height = item.h; }
         img.alt = item.alt;
         img.decoding = 'async';
         img.addEventListener('load', fit);

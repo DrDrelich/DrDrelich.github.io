@@ -492,18 +492,18 @@
     var IMAGE_DIR = './INTERACTION DESIGN. HANDOFF SPEC/';
 
     var IMAGES = [
-      { file: "1.png", alt: "Cover — FOREX onboarding interaction spec, with contents" },
-      { file: "2.png", alt: "A · Principles and open decision" },
-      { file: "3.png", alt: "B · Animation and timing tokens" },
-      { file: "4.png", alt: "B · Easing curves in the interface", live: "live-motion" },
-      { file: "5.png", alt: "C · Submission timeline" },
-      { file: "6.png", alt: "D · Triggers and responses — account creation controls" },
-      { file: "7.png", alt: "D · Triggers and responses — gestures, sheets and network" },
-      { file: "8.png", alt: "E · State logic matrix — idle, loading and success" },
-      { file: "9.png", alt: "E · State logic matrix — errors, offline and empty" },
-      { file: "10.png", alt: "F · Accessibility and edge cases — targets, focus and announcements" },
-      { file: "11.png", alt: "F · Accessibility and edge cases — motion, text size and resilience" },
-      { file: "12.png", alt: "G · Prototype flows and components" }
+      { file: "1.png", w: 2668, h: 1886, alt: "Cover — FOREX onboarding interaction spec, with contents" },
+      { file: "2.png", w: 2668, h: 1886, alt: "A · Principles and open decision" },
+      { file: "3.png", w: 2668, h: 1886, alt: "B · Animation and timing tokens" },
+      { file: "4.png", w: 2668, h: 1886, alt: "B · Easing curves in the interface", live: "live-motion" },
+      { file: "5.png", w: 2668, h: 1886, alt: "C · Submission timeline" },
+      { file: "6.png", w: 2668, h: 1886, alt: "D · Triggers and responses — account creation controls" },
+      { file: "7.png", w: 2668, h: 1886, alt: "D · Triggers and responses — gestures, sheets and network" },
+      { file: "8.png", w: 2668, h: 1886, alt: "E · State logic matrix — idle, loading and success" },
+      { file: "9.png", w: 2668, h: 1886, alt: "E · State logic matrix — errors, offline and empty" },
+      { file: "10.png", w: 2668, h: 1886, alt: "F · Accessibility and edge cases — targets, focus and announcements" },
+      { file: "11.png", w: 2668, h: 1886, alt: "F · Accessibility and edge cases — motion, text size and resilience" },
+      { file: "12.png", w: 2668, h: 1886, alt: "G · Prototype flows and components" }
     ];
 
     var TOC = [
@@ -554,6 +554,7 @@
         img.className = 'gallery__img';
         img.id = 'page-' + (i + 1);
         img.src = IMAGE_DIR + item.file;
+        if (item.w) { img.width = item.w; img.height = item.h; }
         img.alt = "Interaction Design handoff specification \u2014 " + item.alt;
         img.decoding = 'async';
         img.addEventListener('load', fit);
