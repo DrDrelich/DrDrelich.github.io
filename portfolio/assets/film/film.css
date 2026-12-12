@@ -1,0 +1,152 @@
+/* Protective film over the homepage modules (film.js).
+   Each module sits in a clear film bag with a shop label. Sliding the red PULL tab right along the grey
+   tear strip opens the bag behind it; at the far edge the tab comes off and the front wall drops away. */
+
+.film, .film-x{ position:absolute; inset:3px; pointer-events:none; }
+.film{ z-index:30; border-radius:19px; transform-origin:50% 100%; pointer-events:auto; cursor:default; }
+.film-x{ z-index:31; }
+.film > *, .film-x > *, .film__base > *{ position:absolute; }
+.film > svg, .film-x > svg{ left:0; top:0; overflow:visible; pointer-events:none; }
+
+.film__base{
+  inset:0; border-radius:inherit;
+  -webkit-backdrop-filter:blur(9px) saturate(1.06) brightness(1.03);
+  backdrop-filter:blur(9px) saturate(1.06) brightness(1.03);
+  background:linear-gradient(180deg, rgba(206,220,238,.46), rgba(194,210,232,.42));
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.95),
+    inset 0 0 0 2px rgba(150,175,205,.18),
+    inset 0 1.5px 0 2px rgba(255,255,255,.55),
+    inset 0 -2px 3px 1px rgba(27,38,89,.07);
+}
+.film__gloss{
+  inset:0; border-radius:inherit; pointer-events:none;
+  background-image:
+    linear-gradient(116deg,
+      rgba(255,255,255,0) 0%, rgba(255,255,255,0) 30.6%,
+      rgba(255,255,255,.95) 30.9%, rgba(255,255,255,.80) 33.4%, rgba(255,255,255,.25) 34%, rgba(255,255,255,0) 36.4%,
+      rgba(255,255,255,0) 37.3%, rgba(255,255,255,.85) 37.5%, rgba(255,255,255,.7) 38.2%, rgba(255,255,255,0) 38.4%,
+      rgba(27,38,89,0) 44%, rgba(27,38,89,.05) 50%, rgba(27,38,89,0) 57%,
+      rgba(255,255,255,0) 63%, rgba(255,255,255,.75) 63.2%, rgba(255,255,255,.5) 64.6%, rgba(255,255,255,0) 64.8%,
+      rgba(255,255,255,0) 100%),
+    radial-gradient(120% 70% at 18% -10%, rgba(255,255,255,.45), rgba(255,255,255,0) 60%);
+  background-repeat:no-repeat;
+}
+.film__print{
+  left:0; right:0; bottom:9px; height:10px;
+  display:flex; justify-content:center; gap:14px;
+  font:400 6.6px/10px "JetBrains Mono", monospace; letter-spacing:.14em;
+  color:rgba(40,70,140,.42); white-space:nowrap; text-transform:uppercase;
+  pointer-events:none;
+}
+.film__roll{
+  inset:0; pointer-events:none;
+  -webkit-backdrop-filter:blur(4px) brightness(1.05);
+  backdrop-filter:blur(4px) brightness(1.05);
+}
+
+/* ---------- shop label (fixed colours: it is printed paper in both themes) ---------- */
+.ftag{
+  left:50%; top:56%;
+  background:#fff; border-radius:7px; padding:11px 13px 9px;
+  font-family:"JetBrains Mono", ui-monospace, monospace; color:#1B2659;
+  box-shadow: inset 0 0 0 1px rgba(27,38,89,.06), 0 1px 1px rgba(27,38,89,.16), 0 10px 18px -10px rgba(27,38,89,.45);
+  pointer-events:none;
+}
+.ftag::after{
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  background:linear-gradient(116deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.55) 44%, rgba(255,255,255,0) 52%);
+  mix-blend-mode:soft-light;
+}
+.ftag__row{ display:flex; justify-content:space-between; align-items:center; font-size:8.5px; letter-spacing:.12em; color:#656D8C; }
+.ftag__cat{ /* same as the module's own tag: dot + plain text */
+  display:flex; align-items:center; gap:8px;
+  font-size:11px; line-height:14.52px; letter-spacing:0; color:#4D567A; white-space:nowrap;
+}
+.ftag__cat::before{
+  content:""; width:6px; height:6px; flex:none;
+  background:url("../new-layout/vector12.svg") center/6px 6px no-repeat;
+}
+.ftag__title{
+  margin-top:7px; font-family:"Space Grotesk", system-ui, sans-serif; font-weight:400;
+  font-size:17px; line-height:19.5px; letter-spacing:-.01em; white-space:normal; color:#1B2659;
+}
+.ftag__sub{ margin-top:4px; font-size:9px; line-height:12px; color:#CC2B2E; }
+.ftag__bar{ display:block; margin-top:9px; height:24px; width:100%; }
+.ftag__code{ display:flex; justify-content:space-between; font-size:7.5px; letter-spacing:.18em; color:#4D567A; margin-top:2px; }
+
+/* ---------- the PULL tab ---------- */
+.film__tab{
+  position:absolute; left:0; top:0; width:42px; height:17px; margin:0; padding:0 0 0 1px;
+  border:0; border-radius:5px;
+  background:linear-gradient(180deg, #DB3B3E, #B92327);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -1px 0 rgba(0,0,0,.18), 1px 3px 5px -1px rgba(27,38,89,.45);
+  color:#fff; font:400 7.4px/17px "JetBrains Mono", monospace; letter-spacing:1.6px; text-align:center;
+  cursor:grab; pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.film__tab::before{ /* bigger hit area for fingers */
+  content:""; position:absolute; inset:-12px -10px;
+}
+.film__tab:hover{ background:linear-gradient(180deg, #E24548, #C02A2E); }
+.film__tab:focus-visible{ outline:2px solid #1B2659; outline-offset:2px; }
+.film__tab.is-drag{ cursor:grabbing; }
+
+/* ---------- dark theme: a quieter, darker film; the label and tab stay as printed ---------- */
+html[data-theme="dark"] .film__base{
+  -webkit-backdrop-filter:blur(9px) saturate(1.05) brightness(.96);
+  backdrop-filter:blur(9px) saturate(1.05) brightness(.96);
+  background:linear-gradient(180deg, rgba(150,180,165,.16), rgba(120,150,138,.13));
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.22),
+    inset 0 0 0 2px rgba(255,255,255,.05),
+    inset 0 1.5px 0 2px rgba(255,255,255,.08),
+    inset 0 -2px 3px 1px rgba(0,0,0,.18);
+}
+html[data-theme="dark"] .film__gloss{ opacity:.32; }
+html[data-theme="dark"] .film__print{ color:rgba(214,226,220,.38); }
+html[data-theme="dark"] .film__roll{
+  -webkit-backdrop-filter:blur(4px) brightness(.98);
+  backdrop-filter:blur(4px) brightness(.98);
+}
+html[data-theme="dark"] .ftag{ box-shadow: 0 1px 1px rgba(0,0,0,.3), 0 10px 18px -10px rgba(0,0,0,.7); }
+html[data-theme="dark"] .film__tab:focus-visible{ outline-color:#F4EFEA; }
+
+/* ---------- strip, back-wall edge and the drooping front wall (svg parts) ---------- */
+.film .f-rsh{ fill:rgba(27,38,89,.26); }
+.film .f-esh{ fill:none; stroke:rgba(27,38,89,.26); stroke-width:5; }
+.film .f-b0{ fill:rgba(255,255,255,.95); }
+.film .f-b1{ fill:rgba(255,255,255,.45); }
+.film .f-b2{ fill:rgba(120,140,172,.24); }
+.film .f-rb{ fill:none; stroke:rgba(255,255,255,.85); stroke-width:1; }
+.film .f-fh{ fill:none; stroke:#A2A9B5; stroke-width:2.6; }
+.film .f-fhl{ fill:none; stroke:rgba(255,255,255,.6); stroke-width:.8; }
+.film .f-bhs{ fill:rgba(27,38,89,.16); }
+.film .f-bh, .film .f-st{ fill:#A2A9B5; }
+.film .f-bhl, .film .f-sth{ fill:rgba(255,255,255,.62); }
+.film .f-std{ fill:rgba(27,38,89,.2); }
+
+html[data-theme="dark"] .film .f-rsh, html[data-theme="dark"] .film .f-esh{ fill-opacity:1; stroke:rgba(0,0,0,.4); }
+html[data-theme="dark"] .film .f-rsh{ fill:rgba(0,0,0,.4); }
+html[data-theme="dark"] .film .f-b0{ fill:rgba(255,255,255,.42); }
+html[data-theme="dark"] .film .f-b1{ fill:rgba(255,255,255,.14); }
+html[data-theme="dark"] .film .f-b2{ fill:rgba(0,0,0,.22); }
+html[data-theme="dark"] .film .f-rb{ stroke:rgba(255,255,255,.35); }
+html[data-theme="dark"] .film .f-bhs{ fill:rgba(0,0,0,.35); }
+
+/* the top part of a bag once the strip has cut it off */
+.film-cap{ position:absolute; left:3px; top:3px; z-index:30; border-radius:19px 19px 0 0; pointer-events:none; transform-origin:50% 100%; }
+.film-cap > *{ position:absolute; }
+.film-cap > svg{ left:0; top:0; overflow:visible; }
+
+/* a module whose bag is dropping sits above its neighbours */
+.module.film-falling{ z-index:6; }
+
+/* until film.js has built the bags: a plain film on every card, so the content never flashes uncovered */
+html.film-wait .grid .card::after{
+  content:""; position:absolute; inset:3px; z-index:30; border-radius:19px; pointer-events:none;
+  -webkit-backdrop-filter:blur(9px) saturate(1.06) brightness(1.03);
+  backdrop-filter:blur(9px) saturate(1.06) brightness(1.03);
+  background:linear-gradient(180deg, rgba(206,220,238,.46), rgba(194,210,232,.42));
+}
+html.film-wait[data-theme="dark"] .grid .card::after{ background:linear-gradient(180deg, rgba(150,180,165,.16), rgba(120,150,138,.13)); }
