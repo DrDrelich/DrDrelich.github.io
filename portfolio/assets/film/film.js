@@ -102,7 +102,7 @@
     var r = rng(m.d.seed), d = m.d;
     var tag = div('ftag', base, 'width:' + Math.min(232, W - 64) + 'px;transform:translate(-50%,-50%) rotate(' + f(r() * 3 - 1.5) + 'deg)');
     tag.innerHTML =
-      '<div class="ftag__row"><span>NO. ' + d.n + '</span><span class="ftag__cat">' + d.cat + '</span></div>' +
+      '<div class="ftag__row"><span class="ftag__cat">' + d.cat + '</span></div>' +
       '<div class="ftag__title">' + d.title + '</div>' +
       '<div class="ftag__sub">' + d.sub + '</div>' + barcode(d.seed) +
       '<div class="ftag__code"><span>5 90' + (d.seed % 9000 + 1000) + '</span><span>' + (d.seed % 90000 + 10000) + '</span><span>' + d.n.slice(-1) + '</span></div>';
