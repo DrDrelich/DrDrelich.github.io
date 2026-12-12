@@ -17,6 +17,9 @@
   var INS = 3, R = 19, YS = 22, HALF = 21, C0 = 13;   // film px: inset, corner, strip line, half tab, tab centre when closed
   var CW = 1440, CH = 837, N = 28;
   var START = 0.27;   // how far the first bag starts open (share of the strip)
+  // labels whose bottom right corner has come unstuck: s = size of the corner (px), a = how far it lifts (deg)
+  // a2: a soft curl instead of a crease, the outer half bends a2 deg further (glue let go, nobody pulled it up)
+  var PEEL = { 'native-mobile-apps': { s: 46, a: 36 }, 'design-system': { s: 90, a: 16, a2: 22 } };
   var HINT_FIRST = 2400, HINT_EVERY = 4200, HINT_MAX = 8;
   var mods = [];
   var opened = readOpen();
@@ -137,9 +140,56 @@
     fx.appendChild(tab);
     card.appendChild(film);
     card.appendChild(fx);
+    m.tag = tag;
+    if (PEEL[m.id]) peel(tag, PEEL[m.id]);
     Array.prototype.forEach.call(card.children, function (ch) { if (ch !== film && ch !== fx) ch.inert = true; });
     bind(m);
     render(m);
+  }
+
+  // a label corner that has come partly unstuck: the label loses the corner beyond a 45 degree fold line,
+  // a copy of that corner lifts towards the viewer around the fold, and it casts a soft shadow on the film
+  function peel(tag, p) {
+    var w = tag._w = tag.offsetWidth, h = tag._h = tag.offsetHeight, s = Math.min(p.s, h - 4), a = p.a, a2 = p.a2 || 0, s2 = s / 2;
+    if (!w || !h) return;
+    function px(q) { return f(q[0]) + 'px ' + f(q[1]) + 'px'; }
+    function poly(q) { return 'polygon(' + q.map(px).join(',') + ')'; }
+    // the label without its corner; its own shadow is redrawn as a blurred shape, because a clipped box-shadow
+    // would show a hard diagonal edge under the label
+    var cut = [[0, 0], [w, 0], [w, h - s + 1], [w - s + 1, h], [0, h]], tri = poly([[w - s, h], [w, h], [w, h - s]]);
+    tag.style.clipPath = poly(cut);
+    tag.style.boxShadow = 'none';
+    var under = div('ftag-peel ftag-peel--under', null, 'width:' + w + 'px;height:' + h + 'px;transform:' + tag.style.transform);
+    under.setAttribute('aria-hidden', 'true');
+    tag.parentNode.insertBefore(under, tag);
+    var d = 8, soft = div('ftag-peel__drop', under);
+    div('', soft, 'clip-path:' + poly([[d, d], [w - d, d], [w - d, h - s - 3], [w - s - 3, h - d], [d, h - d]]));
+    div('', div('ftag-peel__contact', under), 'clip-path:' + poly(cut));
+    var cw = div('ftag-peel', tag.parentNode, 'width:' + w + 'px;height:' + h + 'px;transform:' + tag.style.transform);
+    cw.setAttribute('aria-hidden', 'true');
+    var rad = Math.PI / 180;
+    var lift = a2 ? (s - s2) * Math.sin(a * rad) + s2 * Math.sin((a + a2) * rad) : s * Math.sin(a * rad);   // how high the tip stands off the film
+    var sh = div('ftag-peel__sh', cw, 'filter:blur(' + f(1.2 + lift / 11) + 'px);transform:translate(' + f(lift / 14) + 'px,' + f(1 + lift / 9) + 'px)');
+    div('', sh, 'clip-path:' + tri);
+    // a copy of the label, cut to one piece of the corner, turned about the fold (origin top left, so pieces can chain)
+    function about(x, deg, flat) { return 'translate(' + f(x) + 'px,' + h + 'px) ' + (flat ? '' : 'perspective(420px) ') + 'rotate3d(1,-1,0,' + deg + 'deg) translate(' + f(-x) + 'px,' + (-h) + 'px)'; }
+    function piece(clip, tf, shade) {
+      var fl = tag.cloneNode(true);
+      fl.className = 'ftag ftag--flap';
+      fl.style.cssText = 'width:' + w + 'px;height:' + h + 'px;clip-path:' + clip + ';transform-origin:0 0;transform:' + tf;
+      div('ftag-flap__shade', fl, 'background:linear-gradient(135deg, ' + shade + ')');
+      cw.appendChild(fl);
+    }
+    function at(q) { return f(100 * (w + h - q) / (w + h)) + '%'; }   // gradient stop on the line q px in from the corner
+    var t1 = about(w - s, a);
+    if (!a2) {
+      // a crease: one flat piece
+      piece(tri, t1, 'rgba(27,38,89,0) ' + at(s) + ', rgba(27,38,89,.13) ' + at(s) + ', rgba(27,38,89,.03) ' + at(s / 2) + ', rgba(255,255,255,.35) 100%');
+    } else {
+      // a soft curl: the inner band bends a little, the outer half a little more
+      piece(poly([[w - s, h], [w - s2, h], [w, h - s2], [w, h - s]]), t1, 'rgba(27,38,89,0) ' + at(s) + ', rgba(27,38,89,.06) ' + at(s2));
+      piece(poly([[w - s2 - 0.8, h], [w, h], [w, h - s2 - 0.8]]), t1 + ' ' + about(w - s2, a2, true), 'rgba(27,38,89,.05) ' + at(s2) + ', rgba(255,255,255,.3) 100%');
+    }
   }
 
   // ---------------------------------------------------------------- draw the current opening
@@ -356,7 +406,8 @@
   function refit() {
     mods.forEach(function (m) {
       if (m.state !== 'closed' || m.drag) return;
-      if (m.card.offsetWidth - INS * 2 !== m.W || m.card.offsetHeight - INS * 2 !== m.H) build(m);
+      var moved = PEEL[m.id] && m.tag && (m.tag.offsetWidth !== m.tag._w || m.tag.offsetHeight !== m.tag._h);   // late fonts can resize a label
+      if (moved || m.card.offsetWidth - INS * 2 !== m.W || m.card.offsetHeight - INS * 2 !== m.H) build(m);
     });
   }
   function start() {

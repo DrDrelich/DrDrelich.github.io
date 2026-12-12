@@ -75,6 +75,22 @@
 .ftag__bar{ display:block; margin-top:9px; height:24px; width:100%; }
 .ftag__code{ display:flex; justify-content:space-between; font-size:7.5px; letter-spacing:.18em; color:#4D567A; margin-top:2px; }
 
+/* a label corner that has come partly unstuck (film.js peel) */
+.ftag-peel{ left:50%; top:56%; pointer-events:none; }
+.ftag-peel__sh{ position:absolute; inset:0; }
+.ftag-peel__sh > div{ position:absolute; inset:0; background:rgba(27,38,89,.34); }
+.ftag.ftag--flap{ position:absolute; left:0; top:0; margin:0; box-shadow:none; }
+.ftag-peel__drop, .ftag-peel__contact{ position:absolute; inset:0; }
+.ftag-peel__drop{ filter:blur(9px); transform:translateY(9px); }
+.ftag-peel__drop > div{ position:absolute; inset:0; background:rgba(27,38,89,.5); }
+.ftag-peel__contact{ filter:blur(1px); transform:translateY(1px); }
+.ftag-peel__contact > div{ position:absolute; inset:0; background:rgba(27,38,89,.18); }
+html[data-theme="dark"] .ftag-peel__drop > div{ background:rgba(0,0,0,.75); }
+html[data-theme="dark"] .ftag-peel__contact > div{ background:rgba(0,0,0,.3); }
+.ftag-flap__shade{ position:absolute; inset:0; border-radius:inherit; pointer-events:none; }
+html[data-theme="dark"] .ftag-peel__sh > div{ background:rgba(0,0,0,.6); }
+html[data-theme="dark"] .ftag.ftag--flap{ box-shadow:none; }
+
 /* ---------- the PULL tab ---------- */
 .film__tab{
   position:absolute; left:0; top:0; width:42px; height:17px; margin:0; padding:0 0 0 1px;
