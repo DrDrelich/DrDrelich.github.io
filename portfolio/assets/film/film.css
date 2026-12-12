@@ -1,10 +1,6 @@
-/* Protective film over the homepage modules (film.js).
-   Each module sits in a clear film bag with a shop label. Sliding the red PULL tab right along the grey
-   tear strip opens the bag behind it; at the far edge the tab comes off and the front wall drops away. */
-
 .film, .film-x{ position:absolute; inset:3px; pointer-events:none; }
 .film{ z-index:30; border-radius:19px; transform-origin:50% 100%; pointer-events:auto; cursor:default;
-  --tag-sh-y:.5px; --tag-sh-b:.5px; --tag-sh-c:rgba(70,76,90,.26); }   /* the thin shadow of a label stuck on the bag */
+  --tag-sh-y:.5px; --tag-sh-b:.5px; --tag-sh-c:rgba(70,76,90,.26); }
 html[data-theme="dark"] .film{ --tag-sh-c:rgba(0,0,0,.45); }
 .film-x{ z-index:31; }
 .film > *, .film-x > *, .film__base > *{ position:absolute; }
@@ -47,12 +43,11 @@ html[data-theme="dark"] .film{ --tag-sh-c:rgba(0,0,0,.45); }
   backdrop-filter:blur(4px) brightness(1.05);
 }
 
-/* ---------- shop label (fixed colours: it is printed paper in both themes) ---------- */
 .ftag{
   left:50%; top:56%;
   background:#fff; border-radius:7px; padding:11px 13px 9px;
   font-family:"JetBrains Mono", ui-monospace, monospace; color:#1B2659;
-  box-shadow: inset 0 0 0 1px rgba(27,38,89,.06), 0 var(--tag-sh-y) var(--tag-sh-b) var(--tag-sh-c);   /* a thin extra layer on the bag */
+  box-shadow: inset 0 0 0 1px rgba(27,38,89,.06), 0 var(--tag-sh-y) var(--tag-sh-b) var(--tag-sh-c);
   pointer-events:none;
 }
 .ftag::after{
@@ -61,7 +56,7 @@ html[data-theme="dark"] .film{ --tag-sh-c:rgba(0,0,0,.45); }
   mix-blend-mode:soft-light;
 }
 .ftag__row{ display:flex; justify-content:space-between; align-items:center; font-size:8.5px; letter-spacing:.12em; color:#656D8C; }
-.ftag__cat{ /* same as the module's own tag: dot + plain text */
+.ftag__cat{
   display:flex; align-items:center; gap:8px;
   font-size:11px; line-height:14.52px; letter-spacing:0; color:#4D567A; white-space:nowrap;
 }
@@ -77,10 +72,8 @@ html[data-theme="dark"] .film{ --tag-sh-c:rgba(0,0,0,.45); }
 .ftag__bar{ display:block; margin-top:9px; height:24px; width:100%; }
 .ftag__code{ display:flex; justify-content:space-between; font-size:7.5px; letter-spacing:.18em; color:#4D567A; margin-top:2px; }
 
-/* a label corner that has come partly unstuck (film.js peel) */
 .ftag-peel{ left:50%; top:56%; pointer-events:none; }
 .ftag-peel__sh{ position:absolute; inset:0; }
-/* a clipped label cannot show a box-shadow, so its thin shadow is a blurred copy of its shape */
 .ftag-peel__contact{ position:absolute; inset:0; filter:blur(calc(var(--tag-sh-b) / 2)); transform:translateY(var(--tag-sh-y)); }
 .ftag-peel__contact > div{ position:absolute; inset:0; border-radius:7px; background:var(--tag-sh-c); }
 .ftag-peel__sh > div{ position:absolute; inset:0; background:rgba(27,38,89,.34); }
@@ -89,7 +82,6 @@ html[data-theme="dark"] .film{ --tag-sh-c:rgba(0,0,0,.45); }
 html[data-theme="dark"] .ftag-peel__sh > div{ background:rgba(0,0,0,.6); }
 html[data-theme="dark"] .ftag.ftag--flap{ box-shadow:none; }
 
-/* ---------- the PULL tab ---------- */
 .film__tab{
   position:absolute; left:0; top:0; width:42px; height:17px; margin:0; padding:0 0 0 1px;
   border:0; border-radius:5px;
@@ -99,14 +91,13 @@ html[data-theme="dark"] .ftag.ftag--flap{ box-shadow:none; }
   cursor:grab; pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none;
   -webkit-tap-highlight-color:transparent;
 }
-.film__tab::before{ /* bigger hit area for fingers */
+.film__tab::before{
   content:""; position:absolute; inset:-12px -10px;
 }
 .film__tab:hover{ background:linear-gradient(180deg, #E24548, #C02A2E); }
 .film__tab:focus-visible{ outline:2px solid #1B2659; outline-offset:2px; }
 .film__tab.is-drag{ cursor:grabbing; }
 
-/* ---------- dark theme: a quieter, darker film; the label and tab stay as printed ---------- */
 html[data-theme="dark"] .film__base{
   -webkit-backdrop-filter:blur(9px) saturate(1.05) brightness(.96);
   backdrop-filter:blur(9px) saturate(1.05) brightness(.96);
@@ -126,7 +117,6 @@ html[data-theme="dark"] .film__roll{
 html[data-theme="dark"] .ftag{ box-shadow: 0 var(--tag-sh-y) var(--tag-sh-b) var(--tag-sh-c); }
 html[data-theme="dark"] .film__tab:focus-visible{ outline-color:#F4EFEA; }
 
-/* ---------- strip, back-wall edge and the drooping front wall (svg parts) ---------- */
 .film .f-rsh{ fill:rgba(27,38,89,.26); }
 .film .f-esh{ fill:none; stroke:rgba(27,38,89,.26); stroke-width:5; }
 .film .f-b0{ fill:rgba(255,255,255,.95); }
@@ -148,15 +138,12 @@ html[data-theme="dark"] .film .f-b2{ fill:rgba(0,0,0,.22); }
 html[data-theme="dark"] .film .f-rb{ stroke:rgba(255,255,255,.35); }
 html[data-theme="dark"] .film .f-bhs{ fill:rgba(0,0,0,.35); }
 
-/* the top part of a bag once the strip has cut it off */
 .film-cap{ position:absolute; left:3px; top:3px; z-index:30; border-radius:19px 19px 0 0; pointer-events:none; transform-origin:50% 100%; }
 .film-cap > *{ position:absolute; }
 .film-cap > svg{ left:0; top:0; overflow:visible; }
 
-/* a module whose bag is dropping sits above its neighbours */
 .module.film-falling{ z-index:6; }
 
-/* until film.js has built the bags: a plain film on every card, so the content never flashes uncovered */
 html.film-wait .grid .card::after{
   content:""; position:absolute; inset:3px; z-index:30; border-radius:19px; pointer-events:none;
   -webkit-backdrop-filter:blur(9px) saturate(1.06) brightness(1.03);

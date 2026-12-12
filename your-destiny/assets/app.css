@@ -1,9 +1,3 @@
-/* Surprise Yourself! — mobile prototype
-   Layout unit: 1 Figma px = var(--u). Frames are 402 px wide, so the whole
-   composition scales with the phone width (capped at 480 px; on desktop also
-   with the window height, see below). Positions in
-   style attributes (--x/--y/--cx/--cy/--w/--h) are Figma frame coordinates. */
-
 :root {
   --cream: #FEFDFB;
   --ink: #1B3A8A;
@@ -19,8 +13,6 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { margin: 0; padding: 0; background: var(--cream); }
-/* only on <html>: hidden overflow on <body> too would make body a scroll
-   container and break the sticky action bars */
 html { overflow-x: hidden; }
 body {
   font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -39,7 +31,6 @@ p, h1, h2 { margin: 0; }
 :focus { outline: none; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
-/* ---------- app column (mobile only; wider screens just center it) ---------- */
 .app {
   --u: calc(min(100vw, 480px) / 402);
   position: relative;
@@ -49,17 +40,11 @@ p, h1, h2 { margin: 0; }
   min-height: 100svh;
   background: var(--cream);
 }
-/* clip the 1.06x / 1.16x screen-transition scale without creating a scroll
-   container (sticky action bars still stick to the viewport) */
 @supports (overflow: clip) { .app { overflow: clip; } }
 @media (min-width: 560px) {
   html, body { background: var(--backdrop); }
   .app { box-shadow: 0 0 0 1px rgba(27, 58, 138, .08), 0 30px 80px rgba(27, 58, 138, .16); }
 }
-/* Your Destiny: desktop and tablet windows. The unit also follows the window
-   height, so the whole 402 x 874 Figma frame fits on screen with no vertical
-   scrolling; the column narrows to match. Phones, in portrait or landscape
-   (under 560 px tall), keep the width-based scale above. */
 @media (min-width: 560px) and (min-height: 560px) {
   .app {
     --u: min(calc(480px / 402), calc(100vh / 874));
@@ -70,7 +55,6 @@ p, h1, h2 { margin: 0; }
   }
 }
 
-/* ---------- screens ---------- */
 .screen {
   position: relative;
   display: flex;
@@ -99,7 +83,6 @@ p, h1, h2 { margin: 0; }
 .layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 .layer button, .layer [role="button"] { pointer-events: auto; }
 
-/* flow skeleton: reserved top area, elastic gap, sticky actions, bottom padding */
 .flow-top { flex: none; height: calc(var(--zh) * var(--u)); transition: height .4s ease; }
 .flow-gap { flex: 1 0 auto; min-height: calc(12 * var(--u)); }
 .flow-end {
@@ -115,7 +98,6 @@ p, h1, h2 { margin: 0; }
   display: flex; flex-direction: column; gap: calc(12 * var(--u));
 }
 
-/* positioning helpers (Figma frame coordinates) */
 .abs {
   position: absolute;
   left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
@@ -132,7 +114,6 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
 .abs > img, .rot > img { width: 100%; height: 100%; }
 .mult { mix-blend-mode: multiply; }
 
-/* ---------- type ---------- */
 .copy {
   position: absolute; left: 0; right: 0;
   top: calc(var(--y) * var(--u));
@@ -150,7 +131,6 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
 .t-label { font-weight: 700; font-size: calc(13 * var(--u)); line-height: 1.088; color: var(--ink); }
 .t-callout { font-weight: 700; font-size: calc(16 * var(--u)); line-height: 1.35; color: var(--red); }
 
-/* ---------- buttons ---------- */
 .btn {
   position: relative;
   display: flex; align-items: center; justify-content: center;
@@ -160,8 +140,6 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
   text-transform: uppercase; white-space: nowrap;
   transition: opacity .42s ease, transform .2s cubic-bezier(.3, .7, .4, 1), box-shadow .2s ease;
 }
-/* The darkening is an inset shadow: it paints over the background but under
-   the label, so only the button's surface gets darker. */
 .btn-primary {
   color: #fff;
   background: #1F6FD1 url(img/btn-texture.jpg) center / 100% 100% no-repeat;
@@ -172,10 +150,6 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
   background: rgba(254, 253, 251, .8);
   box-shadow: inset 0 0 0 2px var(--blue-2), inset 0 0 0 999px rgba(27, 58, 138, 0), 0 0 0 rgba(27, 58, 138, 0);
 }
-/* Your Destiny: hover shows the clicked colour (darker blue on primary
-   buttons, the light blue tint on outlined ones), without the lift. Mouse and
-   trackpad only, so a tap on a phone doesn't leave a stuck hover. Kept before
-   the clicked rules so pressing still adds the lift and drop shadow. */
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:hover {
     box-shadow: inset 0 0 0 999px rgba(8, 24, 74, .17), 0 0 0 rgba(27, 58, 138, 0);
@@ -184,8 +158,6 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
     box-shadow: inset 0 0 0 2px var(--blue-2), inset 0 0 0 999px rgba(27, 58, 138, .08), 0 0 0 rgba(27, 58, 138, 0);
   }
 }
-/* clicked: slightly darker and lifted a touch (while pressed, and through the
-   1 s before the view changes) */
 .btn:active, .btn.is-clicked { transform: translateY(calc(-2 * var(--u))); }
 .btn-primary:active, .btn-primary.is-clicked {
   box-shadow: inset 0 0 0 999px rgba(8, 24, 74, .17), 0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(27, 58, 138, .26);
@@ -195,15 +167,12 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
 }
 .btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
 .btn.is-clicked[aria-disabled="true"] { opacity: 1; }
-/* smoke puff from under a clicked button (blobs are made by Common.puff) */
 .puff { position: absolute; pointer-events: none; overflow: visible; }
 .puff i {
   position: absolute; border-radius: 50%; opacity: 0;
-  /* white cloud puffs with a soft blue-grey rim, so they read on cream and yellow */
   background: radial-gradient(circle at 44% 40%, #F6F7FB 0%, rgba(236, 239, 246, .99) 30%, rgba(208, 215, 232, .97) 48%, rgba(150, 163, 198, .85) 60%, rgba(150, 163, 198, 0) 70%);
   will-change: transform, opacity;
 }
-/* backwards, not both: a finished entrance must not pin transform to none */
 .btn.appear { animation: btnIn 420ms ease backwards; }
 @keyframes btnIn { from { opacity: 0; transform: translateY(calc(8 * var(--u))); } to { opacity: 1; transform: none; } }
 
@@ -222,7 +191,6 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
 .icon-btn { transition: transform .2s cubic-bezier(.3, .7, .4, 1), filter .2s ease; }
 .icon-btn:active { transform: translateY(calc(-1.5 * var(--u))); filter: brightness(.9); }
 
-/* ---------- slogan collage (built by slogans.js; size set per variant) ---------- */
 .title {
   position: absolute;
   left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
@@ -247,7 +215,6 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
 .title .tape { position: absolute; background: rgba(255, 238, 175, .78); mix-blend-mode: multiply; }
 .title .underline { position: absolute; mix-blend-mode: multiply; }
 
-/* ---------- slot machine ---------- */
 .reel {
   position: absolute;
   left: calc(var(--x) * var(--u)); top: calc(305.2 * var(--u));
@@ -294,15 +261,12 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
 .fade-in { animation: fadeUp 420ms ease both; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(calc(6 * var(--u))); } to { opacity: 1; transform: none; } }
 
-/* ---------- box screen ---------- */
 .box-d { transition: transform 950ms cubic-bezier(.34, 1.32, .38, 1), opacity 320ms ease; }
 .d-extra { --tx: -134.3; --ty: 98.1; --s: .1; opacity: 0; }
 #s-box.open .d-cards { --tx: -14; --ty: -19.1; --r: -60.78; --s: .7353; }
 #s-box.open .d-die1 { --tx: -58.5; --ty: 35.4; --s: .455; }
 #s-box.open .d-die2 { --tx: 26; --ty: -55.9; }
 #s-box.open .d-extra { --tx: 0; --ty: 0; --s: 1; opacity: 1; }
-/* start pose of the closed-box load animation (boxIntro in slot.js): the
-   floating cards and dice spring from here into their Figma places */
 #s-box.intro-pre .d-cards { translate: calc(-2.8 * var(--u)) calc(-3.8 * var(--u)); rotate: -10deg; scale: .95; }
 #s-box.intro-pre .d-die1 { translate: calc(-9 * var(--u)) calc(5.5 * var(--u)); rotate: 8deg; scale: .92; }
 #s-box.intro-pre .d-die2 { translate: calc(4.5 * var(--u)) calc(-9 * var(--u)); rotate: -12deg; }
@@ -314,8 +278,6 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
 #s-box.open .chest .c-closed { opacity: 0; }
 #s-box.open .chest .c-open { opacity: 1; animation: chestPop 700ms cubic-bezier(.34, 1.56, .64, 1); }
 @keyframes chestPop { 0% { transform: scale(.9); } 100% { transform: none; } }
-/* lock hint: bright yellow ring with a navy edge (reads on the red/orange
-   chest), a size/brightness pulse that never fades out, plus a ripple ping */
 .hint {
   position: absolute;
   left: calc((196.4 - 21) * var(--u)); top: calc((400 - 21) * var(--u));
@@ -352,15 +314,10 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
 
 .copy-closed { transition: opacity .3s ease; }
 #s-box.open .copy-closed { opacity: 0; pointer-events: none; }
-/* Your Destiny: three dice tucked behind the top edge of "Unlock the box"
-   (img/dice-unlock.svg, a 165 x 102 Figma group drawn 1:1). They sit in the
-   action bar, under the button, so they follow it on any screen height; they
-   fade out when the box opens, and slot.js leaves them out (.no-dice) where
-   the screen is too short for them to clear the text. */
 .dice-unlock {
   position: absolute; z-index: -1; pointer-events: none;
-  left: calc(151.3 * var(--u));     /* x 171.3 in the frame; the bar starts at 20 */
-  top: calc(-71.1 * var(--u));      /* top of the small die 62 above the button */
+  left: calc(151.3 * var(--u));
+  top: calc(-71.1 * var(--u));
   width: calc(165 * var(--u)); height: calc(102 * var(--u));
   transition: opacity .3s ease;
 }
@@ -385,7 +342,7 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
 }
 .env img { width: 100%; height: 100%; }
 .env .num {
-  position: absolute; left: 0; right: 0; top: 58%;   /* centre of the wax seal */
+  position: absolute; left: 0; right: 0; top: 58%;
   transform: translateY(-50%);
   font-weight: 700; font-size: calc(17.5 * var(--u)); line-height: 1; color: #fff; text-align: center;
 }
@@ -405,7 +362,7 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
   100% { transform: translateX(320%) skewX(-18deg); opacity: 0; }
 }
 .envs.has-sel .env { opacity: .5; }
-#s-box.ready .env:disabled { pointer-events: none; cursor: default; }   /* Your Destiny: one pick per draw */
+#s-box.ready .env:disabled { pointer-events: none; cursor: default; }
 .envs.has-sel .env.sel { opacity: 1; transform: translateY(calc(-9 * var(--u))) rotate(-2.86deg); }
 .env.sel .glint { opacity: 1; }
 .env-bar {
@@ -421,7 +378,6 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
 .env-info { transition: opacity 420ms ease; }
 #s-box.open .env-info.on { opacity: 1; }
 
-/* ---------- paper cards (confirmation / sent) ---------- */
 .paper {
   position: relative;
   margin: 0 calc(16 * var(--u));
@@ -445,7 +401,7 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
   border-radius: calc(14 * var(--u));
   background: #fff;
   font: 400 calc(15 * var(--u)) / 1 'Archivo', system-ui, sans-serif;
-  font-size: max(16px, calc(15 * var(--u))); /* >=16px stops iOS zoom-on-focus */
+  font-size: max(16px, calc(15 * var(--u)));
   color: var(--ink);
   -webkit-appearance: none; appearance: none;
   transition: box-shadow .2s ease;
@@ -453,7 +409,6 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
 .field::placeholder { color: rgba(107, 125, 179, .7); opacity: 1; }
 .field:focus { outline: none; box-shadow: 0 0 0 4px rgba(31, 111, 209, .22); }
 
-/* ---------- transitions: bloom, page entry ---------- */
 .bloom {
   position: fixed; left: 50%; top: 60%;
   width: 150vmax; height: 150vmax;
@@ -478,7 +433,6 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
 .page-in { animation: pageIn 760ms cubic-bezier(.55, .06, .3, 1) both; }
 @keyframes pageIn { 0% { opacity: 0; transform: scale(1.06); filter: blur(4px); } 100% { opacity: 1; transform: none; filter: none; } }
 
-/* ---------- info sheet ---------- */
 .sheet { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; }
 .sheet-backdrop { position: absolute; inset: 0; background: rgba(27, 58, 138, .35); animation: fadeIn .25s ease both; }
 .sheet-panel {
@@ -497,7 +451,6 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
 
-/* ---------- confetti ---------- */
 .confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 70; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -507,7 +460,6 @@ img.abs, img.rot, .abs > img, .rot > img { object-fit: fill; }
   .box-d, .envs { transition-duration: 1ms; }
 }
 
-/* Your Destiny: the info sheet matches the desktop column (see .app above) */
 @media (min-width: 560px) and (min-height: 560px) {
   .sheet-panel {
     --u: min(calc(480px / 402), calc(100vh / 874));

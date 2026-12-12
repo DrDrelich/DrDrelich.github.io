@@ -144,7 +144,6 @@
         inset 0 3px 8px rgba(0,30,18,0.6);
     }
 
-    /* page entrance */
     @keyframes sceneIn {
       0%   { opacity: 0; transform: scale(1.06); filter: blur(4px); }
       100% { opacity: 1; transform: scale(1);    filter: blur(0px); }
@@ -179,7 +178,6 @@
       animation: bloomOut 770ms cubic-bezier(.4,0,.3,1) both;
     }
 
-    /* exit bloom */
     @keyframes bloomExit {
       0%   { opacity: 0;  transform: translate(-50%,-50%) scale(0.12); }
       38%  { opacity: 1;  transform: translate(-50%,-50%) scale(1.0);  }
@@ -210,7 +208,6 @@
       animation: bloomExit 1200ms cubic-bezier(.4,0,.3,1) forwards;
     }
 
-    /* edge feather */
     .scene::after {
       content: '';
       position: absolute;
@@ -241,7 +238,6 @@
     document.getElementById('confirmBtn').addEventListener('click', function(e) {
       e.preventDefault();
 
-      // whoosh sound — identical to bundle's _whoosh()
       try {
         const actx = new (window.AudioContext || window.webkitAudioContext)();
         const master = actx.createGain();
@@ -263,10 +259,8 @@
         o.start(t); o.stop(t + 0.8);
       } catch(err) {}
 
-      // bloom exit
       document.getElementById('exitBloom').classList.add('active');
 
-      // navigate at bloom peak (430ms)
       setTimeout(function() {
         window.location.href = 'thankyou.html';
       }, 430);

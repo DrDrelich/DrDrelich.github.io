@@ -43,12 +43,6 @@
     canvas.remove();
   }
 
-  // Curtain opening (js/curtains.js): while the curtains are up the page's own opening, the
-  // copy and the slogan wait, and the ball hangs far back on the stage, still small. Past a quarter
-  // open it comes forward as far as the curtains are open (and back again if they close); fully
-  // open, it stands where it always does, the page comes in, and the curtains, now drawn inside the
-  // scene behind the ball, close until they hang where the backdrop's own side curtains hang, and
-  // hand over to them. Until then the backdrop is shown without its side curtains (see updateStage).
   const curtainsApi = window.CB_CURTAINS && window.CB_CURTAINS.active ? window.CB_CURTAINS : null;
   if (curtainsApi && !renderer) curtainsApi.cancel();
   const curtainsOn = !!(curtainsApi && renderer);
@@ -56,8 +50,6 @@
     ballBack: 0, ballX: 0, phase: curtainsOn ? 'closed' : 'off', grow: 0, lastT: 0,
     revealAt: 0, uiDone: false, layer: null, tex: null, bare: []
   };
-  // The page's copy and controls start hidden the way the opening hides them, so when the curtains
-  // open they only come in (adding the class later would first fade them out in plain sight).
   if (curtainsOn) document.documentElement.classList.add('cb-intro');
 
   const pixelRatio = () => Math.min(window.devicePixelRatio || 1, 2);
@@ -335,7 +327,6 @@
       }
     }
 
-    // The same backdrop without its side curtains, for while the curtain opening stands in for them.
     if (curtainsOn) {
       c.bare = document.createElement('canvas');
       c.bare.width = c.width;
@@ -362,7 +353,6 @@
     0, cnv.height - BACKDROP_SEAM_ROWS, cnv.width, BACKDROP_SEAM_ROWS
   );
   fixBackdropSeam(backdropCanvas);
-  // The backdrop is a slice of an upright cylinder round the stage, seen from inside.
   const BACKDROP_R = 18, BACKDROP_H = 15, BACKDROP_THETA0 = Math.PI * 0.58, BACKDROP_THETA = Math.PI * 0.84;
   const backdropMesh = addMesh(
     scene,
@@ -394,9 +384,6 @@
   );
   backdropExt.position = [0, 3.2 - 7.5 - BACKDROP_EXT_H / 2, -1.5];
 
-  // While the curtain opening runs, the backdrop without its side curtains lies over the one with
-  // them (same shape, same place); updateStage takes it away once the opening's curtains have closed
-  // into the side curtains' place.
   if (curtainsOn) {
     fixBackdropSeam(backdropCanvas.bare);
     stage.bare = [[backdropMesh, backdropCanvas.bare], [backdropExt, makeBackdropExtCanvas(backdropCanvas.bare)]].map(([m, cnv]) => {
@@ -415,7 +402,7 @@
   const slCtx = sloganCanvas.getContext('2d');
   const SLOGAN_PLANE_W = 10.8, SLOGAN_PLANE_H = 2.2;
   const sloganMetrics = { width: SLOGAN_PLANE_W * 0.94, ascent: 0.42, descent: 0.42 };
-  const SLOGAN_TEXT_W = 2440;   // canvas px the slogan may take across
+  const SLOGAN_TEXT_W = 2440;
   let sloganTex = null;
 
   function drawSloganTexture() {
@@ -426,7 +413,6 @@
     let widths = [];
     let totalWidth = 0;
 
-    // Thin, widely set Montserrat (weight 100); on narrow screens sloganLayoutFor scales it down.
     for (; fontSize >= 150; fontSize -= 2) {
       slCtx.font = `100 ${fontSize}px "Montserrat", sans-serif`;
       tracking = fontSize * 0.037;
@@ -435,7 +421,6 @@
       if (totalWidth <= SLOGAN_TEXT_W) break;
     }
 
-    // The capitals sit centred on the plane.
     slCtx.textBaseline = 'alphabetic';
     slCtx.textAlign = 'left';
 
@@ -857,7 +842,6 @@
   flashRing.visible = false;
   ball.add(flashRing);
 
-  // Intro only: a comet of light that travels along the glass rim; head at angle 0, tail behind it.
   function rimSweepCanvas(size) {
     const c = document.createElement('canvas');
     c.width = c.height = size;
@@ -996,8 +980,6 @@
   const keyDir = v3.normalize(v3.sub(keyLight.position, keyLight.target));
 
   const backgroundList = [backdropMesh, backdropExt, ...sprites, sloganMesh];
-  // The curtains' own canvas as a layer over the whole view, drawn after the backdrop and its bokeh
-  // and before everything else, so the slogan and the ball stand in front of it.
   if (curtainsOn) {
     stage.tex = makeTexture(curtainsApi.canvas, { srgb: true });
     stage.layer = new Mesh(geo.plane(2, 2), {
@@ -1642,10 +1624,6 @@
     if (QA.raycast(ray.origin, ray.dir, leverTargets)) triggerPull('lever');
   });
 
-  // Lever showcase: once, after the whole page has loaded and the opening has finished, the ball
-  // turns its lever side towards the viewer, holds a moment and swings back, so the lever gets
-  // noticed. It rides on top of the drag rotation; grabbing the ball or pulling the lever hands
-  // the pose over to the drag rig without a jump. Skipped with reduced motion.
   const SHOW_YAW = -1.0, SHOW_PITCH = 0;
   const SHOW_DELAY = 0.6, SHOW_RISE = 0.9, SHOW_HOLD = 0.8, SHOW_BACK = 1.05;
   const leverShow = {
@@ -1699,11 +1677,6 @@
     spinRig.rotation[1] += s.yaw;
   }
 
-  // Typewriter lead: the text above the field is typed one letter at a time, silently, at a
-  // typist's pace. Every letter already sits in its final place (hidden until typed), so nothing
-  // reflows. Screen readers get the whole text at once. It starts when the lead would appear (in
-  // the opening, or as soon as the loader has gone). A typewriter bell rings once at the end;
-  // browsers keep sound off until the visitor first taps, clicks or presses a key.
   const leadEl = document.querySelector('.hero-lead');
   const leadLines = leadEl ? [...leadEl.querySelectorAll('.lead-line')] : [];
   const typer = { state: 'off', chars: [], i: 0, nextAt: 0 };
@@ -1737,9 +1710,6 @@
     return d;
   }
 
-  // The typewriter's bell, rung once when the typing ends, as the carriage would be pushed back:
-  // a small struck bell (a few inharmonic partials, the lowest one slightly detuned so it
-  // shimmers) with a short metallic tap at the strike.
   function playTypeBell() {
     const ctx = audioCtx;
     if (!ctx || ctx.state !== 'running' || !audioOut) return;
@@ -1827,10 +1797,6 @@
   const SLOGAN_X = 0.08, SLOGAN_Y = 3.14, SLOGAN_Z = -1.15, SLOGAN_BOB = 0.055;
 
   const layout = { d: D0, shiftX: 0, shiftY: 0, sloganScale: 1, sloganY: SLOGAN_Y };
-  // Opening: the camera never moves. Light reveals the scene: the glow inside the ball first while
-  // dust and smoke gather into it and the drum turns into place, then the backdrop (which settles
-  // on its own, apart from the ball), the glass rim, the gold grip, a soft pulse of the halo when
-  // the ball is complete, the slogan and finally the interface. Every value ends at the live page's.
   const INTRO_END = 5.8;
   const introOn = !!renderer && !curtainsOn && !/[?&](nointro|still)\b/.test(location.search) && !reduceMotion();
   const FX_FINAL = {
@@ -1849,7 +1815,6 @@
   const spriteBase = sprites.map((s) => ({ opacity: s.material.opacity, position: s.position.slice() }));
   const BOKEH_ORDER = sprites.map((_, i) => (i * 7) % sprites.length);
   const intro = { active: introOn, start: 0, skipAt: -1, skipFx: null, skipBokeh: null };
-  // Review aid: ?introAt=2.4 holds the opening at that second.
   const introAtMatch = /[?&]introAt=([\d.]+)/.exec(location.search);
   const INTRO_HOLD = introOn && introAtMatch ? parseFloat(introAtMatch[1]) : -1;
   const introUi = [
@@ -1981,15 +1946,10 @@
     gripFlare.scale[0] = gripFlare.scale[1] = fs;
   }
 
-  // ---- Curtains, screen 2 --------------------------------------------------------------------------
-  // The page comes in on the opening's own rhythm, as if its first 3.6 s had already played.
   const REVEAL_UI = UI_TIMES.map((t) => t - 3.6);
 
-  // The inner edges of the backdrop's side curtains (drawCurtainSide, px across the backdrop canvas),
-  // and where they stand on screen: each as a line through its top and bottom, in CSS px, left first,
-  // with how wide (soft, CSS px) their blurred edge melts into the backdrop behind the ball.
   const BACKDROP_CURTAIN_EDGES = [710, 1338];
-  const BACKDROP_CURTAIN_SOFT = 40;   // px of the backdrop canvas
+  const BACKDROP_CURTAIN_SOFT = 40;
   function backdropCurtainLines() {
     const W = window.innerWidth || 1, H = window.innerHeight || 1, pos = backdropMesh.position;
     const toScreen = (th, y) => {
@@ -2059,8 +2019,6 @@
     document.documentElement.classList.remove('cb-curtains');
   }
 
-  // Apparent size grows evenly from the far, small ball to the full one; sideways it drifts from
-  // the middle of the screen to its usual place.
   function placeStageBall() {
     const D = layout.d, g = stage.grow;
     const size = lerp(D / (D + stage.ballBack), 1, g);
@@ -2068,8 +2026,6 @@
     spinRig.position[2] = BALL_CENTER[2] - (D / size - D);
   }
 
-  // Called after scene.updateWorld: the rim light faces the camera wherever the ball floats,
-  // and the veil's opening follows the ball on screen.
   function updateIntroOverlays() {
     const p = ball.worldPosition();
     rimSweep.visible = introFx.sweep > 0.002;
@@ -2188,15 +2144,11 @@
     layout.sloganScale = sl.s;
     layout.sloganY = sl.y;
 
-    // On narrow screens the framing shifts the scene sideways (the lever on the right pulls the
-    // ball left) and the slogan would go with it: move it back to the middle of the screen.
-    // Same size; wide screens (t = 0) keep the original placement.
     const c0 = b.sloganCenterX;
     const c1 = m4.transformPoint(_vp, [SLOGAN_X + 1, SLOGAN_Y, SLOGAN_Z])[0];
     const centredX = Math.abs(c1 - c0) > 1e-6 ? SLOGAN_X - (c0 + layout.shiftX) / (c1 - c0) : SLOGAN_X;
     sloganMesh.position[0] = lerp(SLOGAN_X, centredX, t);
 
-    // Behind the curtains the ball stands far back on the stage, in the middle of the screen.
     if (curtainsOn) {
       stage.ballBack = Math.min(d * 1.75, 15.5);
       const bz = BALL_CENTER[2] - stage.ballBack;
@@ -2455,7 +2407,6 @@
       flashRing.material.opacity = Math.min(1, f * 0.85);
       flashRing.material.color = FLASH_RING_COLOR;
     } else if (halo > 0.002) {
-      // Intro: a faint, cooler ring of dust drifts out of the halo as it pulses.
       flashRing.scale[0] = flashRing.scale[1] = AURA_SIZE * 2 * (1 + 0.4 * fx.haloGrow);
       flashRing.material.opacity = Math.min(1, halo * 0.5);
       flashRing.material.color = HALO_RING_COLOR;
@@ -2606,7 +2557,6 @@
   requestAnimationFrame(() => {
     if (!loaderEl.isConnected) return;
     if (introOn) {
-      // The first frames are already black, so the loader can go at once.
       loaderEl.remove();
     } else {
       loaderEl.style.transitionDuration = '0.6s';

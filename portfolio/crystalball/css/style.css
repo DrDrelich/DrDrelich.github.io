@@ -559,8 +559,6 @@ html, body {
   display: none;
 }
 
-/* Opening sequence (js/app.js): a dark veil with an opening that spreads from the ball,
-   then the copy and controls arrive one after another. */
 .intro-veil {
   position: fixed;
   inset: 0;
@@ -841,17 +839,12 @@ html.cb-intro-fast #cta-initial {
   }
 }
 
-/* Curtain opening, screen 1 (js/curtains.js): two closed velvet curtains drawn on their own canvas
-   over the scene, each with a gold handle on its leading edge. The page's copy and controls wait
-   behind them. */
 html.cb-curtains .hero-overlay,
 html.cb-curtains #lever-tooltip {
   opacity: 0;
   visibility: hidden;
 }
 
-/* Only the handles take the pointer; everywhere else it goes through the cloth to the ball, so
-   the ball turns under the cursor at any opening. */
 .curtain-canvas {
   position: fixed;
   inset: 0;
@@ -939,9 +932,6 @@ html.cb-curtains #lever-tooltip {
   }
 }
 
-/* Screen 2: the curtains are drawn inside the scene, behind the ball (js/app.js). */
-/* "Open the curtains": the "First, ask your question" tag, over the curtains at the bottom centre;
-   curtains.js lines it up with the Pull the lever button. */
 .curtain-tip {
   position: fixed;
   bottom: 40px;

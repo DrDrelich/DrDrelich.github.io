@@ -1,11 +1,3 @@
-/* Protective film over the homepage modules.
-   Every module sits in a clear film bag with a shop label. Drag the red PULL tab right along the grey tear
-   strip: the bag opens behind the tab and its front wall droops forward. Let go and everything stays where it
-   is (a tear can't be closed again). At the far edge the tab comes off and falls with the front wall; the
-   module is then exactly as before and plays its micro-animation once.
-   Keyboard: Enter or Space on a tab opens that bag, Arrow Right slides the tab a step.
-   Opened modules stay open for the visit (sessionStorage); a refresh brings every film back.
-   ?shot or ?nofilm: no films. */
 (function () {
   var Q = location.search;
   var root = document.documentElement;
@@ -14,20 +6,16 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var NS = 'http://www.w3.org/2000/svg';
   var KEY = 'film-open';
-  var INS = 3, R = 19, YS = 22, HALF = 21, C0 = 13;   // film px: inset, corner, strip line, half tab, tab centre when closed
+  var INS = 3, R = 19, YS = 22, HALF = 21, C0 = 13;
   var CW = 1440, CH = 837, N = 28;
-  var START = 0.27;   // how far the first bag starts open (share of the strip)
-  // labels turned further by hand (deg, clockwise: the top left corner goes up)
+  var START = 0.27;
   var TILT = { 'b2b-saas': 2.5 };
-  // labels whose bottom right corner has come unstuck: s = size of the corner (px), a = how far it lifts (deg)
-  // a2: a soft curl instead of a crease, the outer half bends a2 deg further (glue let go, nobody pulled it up)
-  var PEEL = { 'native-mobile-apps': { s: 46, a: 36 }, 'design-system': { s: 90, a: 16, a2: 22, g: .06 } };   // g = a faint grey on the lifted corner (it faces the light at another angle)
+  var PEEL = { 'native-mobile-apps': { s: 46, a: 36 }, 'design-system': { s: 90, a: 16, a2: 22, g: .06 } };
   var HINT_FIRST = 2400, HINT_EVERY = 4200, HINT_MAX = 8;
   var mods = [];
   var opened = readOpen();
   var hints = { on: !reduce.matches, timer: 0, count: 0, next: 0 };
 
-  // ---------------------------------------------------------------- helpers
   function navType() { try { return (performance.getEntriesByType('navigation')[0] || {}).type || ''; } catch (e) { return ''; } }
   function readOpen() {
     try {
@@ -82,9 +70,8 @@
     };
   }
 
-  // ---------------------------------------------------------------- build one bag
   function cEnd(m) { return m.W - C0; }
-  function split(m, c) { return clamp((c - C0) * m.W / (m.W - 2 * C0), 0, m.W); }   // the strip is open up to here
+  function split(m, c) { return clamp((c - C0) * m.W / (m.W - 2 * C0), 0, m.W); }
 
   function build(m) {
     var card = m.card, W = card.offsetWidth - INS * 2, H = card.offsetHeight - INS * 2;
@@ -149,15 +136,11 @@
     render(m);
   }
 
-  // a label corner that has come partly unstuck: the label loses the corner beyond a 45 degree fold line,
-  // a copy of that corner lifts towards the viewer around the fold, and it casts a soft shadow on the film
   function peel(tag, p) {
     var w = tag._w = tag.offsetWidth, h = tag._h = tag.offsetHeight, s = Math.min(p.s, h - 4), a = p.a, a2 = p.a2 || 0, s2 = s / 2;
     if (!w || !h) return;
     function px(q) { return f(q[0]) + 'px ' + f(q[1]) + 'px'; }
     function poly(q) { return 'polygon(' + q.map(px).join(',') + ')'; }
-    // the label without its corner; its thin shadow is redrawn under it in the same shape, because the clip
-    // hides a box-shadow
     var cut = [[0, 0], [w, 0], [w, h - s + 1], [w - s + 1, h], [0, h]], tri = poly([[w - s, h], [w, h], [w, h - s]]);
     tag.style.clipPath = poly(cut);
     tag.style.boxShadow = 'none';
@@ -168,10 +151,9 @@
     var cw = div('ftag-peel', tag.parentNode, 'width:' + w + 'px;height:' + h + 'px;transform:' + tag.style.transform);
     cw.setAttribute('aria-hidden', 'true');
     var rad = Math.PI / 180;
-    var lift = a2 ? (s - s2) * Math.sin(a * rad) + s2 * Math.sin((a + a2) * rad) : s * Math.sin(a * rad);   // how high the tip stands off the film
+    var lift = a2 ? (s - s2) * Math.sin(a * rad) + s2 * Math.sin((a + a2) * rad) : s * Math.sin(a * rad);
     var sh = div('ftag-peel__sh', cw, 'filter:blur(' + f(1.2 + lift / 11) + 'px);transform:translate(' + f(lift / 14) + 'px,' + f(1 + lift / 9) + 'px)');
     div('', sh, 'clip-path:' + tri);
-    // a copy of the label, cut to one piece of the corner, turned about the fold (origin top left, so pieces can chain)
     function about(x, deg, flat) { return 'translate(' + f(x) + 'px,' + h + 'px) ' + (flat ? '' : 'perspective(420px) ') + 'rotate3d(1,-1,0,' + deg + 'deg) translate(' + f(-x) + 'px,' + (-h) + 'px)'; }
     function piece(clip, tf, shade) {
       var fl = tag.cloneNode(true);
@@ -181,19 +163,16 @@
       div('ftag-flap__shade', fl, 'background:linear-gradient(135deg, ' + shade + ')' + tint);
       cw.appendChild(fl);
     }
-    function at(q) { return f(100 * (w + h - q) / (w + h)) + '%'; }   // gradient stop on the line q px in from the corner
+    function at(q) { return f(100 * (w + h - q) / (w + h)) + '%'; }
     var t1 = about(w - s, a);
     if (!a2) {
-      // a crease: one flat piece
       piece(tri, t1, 'rgba(27,38,89,0) ' + at(s) + ', rgba(27,38,89,.13) ' + at(s) + ', rgba(27,38,89,.03) ' + at(s / 2) + ', rgba(255,255,255,.35) 100%');
     } else {
-      // a soft curl: the inner band bends a little, the outer half a little more
       piece(poly([[w - s, h], [w - s2, h], [w, h - s2], [w, h - s]]), t1, 'rgba(27,38,89,0) ' + at(s) + ', rgba(27,38,89,.06) ' + at(s2));
       piece(poly([[w - s2 - 0.8, h], [w, h], [w, h - s2 - 0.8]]), t1 + ' ' + about(w - s2, a2, true), 'rgba(27,38,89,.05) ' + at(s2) + ', rgba(255,255,255,.3) 100%');
     }
   }
 
-  // ---------------------------------------------------------------- draw the current opening
   function setPts(el, v) { if (el._v !== v) { el.setAttribute('points', v); el._v = v; } }
   function setW(el, x, w) { el.setAttribute('x', f(x)); el.setAttribute('width', f(Math.max(0, w))); }
 
@@ -202,7 +181,7 @@
     m.tab.style.transform = 'translate(' + f(c + (m.h || 0) - HALF) + 'px,' + f(YS - 8.5) + 'px)';
     var Xt = split(m, c);
     setW(q.st, Xt, W - Xt); setW(q.sth, Xt, W - Xt); setW(q.std, Xt, W - Xt); setW(q.stc, Xt, W - Xt);
-    var bw = m.split ? 0 : Xt;   // once cut, the back wall's half of the strip goes with the top part
+    var bw = m.split ? 0 : Xt;
     setW(q.bh, 0, bw); setW(q.bhl, 0, bw); setW(q.bhs, 0, bw);
     if (Xt < 0.5) {
       m.base.style.clipPath = '';
@@ -210,7 +189,6 @@
       ['rsh', 'esh', 'b0', 'b1', 'b2', 'rb', 'fh', 'fhl'].forEach(function (k) { setPts(q[k], ''); });
       return;
     }
-    // behind the tab the front wall droops forward, most at the far left; once cut (relax 0..1) it springs back flat
     var rel = m.relax || 0, D = 0.5 * (Xt / W) * Math.min(H, W * 1.15) * (1 - rel), th = Math.min(1, Xt / (W * 0.4)), lo = [], rb = [];
     for (var k = 0; k <= N; k++) {
       var x = Xt * k / N, u = Math.max(0, 1 - x / Xt), y = YS + 2 + D * Math.pow(u, 1.3) + (m.jit ? m.jit[k] * rel : 0);
@@ -218,7 +196,6 @@
       rb.push([k ? x : -1, y + (3 + 12 * Math.pow(u, 1.1) * th) * (1 - rel)]);
     }
     if (m.split) {
-      // the bottom part on its own: torn top edge, rounded bottom corners
       var bp = 'M' + f(lo[0][0]) + ',' + f(lo[0][1]);
       for (k = 1; k <= N; k++) bp += ' L' + f(lo[k][0]) + ',' + f(lo[k][1]);
       bp += ' L' + W + ',' + f(lo[N][1]) + ' V' + (H - R) + ' A' + R + ',' + R + ' 0 0 1 ' + (W - R) + ',' + H + ' H' + R + ' A' + R + ',' + R + ' 0 0 1 0,' + (H - R) + ' Z';
@@ -245,13 +222,12 @@
     setPts(q.fhl, spts(lo.map(function (p) { return [p[0], p[1] - 0.9]; })));
   }
 
-  // ---------------------------------------------------------------- input
   function localX(m, clientX) {
     var rect = m.film.getBoundingClientRect(), sc = rect.width / m.W || 1;
     return (clientX - rect.left) / sc;
   }
   function moveTo(m, c) {
-    m.c = clamp(Math.max(m.c, c), C0, cEnd(m));   // one way only: a tear can't be closed
+    m.c = clamp(Math.max(m.c, c), C0, cEnd(m));
     render(m);
     if (m.c >= cEnd(m) - 0.5) finish(m);
   }
@@ -286,7 +262,6 @@
         moveTo(m, m.c + (cEnd(m) - C0) * 0.1);
       }
     });
-    // a click anywhere else on the bag shows where to pull
     m.film.addEventListener('click', function (e) { e.stopPropagation(); stopHints(); hint(m); });
   }
 
@@ -301,7 +276,6 @@
     })(t0);
   }
 
-  // two short tugs of the tab to the right: "pull me this way"
   function hint(m) {
     if (m.state !== 'closed' || m.drag || m.hint || reduce.matches) return;
     var t0 = performance.now(), DUR = 1100, me = m.hint = {}, amp = Math.min(9, cEnd(m) - m.c);
@@ -325,8 +299,6 @@
     hints.timer = setTimeout(nextHint, HINT_EVERY);
   }
 
-  // ---------------------------------------------------------------- the end: the strip cuts the bag in two
-  // the top part: a thin cap of film above the cut, carrying the back wall's half of the strip
   function makeCap(m) {
     var W = m.W, cap = div('film-cap', m.card, 'width:' + W + 'px;height:' + (YS + 2) + 'px');
     var b = div('film__base', cap), g = div('film__gloss', b);
@@ -342,11 +314,9 @@
     cap.appendChild(s);
     return cap;
   }
-  // the top part lifts off the cut, tips back and vanishes
   function capMove(cap, T, gap) {
     var t = clamp((T - 40) / 560, 0, 1), o = 1 - smooth(0.1, 1, t);
     cap.style.transform = 'perspective(900px) translate3d(0,' + f(-2 * gap - 14 * ease(t)) + 'px,0) rotateX(' + f(22 * ease(t)) + 'deg)';
-    // fade the children, not the cap: opacity on the cap would switch off the film blur
     for (var i = 0; i < cap.children.length; i++) cap.children[i].style.opacity = o;
   }
 
@@ -360,7 +330,6 @@
     m.tab.disabled = true;
     m.tab.classList.remove('is-drag');
     m.mod.classList.add('film-falling');
-    // the strip has run out: the bag comes apart along the tear line
     var jr = rng(m.d.seed + 7), k;
     m.jit = [];
     for (k = 0; k <= N; k++) m.jit.push((jr() - 0.5) * 1.4);
@@ -381,11 +350,9 @@
       } else {
         var gap = ease(clamp(T / 260, 0, 1));
         m.relax = gap; render(m);
-        // the bottom part drops at once and straightens its front wall on the way down, tipping forward from its bottom edge
         var tb = clamp(T / 820, 0, 1), o = 1 - smooth(0.32, 1, tb);
         m.film.style.transform = 'perspective(1200px) translate3d(0,' + f(3 * gap + H * 1.1 * (0.3 * tb + 0.7 * tb * tb)) + 'px,' + f(40 * tb) + 'px) rotateX(' + f(-24 * (1 - Math.pow(1 - tb, 2))) + 'deg) rotateZ(' + f(4.5 * dir * tb) + 'deg)';
         fade.forEach(function (e) { e.style.opacity = o; });
-        // the tab, free of the strip, tumbles down with it
         var tt = clamp((T - 60) / 720, 0, 1);
         m.tab.style.transform = 'translate(' + f(tx0 + 26 * tt) + 'px,' + f(ty0 + 6 * tt + H * 1.3 * tt * tt) + 'px) rotate(' + f(-dir * 250 * tt) + 'deg)';
         m.tab.style.opacity = 1 - smooth(0.6, 1, tt);
@@ -403,11 +370,10 @@
     })(t0);
   }
 
-  // ---------------------------------------------------------------- start
   function refit() {
     mods.forEach(function (m) {
       if (m.state !== 'closed' || m.drag) return;
-      var moved = PEEL[m.id] && m.tag && (m.tag.offsetWidth !== m.tag._w || m.tag.offsetHeight !== m.tag._h);   // late fonts can resize a label
+      var moved = PEEL[m.id] && m.tag && (m.tag.offsetWidth !== m.tag._w || m.tag.offsetHeight !== m.tag._h);
       if (moved || m.card.offsetWidth - INS * 2 !== m.W || m.card.offsetHeight - INS * 2 !== m.H) build(m);
     });
   }
@@ -416,7 +382,7 @@
       var card = mod.querySelector('.card');
       if (!card || opened[mod.id]) return;
       var m = { mod: mod, card: card, i: i, id: mod.id, c: C0, h: 0, state: 'closed', d: info(card, i) };
-      if (i === 0) m.start = START;   // the first bag is already a little open: shows what to do
+      if (i === 0) m.start = START;
       mods.push(m);
       build(m);
     });

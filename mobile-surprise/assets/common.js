@@ -1,12 +1,7 @@
-/* Shared helpers: unbiased RNG, bloom
-   transitions (timings from the live site), info sheet, small utilities. */
 (function () {
   var IMG = 'assets/img/';
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- randomness ----------
-     Uniform integer in [0, n) from the platform CSPRNG, with rejection
-     sampling so no outcome is favoured by modulo bias. */
   function randInt(n) {
     var c = window.crypto || window.msCrypto;
     if (c && c.getRandomValues) {
@@ -23,7 +18,6 @@
     return a;
   }
 
-  /* ---------- bloom (live keyframes: 0 / 38% / 55% / 100%, 1200 ms) ---------- */
   function bloom() {
     var b = document.getElementById('bloom');
     if (!b) return;
@@ -41,7 +35,6 @@
     bloom._t = setTimeout(function () { b.style.display = 'none'; }, 1240);
   }
 
-  // Leave the page the way the live site does: whoosh + bloom, navigate at 430 ms.
   function leaveTo(url, opts) {
     opts = opts || {};
     if (opts.sound !== false && window.Sound) {
@@ -52,34 +45,28 @@
     setTimeout(function () { window.location.href = url; }, 430);
   }
 
-  /* ---------- pressed buttons: darker + lifted, smoke puff, 1 s before the view changes ---------- */
   var PRESS_DELAY = reduceMotion ? 300 : 1000;
 
-  // Soft vapour bursting out from under the button's bottom edge. Every blob
-  // has faded out by ~900 ms, before the 1 s mark when the view changes.
   function puff(btn) {
     if (reduceMotion || !btn || !btn.animate || !btn.parentNode) return;
     var w = btn.offsetWidth, h = btn.offsetHeight;
     if (!w) return;
-    var k = w / 362;                       // the design buttons are 362 px wide
+    var k = w / 362;
     var wrap = document.createElement('span');
     wrap.className = 'puff';
     wrap.setAttribute('aria-hidden', 'true');
     wrap.style.cssText = 'left:' + btn.offsetLeft + 'px;top:' + btn.offsetTop + 'px;width:' + w + 'px;height:' + h + 'px';
-    btn.parentNode.insertBefore(wrap, btn);   // earlier sibling = painted under the button
+    btn.parentNode.insertBefore(wrap, btn);
     var N = 18;
     for (var i = 0; i < N; i++) {
       var t = (i + 0.2 + Math.random() * 0.6) / N;
-      var side = t - 0.5;                                   // -0.5 (left) .. 0.5 (right)
+      var side = t - 0.5;
       var size = (20 + Math.random() * 16) * k;
-      // mostly sideways: the sticky action bar leaves only ~16 px below the button,
-      // so the vapour billows out along the bottom edge and curls up at the ends
       var dx = side * (62 + Math.random() * 50) * k + (Math.random() - 0.5) * 12 * k;
       var dy = (4 + Math.random() * 6) * k - side * side * 4 * 28 * k;
       var b = document.createElement('i');
       b.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (t * w - size / 2) + 'px;top:' + (h - 14 * k - size / 2) + 'px';
       wrap.appendChild(b);
-      // burst out fast, drift and thin out, gone by ~0.9 s
       b.animate([
         { transform: 'translate(0,0) scale(.35)', opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' },
         { transform: 'translate(' + (dx * 0.45) + 'px,' + (dy * 0.45) + 'px) scale(1)', opacity: 1, offset: 0.18, easing: 'ease-out' },
@@ -92,7 +79,6 @@
 
   function release(btn) { if (btn) btn.classList.remove('is-clicked'); }
 
-  // Visual press only (the action follows right away).
   function press(btn, holdMs) {
     if (!btn) return;
     btn.classList.add('is-clicked');
@@ -100,10 +86,8 @@
     setTimeout(function () { release(btn); }, holdMs || 700);
   }
 
-  // Press, let the puff play for 1 s, then run fn (the view change). The
-  // button stays pressed until the next view has taken over.
   function pressThen(btn, fn) {
-    if (window.Sound) window.Sound.init();   // unlock audio inside the tap itself
+    if (window.Sound) window.Sound.init();
     if (btn) { btn.classList.add('is-clicked'); puff(btn); }
     setTimeout(function () {
       fn();
@@ -111,7 +95,6 @@
     }, PRESS_DELAY);
   }
 
-  /* ---------- screen-load micro-animations start 1 s after the screen is shown ---------- */
   var SCREEN_DELAY = 1000;
   function afterShown(root, fn) {
     var imgs = Array.prototype.slice.call((root || document).querySelectorAll('img'));
@@ -123,14 +106,12 @@
       });
     });
     if (document.fonts && document.fonts.ready) waits.push(document.fonts.ready);
-    var cap = new Promise(function (res) { setTimeout(res, 5000); });   // never wait forever
+    var cap = new Promise(function (res) { setTimeout(res, 5000); });
     Promise.race([Promise.all(waits), cap]).then(function () { setTimeout(fn, SCREEN_DELAY); });
   }
 
-  // iOS only applies :active styles when a touch listener exists
   document.addEventListener('touchstart', function () {}, { passive: true });
 
-  /* ---------- keep newly revealed content above the sticky action bar ---------- */
   function revealAbove(el) {
     if (!el) return;
     requestAnimationFrame(function () {
@@ -145,7 +126,6 @@
     });
   }
 
-  /* ---------- info sheet (design's "i" button) ---------- */
   function initInfo(btn) {
     if (!btn) return;
     var sheet = null;
@@ -180,13 +160,11 @@
     });
   }
 
-  /* ---------- flow state shared between pages ---------- */
   var KEY = 'sy-mobile-state';
   function saveState(s) { try { sessionStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
   function loadState() { try { return JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function clearState() { try { sessionStorage.removeItem(KEY); } catch (e) {} }
 
-  // Coming back through the back/forward cache: drop any half-finished bloom.
   window.addEventListener('pageshow', function (e) {
     if (e.persisted) {
       var b = document.getElementById('bloom');

@@ -10,10 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Archivo:wdth,wght@100,400;100,500;100,700&family=Rubik+Mono+One&family=Zilla+Slab:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/app.css?v=7">
 <style>
-  /* Figma 05 — card content, coordinates relative to the card (top-left = 16, 248) */
   .sent { padding: calc(106.8 * var(--u)) calc(22 * var(--u)) calc(30.7 * var(--u)); text-align: center;
           transform-origin: 50% 0; }
-  /* starts from rest 1 s after the page has loaded (.go): a little lift and wobble */
   .sent.go { animation: settle 1.05s cubic-bezier(.22, 1, .36, 1) both; }
   @keyframes settle {
     0% { transform: none; }
@@ -72,7 +70,6 @@
       <p class="later">We'll get back to you within 24 hours.</p>
     </div>
 
-    <!-- dice & cards, positioned from the card's bottom edge (Figma y 581.6) -->
     <div class="deco">
       <img class="rot" src="assets/img/die-1.png" alt="" style="--cx:71;--cy:94;--w:70.2;--h:75.3;--r:-167.91">
       <img class="rot" src="assets/img/die-2.png" alt="" style="--cx:148;--cy:57.4;--w:158;--h:160;--r:8.05">
@@ -95,7 +92,7 @@
 <script>
 (function () {
   var C = window.Common;
-  new window.Slogan(document.getElementById('title'), 'D');   // Figma variant D
+  new window.Slogan(document.getElementById('title'), 'D');
   C.initInfo(document.getElementById('info-btn'));
   C.clearState();
 
@@ -108,10 +105,6 @@
   document.addEventListener('sy:restored', function () { busy = false; });
   setTimeout(function () { var b = document.getElementById('bloom'); if (b) { b.classList.remove('entry'); b.style.display = 'none'; } }, 800);
 
-  /* Confetti — same system as the live thank-you page (120 pieces, 5 s,
-     spawned over the outer 42 % on each side, fade in the last 20 %),
-     coloured with the mobile design palette. Like the card's wobble it starts
-     1 s after the page has loaded. */
   if (C.reduceMotion) return;
   C.afterShown(document.querySelector('.screen'), function () {
     document.querySelector('.sent').classList.add('go');

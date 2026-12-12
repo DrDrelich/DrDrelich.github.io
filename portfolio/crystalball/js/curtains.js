@@ -1,22 +1,3 @@
-// Curtain opening, screen 1 (prototype). The page opens behind two closed blue velvet curtains,
-// seen from close up; the crystal ball waits far behind them, still small (js/app.js pushes it
-// back while window.CB_CURTAINS is active). Each curtain carries one gold handle on its leading
-// edge. Pulling a handle draws the curtain aside like real cloth: every curtain is a sheet of
-// particles (Verlet) hanging from rings on a rail, and the handle holds the leading edge like a
-// tieback ring the cloth can slide through, so the top stays gathered at the rail while the middle
-// is drawn aside. Once one curtain is a quarter open, the other starts opening on its own and
-// keeps pace with it. ?nocurtains skips the whole thing.
-//
-// Screen 2: once the curtains are fully open, js/app.js brings the ball forward and the page in, and
-// draws this canvas inside its own 3D scene, between the backdrop and the ball (api.toScene,
-// api.drawScene). From then on the colours here are written so that the scene's tone mapping and the
-// lens vignette over it give back exactly what the curtains looked like on top. The handles go at
-// that moment (even from a hand still holding one), and both curtains close by themselves behind
-// the ball, but only as far as the stage backdrop's own side curtains hang (app.js hides those
-// while the opening runs and tells us every frame where they are, api.park): the tiebacks let go,
-// the rings run along the rail, each curtain hangs straight with its edge on the side curtain's
-// edge, settles, and the backdrop's curtains take over (api.cover goes to 0 under ours, then ours
-// dissolve). Then everything here goes away (cb:curtains-done).
 (function () {
   'use strict';
 
@@ -31,48 +12,38 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
 
-  // Cloth and motion.
-  const STEP = 1 / 120;          // fixed simulation step, seconds
-  const ITER = 12;               // constraint passes per step
-  const GRAVITY = 7;             // px/s² per px of screen height
-  const DAMP = 0.993;            // air drag on every particle per step
-  const BREEZE = 0.012;          // a faint draught keeps the cloth alive, px/s² per px of height
-  const RING_W = 0.22;           // share of a correction a ring takes: friction on the rail
-  const MIN_GAP = 0.14;          // closest two neighbouring columns may come (share of rest spacing)
-  const BODY_GAP = 0.6;          // gathered tighter than this, the fabric pushes its folds apart
+  const STEP = 1 / 120;
+  const ITER = 12;
+  const GRAVITY = 7;
+  const DAMP = 0.993;
+  const BREEZE = 0.012;
+  const RING_W = 0.22;
+  const MIN_GAP = 0.14;
+  const BODY_GAP = 0.6;
   const BODY_K = 0.05;
-  const FOLLOW_FROM = 0.25;      // the other curtain joins in past a quarter of the way
-  const DRAG_EASE = 22;          // how closely the handle keeps up with the pointer, 1/s
-  const FOLLOW_EASE = 6.5;       // the following curtain is looser, 1/s
-  // Nobody has done anything yet: a curtain parts by a quarter on its own and falls back, the right
-  // one first, then the left, the right, and so on, until the visitor does anything at all.
-  const HINT_FIRST = 3;          // seconds on screen before the first one
-  const HINT_AFTER = 5;          // seconds between one hint ending and the next
-  const HINT_OPEN = 0.25;        // how far it parts (share of the way open)
-  // Let go of a handle with the curtain at least this far open and it finishes opening by itself.
+  const FOLLOW_FROM = 0.25;
+  const DRAG_EASE = 22;
+  const FOLLOW_EASE = 6.5;
+  const HINT_FIRST = 3;
+  const HINT_AFTER = 5;
+  const HINT_OPEN = 0.25;
   const AUTO_FINISH = 0.85;
   const HINT_RISE = 0.95, HINT_HOLD = 0.5, HINT_FALL = 1.15;
-  // Screen 2: behind the ball the curtains close by themselves into the place of the stage's own side
-  // curtains, straighten, and hand over to them.
-  const CLOSE_DELAY = 0.45;      // seconds after the page starts coming in
-  const PLATE_OUT = 0.4;         // the handles fade out over this, from the same moment
-  const CLOSE_TIME = 1.9;        // the closing itself
-  const PARK_DAMP = 0.95;        // towards the end the cloth comes to rest (air drag per step)
-  const COVER_FROM = 0.8, COVER_TO = 1.0;   // the stage's own curtains come back under ours, in shares of CLOSE_TIME
-  const FADE_FROM = 1.0, FADE_TO = 1.45;    // then ours dissolve into them
+  const CLOSE_DELAY = 0.45;
+  const PLATE_OUT = 0.4;
+  const CLOSE_TIME = 1.9;
+  const PARK_DAMP = 0.95;
+  const COVER_FROM = 0.8, COVER_TO = 1.0;
+  const FADE_FROM = 1.0, FADE_TO = 1.45;
 
   let curtains = [];
   const loaderEl = document.getElementById('loader');
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const hint = { state: reduceMotion ? 'off' : 'wait', idle: 0, t: 0, count: 0, idx: 1 };
   const outro = { state: 'off', t: 0, wait: 0, e: 0, damp: DAMP, flat: 0, fade: 1, plateFade: 1 };
-  // Where the stage's own side curtains hang (api.park, from app.js): the inner edge of each, left
-  // first, as a line through two points in CSS px ({x0, y0, x1, y1}). Without it the curtains close
-  // all the way, as they used to.
   let parkLines = null;
   const api = {
     active: true, opened: false, progress: [0, 0], canvas, layer: 'front', finished: false,
-    // How much of the stage's own side curtains app.js should keep hidden (1 until ours stand in their place).
     cover: 1,
     cancel, toScene, drawScene, park: (lines) => { parkLines = lines; }, parkLines: () => parkLines,
     hintState: () => hint.state, hintCount: () => hint.count, hintCurtain: () => hint.idx, hintIdle: () => hint.idle, tipShown: () => tip.shown,
@@ -82,7 +53,6 @@
   document.documentElement.classList.add('cb-curtains');
   document.body.appendChild(canvas);
 
-  // ---- GL -------------------------------------------------------------------------------------
   const VS = `#version 300 es
 layout(location = 0) in vec2 aPos;
 layout(location = 1) in vec2 aUV;
@@ -104,13 +74,6 @@ void main() {
   gl_Position = vec4(p.x, -p.y, 0.0, 1.0);
 }`;
 
-  // Velvet: rounded vertical pleats whose depth grows as the cloth is gathered, a key light from
-  // above the stage, sheen on the steep flanks, darker valleys, a fine nap. The leading edge
-  // catches the light that leaks through the seam, and the stage light once the curtain opens.
-  // In the scene the page lays .lens-vignette (css) over the 3D canvas, and the 3D canvas tone-maps
-  // what it draws (ACES filmic, exposure 1.12, js/engine.js). sceneEncode undoes both, so a colour
-  // that would show as s on top of the page shows as s from inside the scene too. The result is
-  // stored a quarter as bright (app.js multiplies it back) and kept under the bloom threshold.
   const SCENE_GLSL = `
 uniform float uScene;
 uniform vec2 uRes;
@@ -187,18 +150,12 @@ void main() {
   float edge = smoothstep(0.955, 1.0, u);
   col += vec3(0.18, 0.48, 1.0) * edge * (0.55 * uSeam + 0.45 * uOpen) * (1.0 - uFlat) * smoothstep(0.02, 0.3, vY) * smoothstep(1.02, 0.7, vY);
   col *= mix(1.0, 0.5, smoothstep(0.986, 1.0, v));
-  // Straightening out into the stage: the folds relax, the light evens out from top to bottom and the
-  // cloth sinks to the dark navy of the backdrop's own side curtains, which take over from it.
   col = mix(col, col * vec3(0.15, 0.24, 0.3), uFlat);
   if (uScene > 0.5) col = sceneEncode(col, vPx);
-  // Hanging at the side of the stage, the leading edge thins out into the backdrop over the width the
-  // backdrop's own side curtains melt into it (vEdge: px from the leading edge), not a sharp cut.
   float alpha = uFade * mix(1.0, smoothstep(0.0, uSoftPx, vEdge), uSoft);
   outColor = vec4(col * alpha, alpha);
 }`;
 
-  // The gold plates, drawn here only once the curtains are inside the scene (before that the page's
-  // own .curtain-handle__plate shows them): the same plate, painted into a sprite.
   const PLATE_VS = `#version 300 es
 layout(location = 0) in vec2 aCorner;
 uniform vec2 uRes;
@@ -272,9 +229,6 @@ void main() {
   const plateTex = gl.createTexture();
   let plate = null;
 
-  // ---- Curtains -------------------------------------------------------------------------------
-  // Each curtain is simulated in its own frame: s runs from its outer screen edge towards the middle
-  // of the screen, so the left and the right curtain share all the code (side +1 is the left one).
   curtains = [makeCurtain(1), makeCurtain(-1)];
   let W = 0, H = 0, dpr = 1;
   let layout = null;
@@ -316,7 +270,7 @@ void main() {
       c.grabDy = c.hy - e.clientY;
       c.ts = c.hs;
       c.ty = c.hy;
-      try { el.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
+      try { el.setPointerCapture(e.pointerId); } catch (err) { }
       el.classList.add('is-dragging');
     });
     el.addEventListener('pointermove', (e) => {
@@ -434,11 +388,9 @@ void main() {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
 
-    // Let it hang into place before anyone sees it.
     for (let i = 0; i < 240; i++) simulate(c, 0);
   }
 
-  // ---- Simulation -----------------------------------------------------------------------------
   let simTime = 0;
 
   function simulate(c, breeze) {
@@ -461,7 +413,6 @@ void main() {
         y[i] += vy + g;
       }
     }
-    // Rings on the rail: no momentum of their own, they only move when the cloth drags them.
     for (let col = 0; col <= C; col++) {
       ox[col] = x[col];
       y[col] = oy[col] = L.y0;
@@ -473,7 +424,6 @@ void main() {
     const minGap = c.restDx * MIN_GAP;
 
     for (let it = 0; it < ITER; it++) {
-      // Down each column the cloth keeps its length.
       for (let col = 0; col <= C; col++) {
         for (let r = 0; r < R; r++) {
           const i = r * C1 + col, j = i + C1;
@@ -491,7 +441,6 @@ void main() {
           }
         }
       }
-      // No point hangs further below its ring than the cloth above it is long.
       for (let col = 0; col <= C; col++) {
         const rx = x[col];
         for (let r = 2; r <= R; r++) {
@@ -500,7 +449,6 @@ void main() {
           if (d > max) { x[i] = rx + dx * (max / d); y[i] = L.y0 + dy * (max / d); }
         }
       }
-      // Across, it can gather but not stretch, and the folds never pass through each other.
       for (let r = 0; r <= R; r++) {
         const ring = r === 0;
         for (let col = 0; col < C; col++) {
@@ -521,7 +469,6 @@ void main() {
           }
         }
       }
-      // Diagonals stop the weave from shearing flat.
       for (let r = 1; r < R; r++) {
         for (let col = 0; col < C; col++) {
           const a = r * C1 + col, b = a + C1 + 1, e = a + 1, f = a + C1;
@@ -541,7 +488,6 @@ void main() {
       x[0] = L.s0;
     }
 
-    // Gathered cloth has body: tightly bunched folds push each other apart a little.
     for (let r = 1; r <= R; r++) {
       for (let col = 0; col < C; col++) {
         const i = r * C1 + col, j = i + 1;
@@ -555,8 +501,6 @@ void main() {
     }
   }
 
-  // The handle is a ring round the leading edge: it holds the nearest point of the edge at its own
-  // position, and the cloth can slide through it.
   function slideThroughHandle(c) {
     const { x, y, C, R } = c;
     const C1 = C + 1;
@@ -583,8 +527,6 @@ void main() {
     y[b] += dy * bt * wb * lam;
   }
 
-  // ---- Screen 2: closing into the stage's side curtains --------------------------------------------
-  // Where this curtain's edge is to hang at screen height y, in its own frame (s).
   function parkS(c, y) {
     const l = parkLines && parkLines[c.side > 0 ? 0 : 1];
     if (!l) return c.closedS;
@@ -592,12 +534,6 @@ void main() {
     return c.side > 0 ? sx : W - sx;
   }
 
-  // The tieback lets go and the curtain is drawn along the rail: from where its rings and its edge
-  // are now, the rings spread evenly up to the edge, and the edge comes to hang on the side curtain's
-  // edge (outro.e runs 0 to 1). Where that edge is closer to the screen's edge than a gathered curtain
-  // is wide (phones: off screen), the curtain is drawn at its gathered width and slides out that far
-  // (parkShift, applied in updateGeometry).
-  // A resize rebuilds the cloth; during the closing it is then hung straight in its final place.
   function startPark(c, atOnce) {
     const { x, y, C, R } = c, C1 = C + 1;
     c.ringFrom = new Float32Array(C1);
@@ -627,8 +563,6 @@ void main() {
     }
   }
 
-  // ---- The hint --------------------------------------------------------------------------------
-  // Counts only time the curtains are really on screen with the stage ready behind them.
   function updateHint(dt) {
     if (hint.state === 'wait') {
       if (loaderEl && loaderEl.isConnected) return;
@@ -656,8 +590,6 @@ void main() {
     }
   }
 
-  // Any action of the visitor's (a pull, a click or tap anywhere, a key, a scroll) ends the hints for
-  // good; a curtain caught half-way by one goes back. Merely moving the mouse does not count.
   function userTookOver(c) {
     tip.armed = true;
     if (hint.state === 'off') return;
@@ -672,10 +604,6 @@ void main() {
   function anyAction() { userTookOver(null); }
   if (hint.state !== 'off') HINT_STOPPERS.forEach((ev) => window.addEventListener(ev, anyAction, { passive: true }));
 
-  // "Open the curtains": once the visitor has done something but the curtains are not yet open far
-  // enough for the page to come in, and nobody is moving a handle (they may be idle or turning the
-  // ball), the tag comes up after TIP_AFTER seconds at the bottom centre, where the Pull the lever
-  // button will be, in the look of the "First, ask your question" tag. Taking a handle hides it.
   const TIP_AFTER = 3;
   const tip = { armed: false, idle: 0, shown: false };
   const tipEl = document.createElement('div');
@@ -712,7 +640,6 @@ void main() {
     }
   }
 
-  // ---- Handles and the pair -------------------------------------------------------------------
   function moveHandle(c, dt) {
     if (c.mode === 'drag' || c.mode === 'settle') {
       const k = 1 - Math.exp(-dt * DRAG_EASE);
@@ -731,10 +658,6 @@ void main() {
 
   const leads = (c) => c.mode === 'drag' || c.mode === 'settle' || c.mode === 'auto';
 
-  // The two curtains always work as a pair. Whichever one the visitor moves leads, measured from
-  // where both stood when they took hold of it (a0, b0). Opening, the other joins in once the lead
-  // is past a quarter of the way (or past where it was taken) and both reach fully open together.
-  // Closing, the other closes in the same proportion, so both reach closed together.
   function anchorPair(c) {
     c.a0 = c.p;
     c.b0 = curtains[1 - curtains.indexOf(c)].p;
@@ -769,7 +692,6 @@ void main() {
     const C1 = C + 1;
     const a = c.seg * C1 + C, b = a + C1;
     const ex = (x[b] - x[a]) * c.side, ey = y[b] - y[a];
-    // The plate leans with the edge, but only a little, and it settles rather than snaps.
     const want = clamp(Math.atan2(ex, ey), -0.35, 0.35);
     c.ang += (want - c.ang) * 0.15;
     const ang = c.ang;
@@ -779,7 +701,6 @@ void main() {
     c.handleEl.style.transform = `translate(${sx.toFixed(1)}px, ${c.hy.toFixed(1)}px) rotate(${(-ang).toFixed(4)}rad)`;
   }
 
-  // ---- Frame ----------------------------------------------------------------------------------
   function resize() {
     W = window.innerWidth || 1;
     H = window.innerHeight || 1;
@@ -796,7 +717,6 @@ void main() {
     plate = paintPlate();
   }
 
-  // The same plate as .curtain-handle__plate in css/style.css, shadow included, at screen resolution.
   function paintPlate() {
     const small = W <= 600;
     const pw = small ? 16 : 18, ph = small ? 62 : 74, M = 26, r = pw / 2;
@@ -916,7 +836,6 @@ void main() {
     gl.uniform1f(U.uScene, scene);
     gl.uniform1f(U.uFlat, outro.flat);
     gl.uniform1f(U.uFade, outro.fade);
-    // The soft edge comes in as the curtains straighten behind the ball (only there).
     gl.uniform1f(U.uSoft, scene && parkLines ? outro.flat : 0);
     for (const c of curtains) {
       updateGeometry(c);
@@ -949,11 +868,6 @@ void main() {
     gl.disable(gl.BLEND);
   }
 
-  // ---- Screen 2 ---------------------------------------------------------------------------------
-  // app.js moves the curtains into its scene: from here this canvas is only a picture it draws behind
-  // the ball.
-  // The handles are taken away at once, even from a hand still holding one, so nobody can keep a
-  // curtain open while the ball takes the stage; the plates fade out and both curtains close.
   function toScene() {
     if (api.layer === 'scene') return;
     api.layer = 'scene';

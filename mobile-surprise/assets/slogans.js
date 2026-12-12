@@ -1,16 +1,5 @@
-/* "SURPRISE YOURSELF!" ransom-note slogan.
-   Four variants come from the Figma frames (read-only extraction):
-     A = 01 slot machine, B = 02/03 box, C = 04 VIP confirmation, D = 05 sent.
-   Each screen shows its own variant; every 0.6–1.3 s one letter tile is
-   swapped for the same letter from another variant (S for an S, E for an E…),
-   with a quick paper flip. Tiles drift back toward the screen's own design.
-
-   Chip row: [char, font, size, text colour, paper, maskCx, maskCy, maskW, maskH,
-              angle°, textCx, textCy, tear-shape polygon (local px) | null = file]
-   Tape row: [cx, cy, w, h, angle°, chip index]   (all in slogan-local Figma px) */
 (function () {
   var IMG = 'assets/img/title/';
-  // same Figma image fill per paper colour -> one texture file each
   var TEX = { g: 't00.png', p: 't01.png', c: 't02.png', b: 't04.png', y: 't05.png', r: 't10.png' };
   var FONT = {
     anton: ["'Anton', 'Impact', sans-serif", 400],
@@ -132,12 +121,11 @@
     return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
   }
 
-  /* ---------- tiles: every letter of every variant ---------- */
   var TILES = {}, ALL = [];
   Object.keys(V).forEach(function (k) {
     var v = V[k];
     TILES[k] = v.chips.map(function (c, i) {
-      var g = rot(c[10] - c[5], c[11] - c[6], -c[9]);   // glyph offset in the tile's own frame
+      var g = rot(c[10] - c[5], c[11] - c[6], -c[9]);
       var t = {
         key: k + i, ch: c[0], font: c[1], size: c[2], color: c[3],
         tex: IMG + (k === 'A' ? 't' + pad(i) + '.png' : TEX[c[4]]),
@@ -149,12 +137,11 @@
     });
     v.tapes.forEach(function (tp) {
       var t = TILES[k][tp[5]];
-      var r = rot(tp[0] - t.cx, tp[1] - t.cy, -t.a);       // tape travels with its paper
+      var r = rot(tp[0] - t.cx, tp[1] - t.cy, -t.a);
       t.tapes.push({ x: r[0], y: r[1], w: tp[2], h: tp[3], ra: tp[4] - t.a });
     });
   });
 
-  /* ---------- one slogan on a screen ---------- */
   function Slogan(el, key) {
     var self = this;
     this.el = el; this.key = key;
@@ -229,14 +216,13 @@
     });
   };
 
-  // Swap one random letter for the same letter from another variant.
   Slogan.prototype.swapOne = function () {
     var n = this.slots.length, i;
     do { i = randInt(n); } while (i === this.last);
     this.last = i;
     var cur = this.cur[i], home = this.home[i];
     var next;
-    if (cur !== home && randInt(100) < 45) next = home;          // drift back to this screen's design
+    if (cur !== home && randInt(100) < 45) next = home;
     else {
       var pool = ALL.filter(function (t) { return t.ch === cur.ch && t !== cur; });
       next = pool[randInt(pool.length)];
@@ -266,12 +252,11 @@
     var self = this;
     function next(delay) {
       self.timer = setTimeout(function () {
-        // only while the page is visible and this slogan is on screen
         if (document.visibilityState === 'visible' && self.el.offsetParent !== null) self.swapOne();
         next(600 + randInt(700));
       }, delay);
     }
-    next(1000 + randInt(500));   // screen-load animations start 1 s in
+    next(1000 + randInt(500));
   };
   Slogan.prototype.stop = function () { clearTimeout(this.timer); };
 

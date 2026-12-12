@@ -120,7 +120,6 @@
     const DURATION = 5000;
     const PIECE_COUNT = 120;
 
-    // Golden palette
     const COLORS = [
       '#fef5d5','#f3da97','#d7ac5e','#e8c96a',
       '#c8901a','#f0d060','#ffe49a','#b87c2a',
@@ -133,13 +132,11 @@
     resize();
     window.addEventListener('resize', resize);
 
-    // Each piece: x, y, w, h, rotation, rotSpeed, vx, vy, color, opacity, skewX
     function makePiece(){
       const side = Math.random() < 0.5 ? 'left' : 'right';
-      // spawn in outer 30% of screen on each side, slight overlap into centre (up to 42%)
       const xFrac = side === 'left'
-        ? Math.random() * 0.42        // 0–42% from left
-        : 1 - Math.random() * 0.42;  // 58–100% from left
+        ? Math.random() * 0.42
+        : 1 - Math.random() * 0.42;
       return {
         x:        xFrac * canvas.width,
         y:        -20 - Math.random() * canvas.height * 0.4,
@@ -165,7 +162,6 @@
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // global fade-out in last 20%
       const globalAlpha = progress > 0.8
         ? 1 - (progress - 0.8) / 0.2
         : 1;
@@ -174,7 +170,6 @@
         p.x   += p.vx;
         p.y   += p.vy;
         p.rot += p.rotSpeed;
-        // gentle gravity + slight wobble
         p.vx  += Math.sin(now * 0.001 + p.y * 0.01) * 0.012;
 
         ctx.save();
@@ -183,13 +178,11 @@
         ctx.rotate(p.rot);
         ctx.transform(1, 0, p.skewX, 1, 0, 0);
 
-        // Shiny highlight effect: base rect + lighter strip
         ctx.fillStyle = p.color;
         ctx.beginPath();
         ctx.rect(-p.w/2, -p.h/2, p.w, p.h);
         ctx.fill();
 
-        // specular highlight strip
         ctx.fillStyle = 'rgba(255,255,255,0.35)';
         ctx.fillRect(-p.w/2, -p.h/2, p.w * 0.4, p.h);
 
@@ -218,19 +211,12 @@
             <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
           </radialGradient>
         </defs>
-        <!-- shaft going into wall (above viewBox via overflow:visible) -->
         <rect x="97" y="-14" width="6" height="28" rx="2" fill="#906818"/>
-        <!-- shadow under head -->
         <ellipse cx="100" cy="21" rx="13" ry="4.5" fill="url(#ngs)"/>
-        <!-- nail head -->
         <ellipse cx="100" cy="15" rx="14" ry="8.5" fill="url(#ng)"/>
-        <!-- left rope: from nail base → left frame ring -->
         <path d="M 100 23 Q 58 68 20 96" stroke="#8a6020" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <!-- right rope: from nail base → right frame ring -->
         <path d="M 100 23 Q 142 68 180 96" stroke="#8a6020" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <!-- left ring -->
         <ellipse cx="20" cy="96" rx="5.5" ry="3.5" fill="url(#ng)" opacity="0.95"/>
-        <!-- right ring -->
         <ellipse cx="180" cy="96" rx="5.5" ry="3.5" fill="url(#ng)" opacity="0.95"/>
       </svg>
       <img class="chicken" src="chicken.png" alt="Roasted chicken">

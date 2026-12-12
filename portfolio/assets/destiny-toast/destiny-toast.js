@@ -276,7 +276,6 @@
     canvas.insertBefore(toast, header ? header.nextSibling : canvas.firstChild);
     canvas.insertBefore(cube, toast.nextSibling);
     document.body.appendChild(modal);
-    // a refresh reopens the banner, like the glass pane; closing it with × holds until then
     try {
       var nav = performance.getEntriesByType('navigation')[0];
       if (nav && nav.type === 'reload' && store() === 'cube') store(null);

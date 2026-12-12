@@ -1,14 +1,3 @@
-/*
- * Sound engine — a line-for-line port of the Web Audio synthesis used by the
- * live site (https://drdrelich.github.io/). Same oscillators, envelopes,
- * filters, gains and timings, so the slot machine sounds identical:
- *   tick(key)  per reel row passing (L = 168 Hz base, R = 138 Hz base)
- *   thunk()    a reel locking into place
- *   whoosh()   screen transition (sweep + three sparkle bells)
- *   crack()    the box lock snapping
- *   chime()    two-note chime (box opens / envelope picked)
- *   whooshConfirm()  the sweep-only variant used on the live confirmation page
- */
 (function () {
   var actx = null, comp = null, master = null;
 
@@ -16,8 +5,6 @@
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     if (!actx) {
-      // iOS: let the effects play even when the ring/silent switch is on,
-      // like a game or video would. No-op where unsupported.
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
       actx = new AC();
       comp = actx.createDynamicsCompressor();
@@ -152,11 +139,6 @@
     });
   }
 
-  // Live confirmation.html: its own context, master gain 0.7, no compressor,
-  // sweep only (no bells), stop at +0.8 s.
-  // The sweep now plays 1 s after the tap (button press delay), so the context
-  // is created inside the tap with primeConfirm() — iOS only starts audio
-  // contexts made or resumed during a user gesture.
   var cctx = null;
   function primeConfirm() {
     try {
@@ -192,7 +174,6 @@
     } catch (err) {}
   }
 
-  // Browsers suspend audio in background tabs; wake it on the next touch.
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && actx && actx.state !== 'running') {
       var wake = function () { init(); document.removeEventListener('pointerdown', wake, true); };

@@ -1,23 +1,9 @@
 @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap");
-/* =========================================================
-   YOUR DESTINY — notification banner, floating dice, modal.
-   Homepage only. Built from Figma 46lctKh6wasTjWgJhZNssQ,
-   page "Main Page Toats" (232:307), banner group 233:1396;
-   the floating dice follow the user's two-dice image.
-   Added on top of index.html by destiny-toast.js — the page's
-   own HTML, CSS and scripts are unchanged.
 
-   Desktop: banner and dice live inside .canvas, so every value
-   below is a 1440×837 design px and scales with the page (--s).
-   Phone layout (≤759px): real CSS px; the banner sits at the top of
-   the page and a spacer before the header pushes the layout down.
-   ========================================================= */
-
-/* ---------------- Banner (Figma 440 × 62) ---------------- */
 .dz-toast{
   position:absolute; z-index:30;
-  left:460px;          /* Figma x 460 */
-  top:0;               /* Figma y −27 would push the dice above the window, so the banner's top edge sits on the layout's top edge */
+  left:460px;
+  top:0;
   width:440px; height:62px;
   color:#fff;
   font-family:"JetBrains Mono", ui-monospace, monospace;
@@ -28,7 +14,7 @@
   position:absolute; inset:0;
   background:#2E4637;
   border:1px solid #E5E7EB;
-  border-radius:10.15px / 12px;                     /* Figma vector: 12 px corners scaled 520 → 440 wide */
+  border-radius:10.15px / 12px;
   box-shadow:5px 5px 14px rgba(0,0,0,.06), 10px 10px 14px rgba(0,0,0,.06);
 }
 .dz-toast__text{ position:absolute; left:64px; top:12.25px; }
@@ -41,7 +27,6 @@
 .dz-nw{ white-space:nowrap; }
 .dz-spacer{ display:none; }
 
-/* TRY IT — the site's pill button, recoloured for the green bar */
 .dz-try{
   position:absolute; left:328.75px; top:13px;
   width:66.15px; height:36px; padding:0;
@@ -56,7 +41,6 @@
 .dz-try:active{ background:#BCD5B6; color:#1F2E25; transform:scale(.96); box-shadow:inset 0 2px 4px rgba(0,0,0,.18); }
 .dz-try:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
 
-/* × — Figma glyph box 12 × 23 at (411.16, 20); the button is a 32 px target around it */
 .dz-x{
   position:absolute; left:401.16px; top:15.5px;
   width:32px; height:32px; padding:0;
@@ -71,14 +55,10 @@
 .dz-x:active{ transform:scale(.9); }
 .dz-x:focus-visible{ outline:2px solid #fff; outline-offset:0; }
 
-/* Dice — Figma placement (rotation about each image's top-left corner) */
-.dz-dice{ position:absolute; inset:0; pointer-events:none; transform-origin:29.6px 29.15px; }  /* centre of the three dice */
-.dz-pair{ position:absolute; inset:0; transform-origin:23.9px 41.9px; }  /* entrance: big + middle die drop in as one */
+.dz-dice{ position:absolute; inset:0; pointer-events:none; transform-origin:29.6px 29.15px; }
+.dz-pair{ position:absolute; inset:0; transform-origin:23.9px 41.9px; }
 .dz-die{ position:absolute; transform-origin:0 0; }
 .dz-die img{ display:block; width:100%; height:100%; }
-/* Hover on the banner = the floating dice's hover: the cluster tilts and grows a little and
-   each die turns on its own by 4°. They never move apart: the big die's image has a torn
-   bottom-left corner that the middle die must keep covering (checked up to ±5°). */
 @media (hover:hover) and (prefers-reduced-motion: no-preference){
   .dz-dice{ transition:scale .35s cubic-bezier(.34,1.56,.64,1), rotate .35s cubic-bezier(.34,1.56,.64,1); }
   .dz-die img{ transition:transform .35s cubic-bezier(.34,1.56,.64,1); }
@@ -91,10 +71,9 @@
 .dz-die--b{ left:1.35px;  top:32.84px; width:30.78px; height:31.29px; transform:rotate(9.84deg); }
 .dz-die--c{ left:18.41px; top:-2.71px; width:21.38px; height:21.73px; transform:rotate(-33.5deg); }
 
-/* ---------------- Floating dice (user's image, 63 × 66) ---------------- */
 .dz-cube{
   position:absolute; z-index:30;
-  left:458.1px; top:-6.1px;        /* centred on the banner's dice */
+  left:458.1px; top:-6.1px;
   width:63px; height:66px; padding:0;
   border:0; border-radius:16px; background:none;
   cursor:pointer; -webkit-tap-highlight-color:transparent;
@@ -105,9 +84,6 @@
 .dz-cube__in img{ position:absolute; display:block; transition:transform .35s cubic-bezier(.34,1.56,.64,1); }
 .dz-cube__a{ left:17.7px; top:7.65px;  width:38px; height:40.78px; transform:rotate(2deg); }
 .dz-cube__b{ left:2.28px; top:28.23px; width:31px; height:31.52px; transform:rotate(9deg); }
-/* Hover: the pair tilts together; each die turns only 4° and they never move apart —
-   the big die's image has a torn bottom-left corner that the small die must keep covering
-   (checked: anything up to ±5° keeps it hidden, any sideways gap shows it). */
 .dz-cube:hover .dz-cube__in{ scale:1.06; rotate:-4deg; }
 .dz-cube:hover .dz-cube__a{ transform:rotate(-2deg); }
 .dz-cube:hover .dz-cube__b{ transform:rotate(13deg); }
@@ -127,7 +103,6 @@
 .dz-cube:focus-visible .dz-cube__tip{ opacity:1; transform:translate(0,-50%); }
 @media (hover:none){ .dz-cube__tip{ display:none; } }
 
-/* ---------------- Modal ---------------- */
 .dz-modal{
   --dz-s:1;
   position:fixed; inset:auto; margin:0; padding:0;
@@ -141,8 +116,6 @@
   position:relative;
   display:flex; flex-direction:column;
   width:100%; height:100%;
-  /* homepage module card (white, 22 px corners); only the top keeps its padding —
-     the prototype runs edge to edge and the card's corners clip it */
   padding:calc(19px * var(--dz-s)) 0 0;
   background:var(--card, #fff);
   border-radius:calc(22px * var(--dz-s));
@@ -160,7 +133,6 @@
   font-size:calc(11px * var(--dz-s)); line-height:calc(14.52px * var(--dz-s));
   color:var(--accent, #8A5A44); white-space:nowrap;
 }
-/* × — round version of the site's VIEW button (same colours and states) */
 .dz-card__close{
   position:absolute; top:calc(12px * var(--dz-s)); right:calc(12px * var(--dz-s));
   width:calc(44px * var(--dz-s)); height:calc(44px * var(--dz-s));
@@ -197,24 +169,19 @@ html[data-theme="dark"] .dz-card__close:active{ background:#BCD5B6; color:#1F2E2
 
 html.dz-lock, html.dz-lock body{ overflow:hidden !important; }
 
-/* ---------------- Dark tokens (motion layer) ---------------- */
-html[data-theme="dark"] .dz-toast__bg{ background:var(--card, #1B261F); /* same as the dark-mode cards */ border-color:rgba(188,213,182,.22); box-shadow:5px 5px 14px rgba(0,0,0,.25), 10px 10px 14px rgba(0,0,0,.25); }
+html[data-theme="dark"] .dz-toast__bg{ background:var(--card, #1B261F); border-color:rgba(188,213,182,.22); box-shadow:5px 5px 14px rgba(0,0,0,.25), 10px 10px 14px rgba(0,0,0,.25); }
 html[data-theme="dark"] .dz-cube__tip{ background:#BCD5B6; color:#1F2E25; }
 
-/* ---------------- Motion ---------------- */
 @keyframes dz-spin{ to{ transform:rotate(360deg); } }
 @keyframes dz-fade-in{ from{ opacity:0; } }
 @keyframes dz-fade-out{ to{ opacity:0; } }
 
 @media (prefers-reduced-motion: no-preference){
-  /* banner drops in (spring), dice tumble after it */
   .dz-toast[data-state="in"]{ animation:dz-drop .7s cubic-bezier(.34,1.4,.64,1) both; }
   .dz-toast.is-entering .dz-pair{ animation:dz-tumble .6s cubic-bezier(.34,1.56,.64,1) .22s both; }
   .dz-toast.is-entering .dz-die--c img{ animation:dz-tumble .6s cubic-bezier(.34,1.56,.64,1) .36s both; }
-  /* dismissed: a small dip, then up and out of the window */
   .dz-toast[data-state="out"]{ animation:dz-lift .55s both; }
 
-  /* floating dice: pop in, then bob */
   .dz-cube[data-state="in"]{ animation:dz-pop .55s cubic-bezier(.34,1.56,.64,1) both; }
   .dz-cube[data-state="in"] .dz-cube__in{ animation:dz-float 3.6s ease-in-out .6s infinite; }
   .dz-cube[data-state="out"]{ animation:dz-pop-out .2s ease-in both; }
@@ -242,10 +209,7 @@ html[data-theme="dark"] .dz-cube__tip{ background:#BCD5B6; color:#1F2E25; }
 @keyframes dz-modal-in{ from{ opacity:0; transform:translateY(10px) scale(.94); } }
 @keyframes dz-modal-out{ to{ opacity:0; transform:translateY(6px) scale(.97); } }
 
-/* ---------------- Phone layout (≤759px) ---------------- */
 @media (max-width:759px){
-  /* At the top of the page, as wide as the header card (16 px gutters); the spacer
-     before the header reserves its height, so nothing is covered. Scrolls with the page. */
   .dz-toast{
     position:absolute; z-index:30;
     top:24px; left:16px; right:16px;
@@ -264,7 +228,7 @@ html[data-theme="dark"] .dz-cube__tip{ background:#BCD5B6; color:#1F2E25; }
   .dz-cube__tip{ left:auto; right:100%; margin:0 6px 0 0; }
 }
 @media (max-width:599px){
-  .dz-toast{ max-width:420px; }                      /* same 420 px cap as the header card */
+  .dz-toast{ max-width:420px; }
 }
 @media (prefers-reduced-motion: reduce){
   .dz-spacer{ transition:none !important; }
