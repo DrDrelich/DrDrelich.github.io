@@ -3,7 +3,9 @@
    tear strip opens the bag behind it; at the far edge the tab comes off and the front wall drops away. */
 
 .film, .film-x{ position:absolute; inset:3px; pointer-events:none; }
-.film{ z-index:30; border-radius:19px; transform-origin:50% 100%; pointer-events:auto; cursor:default; }
+.film{ z-index:30; border-radius:19px; transform-origin:50% 100%; pointer-events:auto; cursor:default;
+  --tag-sh-y:.5px; --tag-sh-b:.5px; --tag-sh-c:rgba(70,76,90,.26); }   /* the thin shadow of a label stuck on the bag */
+html[data-theme="dark"] .film{ --tag-sh-c:rgba(0,0,0,.45); }
 .film-x{ z-index:31; }
 .film > *, .film-x > *, .film__base > *{ position:absolute; }
 .film > svg, .film-x > svg{ left:0; top:0; overflow:visible; pointer-events:none; }
@@ -50,7 +52,7 @@
   left:50%; top:56%;
   background:#fff; border-radius:7px; padding:11px 13px 9px;
   font-family:"JetBrains Mono", ui-monospace, monospace; color:#1B2659;
-  box-shadow: inset 0 0 0 1px rgba(27,38,89,.06), 0 1px 1px rgba(27,38,89,.16), 0 10px 18px -10px rgba(27,38,89,.45);
+  box-shadow: inset 0 0 0 1px rgba(27,38,89,.06), 0 var(--tag-sh-y) var(--tag-sh-b) var(--tag-sh-c);   /* a thin extra layer on the bag */
   pointer-events:none;
 }
 .ftag::after{
@@ -78,15 +80,11 @@
 /* a label corner that has come partly unstuck (film.js peel) */
 .ftag-peel{ left:50%; top:56%; pointer-events:none; }
 .ftag-peel__sh{ position:absolute; inset:0; }
+/* a clipped label cannot show a box-shadow, so its thin shadow is a blurred copy of its shape */
+.ftag-peel__contact{ position:absolute; inset:0; filter:blur(calc(var(--tag-sh-b) / 2)); transform:translateY(var(--tag-sh-y)); }
+.ftag-peel__contact > div{ position:absolute; inset:0; border-radius:7px; background:var(--tag-sh-c); }
 .ftag-peel__sh > div{ position:absolute; inset:0; background:rgba(27,38,89,.34); }
 .ftag.ftag--flap{ position:absolute; left:0; top:0; margin:0; box-shadow:none; }
-.ftag-peel__drop, .ftag-peel__contact{ position:absolute; inset:0; }
-.ftag-peel__drop{ filter:blur(9px); transform:translateY(9px); }
-.ftag-peel__drop > div{ position:absolute; inset:0; background:rgba(27,38,89,.5); }
-.ftag-peel__contact{ filter:blur(1px); transform:translateY(1px); }
-.ftag-peel__contact > div{ position:absolute; inset:0; background:rgba(27,38,89,.18); }
-html[data-theme="dark"] .ftag-peel__drop > div{ background:rgba(0,0,0,.75); }
-html[data-theme="dark"] .ftag-peel__contact > div{ background:rgba(0,0,0,.3); }
 .ftag-flap__shade{ position:absolute; inset:0; border-radius:inherit; pointer-events:none; }
 html[data-theme="dark"] .ftag-peel__sh > div{ background:rgba(0,0,0,.6); }
 html[data-theme="dark"] .ftag.ftag--flap{ box-shadow:none; }
@@ -125,7 +123,7 @@ html[data-theme="dark"] .film__roll{
   -webkit-backdrop-filter:blur(4px) brightness(.98);
   backdrop-filter:blur(4px) brightness(.98);
 }
-html[data-theme="dark"] .ftag{ box-shadow: 0 1px 1px rgba(0,0,0,.3), 0 10px 18px -10px rgba(0,0,0,.7); }
+html[data-theme="dark"] .ftag{ box-shadow: 0 var(--tag-sh-y) var(--tag-sh-b) var(--tag-sh-c); }
 html[data-theme="dark"] .film__tab:focus-visible{ outline-color:#F4EFEA; }
 
 /* ---------- strip, back-wall edge and the drooping front wall (svg parts) ---------- */

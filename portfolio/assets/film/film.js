@@ -17,9 +17,11 @@
   var INS = 3, R = 19, YS = 22, HALF = 21, C0 = 13;   // film px: inset, corner, strip line, half tab, tab centre when closed
   var CW = 1440, CH = 837, N = 28;
   var START = 0.27;   // how far the first bag starts open (share of the strip)
+  // labels turned further by hand (deg, clockwise: the top left corner goes up)
+  var TILT = { 'b2b-saas': 2.5 };
   // labels whose bottom right corner has come unstuck: s = size of the corner (px), a = how far it lifts (deg)
   // a2: a soft curl instead of a crease, the outer half bends a2 deg further (glue let go, nobody pulled it up)
-  var PEEL = { 'native-mobile-apps': { s: 46, a: 36 }, 'design-system': { s: 90, a: 16, a2: 22 } };
+  var PEEL = { 'native-mobile-apps': { s: 46, a: 36 }, 'design-system': { s: 90, a: 16, a2: 22, g: .06 } };   // g = a faint grey on the lifted corner (it faces the light at another angle)
   var HINT_FIRST = 2400, HINT_EVERY = 4200, HINT_MAX = 8;
   var mods = [];
   var opened = readOpen();
@@ -100,7 +102,7 @@
     gloss.style.backgroundPosition = -(pos[0] + INS) + 'px ' + -(pos[1] + INS) + 'px, 0 0';
     div('film__print', base).innerHTML = '<span>Protective film</span><span>Remove before use</span>';
     var r = rng(m.d.seed), d = m.d;
-    var tag = div('ftag', base, 'width:' + Math.min(232, W - 64) + 'px;transform:translate(-50%,-50%) rotate(' + f(r() * 3 - 1.5) + 'deg)');
+    var tag = div('ftag', base, 'width:' + Math.min(232, W - 64) + 'px;transform:translate(-50%,-50%) rotate(' + f(r() * 3 - 1.5 + (TILT[m.id] || 0)) + 'deg)');
     tag.innerHTML =
       '<div class="ftag__row"><span class="ftag__cat">' + d.cat + '</span></div>' +
       '<div class="ftag__title">' + d.title + '</div>' +
@@ -154,16 +156,14 @@
     if (!w || !h) return;
     function px(q) { return f(q[0]) + 'px ' + f(q[1]) + 'px'; }
     function poly(q) { return 'polygon(' + q.map(px).join(',') + ')'; }
-    // the label without its corner; its own shadow is redrawn as a blurred shape, because a clipped box-shadow
-    // would show a hard diagonal edge under the label
+    // the label without its corner; its thin shadow is redrawn under it in the same shape, because the clip
+    // hides a box-shadow
     var cut = [[0, 0], [w, 0], [w, h - s + 1], [w - s + 1, h], [0, h]], tri = poly([[w - s, h], [w, h], [w, h - s]]);
     tag.style.clipPath = poly(cut);
     tag.style.boxShadow = 'none';
     var under = div('ftag-peel ftag-peel--under', null, 'width:' + w + 'px;height:' + h + 'px;transform:' + tag.style.transform);
     under.setAttribute('aria-hidden', 'true');
     tag.parentNode.insertBefore(under, tag);
-    var d = 8, soft = div('ftag-peel__drop', under);
-    div('', soft, 'clip-path:' + poly([[d, d], [w - d, d], [w - d, h - s - 3], [w - s - 3, h - d], [d, h - d]]));
     div('', div('ftag-peel__contact', under), 'clip-path:' + poly(cut));
     var cw = div('ftag-peel', tag.parentNode, 'width:' + w + 'px;height:' + h + 'px;transform:' + tag.style.transform);
     cw.setAttribute('aria-hidden', 'true');
@@ -177,7 +177,8 @@
       var fl = tag.cloneNode(true);
       fl.className = 'ftag ftag--flap';
       fl.style.cssText = 'width:' + w + 'px;height:' + h + 'px;clip-path:' + clip + ';transform-origin:0 0;transform:' + tf;
-      div('ftag-flap__shade', fl, 'background:linear-gradient(135deg, ' + shade + ')');
+      var tint = p.g ? ', linear-gradient(rgba(112,116,124,' + p.g + '), rgba(112,116,124,' + p.g + '))' : '';
+      div('ftag-flap__shade', fl, 'background:linear-gradient(135deg, ' + shade + ')' + tint);
       cw.appendChild(fl);
     }
     function at(q) { return f(100 * (w + h - q) / (w + h)) + '%'; }   // gradient stop on the line q px in from the corner
