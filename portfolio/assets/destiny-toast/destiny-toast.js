@@ -8,7 +8,7 @@
 
   var script = document.currentScript;
   var DIR = script ? script.src.replace(/[^/]*$/, '') : 'assets/destiny-toast/';
-  var V = '?v=11';
+  var V = '?v=14';
   var TARGET = new URL('crystalball/', location.href).href;
   var KEY = 'dz-toast';
   var DESIGN_W = 1440, DESIGN_H = 837;
@@ -187,7 +187,17 @@
       if (hadFocus) after(160, function () { tryBtn.focus({ preventScroll: true }); });
     });
   });
-  tryBtn.addEventListener('click', openModal);
+  function byPointer(on) {
+    modal.classList.toggle('dz-pointer', on);
+    cube.classList.toggle('dz-pointer', on);
+  }
+  document.addEventListener('keydown', function () { if (modal.classList.contains('dz-pointer')) byPointer(false); }, true);
+  tryBtn.addEventListener('click', function (e) { byPointer(e.detail > 0); openModal(); });
+  toast.addEventListener('click', function (e) {
+    if (toast.dataset.state !== 'in' || e.target.closest('.dz-x, .dz-try')) return;
+    byPointer(true);
+    openModal();
+  });
 
   function contentBox() {
     if (mobile.matches) {

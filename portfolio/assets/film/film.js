@@ -8,13 +8,13 @@
   var KEY = 'film-open';
   var INS = 3, R = 19, YS = 22, HALF = 21, C0 = 13;
   var CW = 1440, CH = 837, N = 28;
-  var START = 0.27;
+  var START = 0.5;
   var TILT = { 'b2b-saas': 2.5 };
   var PEEL = { 'native-mobile-apps': { s: 46, a: 36 }, 'design-system': { s: 90, a: 16, a2: 22, g: .06 } };
-  var HINT_FIRST = 2400, HINT_EVERY = 4200, HINT_MAX = 8;
+  var HINT_FIRST = 1200, HINT_EVERY = 3400, HINT_STAGGER = 160, HINT_AMP = 16, SWEEP = 64;
   var mods = [];
   var opened = readOpen();
-  var hints = { on: !reduce.matches, timer: 0, count: 0, next: 0 };
+  var hints = { on: !reduce.matches && !Object.keys(opened).length, timer: 0 };
 
   function navType() { try { return (performance.getEntriesByType('navigation')[0] || {}).type || ''; } catch (e) { return ''; } }
   function readOpen() {
@@ -104,7 +104,9 @@
     s.innerHTML =
       '<defs><filter id="' + id + 's" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>' +
       '<pattern id="' + id + 'c" patternUnits="userSpaceOnUse" width="22" height="6" patternTransform="translate(4 ' + (YS - 3) + ')">' +
-      '<path d="M10,1.2 l2.6,1.8 l-2.6,1.8" stroke="rgba(255,255,255,.9)" stroke-width=".9" fill="none"/></pattern></defs>' +
+      '<path d="M10,1.2 l2.6,1.8 l-2.6,1.8" stroke="rgba(255,255,255,.9)" stroke-width=".9" fill="none"/></pattern>' +
+      '<linearGradient id="' + id + 'g"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+      '<clipPath id="' + id + 'k"><rect x="0" y="' + (YS - 3) + '" width="' + W + '" height="6"/></clipPath></defs>' +
       '<polygon class="f-rsh" filter="url(#' + id + 's)" transform="translate(2 5)"/>' +
       '<polyline class="f-esh" filter="url(#' + id + 's)" transform="translate(0 -3)"/>' +
       '<polygon class="f-b0"/><polygon class="f-b1"/><polygon class="f-b2"/>' +
@@ -115,12 +117,14 @@
       '<rect class="f-st" y="' + (YS - 3) + '" height="6"/>' +
       '<rect class="f-sth" y="' + (YS - 3) + '" height="1"/>' +
       '<rect class="f-std" y="' + (YS + 2) + '" height="1"/>' +
-      '<rect class="f-stc" y="' + (YS - 3) + '" height="6" fill="url(#' + id + 'c)"/>';
+      '<rect class="f-stc" y="' + (YS - 3) + '" height="6" fill="url(#' + id + 'c)"/>' +
+      '<g clip-path="url(#' + id + 'k)"><rect class="f-sw" y="' + (YS - 3) + '" width="' + SWEEP + '" height="6" fill="url(#' + id + 'g)" opacity="0"/></g>';
     film.appendChild(s);
     m.q = {};
     Array.prototype.forEach.call(s.querySelectorAll('[class]'), function (e) { m.q[e.getAttribute('class').slice(2)] = e; });
 
     var fx = m.fx = div('film-x');
+    m.grip = div('film__grip', fx, 'display:none');
     var tab = m.tab = document.createElement('button');
     tab.type = 'button';
     tab.className = 'film__tab';
@@ -180,12 +184,18 @@
     var W = m.W, H = m.H, q = m.q, c = m.c;
     m.tab.style.transform = 'translate(' + f(c + (m.h || 0) - HALF) + 'px,' + f(YS - 8.5) + 'px)';
     var Xt = split(m, c);
+    if (m.sw >= 0) {
+      var sp = clamp((m.sw - 0.06) / 0.62, 0, 1), sx = c + HALF - SWEEP;
+      setW(q.sw, sx + (W - sx) * (0.5 - 0.5 * Math.cos(Math.PI * sp)), SWEEP);
+      q.sw.setAttribute('opacity', f(Math.sin(Math.PI * sp)));
+    } else q.sw.setAttribute('opacity', 0);
     setW(q.st, Xt, W - Xt); setW(q.sth, Xt, W - Xt); setW(q.std, Xt, W - Xt); setW(q.stc, Xt, W - Xt);
     var bw = m.split ? 0 : Xt;
     setW(q.bh, 0, bw); setW(q.bhl, 0, bw); setW(q.bhs, 0, bw);
     if (Xt < 0.5) {
       m.base.style.clipPath = '';
       m.roll.style.display = 'none';
+      m.grip.style.display = 'none';
       ['rsh', 'esh', 'b0', 'b1', 'b2', 'rb', 'fh', 'fhl'].forEach(function (k) { setPts(q[k], ''); });
       return;
     }
@@ -207,6 +217,10 @@
     }
     m.roll.style.display = '';
     m.roll.style.clipPath = 'polygon(' + cpts(lo.concat(rb.slice().reverse())) + ')';
+    if (m.state === 'closed') {
+      m.grip.style.display = '';
+      m.grip.style.clipPath = 'polygon(' + cpts(lo.map(function (p) { return [Math.max(0, p[0]), p[1] - 7]; }).concat(rb.map(function (p) { return [Math.max(0, p[0]), p[1] + 9]; }).reverse())) + ')';
+    } else m.grip.style.display = 'none';
     function band(k0, k1) {
       var a = [], b = [];
       for (var j = 0; j <= N; j++) { var y0 = lo[j][1], y1 = rb[j][1]; a.push([lo[j][0], y0 + (y1 - y0) * k0]); b.push([lo[j][0], y0 + (y1 - y0) * k1]); }
@@ -226,12 +240,16 @@
     var rect = m.film.getBoundingClientRect(), sc = rect.width / m.W || 1;
     return (clientX - rect.left) / sc;
   }
+  function localY(m, clientY) {
+    var rect = m.film.getBoundingClientRect(), sc = rect.height / m.H || 1;
+    return (clientY - rect.top) / sc;
+  }
   function moveTo(m, c) {
     m.c = clamp(Math.max(m.c, c), C0, cEnd(m));
     render(m);
     if (m.c >= cEnd(m) - 0.5) finish(m);
   }
-  function quiet(m) { stopHints(); m.hint = null; m.h = 0; }
+  function quiet(m) { m.hint = null; m.h = 0; m.sw = -1; m.tab.classList.remove('is-hint'); }
 
   function bind(m) {
     var tab = m.tab;
@@ -247,10 +265,30 @@
       if (!m.drag || e.pointerId !== m.drag.id) return;
       moveTo(m, localX(m, e.clientX) - m.drag.off);
     });
-    function up() { m.drag = null; tab.classList.remove('is-drag'); }
+    function up() {
+      if (!m.drag) return;
+      m.drag = null; tab.classList.remove('is-drag'); grip.classList.remove('is-drag');
+    }
     tab.addEventListener('pointerup', up);
     tab.addEventListener('pointercancel', up);
     tab.addEventListener('lostpointercapture', up);
+    var grip = m.grip;
+    grip.addEventListener('pointerdown', function (e) {
+      if (m.state !== 'closed' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      e.preventDefault(); e.stopPropagation();
+      quiet(m); render(m);
+      try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+      m.drag = { id: e.pointerId, x: localX(m, e.clientX), y: localY(m, e.clientY), c: m.c };
+      grip.classList.add('is-drag'); tab.classList.add('is-drag');
+    });
+    grip.addEventListener('pointermove', function (e) {
+      if (!m.drag || e.pointerId !== m.drag.id || m.drag.c == null) return;
+      moveTo(m, m.drag.c + Math.max(localX(m, e.clientX) - m.drag.x, localY(m, e.clientY) - m.drag.y));
+    });
+    grip.addEventListener('pointerup', up);
+    grip.addEventListener('pointercancel', up);
+    grip.addEventListener('lostpointercapture', up);
+    grip.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
     tab.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
     tab.addEventListener('keydown', function (e) {
       if (m.state !== 'closed') return;
@@ -262,40 +300,60 @@
         moveTo(m, m.c + (cEnd(m) - C0) * 0.1);
       }
     });
-    m.film.addEventListener('click', function (e) { e.stopPropagation(); stopHints(); hint(m); });
+    m.film.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target.closest && e.target.closest('.ftag')) { open(m); return; }
+      hint(m);
+    });
   }
 
-  function slide(m, to, ms) {
+  function gentle(t) { return 0.5 - 0.5 * Math.cos(Math.PI * t); }
+  function open(m) {
+    if (m.state !== 'closed' || m.drag || m.auto) return;
+    quiet(m); render(m);
+    var left = (cEnd(m) - m.c) / (cEnd(m) - C0);
+    slide(m, cEnd(m), reduce.matches ? 0 : Math.round(500 + 1000 * left), gentle);
+  }
+  function slide(m, to, ms, fn) {
     var from = m.c, t0 = performance.now();
     if (!ms) { moveTo(m, to); return; }
+    fn = fn || ease;
+    m.auto = true;
     (function step(now) {
-      if (m.state !== 'closed' || m.drag) return;
+      if (m.state !== 'closed' || m.drag) { m.auto = false; return; }
       var t = Math.min(1, (now - t0) / ms);
-      moveTo(m, from + (to - from) * ease(t));
-      if (t < 1 && m.state === 'closed') requestAnimationFrame(step);
+      moveTo(m, from + (to - from) * fn(t));
+      if (t < 1 && m.state === 'closed') requestAnimationFrame(step); else m.auto = false;
     })(t0);
   }
 
+  function tug1(p) {
+    if (p < 0.28) return 1 - Math.pow(1 - p / 0.28, 3);
+    var r = (p - 0.28) / 0.72;
+    return Math.cos(r * Math.PI * 1.5) * Math.pow(1 - r, 2);
+  }
+  function tug(t) { return t < 0.5 ? tug1(t / 0.5) : t < 0.9 ? 0.6 * tug1((t - 0.5) / 0.4) : 0; }
   function hint(m) {
-    if (m.state !== 'closed' || m.drag || m.hint || reduce.matches) return;
-    var t0 = performance.now(), DUR = 1100, me = m.hint = {}, amp = Math.min(9, cEnd(m) - m.c);
+    if (m.state !== 'closed' || m.drag || m.auto || m.hint || reduce.matches) return;
+    var t0 = performance.now(), DUR = 1250, me = m.hint = {}, room = cEnd(m) - m.c, amp = Math.min(HINT_AMP, room);
+    m.tab.classList.remove('is-hint'); void m.tab.offsetWidth; m.tab.classList.add('is-hint');
     (function step(now) {
       if (m.hint !== me || m.state !== 'closed') return;
-      var t = Math.min(1, (now - t0) / DUR), p = (t * 2) % 1;
-      m.h = amp * (p < 0.35 ? ease(p / 0.35) : 1 - ease((p - 0.35) / 0.65)) * (t < 0.5 ? 1 : 0.7);
+      var t = clamp((now - t0) / DUR, 0, 1);
+      m.h = amp * tug(t);
+      m.sw = room > 30 ? t : -1;
       render(m);
-      if (t < 1) requestAnimationFrame(step); else { m.h = 0; m.hint = null; render(m); }
+      if (t < 1) requestAnimationFrame(step);
+      else { m.h = 0; m.sw = -1; m.hint = null; m.tab.classList.remove('is-hint'); render(m); }
     })(t0);
   }
-  function stopHints() { hints.on = false; clearTimeout(hints.timer); }
   function nextHint() {
-    if (!hints.on || hints.count >= HINT_MAX) return;
-    var live = mods.filter(function (m) {
-      if (m.state !== 'closed' || m.drag) return false;
+    if (!hints.on || !mods.length) return;
+    mods.filter(function (m) {
+      if (m.state !== 'closed' || m.drag || m.auto || m.hint || m.tab.matches(':hover')) return false;
       var r = m.film.getBoundingClientRect();
       return r.bottom > 0 && r.top < window.innerHeight;
-    });
-    if (live.length) { hint(live[hints.next % live.length]); hints.next++; hints.count++; }
+    }).forEach(function (m, j) { setTimeout(function () { if (hints.on) hint(m); }, j * HINT_STAGGER); });
     hints.timer = setTimeout(nextHint, HINT_EVERY);
   }
 
@@ -323,8 +381,10 @@
   function finish(m) {
     if (m.state !== 'closed') return;
     m.state = 'falling';
-    m.drag = null; m.hint = null; m.h = 0;
+    m.drag = null; m.hint = null; m.h = 0; m.sw = -1; m.auto = false;
+    m.tab.classList.remove('is-hint');
     m.c = cEnd(m);
+    hints.on = false; clearTimeout(hints.timer);
     opened[m.id] = 1; saveOpen();
     var hadFocus = document.activeElement === m.tab;
     m.tab.disabled = true;
@@ -381,7 +441,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.grid .module'), function (mod, i) {
       var card = mod.querySelector('.card');
       if (!card || opened[mod.id]) return;
-      var m = { mod: mod, card: card, i: i, id: mod.id, c: C0, h: 0, state: 'closed', d: info(card, i) };
+      var m = { mod: mod, card: card, i: i, id: mod.id, c: C0, h: 0, sw: -1, state: 'closed', d: info(card, i) };
       if (i === 0) m.start = START;
       mods.push(m);
       build(m);
