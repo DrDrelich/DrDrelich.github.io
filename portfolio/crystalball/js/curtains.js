@@ -597,7 +597,6 @@ void main() {
   }
 
   function userTookOver(c) {
-    tip.armed = true;
     if (hint.state === 'off') return;
     if (hint.state === 'run') {
       const r = curtains[hint.idx];
@@ -610,8 +609,8 @@ void main() {
   function anyAction() { userTookOver(null); }
   if (hint.state !== 'off') HINT_STOPPERS.forEach((ev) => window.addEventListener(ev, anyAction, { passive: true }));
 
-  const TIP_AFTER = 3;
-  const tip = { armed: false, idle: 0, shown: false };
+  const TIP_AFTER = 5;
+  const tip = { shown: false };
   const tipEl = document.createElement('div');
   tipEl.className = 'question-tooltip curtain-tip';
   tipEl.setAttribute('role', 'status');
@@ -630,19 +629,16 @@ void main() {
     tipEl.style.bottom = `${Math.max(12, bottom).toFixed(1)}px`;
   }
 
-  function updateTip(dt) {
-    const waiting = tip.armed && hint.state === 'off' && outro.state === 'off' && !api.opened &&
-      curtains.every((c) => c.mode === 'rest');
-    if (!waiting) {
-      tip.idle = 0;
-      if (tip.shown) { tip.shown = false; tipEl.classList.remove('visible'); }
-      return;
-    }
-    tip.idle += dt;
-    if (!tip.shown && tip.idle >= TIP_AFTER) {
+  function updateTip() {
+    const show = performance.now() >= TIP_AFTER * 1000 && outro.state === 'off' && !api.opened &&
+      !(loaderEl && loaderEl.isConnected) && curtains.every((c) => c.p < AUTO_FINISH);
+    if (show && !tip.shown) {
       tip.shown = true;
       placeTip();
       tipEl.classList.add('visible');
+    } else if (!show && tip.shown) {
+      tip.shown = false;
+      tipEl.classList.remove('visible');
     }
   }
 
@@ -1003,7 +999,7 @@ void main() {
     last = now;
     updateHint(Math.min(0.25, realDt));
     updateOutro(Math.min(0.1, realDt));
-    updateTip(Math.min(0.25, realDt));
+    updateTip();
     updateSweep(Math.min(0.25, realDt));
     for (const c of curtains) moveHandle(c, dt);
     if (outro.state === 'off') pairUp();
