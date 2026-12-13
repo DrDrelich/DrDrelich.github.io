@@ -921,6 +921,23 @@ html.cb-curtains #lever-tooltip {
   top: 10px;
 }
 
+.curtain-handle__word {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font: 900 8.6px/1 'Inter', sans-serif;
+  letter-spacing: -1.3px;
+  color: rgba(70, 40, 5, 0.95);
+  text-shadow: 0 0.6px 0 rgba(255, 245, 210, 0.7), 0 -0.5px 0 rgba(48, 26, 2, 0.45);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .curtain-handle__plate::after {
   bottom: 10px;
 }
@@ -929,6 +946,11 @@ html.cb-curtains #lever-tooltip {
   .curtain-handle__plate {
     width: 16px;
     height: 62px;
+  }
+
+  .curtain-handle__word {
+    font-size: 6.6px;
+    letter-spacing: -1.5px;
   }
 }
 

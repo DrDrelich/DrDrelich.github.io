@@ -28,6 +28,7 @@
   const HINT_AFTER = 5;
   const HINT_OPEN = 0.25;
   const AUTO_FINISH = 0.85;
+  const SWEEP_IDLE = 0.3;
   const HINT_RISE = 0.95, HINT_HOLD = 0.5, HINT_FALL = 1.15;
   const CLOSE_DELAY = 0.45;
   const PLATE_OUT = 0.4;
@@ -255,6 +256,11 @@ void main() {
     el.setAttribute('aria-label', c.side > 0 ? 'Pull the left curtain open' : 'Pull the right curtain open');
     const plate = document.createElement('span');
     plate.className = 'curtain-handle__plate';
+    const word = document.createElement('span');
+    word.className = 'curtain-handle__word';
+    word.setAttribute('aria-hidden', 'true');
+    word.textContent = 'PULL';
+    plate.appendChild(word);
     el.appendChild(plate);
     document.body.appendChild(el);
 
@@ -610,7 +616,7 @@ void main() {
   tipEl.className = 'question-tooltip curtain-tip';
   tipEl.setAttribute('role', 'status');
   tipEl.setAttribute('aria-live', 'polite');
-  tipEl.textContent = 'Open the curtains';
+  tipEl.textContent = 'Pull the curtains completely open';
   document.body.appendChild(tipEl);
 
   function placeTip() {
@@ -639,6 +645,74 @@ void main() {
       tipEl.classList.add('visible');
     }
   }
+
+  const sweep = { c: null, x: 0, y: 0, has: false, idle: 0 };
+  function sweepEnd() {
+    const c = sweep.c;
+    sweep.c = null;
+    sweep.idle = 0;
+    if (!c || c.mode !== 'drag' || c.pointerId !== null) return;
+    const pLet = Math.max(c.p, clamp((c.closedS - c.ts) / (c.closedS - c.openS), 0, 1));
+    if (pLet >= AUTO_FINISH && outro.state === 'off') {
+      c.mode = 'auto';
+      c.target = 1;
+    } else {
+      c.mode = 'settle';
+    }
+  }
+  function clothEdge(c, y) {
+    const C1 = c.C + 1;
+    for (let r = 0; r < c.R; r++) {
+      const a = r * C1 + c.C, b = a + C1;
+      const ya = c.y[a], yb = c.y[b];
+      if (ya !== yb && y >= Math.min(ya, yb) && y <= Math.max(ya, yb)) return lerp(c.x[a], c.x[b], (y - ya) / (yb - ya));
+    }
+    return c.hs;
+  }
+  function updateSweep(dt) {
+    if (!sweep.c) return;
+    sweep.idle += dt;
+    if (sweep.idle >= SWEEP_IDLE) sweepEnd();
+  }
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const x = e.clientX, y = e.clientY, px = sweep.x, py = sweep.y, had = sweep.has;
+    sweep.x = x;
+    sweep.y = y;
+    sweep.has = true;
+    if (!had || !running || e.buttons || outro.state !== 'off' || api.opened) return;
+    if (e.target && e.target.closest && e.target.closest('.curtain-handle')) return;
+    if (curtains.some((k) => (k.mode === 'drag' && k.pointerId !== null) || (k.mode === 'auto' && k.target === 1))) return;
+    const dx = x - px, dy = y - py;
+    if (Math.abs(dx) < Math.abs(dy) * 0.6) return;
+    const own = sweep.c && toLocal(sweep.c, x) <= sweep.c.closedS;
+    const c = own ? sweep.c : curtains.find((k) => toLocal(k, x) < clothEdge(k, y));
+    if (!c) { if (sweep.c) sweepEnd(); return; }
+    const from = c === sweep.c ? c.ts : c.hs;
+    const to = clamp(from + toLocal(c, x) - toLocal(c, px), c.openS, c.closedS);
+    if (Math.abs(to - from) < 0.01) return;
+    if (sweep.c !== c) {
+      if (sweep.c) sweepEnd();
+      userTookOver(c);
+      anchorPair(c);
+      c.mode = 'drag';
+      c.pointerId = null;
+      c.ty = c.hy;
+      sweep.c = c;
+    }
+    sweep.idle = 0;
+    c.ts = to;
+    if ((c.closedS - to) / (c.closedS - c.openS) >= AUTO_FINISH) {
+      sweep.c = null;
+      c.mode = 'auto';
+      c.target = 1;
+    }
+  }, { passive: true });
+  window.addEventListener('pointerdown', () => { if (sweep.c) sweepEnd(); }, true);
+  document.documentElement.addEventListener('mouseleave', () => {
+    sweep.has = false;
+    if (sweep.c) sweepEnd();
+  });
 
   function moveHandle(c, dt) {
     if (c.mode === 'drag' || c.mode === 'settle') {
@@ -930,6 +1004,7 @@ void main() {
     updateHint(Math.min(0.25, realDt));
     updateOutro(Math.min(0.1, realDt));
     updateTip(Math.min(0.25, realDt));
+    updateSweep(Math.min(0.25, realDt));
     for (const c of curtains) moveHandle(c, dt);
     if (outro.state === 'off') pairUp();
     acc += dt;
