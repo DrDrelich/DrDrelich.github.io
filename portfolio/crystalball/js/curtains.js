@@ -30,7 +30,7 @@
   const AUTO_FINISH = 0.85;
   const SWEEP_IDLE = 0.3;
   const HINT_RISE = 0.95, HINT_HOLD = 0.5, HINT_FALL = 1.15;
-  const CLOSE_DELAY = 0.45;
+  const CLOSE_DELAY = 0;
   const PLATE_OUT = 0.4;
   const CLOSE_TIME = 1.9;
   const PARK_DAMP = 0.95;
@@ -41,7 +41,7 @@
   const loaderEl = document.getElementById('loader');
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const hint = { state: reduceMotion ? 'off' : 'wait', idle: 0, t: 0, count: 0, idx: 1 };
-  const outro = { state: 'off', t: 0, wait: 0, e: 0, damp: DAMP, flat: 0, fade: 1, plateFade: 1 };
+  const outro = { state: 'off', t: 0, wait: 0, damp: DAMP, flat: 0, fade: 1, plateFade: 1 };
   let parkLines = null;
   const api = {
     active: true, opened: false, progress: [0, 0], canvas, layer: 'front', finished: false,
@@ -238,7 +238,7 @@ void main() {
     const c = {
       side, C: 0, R: 0, x: null, y: null, ox: null, oy: null, k: null,
       restDx: 0, restDy: 0, closedS: 0, openS: 0,
-      hs: 0, hy: 0, ts: 0, ty: 0, seg: 0,
+      hs: 0, hy: 0, ts: 0, ty: 0, seg: 0, vs: 0, m0: 0, e: 0, plateOff: 0,
       mode: 'rest', target: 0, a0: 0, b0: 0, p: 0, ang: 0, pointerId: null, grabDs: 0, grabDy: 0, hover: false, px: 0,
       seed: Math.random() * 10,
       vao: gl.createVertexArray(), pos: gl.createBuffer(), uv: gl.createBuffer(), kb: gl.createBuffer(), eb: gl.createBuffer(), ibo: gl.createBuffer(),
@@ -546,6 +546,10 @@ void main() {
     c.edgeFrom = new Float32Array(R + 1);
     c.parkShift = Math.min(0, parkS(c, H * 0.5) - c.openS);
     c.parkAtOnce = !!atOnce;
+    const dist = c.hs - parkS(c, H * 0.5);
+    c.m0 = !atOnce && dist > 1 ? clamp(-c.vs * CLOSE_TIME / dist, 0, 2.5) : 0;
+    c.e = atOnce ? 1 : 0;
+    c.plateOff = c.hs - x[c.seg * C1 + C];
     c.mode = 'park';
     for (let col = 0; col <= C; col++) c.ringFrom[col] = atOnce ? parkRing(c, col) : x[col];
     for (let r = 0; r <= R; r++) c.edgeFrom[r] = atOnce ? parkEdge(c, y[r * C1 + C]) : x[r * C1 + C];
@@ -561,7 +565,7 @@ void main() {
   const parkEdge = (c, y) => clamp(parkS(c, y) - c.parkShift, layout.s0, parkMax(c));
 
   function parkPull(c) {
-    const { x, y, C, R } = c, C1 = C + 1, e = outro.e;
+    const { x, y, C, R } = c, C1 = C + 1, e = c.e;
     for (let col = 1; col <= C; col++) x[col] = lerp(c.ringFrom[col], parkRing(c, col), e);
     for (let r = 1; r <= R; r++) {
       const i = r * C1 + C;
@@ -711,6 +715,7 @@ void main() {
   });
 
   function moveHandle(c, dt) {
+    const hs0 = c.hs;
     if (c.mode === 'drag' || c.mode === 'settle') {
       const k = 1 - Math.exp(-dt * DRAG_EASE);
       c.hs += (c.ts - c.hs) * k;
@@ -723,6 +728,7 @@ void main() {
       c.hy += (H * 0.5 - c.hy) * k;
       if (Math.abs(ts - c.hs) < 0.5 && c.mode === 'auto') c.mode = 'rest';
     }
+    if (dt > 0) c.vs += ((c.hs - hs0) / dt - c.vs) * 0.5;
     c.p = clamp((c.closedS - c.hs) / (c.closedS - c.openS), 0, 1);
   }
 
@@ -760,6 +766,7 @@ void main() {
   function placeHandle(c) {
     const { x, y, C } = c;
     const C1 = C + 1;
+    if (c.mode === 'park') c.hs = x[c.seg * C1 + C] + c.parkShift * (c.parkAtOnce ? 1 : c.e) + c.plateOff;
     const a = c.seg * C1 + C, b = a + C1;
     const ex = (x[b] - x[a]) * c.side, ey = y[b] - y[a];
     const want = clamp(Math.atan2(ex, ey), -0.35, 0.35);
@@ -871,7 +878,7 @@ void main() {
   function updateGeometry(c) {
     const { x, y, k, edge, C, R, posData } = c;
     const C1 = C + 1;
-    const off = c.mode === 'park' ? c.parkShift * (c.parkAtOnce ? 1 : outro.e) : 0;
+    const off = c.mode === 'park' ? c.parkShift * (c.parkAtOnce ? 1 : c.e) : 0;
     for (let r = 0; r <= R; r++) {
       const lead = x[r * C1 + C];
       for (let col = 0; col <= C; col++) {
@@ -947,7 +954,8 @@ void main() {
     outro.wait = 0;
     outro.plateFade = 1;
     for (const c of curtains) {
-      c.mode = 'rest';
+      c.mode = 'auto';
+      c.target = 1;
       c.pointerId = null;
       c.hover = false;
       c.handleEl.remove();
@@ -960,7 +968,6 @@ void main() {
     return true;
   }
 
-  const ease3 = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const ramp = (t, a, b) => { const k = clamp((t - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 
   function updateOutro(dt) {
@@ -975,13 +982,14 @@ void main() {
     if (outro.state !== 'close') return;
     outro.t += dt;
     const k = outro.t / CLOSE_TIME;
-    outro.e = ease3(Math.min(1, k));
+    const u = Math.min(1, k);
+    for (const c of curtains) c.e = c.m0 * (u * u * u - 2 * u * u + u) + u * u * (3 - 2 * u);
     outro.damp = lerp(DAMP, PARK_DAMP, ramp(k, 0.5, 1.0));
     for (const c of curtains) c.parkShift = Math.min(0, parkS(c, H * 0.5) - c.openS);
     outro.flat = ramp(k, 0.15, 1.0);
     api.cover = parkLines ? 1 - ramp(k, COVER_FROM, COVER_TO) : 0;
     outro.fade = 1 - ramp(k, FADE_FROM, FADE_TO);
-    outro.plateFade = Math.min(outro.plateFade, outro.fade);
+    outro.plateFade = Math.min(1 - ramp(outro.wait + outro.t, 0, PLATE_OUT), outro.fade);
     if (k >= FADE_TO) {
       outro.state = 'done';
       api.finished = true;
