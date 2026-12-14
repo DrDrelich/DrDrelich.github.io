@@ -287,17 +287,15 @@
       .ucar-actions .ucar-doc{ width:100%; max-width:none; margin:0; }
     }
 
-    .gallery__item{ position:relative; }
-    .gallery__cs{ position:absolute; left:2.55%; top:94.63%; bottom:.19%; height:auto; }
-    @media (min-width:760px){
-      html[data-theme="dark"] .gallery__cs{ color:#1B2659; border-color:rgba(27,38,89,.35); }
-      html[data-theme="dark"] .gallery__cs:hover{ background:#2667C4; border-color:#2667C4; color:#fff; box-shadow:0 10px 22px -8px rgba(38,103,196,.75); }
-      html[data-theme="dark"] .gallery__cs:active{ background:#2E4637; border-color:#2E4637; color:#fff; }
-      html[data-theme="dark"] .gallery__cs:focus-visible{ outline-color:#2E4637; }
+    .gallery__item{
+      --radius:12px;
+      padding-bottom:26px;
+      margin-bottom:18px;
+      border-bottom:1px solid var(--border-soft, #D4D4D4);
     }
     @media (max-width:759px){
-      .gallery__item{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
-      .gallery__cs{ position:static; height:44px; }
+      .gallery__item{ --radius:10px; padding-bottom:22px; margin-bottom:14px; }
+      .gallery__item .ucar-bar{ margin-top:10px; grid-template-areas:"proto"; }
     }
   </style>
   <link rel="stylesheet" href="subpage-mobile.css?v=20261115d" media="(max-width: 759px)" />
@@ -913,10 +911,14 @@
   </template>
 
   <template id="gallery-cs-tpl">
-  <a class="ucar-doc gallery__cs" href="fintech-dashboards-case-study.html" target="_blank" rel="noopener noreferrer" aria-label="Case Study: Configurable Operator Dashboards, opens in a new tab">
+  <div class="ucar-bar">
+    <div class="ucar-actions">
+  <a class="ucar-doc" href="fintech-dashboards-case-study.html" target="_blank" rel="noopener noreferrer" aria-label="Case Study: Configurable Operator Dashboards, opens in a new tab">
     <span class="ucar-doc__label">Case Study</span>
     <svg class="ucar-doc__ext" viewBox="0 0 12.8 12.8" fill="none" aria-hidden="true"><path d="M10.4 7.4v3.5c0 .5-.5 1-1 1H1.9c-.5 0-1-.5-1-1V3.4c0-.5.5-1 1-1h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path class="ucar-doc__arrow" d="M11.9 4.9v-4h-4M11.9.9l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </a>
+    </div>
+  </div>
   </template>
 
   <script>
