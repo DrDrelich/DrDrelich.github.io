@@ -286,6 +286,19 @@
       .ucar-actions .ucar-proto,
       .ucar-actions .ucar-doc{ width:100%; max-width:none; margin:0; }
     }
+
+    .gallery__item{ position:relative; }
+    .gallery__cs{ position:absolute; left:2.55%; top:94.63%; bottom:.19%; height:auto; }
+    @media (min-width:760px){
+      html[data-theme="dark"] .gallery__cs{ color:#1B2659; border-color:rgba(27,38,89,.35); }
+      html[data-theme="dark"] .gallery__cs:hover{ background:#2667C4; border-color:#2667C4; color:#fff; box-shadow:0 10px 22px -8px rgba(38,103,196,.75); }
+      html[data-theme="dark"] .gallery__cs:active{ background:#2E4637; border-color:#2E4637; color:#fff; }
+      html[data-theme="dark"] .gallery__cs:focus-visible{ outline-color:#2E4637; }
+    }
+    @media (max-width:759px){
+      .gallery__item{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+      .gallery__cs{ position:static; height:44px; }
+    }
   </style>
   <link rel="stylesheet" href="subpage-mobile.css?v=20261115d" media="(max-width: 759px)" />
   <link rel="icon" href="assets/motion-demo/favicon.svg" type="image/svg+xml" />
@@ -899,6 +912,13 @@
   </section>
   </template>
 
+  <template id="gallery-cs-tpl">
+  <a class="ucar-doc gallery__cs" href="fintech-dashboards-case-study.html" target="_blank" rel="noopener noreferrer" aria-label="Case Study: Configurable Operator Dashboards, opens in a new tab">
+    <span class="ucar-doc__label">Case Study</span>
+    <svg class="ucar-doc__ext" viewBox="0 0 12.8 12.8" fill="none" aria-hidden="true"><path d="M10.4 7.4v3.5c0 .5-.5 1-1 1H1.9c-.5 0-1-.5-1-1V3.4c0-.5.5-1 1-1h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path class="ucar-doc__arrow" d="M11.9 4.9v-4h-4M11.9.9l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+  </template>
+
   <script>
     var IMAGE_DIR = './UX:UI B2B SAAS & FINTECH WORK/';
 
@@ -913,7 +933,7 @@
       {"file": "8.png", "w": 1920, "h": 1080, "alt": "Fintech solutions screens: an internal transfer form, an Edit Product approval stepper across operations, risk, compliance and AML, and a My Requests table with a status pie chart"},
       {"file": "9.png", "w": 1920, "h": 1080, "alt": "Online trading tools: a Germany 30 options chain, position history, a Wall Street candlestick chart with sell/buy buttons, open positions and a news feed"},
       {"file": "10.png", "w": 1920, "h": 1080, "alt": "SaaS fintech dashboard with a positions table and deal ticket above a client profile panel showing personal details, vulnerability level and expandable account sections"},
-      {"file": "11.png", "w": 1920, "h": 1080, "alt": "SaaS fintech dashboard with transaction history, an audit log of changed client details with old and new values, client account balances and a posting manager for balance conversion"}
+      {"file": "11.png", "w": 1920, "h": 1080, "cta": "gallery-cs-tpl", "alt": "SaaS fintech dashboard with transaction history, an audit log of changed client details with old and new values, client account balances and a posting manager for balance conversion"}
     ];
 
     var MOBILE = window.matchMedia('(max-width: 759px)');
@@ -958,6 +978,15 @@
         img.alt = item.alt;
         img.decoding = 'async';
         img.addEventListener('load', fit);
+        var ctaTpl = item.cta && document.getElementById(item.cta);
+        if (ctaTpl){
+          var box = document.createElement('div');
+          box.className = 'gallery__item';
+          box.appendChild(img);
+          box.appendChild(ctaTpl.content.firstElementChild.cloneNode(true));
+          frag.appendChild(box);
+          return;
+        }
         frag.appendChild(img);
       });
 
