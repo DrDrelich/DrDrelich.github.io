@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>90-Day Onboarding Challenge</title>
+<meta name="description" content="A gamified onboarding journey for new joiners: climb the building floor by floor in 90 days.">
+<link rel="preload" href="assets/front.webp" as="image">
+<link rel="preload" href="assets/land.webp" as="image">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main class="hero" id="hero">
+  <h1 class="sr-only">90-Day Onboarding Challenge</h1>
+  <div class="viewport" id="viewport">
+    <div class="stage" id="stage">
+      <div class="sky" id="sky">
+        <div class="sky-gradient"></div>
+        <div class="clouds"><div class="clouds-track"></div></div>
+      </div>
+      <div class="world" id="world">
+        <img class="land-ext l" src="assets/land.webp" alt="" draggable="false">
+        <img class="land" src="assets/land.webp" alt="" draggable="false">
+        <img class="land-ext r" src="assets/land.webp" alt="" draggable="false">
+        <div class="contact" id="contact"></div>
+        <div class="scene" id="scene">
+          <div class="pivot" id="pivot">
+            <section class="face face-front" id="face-onboarding" role="tabpanel" aria-labelledby="tab-onboarding">
+              <img src="assets/front.webp" alt="" draggable="false">
+              <div class="floors" id="floors"></div>
+              <div class="lift" id="lift" aria-hidden="true">
+                <svg viewBox="0 0 44 84">
+                  <defs>
+                    <linearGradient id="lgGlass" x1="0" x2="1">
+                      <stop offset="0" stop-color="#1c2836" stop-opacity="0.86"/>
+                      <stop offset="0.14" stop-color="#4c6882" stop-opacity="0.42"/>
+                      <stop offset="0.38" stop-color="#eef5fa" stop-opacity="0.08"/>
+                      <stop offset="0.62" stop-color="#b9cfdf" stop-opacity="0.12"/>
+                      <stop offset="0.86" stop-color="#3d5671" stop-opacity="0.48"/>
+                      <stop offset="1" stop-color="#18222e" stop-opacity="0.9"/>
+                    </linearGradient>
+                    <linearGradient id="lgMetal" x1="0" x2="1">
+                      <stop offset="0" stop-color="#7a000a"/>
+                      <stop offset="0.24" stop-color="#db0011"/>
+                      <stop offset="0.46" stop-color="#ff5a62"/>
+                      <stop offset="0.62" stop-color="#e8101f"/>
+                      <stop offset="0.86" stop-color="#b3000e"/>
+                      <stop offset="1" stop-color="#6a0008"/>
+                    </linearGradient>
+                    <linearGradient id="lgRoom" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#fff1d6"/>
+                      <stop offset="0.55" stop-color="#f1dbb6"/>
+                      <stop offset="1" stop-color="#c8a679"/>
+                    </linearGradient>
+                    <linearGradient id="lgShine" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/>
+                      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.35"/>
+                      <stop offset="1" stop-color="#ffffff" stop-opacity="0.06"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="2" y="9" width="40" height="66" fill="url(#lgRoom)"/>
+                  <rect x="5" y="11" width="34" height="2" fill="#ffffff"/>
+                  <rect x="5" y="13" width="34" height="6" fill="#fff8e8" opacity="0.6"/>
+                  <rect x="2" y="69" width="40" height="6" fill="#8f7658"/>
+                  <path d="M16.6 70 L17 45 Q17 38.6 23 38.6 Q29 38.6 29 45 L29.4 70 Z" fill="#2f3f57"/>
+                  <path d="M20.6 38.9 L23 44.5 L25.4 38.9 Z" fill="#f4f4f4"/>
+                  <path d="M22.3 40.2 L23 46.5 L23.7 40.2 Z" fill="#db0011"/>
+                  <circle cx="23" cy="32" r="4.1" fill="#d2a283"/>
+                  <path d="M18.9 31.6 Q18.9 27.4 23 27.4 Q27.1 27.4 27.1 31.6 Q25.6 29.6 23 29.6 Q20.4 29.6 18.9 31.6 Z" fill="#3b2c22"/>
+                  <line x1="2" y1="55" x2="42" y2="55" stroke="#c3c9cf" stroke-width="1.2" stroke-opacity="0.85"/>
+                  <rect x="2" y="9" width="40" height="66" fill="url(#lgGlass)"/>
+                  <path d="M12 9 V75 M32 9 V75" stroke="#141d27" stroke-opacity="0.4" stroke-width="0.9"/>
+                  <rect x="14" y="10" width="3.2" height="64" fill="url(#lgShine)"/>
+                  <rect x="34" y="10" width="1.2" height="64" fill="url(#lgShine)" opacity="0.5"/>
+                  <rect x="2.5" y="9" width="39" height="66" fill="none" stroke="#262c33" stroke-width="1"/>
+                  <path d="M2 11 L2 6 Q2 1 22 1 Q42 1 42 6 L42 11 Q22 14 2 11 Z" fill="url(#lgMetal)"/>
+                  <path d="M2 73 Q22 76 42 73 L42 78 Q41 83 22 83 Q3 83 2 78 Z" fill="url(#lgMetal)"/>
+                  <circle cx="22" cy="6.2" r="1.2" fill="#ffffff" fill-opacity="0.92"/>
+                </svg>
+              </div>
+              <div class="shade"></div>
+              <div class="glint"></div>
+            </section>
+            <section class="face face-left" id="face-profile" role="tabpanel" aria-labelledby="tab-profile">
+              <img src="assets/side.webp" alt="" draggable="false">
+              <div class="shade"></div>
+              <div class="glint"></div>
+              <div class="panel profile" id="profile"></div>
+            </section>
+            <section class="face face-right" id="face-leaderboard" role="tabpanel" aria-labelledby="tab-leaderboard">
+              <img class="mirror" src="assets/side.webp" alt="" draggable="false">
+              <div class="shade"></div>
+              <div class="glint"></div>
+              <div class="panel board" id="board"></div>
+            </section>
+            <div class="rail rail-front"></div>
+            <div class="rail rail-left"></div>
+            <div class="rail rail-right"></div>
+            <div class="rail rail-back"></div>
+            <div class="pface pent-front"><img src="assets/pent.webp" alt="" draggable="false"></div>
+            <div class="pface pent-left"></div>
+            <div class="pface pent-right"></div>
+            <img class="sign sign-front" src="assets/sign.webp" alt="90-Day Onboarding Challenge" draggable="false">
+            <img class="sign sign-left" src="assets/sign.webp" alt="" draggable="false">
+            <img class="sign sign-right" src="assets/sign.webp" alt="" draggable="false">
+          </div>
+        </div>
+        <img class="fg" id="fg" src="assets/fg.webp" alt="" draggable="false">
+      </div>
+      <aside class="card" id="card" aria-label="Your progress"></aside>
+    </div>
+  </div>
+  <div class="sheet" id="sheet"></div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Building walls">
+    <span class="tab-pill" aria-hidden="true"></span>
+    <button class="tab" role="tab" id="tab-profile" aria-controls="face-profile" aria-selected="false" tabindex="-1" data-view="profile">My profile</button>
+    <button class="tab" role="tab" id="tab-onboarding" aria-controls="face-onboarding" aria-selected="true" tabindex="0" data-view="onboarding">Onboarding</button>
+    <button class="tab" role="tab" id="tab-leaderboard" aria-controls="face-leaderboard" aria-selected="false" tabindex="-1" data-view="leaderboard">Leaderboard</button>
+  </nav>
+</main>
+<script src="app.js?v=1" type="module"></script>
+</body>
+</html>
