@@ -88,8 +88,8 @@ const ICON = {
   warn: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.6 13 12.2H1Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M7 5.4v3.1M7 10.3v.1" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>',
   info: '<svg viewBox="0 0 14 14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 6.4v4"/><path d="M7 3.7v.1"/></g></svg>',
   close: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 3.5 10.5 10.5M10.5 3.5 3.5 10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
-  moon: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 10.1A5.6 5.6 0 0 1 5.9 2.8a5.6 5.6 0 1 0 7.3 7.3Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
-  sun: '<svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.4v1.5M8 13.1v1.5M1.4 8h1.5M13.1 8h1.5M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M3.3 12.7l1.1-1.1M11.6 4.4l1.1-1.1"/></g></svg>',
+  moon: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 10.1A5.6 5.6 0 0 1 5.9 2.8a5.6 5.6 0 1 0 7.3 7.3Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+  sun: '<svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.4v1.5M8 13.1v1.5M1.4 8h1.5M13.1 8h1.5M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M3.3 12.7l1.1-1.1M11.6 4.4l1.1-1.1"/></g></svg>',
   tick: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.4 5.8 10.2 11 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   trophy: '<svg viewBox="0 0 16 15" aria-hidden="true"><path d="M4 1h8v4.2A4 4 0 0 1 8 9.2 4 4 0 0 1 4 5.2Z" fill="#db0011"/><path d="M4 2.2H1.6v1.4A2.6 2.6 0 0 0 4.3 6.2M12 2.2h2.4v1.4a2.6 2.6 0 0 1-2.7 2.6" fill="none" stroke="#db0011" stroke-width="1.2"/><path d="M7.1 9h1.8v2.6H7.1zM4.8 12h6.4v2H4.8z" fill="#db0011"/></svg>'
 };
@@ -854,7 +854,6 @@ function layout() {
     s = Math.max(vw / 1344, vh / 756);
     s = Math.min(s, vw / 990, vh / 724, room / (ENTRY_Y - SKY_Y));
     const visW = vw / s, visH = vh / s;
-    root.style.setProperty('--edge', visW > 1392 ? '200px' : '24px');
     let left = 672 - visW / 2;
     if (visW < 1344) left = Math.max(left, 1232 - visW);
     tx = -left * s;
