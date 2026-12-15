@@ -196,7 +196,7 @@ function profileHTML() {
     ['Earned badges', '<b>3</b>', `<div class="bdg" role="img" aria-label="3 of 5 badges earned: Day one, Welcome aboard, Access granted">${BADGES.map(b => b.icon ? `<i title="${b.name}">${ICON[b.icon]}</i>` : `<i class="off" title="${b.name}"></i>`).join('')}</div>`],
     ['Achieved challenges', '<b>2 <small>/ 13</small></b>', `<div class="bar"><i style="width:${pct(2, 13)}%"></i></div>`],
     ['Completed tasks', '<b>5 <small>/ 19</small></b>', `<div class="bar"><i style="width:${pct(5, 19)}%"></i></div>`],
-    ['Optional challenges', '<b>0 <small>/ 3</small></b>', `<div class="bar ticks"><i style="width:${pct(0, 3)}%"></i></div>`],
+    ['Optional challenges', '<b>0 <small>/ 3</small></b>', `<div class="bar ticks"><b></b><b></b><b></b><i style="width:${pct(0, 3)}%"></i></div>`],
     ['Earned extra points', '<b>0</b>', ''],
     ['Position on leaderboard', `<b>${USER.rank}${ord(USER.rank)}</b>`, '']
   ];
@@ -778,6 +778,7 @@ function renderSheet() {
     sheet.innerHTML = `${floorListHTML()}<aside class="card" aria-label="Your progress">${cardHTML()}</aside>`;
     setFloor(floorNow);
   }
+  snapTicks();
 }
 
 let drag = null, suppressClick = false;
@@ -868,6 +869,20 @@ function layout() {
     sheetMode = isMobile;
     renderSheet();
   }
+  snapTicks();
+}
+
+function snapTicks() {
+  document.querySelectorAll('.bar.ticks').forEach(bar => {
+    const k = (bar.closest('.face') ? scale : 1) * (devicePixelRatio || 1);
+    const w = bar.offsetWidth;
+    if (!w) return;
+    const px = Math.max(1, Math.round(k)) / k;
+    bar.querySelectorAll('b').forEach((b, i) => {
+      b.style.width = px + 'px';
+      b.style.left = Math.round((i === 2 ? w - px : w * (i + 1) / 3) * k) / k + 'px';
+    });
+  });
 }
 
 let shadeEls = {
