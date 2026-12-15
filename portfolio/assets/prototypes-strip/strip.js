@@ -1,0 +1,302 @@
+(function () {
+  var lists = {
+    proto: [
+      { name: 'Urban', kind: 'SaaS Traffic dashboard', href: 'urban/', thumb: 'urban.jpg', theme: true },
+      { name: 'Crystal Ball', kind: 'WebGL Q&amp;A tool', href: 'crystalball/', thumb: 'crystal.jpg' },
+      { name: '90 Days', kind: 'Gamified 90&#8209;day<br />onboarding process', href: '90days/', thumb: 'days.jpg' },
+      { name: 'Your Destiny', kind: 'Slot-machine story', href: '../your-destiny/', thumb: 'destiny.jpg', backdrop: 'destiny-bg.jpg', ratio: 402 / 874 }
+    ],
+    cases: [
+      { name: 'Fintech', title: 'Configurable Operator Dashboards', kind: 'Configurable operator<br />dashboards', href: 'fintech-dashboards-case-study.html', thumb: 'cs-fintech.jpg' },
+      { name: 'Forex', title: 'Forex. Withdrawal Process', kind: 'Withdrawal process<br />redesign', href: 'forex-withdrawal.html', thumb: 'cs-forex.jpg' },
+      { name: 'Interaction', title: 'Interaction Design', kind: 'Patterns, states<br />&amp; handoff spec', href: 'interaction-design-case-study.html', thumb: 'cs-interaction.jpg' },
+      { name: 'Urban', title: 'SaaS Urban. Corridor Traffic Analytics', kind: 'SaaS Traffic dashboard', href: 'case-studies/SaaS-Urban-Case-Study-EN.pdf', pdf: true, thumb: 'cs-urban.jpg' }
+    ]
+  };
+  var base = 'assets/prototypes-strip/';
+  var arrow = '<img class="ps__ext" src="assets/new-layout/group6.svg" width="7" height="7" alt="" />';
+  var stage = document.querySelector('.stage');
+  var canvasWrap = document.querySelector('.canvas-wrap');
+  if (!stage || !canvasWrap) return;
+
+  var chev = function (d) {
+    return '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  };
+  var blank = ' target="_blank" rel="noopener noreferrer"';
+  var tab = function (side, label, title, peek) {
+    return '<button type="button" class="ct-tab" role="tab" data-side="' + side + '" id="ct-' + side + '" aria-controls="ct-panel">' +
+      '<span class="ct-tab__label">' + label + '</span>' +
+      '<span class="ct-tab__title">' + title + '</span>' +
+      '<span class="ct-tab__peek">' + peek + chev('M4.5 2.5 8 6l-3.5 3.5') + '</span>' +
+    '</button>';
+  };
+  var itemsHtml = function (side) {
+    var isCase = side === 'cases';
+    return lists[side].map(function (it, i) {
+      var url = it.href + (it.pdf ? '#navpanes=0' : '');
+      var data = ' data-side="' + side + '" data-i="' + i + '"';
+      return '<li class="ps__item">' +
+        '<a class="ps__shot" href="' + url + '"' + blank + data + ' tabindex="-1" aria-hidden="true"><img class="ps__thumb" src="' + base + it.thumb + '" width="480" height="300" alt="" loading="eager" /></a>' +
+        '<div class="ps__meta"><p class="ps__name">' + it.name + '</p><p class="ps__kind">' + it.kind + '</p>' +
+          '<div class="ps__btns">' +
+            '<a class="ps__btn" href="' + url + '"' + blank + data + ' aria-haspopup="dialog" aria-label="' + it.name + (isCase ? ' case study' : ' prototype') + '">' + (isCase ? 'READ IT' : 'PROTOTYPE') + arrow + '</a>' +
+          '</div></div></li>';
+    }).join('');
+  };
+
+  var wrap = document.createElement('div');
+  wrap.className = 'ps-wrap';
+  wrap.innerHTML =
+    '<nav class="ps" aria-label="Live prototypes and case studies">' +
+      '<div class="ps__intro ct-tabs" role="tablist" aria-orientation="vertical">' +
+        tab('proto', 'LIVE PROTOTYPES', 'Try them<br />in action', 'Live prototypes') +
+        tab('cases', 'CASE STUDIES', 'Read the<br />stories', 'Case studies') +
+      '</div>' +
+      '<div class="ps__rail" id="ct-panel" role="tabpanel">' +
+        '<button class="ps__nav ps__nav--prev" type="button" aria-label="Previous">' + chev('M7.5 2.5 4 6l3.5 3.5') + '</button>' +
+        '<div class="ps__view"><ul class="ps__list"></ul></div>' +
+        '<button class="ps__nav ps__nav--next" type="button" aria-label="Next">' + chev('M4.5 2.5 8 6l-3.5 3.5') + '</button>' +
+      '</div>' +
+    '</nav>';
+
+  document.documentElement.classList.add('has-ps');
+  stage.insertBefore(wrap, stage.firstElementChild);
+
+  var rail = wrap.querySelector('.ps__rail');
+  var view = wrap.querySelector('.ps__view');
+  var list = wrap.querySelector('.ps__list');
+  var prev = wrap.querySelector('.ps__nav--prev');
+  var next = wrap.querySelector('.ps__nav--next');
+  var tabs = [].slice.call(wrap.querySelectorAll('.ct-tab'));
+  var phone = window.PORTFOLIO_MOBILE || window.matchMedia('(max-width: 759px)');
+
+  var updateNav = function () {
+    var max = view.scrollWidth - view.clientWidth;
+    rail.classList.toggle('has-more', max > 2);
+    prev.disabled = view.scrollLeft <= 2;
+    next.disabled = view.scrollLeft >= max - 2;
+  };
+  var step = function (dir) {
+    var li = view.querySelector('.ps__item');
+    var gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+    view.scrollBy({ left: dir * (li.offsetWidth + gap), behavior: 'smooth' });
+  };
+  prev.addEventListener('click', function () { step(-1); });
+  next.addEventListener('click', function () { step(1); });
+  view.addEventListener('scroll', updateNav, { passive: true });
+
+  var side = null;
+  var setSide = function (s, animate) {
+    if (s === side) return;
+    side = s;
+    wrap.setAttribute('data-side', s);
+    tabs.forEach(function (b) {
+      var on = b.getAttribute('data-side') === s;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    rail.setAttribute('aria-labelledby', 'ct-' + s);
+    var swap = function () {
+      list.innerHTML = itemsHtml(s);
+      view.scrollLeft = 0;
+      list.classList.remove('is-out');
+      updateNav();
+      setTimeout(updateNav, 220);
+    };
+    if (!animate) return swap();
+    wrap.classList.add('is-anim');
+    list.classList.add('is-out');
+    setTimeout(swap, 180);
+  };
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () { setSide(b.getAttribute('data-side'), true); });
+    b.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      var other = tabs[b === tabs[0] ? 1 : 0];
+      other.focus();
+      setSide(other.getAttribute('data-side'), true);
+    });
+  });
+  setSide('proto', false);
+
+  var fit = function () {
+    if (phone.matches) {
+      wrap.classList.remove('is-compact');
+      updateNav();
+      return;
+    }
+    var compact = window.innerHeight < 900;
+    var ph = compact ? 120 : 150;
+    var pg = compact ? 6 : 18;
+    var availW = window.innerWidth - 48;
+    var availH = window.innerHeight - 48 - 1;
+    var s = Math.min(availW / 1440, availH / (837 + ph + pg), 1);
+    canvasWrap.style.setProperty('--s', s);
+    wrap.style.setProperty('--ps', s);
+    wrap.style.setProperty('--ph', ph);
+    wrap.style.setProperty('--pg', pg);
+    wrap.classList.toggle('is-compact', compact);
+    updateNav();
+  };
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  window.addEventListener('pageshow', fit);
+  if (phone.addEventListener) phone.addEventListener('change', fit);
+  if (!window.HTMLDialogElement) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var after = function (ms, fn) { return setTimeout(fn, reduce.matches ? Math.min(ms, 200) : ms); };
+  var canvas = document.querySelector('.canvas');
+  var holder = document.createElement('template');
+  holder.innerHTML =
+    '<dialog class="dz-modal" aria-labelledby="ps-modal-title">' +
+      '<div class="dz-card">' +
+        '<h2 class="dz-card__title" id="ps-modal-title"></h2>' +
+        '<p class="dz-card__sub"></p>' +
+        '<button type="button" class="dz-card__close" aria-label="Close">' +
+          '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>' +
+        '</button>' +
+        '<div class="dz-card__panel">' +
+          '<span class="dz-card__spin" aria-hidden="true"></span>' +
+          '<iframe src="about:blank"></iframe>' +
+        '</div>' +
+      '</div>' +
+    '</dialog>';
+  var modal = holder.content.firstChild;
+  document.body.appendChild(modal);
+  var card = modal.querySelector('.dz-card');
+  var mTitle = modal.querySelector('.dz-card__title');
+  var mSub = modal.querySelector('.dz-card__sub');
+  var closeBtn = modal.querySelector('.dz-card__close');
+  var panel = modal.querySelector('.dz-card__panel');
+  var frame = modal.querySelector('iframe');
+  var target = '';
+  var home = '';
+  var opener = null;
+  var closing = false;
+  var timers = {};
+
+  var layout = function () {
+    var b, s, w, h;
+    if (phone.matches) {
+      var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      b = { left: 16, top: 16, width: vw - 32, height: vh - 32 };
+      s = 1; w = b.width; h = b.height;
+    } else {
+      var c = canvas.getBoundingClientRect(), t = wrap.getBoundingClientRect();
+      b = { left: c.left, top: t.top, width: c.width, height: c.bottom - t.top };
+      s = c.width / 1440;
+      var gap = 28 * s;
+      w = b.width - gap * 2;
+      h = b.height - gap * 2;
+    }
+    modal.style.setProperty('--dz-s', s.toFixed(4));
+    modal.style.width = w + 'px';
+    modal.style.height = h + 'px';
+    modal.style.left = Math.round(b.left + (b.width - w) / 2) + 'px';
+    modal.style.top = Math.round(b.top + (b.height - h) / 2) + 'px';
+  };
+
+  var byPointer = function (on) { modal.classList.toggle('dz-pointer', on); };
+  document.addEventListener('keydown', function () { if (modal.classList.contains('dz-pointer')) byPointer(false); }, true);
+
+  var current = null;
+  var fitFrame = function () {
+    if (!current) return;
+    var w = Math.floor(panel.clientHeight * current.ratio);
+    panel.style.setProperty('--ps-fw', Math.min(w, 480, panel.clientWidth) + 'px');
+  };
+  var setBackdrop = function (it) {
+    current = it && it.backdrop && !phone.matches ? it : null;
+    panel.classList.toggle('ps-backdrop', !!current);
+    if (current) panel.style.setProperty('--ps-bg', 'url("' + new URL(base + current.backdrop, location.href).href + '")');
+    else { panel.style.removeProperty('--ps-bg'); panel.style.removeProperty('--ps-fw'); }
+  };
+
+  var openModal = function (s, i, from, pointer) {
+    if (modal.open) return;
+    var it = lists[s][i];
+    var isCase = s === 'cases';
+    opener = from;
+    byPointer(pointer);
+    mTitle.textContent = isCase ? it.title : it.name;
+    mSub.innerHTML = isCase ? 'Case study' : it.kind.replace(/<br\s*\/?>/g, ' ');
+    frame.title = (isCase ? it.title : it.name) + (isCase ? ', case study' : ', interactive prototype');
+    layout();
+    var r = from.getBoundingClientRect();
+    modal.style.setProperty('--dz-ox', Math.round(r.left + r.width / 2 - parseFloat(modal.style.left)) + 'px');
+    modal.style.setProperty('--dz-oy', Math.round(r.top + r.height / 2 - parseFloat(modal.style.top)) + 'px');
+    var u = new URL(it.href + (it.pdf ? '#navpanes=0' : ''), location.href);
+    if (it.theme) u.searchParams.set('theme', document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+    target = u.href;
+    home = new URL('./', location.href).href;
+    panel.classList.remove('is-loaded');
+    setBackdrop(isCase ? null : it);
+    frame.setAttribute('src', target);
+    document.documentElement.classList.add('dz-lock');
+    modal.classList.remove('is-closing');
+    modal.classList.add('is-opening');
+    modal.showModal();
+    fitFrame();
+    closeBtn.focus({ preventScroll: true });
+    clearTimeout(timers.open);
+    timers.open = after(360, function () { modal.classList.remove('is-opening'); });
+  };
+
+  var closeModal = function () {
+    if (!modal.open || closing) return;
+    closing = true;
+    modal.classList.remove('is-opening');
+    modal.classList.add('is-closing');
+    timers.close = after(220, function () { modal.close(); });
+  };
+
+  modal.addEventListener('close', function () {
+    clearTimeout(timers.close);
+    closing = false;
+    modal.classList.remove('is-closing', 'is-opening');
+    document.documentElement.classList.remove('dz-lock');
+    target = '';
+    frame.setAttribute('src', 'about:blank');
+    panel.classList.remove('is-loaded');
+    setBackdrop(null);
+    if (opener && opener.classList.contains('ps__btn')) opener.focus({ preventScroll: true });
+    opener = null;
+  });
+  modal.addEventListener('cancel', function (e) { e.preventDefault(); closeModal(); });
+  closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) {
+    if (e.target !== modal) return;
+    var r = card.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeModal();
+  });
+  frame.addEventListener('load', function () {
+    if (!target || frame.getAttribute('src') !== target) return;
+    try {
+      var here = frame.contentWindow.location.href.split('#')[0].replace(/index\.html$/, '');
+      if (here === home && target.split('#')[0] !== home) { closeModal(); return; }
+    } catch (err) {}
+    panel.classList.add('is-loaded');
+    try {
+      frame.contentWindow.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+    } catch (err) {}
+  });
+  window.addEventListener('resize', function () {
+    if (!modal.open) return;
+    layout();
+    if (current && phone.matches) setBackdrop(null);
+    fitFrame();
+  });
+
+  view.addEventListener('click', function (e) {
+    var a = e.target.closest('.ps__btn, .ps__shot');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    var s = a.getAttribute('data-side'), i = +a.getAttribute('data-i');
+    if (lists[s][i].pdf && phone.matches) return;
+    e.preventDefault();
+    var from = a.classList.contains('ps__shot') ? a.closest('.ps__item').querySelector('.ps__btn') : a;
+    openModal(s, i, from, e.detail > 0);
+  });
+})();
