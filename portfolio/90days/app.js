@@ -237,15 +237,16 @@ const ROOMS = {
     rules: ['Optional, so it does not take one of your 2 active slots', 'Once you enter, the task stays open for 7 days', 'Points are added when the task is confirmed'],
     icon: 'cup',
     title: 'Coffee roulette',
-    text: 'You are matched with a colleague from another country and business line. Book a 15-minute virtual coffee and find out how their work connects to yours.',
+    text: 'Two colleagues from other countries and business lines are up for a 15-minute virtual coffee. Pick one and find out how their work connects to yours.',
     people: [
-      { name: 'Mei Tanaka', initials: 'MT', team: 'Treasury, Singapore', langs: 'Speaks English and Japanese', city: 'Singapore', slots: [['9:00', '16:00'], ['8:30', '15:30'], ['10:00', '17:00']] },
-      { name: 'Rafael Costa', initials: 'RC', team: 'Trade Finance, São Paulo', langs: 'Speaks English and Portuguese', city: 'São Paulo', slots: [['13:00', '9:00'], ['14:30', '10:30'], ['16:00', '12:00']] }
+      { name: 'Mei Tanaka', initials: 'MT', team: 'Treasury, Singapore', langs: 'Speaks English and Japanese', zone: '7 hours ahead of you', city: 'Singapore', slots: [['9:00', '16:00'], ['8:30', '15:30'], ['10:00', '17:00']] },
+      { name: 'Rafael Costa', initials: 'RC', team: 'Trade Finance, São Paulo', langs: 'Speaks English and Portuguese', zone: '4 hours behind you', city: 'São Paulo', slots: [['13:00', '9:00'], ['14:30', '10:30'], ['16:00', '12:00']] }
     ],
     steps: ['Book a 15-minute call within 7 days', 'After the call, log one thing you learned'],
     note: '+100 pts when you both confirm the meeting'
   }
 };
+Object.values(ROOMS).forEach(r => r.people.sort((a, b) => a.name.localeCompare(b.name)));
 const roomState = {};
 const modal = document.createElement('dialog');
 modal.className = 'modal';
@@ -280,17 +281,18 @@ function roomBody(r, st) {
     <p class="m-where">${r.where}</p>
     <h2 id="m-title" tabindex="-1">${r.title}</h2>
     <p class="m-lead">${r.text}</p>
-    <div class="m-match"><span class="av" aria-hidden="true">${p.initials}</span><span><b>${p.name}</b><span>${p.team}</span><small>${p.langs}</small></span></div>`;
+    ${st.picking || st.booked
+      ? `<div class="m-match"><span class="av" aria-hidden="true">${p.initials}</span><span><b>${p.name}</b><span>${p.team}</span><small>${p.langs}</small></span></div>`
+      : `<fieldset class="m-slots m-who"><legend>Pick who you want to meet</legend>${r.people.map((q, i) => `<label class="m-person"><input type="radio" name="match" value="${i}"${i === st.match ? ' checked' : ''}><span class="av" aria-hidden="true">${q.initials}</span><span><b>${q.name}</b><small>${q.team}</small><small>${q.langs}</small><em>${q.zone}</em></span></label>`).join('')}</fieldset>`}`;
   if (st.picking) return `${head}
     <fieldset class="m-slots">
       <legend>Free in both calendars</legend>
       ${p.slots.map((t, i) => `<label class="m-slot"><input type="radio" name="slot" value="${i}"${i === st.slot ? ' checked' : ''}><b>${days[i]}</b><span>${t[0]} your time<small>${t[1]} in ${p.city}</small></span></label>`).join('')}
     </fieldset>
     <div class="m-foot"><button type="button" class="m-btn sec" data-act="back">Back</button><button type="button" class="m-btn pri" data-act="send">Send invitation</button></div>`;
-  const again = !st.booked && st.match === 0 ? '<button type="button" class="m-btn sec" data-act="reshuffle">Another match</button>' : '';
   const foot = st.booked
     ? `<div class="m-sent" role="status" tabindex="-1"><i aria-hidden="true">${ICON.tick}</i><span><b>Invitation sent to ${p.name}</b><span>${days[st.slot]}, ${slot[0]} your time, ${slot[1]} in ${p.city}</span><span>${first} can accept it or suggest another time</span></span></div>`
-    : `<div class="m-foot">${again}<button type="button" class="m-btn pri" data-act="book">Book 15 min</button></div>`;
+    : `<div class="m-foot"><button type="button" class="m-btn pri" data-act="book">Book 15 min</button></div>`;
   return `${head}
     <ol class="m-steps">${r.steps.map((t, i) => `<li><i>${i + 1}</i>${t}</li>`).join('')}</ol>
     <p class="m-note">${r.note}</p>
@@ -341,7 +343,6 @@ modal.addEventListener('click', e => {
   const act = b.dataset.act;
   if (act === 'close') { closeRoom(); return; }
   if (act === 'enter') { st.entered = true; modal.querySelector('.m-scene').classList.add('open'); }
-  if (act === 'reshuffle') st.match = 1;
   if (act === 'book') { st.picking = true; st.slot = 0; }
   if (act === 'back') st.picking = false;
   if (act === 'send') { st.picking = false; st.booked = true; }
@@ -350,6 +351,7 @@ modal.addEventListener('click', e => {
 });
 modal.addEventListener('change', e => {
   if (e.target.name === 'slot') roomState[roomKey].slot = +e.target.value;
+  if (e.target.name === 'match') roomState[roomKey].match = +e.target.value;
 });
 modal.addEventListener('cancel', e => { e.preventDefault(); closeRoom(); });
 modal.addEventListener('close', () => {
