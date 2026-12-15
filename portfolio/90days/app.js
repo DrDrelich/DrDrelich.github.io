@@ -58,6 +58,11 @@ const root = document.documentElement;
 const $ = s => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const INTRO = (() => {
+  if (reduce) return false;
+  if (new URLSearchParams(location.search).has('intro')) return true;
+  try { return !localStorage.getItem('90days-intro'); } catch (err) { return false; }
+})();
 
 const center = f => (FLOORS[f][0] + FLOORS[f][1]) / 2;
 const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return s[(v - 20) % 10] || s[v] || s[0]; };
@@ -144,8 +149,8 @@ function cardHTML() {
   <div class="c-gauge" aria-label="${USER.points} points">
     <svg viewBox="0 0 120 120" aria-hidden="true">
       <path d="M28.13 98.53 A50 50 0 1 1 91.87 98.53" fill="none" stroke="#d7d8d6" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M60 10 A50 50 0 0 1 109.78 64.71" fill="none" stroke="#db0011" stroke-width="2.2" stroke-linecap="round"/>
-      <circle cx="109.78" cy="64.71" r="4" fill="#db0011"/>
+      <path class="arc" pathLength="100" d="M60 10 A50 50 0 0 1 109.78 64.71" fill="none" stroke="#db0011" stroke-width="2.2" stroke-linecap="round"/>
+      <g class="dot"><circle cx="109.78" cy="64.71" r="4" fill="#db0011"/></g>
     </svg>
     <span class="num">${USER.points}</span><span class="lbl">pts</span>
   </div>
@@ -666,7 +671,7 @@ const faces = { onboarding: $('#face-onboarding'), profile: $('#face-profile'), 
 const tabs = [...document.querySelectorAll('.tab')];
 const sheet = $('#sheet');
 
-let theta = reduce ? 0 : -20, vel = 0, target = 0, view = 'onboarding', dragging = false;
+let theta = reduce || INTRO ? 0 : -20, vel = 0, target = 0, view = 'onboarding', dragging = false;
 let isMobile = false, scale = 1, sheetMode = null;
 
 function setView(name, focusTab) {
@@ -914,11 +919,49 @@ setView(VIEWS[startView] !== undefined ? startView : 'onboarding');
 setFloor(null);
 applyTheta();
 
+function prepIntro() {
+  if (!INTRO) return;
+  root.classList.add('intro');
+  for (const ch of CHALLENGES) {
+    const d = 1.75 + Math.random() * 0.9;
+    ch.el.style.setProperty('--bd', d.toFixed(2) + 's');
+    if (ch.plaque) ch.plaque.style.setProperty('--bd', (d + 0.22).toFixed(2) + 's');
+  }
+  const seam = new Image();
+  seam.className = 'seam'; seam.alt = ''; seam.draggable = false; seam.src = 'assets/seam.webp';
+  $('.land').after(seam);
+  document.querySelectorAll('.card').forEach(c => [...c.children].forEach((el, i) => el.style.setProperty('--i', i)));
+  document.querySelectorAll('.sheet .fl-row').forEach((el, i) => el.style.setProperty('--i', i));
+  document.querySelectorAll('.card .num, .card .c-stat b').forEach(el => { el.dataset.to = el.textContent; el.textContent = '0'; });
+}
+
+function runIntro() {
+  if (!INTRO) return;
+  root.classList.add('intro-run');
+  try { localStorage.setItem('90days-intro', '1'); } catch (err) {}
+  const cd = parseFloat(getComputedStyle(root).getPropertyValue('--cd')) || 1.6;
+  setTimeout(() => {
+    const start = performance.now();
+    const step = now => {
+      const p = Math.min(1, (now - start) / 1100), e = 1 - Math.pow(1 - p, 3);
+      document.querySelectorAll('.card [data-to]').forEach(el => { el.textContent = Math.round(+el.dataset.to * e); });
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, (cd + 0.35) * 1000);
+  setTimeout(() => {
+    root.classList.remove('intro', 'intro-run');
+    document.querySelectorAll('.seam').forEach(v => v.remove());
+  }, 4300);
+}
+
+prepIntro();
 Promise.race([
-  Promise.all([sampleColors(), loadImg('assets/front.webp'), loadImg('assets/side.webp')]),
+  Promise.all([sampleColors(), loadImg('assets/front.webp'), loadImg('assets/side.webp'), INTRO ? loadImg('assets/seam.webp') : 0]),
   new Promise(r => setTimeout(r, 3000))
 ]).then(() => {
   root.classList.add('ready');
+  runIntro();
   prev = performance.now();
   requestAnimationFrame(frame);
 });
