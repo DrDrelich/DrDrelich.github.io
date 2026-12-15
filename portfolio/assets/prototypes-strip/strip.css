@@ -38,6 +38,8 @@ html.has-ps .stage{ flex-direction:column; align-items:center; justify-content:f
 .ps__shot{ display:block; height:100%; flex:none; border-radius:9px; }
 .ps__shot:focus-visible{ outline:2px solid var(--forest); outline-offset:2px; }
 .ps__thumb{ display:block; width:124px; height:100%; border-radius:9px; object-fit:cover; }
+.ps__thumb--dark, html[data-theme="dark"] .ps__thumb--light{ display:none; }
+html[data-theme="dark"] .ps__thumb--dark{ display:block; }
 .ps__meta{ display:flex; flex-direction:column; min-width:0; padding:2px 0; }
 .ps__name{ font-family:"Space Grotesk", system-ui, sans-serif; font-size:16px; line-height:19px; color:var(--ink); white-space:nowrap; }
 .ps__kind{ margin-top:3px; font-size:10px; line-height:13px; color:var(--accent); }

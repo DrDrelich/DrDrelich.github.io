@@ -1,7 +1,7 @@
 (function () {
   var lists = {
     proto: [
-      { name: 'Urban', kind: 'SaaS Traffic dashboard', href: 'urban/', thumb: 'urban.jpg', theme: true },
+      { name: 'Urban', kind: 'SaaS Traffic dashboard', href: 'urban/', thumb: 'urban.jpg', thumbDark: 'urban-dark.jpg', theme: true },
       { name: 'Crystal Ball', kind: 'WebGL Q&amp;A tool', href: 'crystalball/', thumb: 'crystal.jpg' },
       { name: '90 Days', kind: 'Gamified 90&#8209;day<br />onboarding process', href: '90days/', thumb: 'days.jpg' },
       { name: 'Starboard', kind: 'Space project<br />management deck', href: 'https://drdrelich.github.io/command-deck-space-project-management/starboard-index.html', thumb: 'starboard.jpg?v=4' },
@@ -37,7 +37,8 @@
       var url = it.href + (it.pdf ? '#navpanes=0' : '');
       var data = ' data-side="' + side + '" data-i="' + i + '"';
       return '<li class="ps__item">' +
-        '<a class="ps__shot" href="' + url + '"' + blank + data + ' tabindex="-1" aria-hidden="true"><img class="ps__thumb" src="' + base + it.thumb + '" width="480" height="300" alt="" loading="eager" /></a>' +
+        '<a class="ps__shot" href="' + url + '"' + blank + data + ' tabindex="-1" aria-hidden="true"><img class="ps__thumb' + (it.thumbDark ? ' ps__thumb--light' : '') + '" src="' + base + it.thumb + '" width="480" height="300" alt="" loading="eager" />' +
+          (it.thumbDark ? '<img class="ps__thumb ps__thumb--dark" src="' + base + it.thumbDark + '" width="480" height="300" alt="" loading="eager" />' : '') + '</a>' +
         '<div class="ps__meta"><p class="ps__name">' + it.name + '</p><p class="ps__kind">' + it.kind + '</p>' +
           '<div class="ps__btns">' +
             '<a class="ps__btn" href="' + url + '"' + blank + data + ' aria-haspopup="dialog" aria-label="' + it.name + (isCase ? ' case study' : ' prototype') + '">' + (isCase ? 'READ IT' : 'PROTOTYPE') + arrow + '</a>' +
