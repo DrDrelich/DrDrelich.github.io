@@ -732,7 +732,7 @@ function renderSheet() {
   if (view === 'profile') sheet.innerHTML = `<div class="panel profile">${profileHTML()}</div>`;
   else if (view === 'leaderboard') sheet.innerHTML = `<div class="panel board">${boardHTML()}</div>`;
   else {
-    sheet.innerHTML = `<aside class="card" aria-label="Your progress">${cardHTML()}</aside>${floorListHTML()}`;
+    sheet.innerHTML = `${floorListHTML()}<aside class="card" aria-label="Your progress">${cardHTML()}</aside>`;
     setFloor(floorNow);
   }
 }

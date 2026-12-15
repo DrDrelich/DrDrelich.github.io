@@ -637,20 +637,21 @@ html.mobile, .mobile body { height: auto; }
 .mobile .hero { display: flex; flex-direction: column; height: auto; min-height: 100dvh; overflow: visible; background: #eef0f2; }
 .mobile .viewport { position: relative; inset: auto; flex: none; height: var(--vh-stage); background: linear-gradient(var(--sky-top) 50%, var(--ground) 50%); }
 .mobile .stage .card { display: none; }
-.mobile .sheet { display: block; flex: 1 0 auto; padding: 14px 14px 96px; }
+.mobile .tabs { position: relative; left: auto; bottom: auto; flex: none; margin: 14px auto 0; transform: none; }
+.mobile .sheet { display: block; flex: 1 0 auto; padding: 14px 14px max(24px, calc(env(safe-area-inset-bottom) + 12px)); }
 .mobile .sheet .panel { position: relative; padding: 16px; box-shadow: 0 6px 20px rgba(16, 26, 44, 0.1); max-width: 520px; margin: 0 auto; }
 .mobile .sheet .board { padding: 50px 10px 10px; }
 .mobile .sheet .bh { top: 12px; }
 .mobile .sheet .brow { position: relative; left: auto; right: auto; top: auto !important; margin: 8px 0 0; }
 .mobile .sheet .gap { position: relative; top: auto !important; left: auto; transform: none; display: table; margin: 8px auto 0; }
-.mobile .sheet .card { position: relative; left: auto; top: auto; width: auto; max-width: 520px; margin: 0 auto; }
+.mobile .sheet .card { position: relative; left: auto; top: auto; width: auto; max-width: 520px; margin: 14px auto 0; }
 .mobile .sheet .c-gauge { left: 50%; margin-left: -60px; }
 .mobile .sheet .c-floor { right: 10px; width: auto; }
 .mobile .sheet .c-stat.a { left: calc(50% - 74px); }
 .mobile .sheet .c-div { left: calc(50% - 5px); }
 .mobile .sheet .c-stat.b { left: calc(50% + 8px); }
 .mobile .sheet .c-act, .mobile .sheet .c-team, .mobile .sheet .c-out { right: 15px; width: auto; }
-.mobile .sheet .floor-list { max-width: 520px; margin: 14px auto 0; }
+.mobile .sheet .floor-list { max-width: 520px; margin: 0 auto; }
 
 .floor-list { display: grid; gap: 8px; }
 .fl-row { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--white); box-shadow: inset 0 0 0 1px var(--border); text-align: left; border: 0; width: 100%; }
