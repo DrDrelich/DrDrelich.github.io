@@ -1,7 +1,7 @@
 const FLOORS = { F8: [137, 191], F7: [207, 253], F6: [269, 315], F5: [331, 377], F4: [393, 439], F3: [454, 501], F2: [515, 563], F1: [576, 622] };
 const BAYS = { A: [324, 438], B: [449, 576], C: [578, 740], D: [742, 929], E: [947, 1011] };
 const BAY_OVERRIDE = { F1C: [577, 740] };
-const OX = 293, OY = 107, HOME = 'F4', GROUND_Y = 690;
+const OX = 293, OY = 107, HOME = 'F4', GROUND_Y = 690, ENTRY_Y = 688, SKY_Y = 14;
 
 const STAGES = {
   F1: 'Welcome', F2: 'First steps', F3: 'Know the bank', F4: 'Your team',
@@ -76,6 +76,7 @@ const ICON = {
   mail: '<svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1.4" y="2.6" width="7.2" height="5" rx="0.8" fill="none" stroke="#fff" stroke-width="1"/><path d="M1.8 3.1 5 5.4 8.2 3.1" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="round"/></svg>',
   key: '<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="3.4" cy="5" r="1.8" fill="none" stroke="#fff" stroke-width="1.1"/><path d="M5.2 5H8.8M7.6 5V6.6M8.8 5V6.2" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></svg>',
   lock: '<svg viewBox="0 0 14 14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="6.2" width="8" height="5.6" rx="1.2"/><path d="M4.9 6.2V4.6a2.1 2.1 0 0 1 4.2 0v1.6"/></g></svg>',
+  warn: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.6 13 12.2H1Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M7 5.4v3.1M7 10.3v.1" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>',
   info: '<svg viewBox="0 0 14 14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 6.4v4"/><path d="M7 3.7v.1"/></g></svg>',
   close: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 3.5 10.5 10.5M10.5 3.5 3.5 10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
   tick: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.4 5.8 10.2 11 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -154,13 +155,12 @@ function cardHTML() {
   <div class="c-stat b"><b>${USER.activeTasks}</b><span>Active Tasks</span></div>
   <div class="c-act">
     <p class="c-h">Active now<span>${CHALLENGES.filter(c => c.status === 'active' && !c.check).length} / 2</span></p>
-    ${CHALLENGES.filter(c => c.status === 'active' && !c.check).map(c => `<button type="button" class="c-task" data-floor="${c.floor}" data-room="${c.room}"><i aria-hidden="true"></i><span><b>${c.title}</b><em class="${c.due < 0 ? 'late' : c.due <= 2 ? 'soon' : ''}">${dueText(c.due)}</em></span><small aria-label="${c.done} of ${c.steps} steps done">${c.done}/${c.steps}</small></button>`).join('')}
+    ${CHALLENGES.filter(c => c.status === 'active' && !c.check).map(c => `<button type="button" class="c-task" data-floor="${c.floor}" data-room="${c.room}">${c.due <= 2 ? `<i class="warn" aria-hidden="true">${ICON.warn}</i>` : '<i aria-hidden="true"></i>'}<span><b>${c.title}</b><em class="${c.due < 0 ? 'late' : c.due <= 2 ? 'soon' : ''}">${dueText(c.due)}</em></span><small aria-label="${c.done} of ${c.steps} steps done">${c.done}/${c.steps}</small></button>`).join('')}
   </div>
   <div class="c-team">
     <p class="c-h">Your buddies</p>
     ${PEOPLE.map(p => `<div class="c-person"><span class="pa" aria-hidden="true">${p.initials}</span><span class="pn"><b>${p.name}</b><em>${p.role}</em></span><button type="button" class="c-chat" aria-label="Chat with ${p.name}">${ICON.chat}</button></div>`).join('')}
   </div>
-  <button class="c-btn" type="button" data-go="profile">My profile</button>
   <button class="c-out" type="button">${ICON.logout}Log out</button>
   <div class="c-pop" role="dialog" aria-label="Notifications" hidden>
     <h3>Notifications</h3>
@@ -186,8 +186,7 @@ function profileHTML() {
     ['Completed tasks', '<b>5 <small>/ 19</small></b>', `<div class="bar"><i style="width:${pct(5, 19)}%"></i></div>`],
     ['Optional challenges', '<b>0 <small>/ 3</small></b>', `<div class="bar"><i style="width:${pct(0, 3)}%"></i></div>`],
     ['Earned extra points', '<b>0</b>', ''],
-    ['Position on leaderboard', `<b>${USER.rank}${ord(USER.rank)}</b>`, ''],
-    ['Last 5 days', '', '<div class="spark" aria-label="Points in the last 5 days"><i style="height:6px"></i><i style="height:10px"></i><i style="height:7px"></i><i style="height:14px"></i><i style="height:12px"></i></div>']
+    ['Position on leaderboard', `<b>${USER.rank}${ord(USER.rank)}</b>`, '']
   ];
   const tiles = [[USER.points, 'Points'], [3, 'Badges'], [2, 'Challenges'], [5, 'Tasks'], [USER.activeTasks, 'Active tasks']];
   return `
@@ -196,7 +195,7 @@ function profileHTML() {
   <div class="who">
     <div class="ava" aria-hidden="true">${USER.initials}<span class="pts">${USER.points}<small>pts</small></span></div>
     <div><h3>${USER.first} ${USER.last}</h3>
-      <div class="chips"><span class="chip">Newjoiner</span><span class="chip">${ICON.group}${USER.rank}${ord(USER.rank)} place</span><span class="chip">Floor ${HOME.slice(1)}</span></div>
+      <div class="chips"><span class="chip">Newjoiner</span><span class="chip">${ICON.group}${USER.rank}${ord(USER.rank)} place</span></div>
     </div>
   </div>
   <div class="tbl"><h4>This level</h4>${rows.map(r => `<div class="row"><span>${r[0]}</span>${r[1] || '<span></span>'}${r[2] || '<span></span>'}</div>`).join('')}</div>
@@ -807,13 +806,15 @@ function layout() {
     tx = -x0 * s;
     ty = -y0 * s;
   } else {
+    const tb = $('#tabs').getBoundingClientRect();
+    const room = tb.height ? tb.top - 4 : vh;
     s = Math.max(vw / 1344, vh / 756);
-    s = Math.min(s, vw / 990, vh / 724);
+    s = Math.min(s, vw / 990, vh / 724, room / (ENTRY_Y - SKY_Y));
     const visW = vw / s, visH = vh / s;
     let left = 672 - visW / 2;
     if (visW < 1344) left = Math.max(left, 1232 - visW);
     tx = -left * s;
-    const top = visH >= 756 ? -(visH - 756) * 0.62 : (756 - visH) * 0.45;
+    const top = Math.max(visH >= 756 ? -(visH - 756) * 0.62 : (756 - visH) * 0.45, ENTRY_Y - room / s);
     ty = -top * s;
   }
   scale = s;
@@ -846,8 +847,6 @@ function applyTheta() {
     const pos = 0.455 - Math.sin(a) * 0.4;
     glintEls[k].style.backgroundPosition = `${(pos * 100).toFixed(2)}% 0`;
   }
-  const off = Math.min(1, Math.abs(theta) / 70);
-  fg.style.opacity = (1 - 0.72 * off).toFixed(3);
   contact.style.opacity = (Math.abs(Math.sin(theta * Math.PI / 90)) * 0.8).toFixed(3);
   const pv = Math.max(0, Math.min(2, 1 - theta / 90));
   pill.style.setProperty('--pill', pv.toFixed(4));
