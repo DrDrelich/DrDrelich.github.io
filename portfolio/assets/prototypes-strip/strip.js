@@ -4,6 +4,7 @@
       { name: 'Urban', kind: 'SaaS Traffic dashboard', href: 'urban/', thumb: 'urban.jpg', theme: true },
       { name: 'Crystal Ball', kind: 'WebGL Q&amp;A tool', href: 'crystalball/', thumb: 'crystal.jpg' },
       { name: '90 Days', kind: 'Gamified 90&#8209;day<br />onboarding process', href: '90days/', thumb: 'days.jpg' },
+      { name: 'Starboard', kind: 'Space project<br />management deck', href: 'https://drdrelich.github.io/command-deck-space-project-management/starboard-index.html', thumb: 'starboard.jpg?v=4' },
       { name: 'Your Destiny', kind: 'Slot-machine story', href: '../your-destiny/', thumb: 'destiny.jpg', backdrop: 'destiny-bg.jpg', ratio: 402 / 874 }
     ],
     cases: [
