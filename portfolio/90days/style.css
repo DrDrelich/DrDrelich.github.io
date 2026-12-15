@@ -722,7 +722,8 @@ html.mobile, .mobile body { height: auto; }
 [data-theme="dark"] .card { background: rgba(20, 25, 33, 0.74); border-color: rgba(255, 255, 255, 0.1); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); }
 [data-theme="dark"] .ava, [data-theme="dark"] .ava .pts, [data-theme="dark"] .c-ava, [data-theme="dark"] .m-steps i, [data-theme="dark"] .m-match .av, [data-theme="dark"] .m-person .av, [data-theme="dark"] .m-sent.info i, [data-theme="dark"] .m-chip[data-status="locked"], [data-theme="dark"] .fl-row .ch[data-status="locked"] { background: var(--fill); }
 [data-theme="dark"] .c-rank, [data-theme="dark"] .c-bell, [data-theme="dark"] .c-task, [data-theme="dark"] .c-chat, [data-theme="dark"] .c-theme:hover, [data-theme="dark"] .m-btn.sec, [data-theme="dark"] .m-mini, [data-theme="dark"] .fl-row { background: var(--surface); }
-[data-theme="dark"] .c-bell svg g { stroke: var(--text); }
+[data-theme="dark"] .c-bell svg g, [data-theme="dark"] .c-chat svg path { stroke: var(--text); }
+[data-theme="dark"] .brow.me .tag { color: #fff; }
 [data-theme="dark"] .c-rank svg g:last-child { fill: var(--text); }
 [data-theme="dark"] .c-rank svg path[fill="#fff"] { fill: var(--surface); }
 [data-theme="dark"] .c-floor { background: rgba(30, 36, 46, 0.94); }
