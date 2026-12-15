@@ -549,7 +549,9 @@ function fill(fade) {
   const body = modal.querySelector('.m-body');
   body.innerHTML = !r ? detailBody(mKey, st) : !st.entered ? teaserBody(r) : r.kind === 'coffee' ? coffeeBody(r, st) : r.kind === 'flags' ? flagsBody(r, st) : sprintBody(r, st);
   glue(body);
-  modal.querySelector('.m-chip').textContent = chipText(st);
+  const chip = modal.querySelector('.m-chip');
+  chip.textContent = chipText(st);
+  chip.dataset.status = challengeOf(mKey).status;
   if (fade) {
     body.classList.remove('m-fade');
     void body.offsetWidth;
