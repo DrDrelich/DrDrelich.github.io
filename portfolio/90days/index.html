@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>90-Day Onboarding Challenge</title>
 <meta name="description" content="A gamified onboarding journey for new joiners: climb the building floor by floor in 90 days.">
-<link rel="preload" href="assets/front.webp" as="image">
-<link rel="preload" href="assets/land.webp" as="image">
-<link rel="stylesheet" href="style.css?v=8">
+<meta name="color-scheme" content="light dark">
+<script>(function () { var t = null; try { t = localStorage.getItem('90days-theme'); } catch (e) {} if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; })();</script>
+<link rel="preload" href="assets/front.webp" as="image" media="(prefers-color-scheme: light)">
+<link rel="preload" href="assets/land.webp" as="image" media="(prefers-color-scheme: light)">
+<link rel="preload" href="assets/night/front.webp" as="image" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="assets/night/land.webp" as="image" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <main class="hero" id="hero">
@@ -19,17 +23,12 @@
         <div class="clouds"><div class="clouds-track"></div></div>
       </div>
       <div class="world" id="world">
-        <img class="land-ext l" src="assets/land.webp" alt="" draggable="false">
-        <img class="land" src="assets/land.webp" alt="" draggable="false">
-        <img class="land-ext r" src="assets/land.webp" alt="" draggable="false">
-        <img class="land-low" src="assets/land.webp" alt="" draggable="false">
-        <img class="land-low l" src="assets/land.webp" alt="" draggable="false">
-        <img class="land-low r" src="assets/land.webp" alt="" draggable="false">
+        <img class="land" data-img="land.webp" alt="" draggable="false">
         <div class="contact" id="contact"></div>
         <div class="scene" id="scene">
           <div class="pivot" id="pivot">
             <section class="face face-front" id="face-onboarding" role="tabpanel" aria-labelledby="tab-onboarding">
-              <img src="assets/front.webp" alt="" draggable="false">
+              <img data-img="front.webp" alt="" draggable="false">
               <div class="floors" id="floors"></div>
               <div class="lift" id="lift" aria-hidden="true">
                 <svg viewBox="0 0 44 84">
@@ -85,13 +84,13 @@
               <div class="glint"></div>
             </section>
             <section class="face face-left" id="face-profile" role="tabpanel" aria-labelledby="tab-profile">
-              <img src="assets/side.webp" alt="" draggable="false">
+              <img data-img="side.webp" alt="" draggable="false">
               <div class="shade"></div>
               <div class="glint"></div>
               <div class="panel profile" id="profile"></div>
             </section>
             <section class="face face-right" id="face-leaderboard" role="tabpanel" aria-labelledby="tab-leaderboard">
-              <img class="mirror" src="assets/side.webp" alt="" draggable="false">
+              <img class="mirror" data-img="side.webp" alt="" draggable="false">
               <div class="shade"></div>
               <div class="glint"></div>
               <div class="panel board" id="board"></div>
@@ -100,7 +99,7 @@
             <div class="rail rail-left"></div>
             <div class="rail rail-right"></div>
             <div class="rail rail-back"></div>
-            <div class="pface pent-front"><img src="assets/pent.webp" alt="" draggable="false"></div>
+            <div class="pface pent-front"><img data-img="pent.webp" alt="" draggable="false"></div>
             <div class="pface pent-left"></div>
             <div class="pface pent-right"></div>
             <img class="sign sign-front" src="assets/sign.webp" alt="90-Day Onboarding Challenge" draggable="false">
@@ -108,11 +107,12 @@
             <img class="sign sign-right" src="assets/sign.webp" alt="" draggable="false">
           </div>
         </div>
-        <img class="fg" id="fg" src="assets/fg.webp" alt="" draggable="false">
+        <img class="fg" id="fg" data-img="fg.webp" alt="" draggable="false">
       </div>
       <aside class="card" id="card" aria-label="Your progress"></aside>
     </div>
   </div>
+  <script>document.querySelectorAll('[data-img]').forEach(function (i) { i.src = (document.documentElement.dataset.theme === 'dark' ? 'assets/night/' : 'assets/') + i.dataset.img; });</script>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Building walls">
     <span class="tab-pill" aria-hidden="true"></span>
     <button class="tab" role="tab" id="tab-profile" aria-controls="face-profile" aria-selected="false" tabindex="-1" data-view="profile">My profile</button>
@@ -121,6 +121,6 @@
   </nav>
   <div class="sheet" id="sheet"></div>
 </main>
-<script src="app.js?v=8" type="module"></script>
+<script src="app.js?v=9" type="module"></script>
 </body>
 </html>

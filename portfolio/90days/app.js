@@ -64,6 +64,10 @@ const INTRO = (() => {
   try { return !localStorage.getItem('90days-intro'); } catch (err) { return false; }
 })();
 
+const dark = () => root.dataset.theme === 'dark';
+const themeDir = () => dark() ? 'assets/night/' : 'assets/';
+const themeButton = () => `<button class="c-theme" type="button" aria-label="${dark() ? 'Switch to light mode' : 'Switch to dark mode'}">${dark() ? ICON.sun : ICON.moon}</button>`;
+
 const center = f => (FLOORS[f][0] + FLOORS[f][1]) / 2;
 const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return s[(v - 20) % 10] || s[v] || s[0]; };
 const fmt = n => n.toLocaleString('en-US');
@@ -84,6 +88,8 @@ const ICON = {
   warn: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.6 13 12.2H1Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M7 5.4v3.1M7 10.3v.1" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>',
   info: '<svg viewBox="0 0 14 14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 6.4v4"/><path d="M7 3.7v.1"/></g></svg>',
   close: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 3.5 10.5 10.5M10.5 3.5 3.5 10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  moon: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 10.1A5.6 5.6 0 0 1 5.9 2.8a5.6 5.6 0 1 0 7.3 7.3Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  sun: '<svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.4v1.5M8 13.1v1.5M1.4 8h1.5M13.1 8h1.5M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M3.3 12.7l1.1-1.1M11.6 4.4l1.1-1.1"/></g></svg>',
   tick: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.4 5.8 10.2 11 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   trophy: '<svg viewBox="0 0 16 15" aria-hidden="true"><path d="M4 1h8v4.2A4 4 0 0 1 8 9.2 4 4 0 0 1 4 5.2Z" fill="#db0011"/><path d="M4 2.2H1.6v1.4A2.6 2.6 0 0 0 4.3 6.2M12 2.2h2.4v1.4a2.6 2.6 0 0 1-2.7 2.6" fill="none" stroke="#db0011" stroke-width="1.2"/><path d="M7.1 9h1.8v2.6H7.1zM4.8 12h6.4v2H4.8z" fill="#db0011"/></svg>'
 };
@@ -167,6 +173,7 @@ function cardHTML() {
     ${PEOPLE.map(p => `<div class="c-person"><span class="pa" aria-hidden="true">${p.initials}</span><span class="pn"><b>${p.name}</b><em>${p.role}</em></span><button type="button" class="c-chat" aria-label="Chat with ${p.name}">${ICON.chat}</button></div>`).join('')}
   </div>
   <button class="c-out" type="button">${ICON.logout}Log out</button>
+  ${themeButton()}
   <div class="c-pop" role="dialog" aria-label="Notifications" hidden>
     <h3>Notifications</h3>
     <p><i></i><span>Introductory email is due in 2 days<small>1 hour ago</small></span></p>
@@ -189,7 +196,7 @@ function profileHTML() {
     ['Earned badges', '<b>3</b>', `<div class="bdg" role="img" aria-label="3 of 5 badges earned: Day one, Welcome aboard, Access granted">${BADGES.map(b => b.icon ? `<i title="${b.name}">${ICON[b.icon]}</i>` : `<i class="off" title="${b.name}"></i>`).join('')}</div>`],
     ['Achieved challenges', '<b>2 <small>/ 13</small></b>', `<div class="bar"><i style="width:${pct(2, 13)}%"></i></div>`],
     ['Completed tasks', '<b>5 <small>/ 19</small></b>', `<div class="bar"><i style="width:${pct(5, 19)}%"></i></div>`],
-    ['Optional challenges', '<b>0 <small>/ 3</small></b>', `<div class="bar"><i style="width:${pct(0, 3)}%"></i></div>`],
+    ['Optional challenges', '<b>0 <small>/ 3</small></b>', `<div class="bar ticks"><i style="width:${pct(0, 3)}%"></i></div>`],
     ['Earned extra points', '<b>0</b>', ''],
     ['Position on leaderboard', `<b>${USER.rank}${ord(USER.rank)}</b>`, '']
   ];
@@ -217,7 +224,7 @@ function boardHTML() {
     return `<div class="brow${r.lead ? ' lead' : ''}${r.me ? ' me' : ''}" style="top:${y}px"><span class="rk">${rk}</span><span class="av" aria-hidden="true">${initials(r.name)}</span><span class="nm">${r.name}${tag}<small>${sub}</small></span><span class="pt">${fmt(r.pts)}<small>pts</small></span></div>`;
   });
   const gapY = (FLOORS.F8[1] + FLOORS.F7[0]) / 2 - OY - top;
-  rows.splice(1, 0, `<div class="gap" style="top:${gapY}px">20 more climbers between</div>`);
+  rows.splice(1, 0, `<div class="gap" style="top:${gapY}px">20 more players between</div>`);
   return `<div class="bh"><h2>Leaderboard</h2></div>${rows.join('')}`;
 }
 
@@ -704,7 +711,36 @@ $('#tabs').addEventListener('keydown', e => {
   if (n !== null) { e.preventDefault(); setView(ORDER[n], true); }
 });
 
+function applyTheme(t) {
+  root.dataset.theme = t;
+  document.querySelectorAll('[data-img]').forEach(i => { i.src = themeDir() + i.dataset.img; });
+  document.querySelectorAll('.seam').forEach(i => { i.src = themeDir() + 'seam.webp'; });
+  document.querySelectorAll('.c-theme').forEach(b => { b.outerHTML = themeButton(); });
+  sampleColors();
+}
+
+async function setTheme(t, save) {
+  if (save) { try { localStorage.setItem('90days-theme', t); } catch (err) {} }
+  if (t === root.dataset.theme) return;
+  const dir = t === 'dark' ? 'assets/night/' : 'assets/';
+  await Promise.all(['front.webp', 'side.webp', 'land.webp', 'gradient.webp'].map(n => loadImg(dir + n)));
+  const focus = document.activeElement && document.activeElement.classList.contains('c-theme');
+  const swap = () => {
+    applyTheme(t);
+    if (focus) { const b = (isMobile ? sheet : card).querySelector('.c-theme'); if (b) b.focus(); }
+  };
+  if (!reduce && document.startViewTransition) document.startViewTransition(swap);
+  else swap();
+}
+
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+  let saved = null;
+  try { saved = localStorage.getItem('90days-theme'); } catch (err) {}
+  if (!saved) setTheme(e.matches ? 'dark' : 'light', false);
+});
+
 document.addEventListener('click', e => {
+  if (e.target.closest('.c-theme')) { setTheme(dark() ? 'light' : 'dark', true); return; }
   const go = e.target.closest('[data-go]');
   if (go) { setView(go.dataset.go); return; }
   const bell = e.target.closest('.c-bell');
@@ -817,6 +853,7 @@ function layout() {
     s = Math.max(vw / 1344, vh / 756);
     s = Math.min(s, vw / 990, vh / 724, room / (ENTRY_Y - SKY_Y));
     const visW = vw / s, visH = vh / s;
+    root.style.setProperty('--edge', visW > 1392 ? '200px' : '24px');
     let left = 672 - visW / 2;
     if (visW < 1344) left = Math.max(left, 1232 - visW);
     tx = -left * s;
@@ -897,7 +934,7 @@ const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () =
 
 async function sampleColors() {
   try {
-    const [g, l] = await Promise.all([loadImg('assets/gradient.webp'), loadImg('assets/land.webp')]);
+    const [g, l] = await Promise.all([loadImg(themeDir() + 'gradient.webp'), loadImg(themeDir() + 'land.webp')]);
     if (!g || !l) return;
     const c = document.createElement('canvas');
     c.width = 8; c.height = 8;
@@ -930,7 +967,7 @@ function prepIntro() {
     if (ch.plaque) ch.plaque.style.setProperty('--bd', (d + 0.22).toFixed(2) + 's');
   }
   const seam = new Image();
-  seam.className = 'seam'; seam.alt = ''; seam.draggable = false; seam.src = 'assets/seam.webp';
+  seam.className = 'seam'; seam.alt = ''; seam.draggable = false; seam.src = themeDir() + 'seam.webp';
   $('.land').after(seam);
   document.querySelectorAll('.card').forEach(c => [...c.children].forEach((el, i) => el.style.setProperty('--i', i)));
   document.querySelectorAll('.sheet .fl-row').forEach((el, i) => el.style.setProperty('--i', i));
@@ -959,7 +996,7 @@ function runIntro() {
 
 prepIntro();
 Promise.race([
-  Promise.all([sampleColors(), loadImg('assets/front.webp'), loadImg('assets/side.webp'), INTRO ? loadImg('assets/seam.webp') : 0]),
+  Promise.all([sampleColors(), loadImg(themeDir() + 'front.webp'), loadImg(themeDir() + 'side.webp'), INTRO ? loadImg(themeDir() + 'seam.webp') : 0]),
   new Promise(r => setTimeout(r, 3000))
 ]).then(() => {
   root.classList.add('ready');
