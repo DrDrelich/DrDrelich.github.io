@@ -9,19 +9,19 @@ const STAGES = {
 };
 
 const CHALLENGES = [
-  { floor: 'F1', bay: 'A', status: 'active', title: 'Discovery Learning', due: 5, steps: 3, done: 1 },
-  { floor: 'F1', bay: 'C', status: 'active', check: true, title: 'Welcome pack' },
-  { floor: 'F2', bay: 'B', status: 'active', check: true, title: 'Systems access' },
-  { floor: 'F3', bay: 'D', status: 'active', title: 'Introductory email', due: 2, steps: 1, done: 0 },
+  { floor: 'F1', bay: 'A', status: 'active', title: 'Discovery Learning', due: 5, steps: 3, done: 1, room: 'discovery' },
+  { floor: 'F1', bay: 'C', status: 'active', check: true, title: 'Welcome pack', room: 'welcome' },
+  { floor: 'F2', bay: 'B', status: 'active', check: true, title: 'Systems access', room: 'systems' },
+  { floor: 'F3', bay: 'D', status: 'active', title: 'Introductory email', due: 2, steps: 1, done: 0, room: 'email' },
   { floor: 'F4', bay: 'C', status: 'mystery', title: 'Mystery Room', sub: 'Join and earn extra points', extra: true, room: 'F4' },
-  { floor: 'F4', bay: 'D', status: 'locked', title: 'CFO Induction', next: true },
-  { floor: 'F5', bay: 'A', status: 'locked', title: 'Mandatory training' },
-  { floor: 'F5', bay: 'C', status: 'locked', title: 'Meet the team' },
-  { floor: 'F6', bay: 'B', status: 'mystery', title: 'Mystery Room', sub: 'Bold enough to enter a dark room?', extra: true, extraAt: [-12, -3], textShift: -11 },
-  { floor: 'F7', bay: 'A', status: 'locked', title: 'Banking 1-01' },
-  { floor: 'F7', bay: 'D', status: 'mystery', title: 'Mystery Room', sub: 'Bold enough to enter a dark room?', extra: true },
-  { floor: 'F8', bay: 'C', status: 'locked', title: 'Feedback Session with your buddy' },
-  { floor: 'F8', bay: 'D', status: 'locked', title: 'Sign up on Spark' }
+  { floor: 'F4', bay: 'D', status: 'locked', title: 'CFO Induction', next: true, room: 'cfo' },
+  { floor: 'F5', bay: 'A', status: 'locked', title: 'Mandatory training', room: 'mandatory' },
+  { floor: 'F5', bay: 'C', status: 'locked', title: 'Meet the team', room: 'meet' },
+  { floor: 'F6', bay: 'B', status: 'mystery', title: 'Mystery Room', sub: 'Bold enough to enter a dark room?', extra: true, extraAt: [-12, -3], textShift: -11, room: 'F6' },
+  { floor: 'F7', bay: 'A', status: 'locked', title: 'Banking 1-01', room: 'banking' },
+  { floor: 'F7', bay: 'D', status: 'mystery', title: 'Mystery Room', sub: 'Bold enough to enter a dark room?', extra: true, room: 'F7' },
+  { floor: 'F8', bay: 'B', status: 'locked', title: 'Feedback Session with your buddy', room: 'feedback' },
+  { floor: 'F8', bay: 'D', status: 'locked', title: 'Sign up on Spark', room: 'spark', gold: true }
 ];
 
 const USER = { first: 'Alex M.', last: 'Kowalsky', initials: 'AK', level: 'Level 1', points: 650, daysLeft: 23, activeTasks: 3, rank: 25 };
@@ -75,9 +75,10 @@ const ICON = {
   star: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.2 6.1 3.6 8.7 3.9 6.8 5.6 7.3 8.2 5 6.9 2.7 8.2 3.2 5.6 1.3 3.9 3.9 3.6Z" fill="#fff"/></svg>',
   mail: '<svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1.4" y="2.6" width="7.2" height="5" rx="0.8" fill="none" stroke="#fff" stroke-width="1"/><path d="M1.8 3.1 5 5.4 8.2 3.1" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="round"/></svg>',
   key: '<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="3.4" cy="5" r="1.8" fill="none" stroke="#fff" stroke-width="1.1"/><path d="M5.2 5H8.8M7.6 5V6.6M8.8 5V6.2" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></svg>',
+  lock: '<svg viewBox="0 0 14 14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="6.2" width="8" height="5.6" rx="1.2"/><path d="M4.9 6.2V4.6a2.1 2.1 0 0 1 4.2 0v1.6"/></g></svg>',
+  info: '<svg viewBox="0 0 14 14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 6.4v4"/><path d="M7 3.7v.1"/></g></svg>',
   close: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 3.5 10.5 10.5M10.5 3.5 3.5 10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
   tick: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.4 5.8 10.2 11 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  cup: '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#333" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13h15v6a6 6 0 0 1-6 6h-3a6 6 0 0 1-6-6Z"/><path d="M22 15h1.6a2.9 2.9 0 0 1 0 5.8H21.4"/><path d="M5.5 28h20"/><path d="M12 5.5c-1.2 1.4 1.2 2.6 0 4.2M16.5 5.5c-1.2 1.4 1.2 2.6 0 4.2"/></g></svg>',
   trophy: '<svg viewBox="0 0 16 15" aria-hidden="true"><path d="M4 1h8v4.2A4 4 0 0 1 8 9.2 4 4 0 0 1 4 5.2Z" fill="#db0011"/><path d="M4 2.2H1.6v1.4A2.6 2.6 0 0 0 4.3 6.2M12 2.2h2.4v1.4a2.6 2.6 0 0 1-2.7 2.6" fill="none" stroke="#db0011" stroke-width="1.2"/><path d="M7.1 9h1.8v2.6H7.1zM4.8 12h6.4v2H4.8z" fill="#db0011"/></svg>'
 };
 
@@ -102,7 +103,7 @@ function buildFront() {
     const [x0, x1, y0, y1] = badgeRect(ch);
     const el = document.createElement('button');
     el.type = 'button';
-    el.className = 'badge';
+    el.className = ch.gold ? 'badge gold' : 'badge';
     el.dataset.status = ch.status;
     el.dataset.floor = ch.floor;
     el.style.left = (x0 + 0.5 - OX) + 'px';
@@ -153,7 +154,7 @@ function cardHTML() {
   <div class="c-stat b"><b>${USER.activeTasks}</b><span>Active Tasks</span></div>
   <div class="c-act">
     <p class="c-h">Active now<span>${CHALLENGES.filter(c => c.status === 'active' && !c.check).length} / 2</span></p>
-    ${CHALLENGES.filter(c => c.status === 'active' && !c.check).map(c => `<button type="button" class="c-task" data-floor="${c.floor}"><i aria-hidden="true"></i><span><b>${c.title}</b><em class="${c.due < 0 ? 'late' : c.due <= 2 ? 'soon' : ''}">${dueText(c.due)}</em></span><small aria-label="${c.done} of ${c.steps} steps done">${c.done}/${c.steps}</small></button>`).join('')}
+    ${CHALLENGES.filter(c => c.status === 'active' && !c.check).map(c => `<button type="button" class="c-task" data-floor="${c.floor}" data-room="${c.room}"><i aria-hidden="true"></i><span><b>${c.title}</b><em class="${c.due < 0 ? 'late' : c.due <= 2 ? 'soon' : ''}">${dueText(c.due)}</em></span><small aria-label="${c.done} of ${c.steps} steps done">${c.done}/${c.steps}</small></button>`).join('')}
   </div>
   <div class="c-team">
     <p class="c-h">Your buddies</p>
@@ -231,11 +232,11 @@ buildFront();
 
 const ROOMS = {
   F4: {
-    where: 'Floor 4, Your team',
+    kind: 'coffee',
+    where: 'Floor 4, optional challenge',
     teaser: 'Join and earn extra points. What is inside stays a surprise until you step in.',
     meta: [['+100 pts', 'Reward'], ['15 min', 'Time needed'], ['7 days', 'To finish']],
     rules: ['Optional, so it does not take one of your 2 active slots', 'Once you enter, the task stays open for 7 days', 'Points are added when the task is confirmed'],
-    icon: 'cup',
     title: 'Coffee roulette',
     text: 'Two colleagues from other countries and business lines are up for a 15-minute virtual coffee. Pick one and find out how their work connects to yours.',
     people: [
@@ -244,15 +245,128 @@ const ROOMS = {
     ],
     steps: ['Book a 15-minute call within 7 days', 'After the call, log one thing you learned'],
     note: '+100 pts when you both confirm the meeting'
+  },
+  F6: {
+    kind: 'flags',
+    where: 'Floor 6, optional challenge',
+    teaser: 'Bold enough to enter a dark room? What is inside stays a surprise until you step in.',
+    meta: [['+100 pts', 'Reward'], ['3 min', 'Time limit'], ['No limit', 'Tries']],
+    rules: ['Optional, so it does not take one of your 2 active slots', 'The clock starts when you enter, and you can try again as many times as you need', 'Find all 5 red flags to earn the points'],
+    title: 'Know your client in the dark',
+    text: 'A new client wants to open an account. Scan the client file and tick the 5 red flags before the time runs out.',
+    time: 180,
+    items: [
+      ['Passport expired in March this year', true],
+      ['Phone number and email verified', false],
+      ['Home address differs from the one on the utility bill', true],
+      ['Source of funds given as savings, with no documents', true],
+      ['Tax residency form signed and dated', false],
+      ['Company account owned by a holding firm with no named person', true],
+      ['Occupation matches the expected turnover', false],
+      ['First payment comes from a country on the sanctions list', true]
+    ],
+    note: '+100 pts for finding all 5 red flags'
+  },
+  F7: {
+    kind: 'sprint',
+    where: 'Floor 7, optional challenge',
+    teaser: 'Bold enough to enter a dark room? What is inside stays a surprise until you step in.',
+    meta: [['+100 pts', 'Reward'], ['90 s', 'Time limit'], ['No limit', 'Tries']],
+    rules: ['Optional, so it does not take one of your 2 active slots', 'The clock starts when you enter, and you can try again as many times as you need', '5 of 6 correct answers earn the points'],
+    title: 'Acronym sprint',
+    text: 'Banks speak in acronyms. Pick the right meaning for each one before the clock runs out.',
+    time: 90,
+    pass: 5,
+    items: [
+      ['KYC', ['Key yield calculation', 'Know your customer', 'Keep your credit'], 1],
+      ['AML', ['Anti-money laundering', 'Annual margin limit', 'Asset management ledger'], 0],
+      ['PEP', ['Payment execution protocol', 'Personal equity plan', 'Politically exposed person'], 2],
+      ['IBAN', ['Interbank authorisation notice', 'International bank account number', 'Internal balance and netting'], 1],
+      ['NIM', ['Net interest margin', 'New issue market', 'Non-interest money'], 0],
+      ['RWA', ['Retail withdrawal allowance', 'Regulated wealth account', 'Risk-weighted assets'], 2]
+    ],
+    note: '+100 pts for 5 or more correct answers'
   }
 };
-Object.values(ROOMS).forEach(r => r.people.sort((a, b) => a.name.localeCompare(b.name)));
-const roomState = {};
+Object.values(ROOMS).forEach(r => r.people && r.people.sort((a, b) => a.name.localeCompare(b.name)));
+
+const DETAILS = {
+  discovery: {
+    pts: 150, time: '45 min', verifier: 'the learning platform',
+    lead: 'A big group is easier to navigate once you know how it is organised. These three short modules give you the map before you need it.',
+    tasks: [['Our story and values', '15 min', 'approved'], ['How the group is organised: regions, global businesses and functions', '20 min', 'todo'], ['Who is who in your function: find your reporting line in the org chart', '10 min', 'todo']],
+    extra: ['You will need', ['Your learning platform login', 'The org chart in the HR portal']],
+    help: 'Onboarding team'
+  },
+  welcome: {
+    pts: 100, time: '20 min', verifier: 'the HR portal',
+    lead: 'Your personal details, emergency contact and signed documents have to be on file before any system access is granted.',
+    tasks: [['Read the welcome letter from your manager and your first-week plan', '10 min', 'approved'], ['Confirm your personal details, payroll account and emergency contact in the HR portal', '10 min', 'approved']],
+    extra: ['You will need', ['The HR portal', 'Your ID for the first-day check']],
+    help: 'HR Service Centre'
+  },
+  systems: {
+    pts: 150, time: '30 min', verifier: 'IT and your manager',
+    lead: 'Access follows the least privilege rule: you get only what your role needs, and every request is approved and logged.',
+    tasks: [['Activate your corporate account and set up multi-factor authentication', '15 min', 'approved'], ['Request role-based access in the access request tool', '15 min', 'approved']],
+    extra: ['Good to know', ['Never share your password or approve an MFA prompt you did not start', 'Access is reviewed every six months and unused rights are removed']],
+    help: 'IT Service Desk, available 24/7'
+  },
+  email: {
+    pts: 50, time: '15 min', verifier: 'your manager',
+    lead: 'In a large organisation people meet you first in their inbox. A short, well-structured introduction helps them place you.',
+    tasks: [['Send an introduction to your team and the stakeholders your manager listed', '15 min', 'todo']],
+    extra: ['House rules', ['Send it to the team distribution list and never reply-all on global lists', 'Label the email Internal under the data classification policy', 'Use the standard signature with your role and phone number']],
+    help: 'Elena Rossi, your line manager'
+  },
+  cfo: {
+    pts: 200, time: '95 min', days: 15, verifier: 'the Office of the CFO',
+    lead: 'Finance sets the rhythm for the whole bank. Knowing the reporting calendar and key controls helps you understand deadlines and approval chains.',
+    tasks: [['Register for the next monthly CFO induction session', '5 min'], ['Attend the session and pass the 5-question check, 4 of 5 to pass', '90 min']],
+    extra: ['What you will learn', ['How the finance function is structured', 'The reporting calendar: month-end close and quarterly results', 'Which controls apply to spend, approvals and sign-off limits']],
+    help: 'Office of the CFO'
+  },
+  mandatory: {
+    pts: 300, time: '2 hours', days: 30, queue: 2, after: 'CFO Induction', verifier: 'the learning platform and Compliance',
+    lead: 'Regulators require these modules for everyone who works at the bank. If the deadline passes, your manager and Compliance are told automatically.',
+    tasks: [['Anti-money laundering and sanctions', '45 min, assessment'], ['Information security and data privacy', '40 min, assessment'], ['Code of conduct and conflicts of interest', '35 min, assessment and attestation']],
+    extra: ['Rules', ['Pass mark 80%, two attempts per module', 'After two failed attempts a Compliance trainer contacts you']],
+    help: 'Compliance training team'
+  },
+  meet: {
+    pts: 150, time: '30 min each', days: 20, queue: 3, after: 'Mandatory training', verifier: 'your manager',
+    lead: 'Formal processes only tell half the story. Knowing who does what, and who approves what, saves weeks of guessing.',
+    tasks: [['Hold a 1:1 with each team member using the conversation guide', '30 min each'], ['Complete your team map: who owns which process, who approves, where to escalate', '30 min']],
+    extra: ['Conversation guide', ['What are you working on this quarter?', 'How do you prefer to be contacted, and when?', 'What do you wish you had known in your first week?']],
+    help: 'Jonas Becker, your onboarding buddy'
+  },
+  banking: {
+    pts: 200, time: '1 hour', days: 15, queue: 4, after: 'Meet the team', verifier: 'the learning platform',
+    lead: 'Whatever your role, your work connects to how the bank earns money and stays safe. This course gives you the shared vocabulary.',
+    tasks: [['How a bank works: deposits and lending, interest margin, fees, capital and liquidity', '45 min'], ['Glossary check: 15 terms such as KYC, AML, RWA and NIM, 12 of 15 to pass', '15 min']],
+    help: 'Learning team'
+  },
+  feedback: {
+    pts: 150, time: '55 min', days: 10, queue: 5, after: 'Banking 1-01', verifier: 'your buddy',
+    lead: 'Your fresh view is valuable. It improves onboarding for the next joiners and prepares your 90-day review with your manager.',
+    tasks: [['Hold a feedback session with your buddy, then submit a 3-question reflection that is shared with your manager', '45 min plus a 10 min form']],
+    help: 'Jonas Becker, your onboarding buddy'
+  },
+  spark: {
+    pts: 100, time: '20 min', days: 10, queue: 6, after: 'Feedback Session with your buddy', verifier: 'Spark',
+    lead: 'Spark is where colleagues share knowledge across countries. A complete profile makes it easy for people to find you by skill or language.',
+    tasks: [['Create your profile, join 3 communities and write two sentences about yourself', '20 min']],
+    extra: ['House rules', ['The social media policy applies inside Spark too', 'Never post client data or anything labelled Confidential']],
+    help: 'Spark community team'
+  }
+};
+
+const mState = {};
 const modal = document.createElement('dialog');
 modal.className = 'modal';
 modal.setAttribute('aria-labelledby', 'm-title');
 document.body.appendChild(modal);
-let roomKey = null, roomOpener = null;
+let mKey = null, mOpener = null, mTimer = 0;
 
 function nextWorkdays(n) {
   const W = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -265,21 +379,48 @@ function nextWorkdays(n) {
   return out;
 }
 
-function roomBody(r, st) {
-  if (!st.entered) return `
+const PLAQUE = '<span class="extra m-pts" aria-hidden="true"><b>EXTRA</b><i>100</i><em>pts</em></span>';
+const titleRow = (t, plaque) => `<div class="m-title"><h2 id="m-title" tabindex="-1">${t}</h2>${plaque ? PLAQUE : ''}</div>`;
+const metaRow = m => `<div class="m-meta">${m.map(x => `<div><b${x[2] ? ` class="${x[2]}"` : ''}>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
+const bullets = list => `<ul class="m-list">${list.map(t => `<li><i></i>${t}</li>`).join('')}</ul>`;
+const panel = (type, title, sub) => `<div class="m-sent${type === 'ok' ? '' : ' info'}" role="status" tabindex="-1"><i aria-hidden="true">${type === 'ok' ? ICON.tick : type === 'lock' ? ICON.lock : ICON.info}</i><span><b>${title}</b><span>${sub}</span></span></div>`;
+const challengeOf = key => CHALLENGES.find(c => c.room === key);
+const kindOf = ch => ch.check ? 'completed' : ch.status === 'active' ? 'active' : ch.next ? 'next' : 'locked';
+
+function stateOf(key) {
+  if (!mState[key]) mState[key] = ROOMS[key]
+    ? { entered: false, match: 0, picking: false, slot: 0, booked: false, picks: [], done: false, won: false, end: 0 }
+    : { tasks: DETAILS[key].tasks.map(t => t[2] || (kindOf(challengeOf(key)) === 'completed' ? 'approved' : 'locked')) };
+  return mState[key];
+}
+
+function score(r, st) {
+  if (r.kind === 'flags') {
+    const found = r.items.filter((x, i) => x[1] && st.picks.includes(i)).length;
+    const wrong = st.picks.filter(i => !r.items[i][1]).length;
+    return { found, wrong, win: found === 5 && !wrong };
+  }
+  const right = r.items.filter((x, i) => st.picks[i] === x[2]).length;
+  return { right, win: right >= r.pass };
+}
+
+function teaserBody(r) {
+  return `
     <p class="m-where">${r.where}</p>
-    <h2 id="m-title" tabindex="-1">Mystery Room</h2>
+    ${titleRow('Mystery Room', true)}
     <p class="m-lead">${r.teaser}</p>
-    <div class="m-meta">${r.meta.map(m => `<div><b>${m[0]}</b><span>${m[1]}</span></div>`).join('')}</div>
-    <ul class="m-list">${r.rules.map(t => `<li><i></i>${t}</li>`).join('')}</ul>
+    ${metaRow(r.meta)}
+    ${bullets(r.rules)}
     <div class="m-foot"><button type="button" class="m-btn sec" data-act="close">Not now</button><button type="button" class="m-btn pri" data-act="enter">Enter the room</button></div>`;
+}
+
+function coffeeBody(r, st) {
   const p = r.people[st.match];
-  const first = p.name.split(' ')[0];
   const days = nextWorkdays(3);
   const slot = p.slots[st.slot];
   const head = `
     <p class="m-where">${r.where}</p>
-    <h2 id="m-title" tabindex="-1">${r.title}</h2>
+    ${titleRow(r.title, true)}
     <p class="m-lead">${r.text}</p>
     ${st.picking || st.booked
       ? `<div class="m-match"><span class="av" aria-hidden="true">${p.initials}</span><span><b>${p.name}</b><span>${p.team}</span><small>${p.langs}</small></span></div>`
@@ -291,19 +432,120 @@ function roomBody(r, st) {
     </fieldset>
     <div class="m-foot"><button type="button" class="m-btn sec" data-act="back">Back</button><button type="button" class="m-btn pri" data-act="send">Send invitation</button></div>`;
   const foot = st.booked
-    ? `<div class="m-sent" role="status" tabindex="-1"><i aria-hidden="true">${ICON.tick}</i><span><b>Invitation sent to ${p.name}</b><span>${days[st.slot]}, ${slot[0]} your time, ${slot[1]} in ${p.city}</span><span>${first} can accept it or suggest another time</span></span></div>`
-    : `<div class="m-foot"><button type="button" class="m-btn pri" data-act="book">Book 15 min</button></div>`;
+    ? `<div class="m-sent" role="status" tabindex="-1"><i aria-hidden="true">${ICON.tick}</i><span><b>Invitation sent to ${p.name}</b><span>${days[st.slot]}, ${slot[0]} your time, ${slot[1]} in ${p.city}</span><span>${p.name.split(' ')[0]} can accept it or suggest another time</span></span></div>`
+    : '<div class="m-foot"><button type="button" class="m-btn pri" data-act="book">Book 15 min</button></div>';
   return `${head}
     <ol class="m-steps">${r.steps.map((t, i) => `<li><i>${i + 1}</i>${t}</li>`).join('')}</ol>
     <p class="m-note">${r.note}</p>
     ${foot}`;
 }
 
-function fillRoom(fade) {
-  const r = ROOMS[roomKey], st = roomState[roomKey];
+function flagsBody(r, st) {
+  const s = score(r, st);
+  const lock = st.done ? ' disabled' : '';
+  const rows = r.items.map((x, i) => {
+    const on = st.picks.includes(i);
+    const bad = st.done && on && !x[1];
+    return `<label class="m-check${bad ? ' bad' : ''}"><input type="checkbox" name="flag" value="${i}"${on ? ' checked' : ''}${lock}><span>${x[0]}</span>${bad ? '<em>Not a red flag</em>' : ''}</label>`;
+  }).join('');
+  const miss = 5 - s.found;
+  const sub = [s.wrong ? (s.wrong === 1 ? 'The item marked in red is not a red flag' : `The ${s.wrong} items marked in red are not red flags`) : '', miss ? `Still missing: ${miss} red flag${miss === 1 ? '' : 's'}` : ''].filter(Boolean).join('. ');
+  const foot = !st.done ? '<div class="m-foot"><button type="button" class="m-btn pri" data-act="check">Check the file</button></div>'
+    : st.won ? panel('ok', 'All 5 red flags found', '+100 pts are added to your score')
+      : panel('info', `You found ${s.found} of 5 red flags`, sub) + '<div class="m-foot"><button type="button" class="m-btn pri" data-act="retry">Try again</button></div>';
+  return `
+    <p class="m-where">${r.where}</p>
+    ${titleRow(r.title, true)}
+    <p class="m-lead">${r.text}</p>
+    <fieldset class="m-slots m-who"><legend>Client file</legend>${rows}</fieldset>
+    <p class="m-note">${r.note}</p>
+    ${foot}`;
+}
+
+function sprintBody(r, st) {
+  const s = score(r, st);
+  const lock = st.done ? ' disabled' : '';
+  const rows = r.items.map((x, i) => {
+    const bad = st.done && st.picks[i] !== x[2];
+    const hint = !bad ? '' : st.won ? `<small>Correct: ${x[1][x[2]]}</small>` : `<small class="err">${st.picks[i] === undefined ? 'No answer' : 'Wrong answer'}</small>`;
+    return `<label class="m-q${bad ? ' bad' : ''}"><b>${x[0]}</b><select data-q="${i}"${lock}${bad ? ' aria-invalid="true"' : ''}><option value="">Choose the meaning</option>${x[1].map((o, j) => `<option value="${j}"${st.picks[i] === j ? ' selected' : ''}>${o}</option>`).join('')}</select>${hint}</label>`;
+  }).join('');
+  const foot = !st.done ? '<div class="m-foot"><button type="button" class="m-btn pri" data-act="check">Check answers</button></div>'
+    : st.won ? panel('ok', `${s.right} of ${r.items.length} correct`, '+100 pts are added to your score')
+      : panel('info', `${s.right} of ${r.items.length} correct`, `You need ${r.pass} for the points. Fix the answers marked in red and try again`) + '<div class="m-foot"><button type="button" class="m-btn pri" data-act="retry">Try again</button></div>';
+  return `
+    <p class="m-where">${r.where}</p>
+    ${titleRow(r.title, true)}
+    <p class="m-lead">${r.text}</p>
+    <div class="m-who">${rows}</div>
+    <p class="m-note">${r.note}</p>
+    ${foot}`;
+}
+
+function detailBody(key, st) {
+  const d = DETAILS[key], ch = challengeOf(key), kind = kindOf(ch);
+  const n = d.tasks.length;
+  const ok = st.tasks.filter(s => s === 'approved').length;
+  const all = n === 1 ? 'The task was' : n === 2 ? 'Both tasks were' : `All ${n} tasks were`;
+  const tiles = kind === 'completed'
+    ? [[`+${d.pts} pts`, 'Earned'], [d.time, 'Time needed'], [`${n} / ${n}`, 'Tasks approved']]
+    : kind === 'active'
+      ? [[`+${d.pts} pts`, 'Reward'], [`${ch.due} day${ch.due === 1 ? '' : 's'}`, 'Left to finish', ch.due <= 2 ? 'late' : ''], [`${ok} / ${n}`, 'Tasks approved']]
+      : [[`+${d.pts} pts`, 'Reward'], [d.time, 'Time needed'], [`${d.days} days`, 'To finish once open']];
+  const rows = d.tasks.map((t, i) => {
+    const s = st.tasks[i];
+    const right = s === 'approved' ? `<span class="m-state ok">${ICON.tick}Approved</span>`
+      : s === 'waiting' ? '<span class="m-state">Waiting for<br>approval</span>'
+        : s === 'todo' ? `<button type="button" class="m-mini" data-act="done" data-i="${i}">Mark as done</button>` : '';
+    return `<li class="m-task${s === 'approved' ? ' ok' : ''}"><i>${s === 'approved' ? ICON.tick : i + 1}</i><span><b>${t[0]}</b><small>${t[1]}</small></span>${right}</li>`;
+  }).join('');
+  const foot = kind === 'completed' ? panel('ok', 'Challenge approved', `${all} approved by ${d.verifier}`)
+    : kind === 'next' ? panel('lock', 'Next in line', 'Unlocks automatically when you finish one of your 2 active challenges')
+      : kind === 'locked' ? panel('lock', `Number ${d.queue} in the queue`, `Unlocks after ${d.after} moves into an active slot`)
+        : !st.tasks.includes('todo') ? panel('info', n === 1 ? 'Sent for approval' : 'All tasks sent for approval', `${d.verifier.charAt(0).toUpperCase() + d.verifier.slice(1)} approves each task, then the challenge is approved`)
+          : panel('info', n === 1 ? 'Approved when the task is approved' : `Approved when all ${n} tasks are approved`, `Each task is approved by ${d.verifier}`);
+  return `
+    <p class="m-where">Floor ${ch.floor.slice(1)}, ${STAGES[ch.floor]}</p>
+    ${titleRow(ch.title, false)}
+    <p class="m-lead">${d.lead}</p>
+    ${metaRow(tiles)}
+    <p class="m-h">Tasks</p>
+    <ol class="m-tasks${kind === 'active' ? ' live' : ''}">${rows}</ol>
+    ${d.extra ? `<p class="m-h">${d.extra[0]}</p>${bullets(d.extra[1])}` : ''}
+    <p class="m-help">Need help? <b>${d.help}</b></p>
+    ${foot}`;
+}
+
+function clock(st) {
+  const left = Math.max(0, Math.ceil((st.end - Date.now()) / 1000));
+  return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left`;
+}
+
+function chipText(st) {
+  const r = ROOMS[mKey];
+  if (!r) return { completed: 'Completed', active: 'In progress', next: 'Next in line', locked: 'Locked' }[kindOf(challengeOf(mKey))];
+  if (!st.entered) return 'Optional';
+  if (r.kind === 'coffee') return st.booked ? 'Invitation sent' : 'In progress';
+  return st.won ? 'Completed' : st.done ? 'In progress' : clock(st);
+}
+
+function glue(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) n.nodeValue = n.nodeValue.replace(/(^|\s)([aAI])\s+(?=\S)/g, '$1$2\u00a0');
+}
+
+function finish(st) {
+  st.done = true;
+  st.won = score(ROOMS[mKey], st).win;
+  clearInterval(mTimer);
+}
+
+function fill(fade) {
+  const st = mState[mKey], r = ROOMS[mKey];
   const body = modal.querySelector('.m-body');
-  body.innerHTML = roomBody(r, st);
-  modal.querySelector('.m-chip').textContent = st.booked ? 'Invitation sent' : st.entered ? 'In progress' : 'Optional';
+  body.innerHTML = !r ? detailBody(mKey, st) : !st.entered ? teaserBody(r) : r.kind === 'coffee' ? coffeeBody(r, st) : r.kind === 'flags' ? flagsBody(r, st) : sprintBody(r, st);
+  glue(body);
+  modal.querySelector('.m-chip').textContent = chipText(st);
   if (fade) {
     body.classList.remove('m-fade');
     void body.offsetWidth;
@@ -311,51 +553,70 @@ function fillRoom(fade) {
   }
 }
 
-function openRoom(key, opener) {
-  roomKey = key;
-  roomOpener = opener || null;
-  const st = roomState[key] || (roomState[key] = { entered: false, match: 0, picking: false, slot: 0, booked: false });
-  const r = ROOMS[key];
+function runClock() {
+  clearInterval(mTimer);
+  const st = mState[mKey];
+  mTimer = setInterval(() => {
+    if (Date.now() >= st.end) {
+      finish(st);
+      fill(true);
+      modal.querySelector('.m-sent').focus();
+      return;
+    }
+    modal.querySelector('.m-chip').textContent = clock(st);
+  }, 250);
+}
+
+function openModal(key, opener) {
+  mKey = key;
+  mOpener = opener || null;
+  const st = stateOf(key);
   modal.innerHTML = `
-    <div class="m-scene${st.entered ? ' open' : ''}" aria-hidden="true">
-      <div class="m-door"><div class="m-in">${ICON[r.icon]}</div><div class="m-leaf"><i></i></div></div>
-      <div class="m-glow"></div>
-      <div class="extra m-plaque"><b>EXTRA</b><i>100</i><em>pts</em></div>
-    </div>
-    <span class="m-chip"></span>
-    <button type="button" class="m-close" data-act="close" aria-label="Close">${ICON.close}</button>
+    <div class="m-top"><span class="m-chip"></span><button type="button" class="m-close" data-act="close" aria-label="Close">${ICON.close}</button></div>
     <div class="m-body"></div>`;
-  fillRoom(false);
+  if (st.end && !st.done && Date.now() >= st.end) finish(st);
+  fill(false);
+  if (st.end && !st.done) runClock();
   modal.showModal();
   requestAnimationFrame(() => modal.classList.add('in'));
 }
 
-function closeRoom() {
+function closeModal() {
   modal.classList.remove('in');
   setTimeout(() => { if (modal.open) modal.close(); }, reduce ? 0 : 180);
 }
 
 modal.addEventListener('click', e => {
-  if (e.target === modal) { closeRoom(); return; }
+  if (e.target === modal) { closeModal(); return; }
   const b = e.target.closest('[data-act]');
   if (!b) return;
-  const st = roomState[roomKey];
+  const st = mState[mKey], r = ROOMS[mKey];
   const act = b.dataset.act;
-  if (act === 'close') { closeRoom(); return; }
-  if (act === 'enter') { st.entered = true; modal.querySelector('.m-scene').classList.add('open'); }
+  if (act === 'close') { closeModal(); return; }
+  if (act === 'enter') {
+    st.entered = true;
+    if (r.time) { st.end = Date.now() + r.time * 1000; runClock(); }
+  }
   if (act === 'book') { st.picking = true; st.slot = 0; }
   if (act === 'back') st.picking = false;
   if (act === 'send') { st.picking = false; st.booked = true; }
-  fillRoom(true);
-  modal.querySelector(act === 'send' ? '.m-sent' : act === 'book' ? '.m-slot input:checked' : '#m-title').focus();
+  if (act === 'check') finish(st);
+  if (act === 'retry') { st.done = false; st.end = Date.now() + r.time * 1000; runClock(); }
+  if (act === 'done') st.tasks[+b.dataset.i] = 'waiting';
+  fill(true);
+  modal.querySelector(['send', 'check', 'done'].includes(act) ? '.m-sent' : act === 'book' ? '.m-slot input:checked' : '#m-title').focus();
 });
 modal.addEventListener('change', e => {
-  if (e.target.name === 'slot') roomState[roomKey].slot = +e.target.value;
-  if (e.target.name === 'match') roomState[roomKey].match = +e.target.value;
+  const st = mState[mKey], t = e.target;
+  if (t.name === 'slot') st.slot = +t.value;
+  if (t.name === 'match') st.match = +t.value;
+  if (t.name === 'flag') st.picks = [...modal.querySelectorAll('input[name="flag"]:checked')].map(x => +x.value);
+  if (t.dataset.q) st.picks[+t.dataset.q] = t.value === '' ? undefined : +t.value;
 });
-modal.addEventListener('cancel', e => { e.preventDefault(); closeRoom(); });
+modal.addEventListener('cancel', e => { e.preventDefault(); closeModal(); });
 modal.addEventListener('close', () => {
-  if (roomOpener && roomOpener.isConnected) roomOpener.focus({ preventScroll: true });
+  clearInterval(mTimer);
+  if (mOpener && mOpener.isConnected) mOpener.focus({ preventScroll: true });
   releaseFloor();
 });
 
@@ -391,7 +652,7 @@ floorsHost.addEventListener('click', e => {
   if (!t) return;
   setFloor(t.dataset.floor);
   const ch = CHALLENGES.find(c => c.el === t);
-  if (ch && ch.room) openRoom(ch.room, t);
+  if (ch && ch.room) openModal(ch.room, t);
 });
 
 card.addEventListener('pointerover', e => {
@@ -458,6 +719,7 @@ document.addEventListener('click', e => {
   }
   const row = e.target.closest('.fl-row, .c-task');
   if (row) setFloor(row.dataset.floor);
+  if (row && row.dataset.room) openModal(row.dataset.room, row);
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
