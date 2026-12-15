@@ -10,6 +10,11 @@
   var CW = 1440, CH = 837, N = 28;
   var START = 0.5;
   var TILT = { 'b2b-saas': 2.5 };
+  var WEAR = {
+    'b2b-saas': { k: 1, fold: [[.56, 1.62], [.47, .06]], cr: 90, edge: 1, stain: 2, ear: 1 },
+    'forex-withdrawal': { k: .75, fold: [[.38, 1.5]], cr: 55, edge: .65, stain: 1 },
+    'ux-flow-maps': { k: .55, fold: [[.62, .1]], cr: 32, edge: .45, stain: 0 }
+  };
   var PEEL = { 'native-mobile-apps': { s: 46, a: 36 }, 'design-system': { s: 90, a: 16, a2: 22, g: .06 } };
   var HINT_FIRST = 1200, HINT_EVERY = 3400, HINT_STAGGER = 160, HINT_AMP = 16, SWEEP = 64;
   var mods = [];
@@ -134,10 +139,113 @@
     card.appendChild(film);
     card.appendChild(fx);
     m.tag = tag;
+    if (WEAR[m.id]) wear(tag, WEAR[m.id], d.seed);
     if (PEEL[m.id]) peel(tag, PEEL[m.id]);
     Array.prototype.forEach.call(card.children, function (ch) { if (ch !== film && ch !== fx) ch.inert = true; });
     bind(m);
     render(m);
+  }
+
+  function wear(tag, p, seed) {
+    var w = tag.offsetWidth, h = tag.offsetHeight;
+    if (!w || !h) return;
+    var dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1));
+    var cv = document.createElement('canvas');
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var x = cv.getContext('2d'), r = rng((seed ^ 0x5bd1e995) >>> 0), k = p.k, D = Math.hypot(w, h);
+    x.scale(dpr, dpr);
+    function rr(a, b) { return a + r() * (b - a); }
+    function edgePt() {
+      var s = r(), t = r(), m = rr(0, 10);
+      return s < .25 ? [t * w, m] : s < .5 ? [t * w, h - m] : s < .75 ? [m, t * h] : [w - m, t * h];
+    }
+    function half(cx, cy, ang, col) {
+      x.save(); x.translate(cx, cy); x.rotate(ang);
+      x.fillStyle = col; x.fillRect(-D, 0, D * 2, D);
+      x.restore();
+    }
+    function crease(cx, cy, ang, L, d, a, crisp) {
+      x.save(); x.translate(cx, cy); x.rotate(ang);
+      var g = x.createLinearGradient(0, -d, 0, 0);
+      g.addColorStop(0, 'rgba(62,64,74,0)'); g.addColorStop(1, 'rgba(62,64,74,' + f(a) + ')');
+      x.fillStyle = g; x.beginPath(); x.moveTo(-L / 2, 0); x.quadraticCurveTo(0, -d * 2, L / 2, 0); x.closePath(); x.fill();
+      g = x.createLinearGradient(0, 0, 0, d * .8);
+      g.addColorStop(0, 'rgba(255,255,255,' + f(Math.min(.95, a * 3)) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = g; x.beginPath(); x.moveTo(-L / 2, 0); x.quadraticCurveTo(0, d * 1.6, L / 2, 0); x.closePath(); x.fill();
+      if (crisp) {
+        x.strokeStyle = 'rgba(72,74,84,' + f(crisp) + ')'; x.lineWidth = .55;
+        x.beginPath(); x.moveTo(-L / 2, 0); x.quadraticCurveTo(0, rr(-1, 1), L / 2, 0); x.stroke();
+      }
+      x.restore();
+    }
+    x.fillStyle = 'rgba(112,114,120,' + f(.07 * k) + ')';
+    x.fillRect(0, 0, w, h);
+    for (var i = 0; i < Math.round(7 * k); i++) {
+      half(rr(0, w), rr(0, h), rr(0, Math.PI * 2), r() < .5 ? 'rgba(70,72,82,' + f(rr(.015, .04) * k) + ')' : 'rgba(255,255,255,' + f(rr(.03, .08) * k) + ')');
+    }
+    (p.fold || []).forEach(function (q) {
+      var cx = w * q[0], cy = h * (.35 + r() * .3), ang = q[1] + rr(-.04, .04);
+      half(cx, cy, ang, 'rgba(70,72,82,' + f(.045 * k) + ')');
+      crease(cx, cy, ang, D * 1.2, 7, .14 * k, .4 * k);
+      for (var j = 0; j < 10 * k; j++) {
+        var t = rr(-.5, .5) * D * .9;
+        crease(cx + Math.cos(ang) * t, cy + Math.sin(ang) * t, ang + rr(-.9, .9), rr(6, 18), rr(1.2, 2.6), rr(.08, .16) * k, r() < .5 ? .3 * k : 0);
+      }
+    });
+    for (i = 0; i < p.cr; i++) {
+      var pt = r() < .55 ? edgePt() : [rr(0, w), rr(0, h)];
+      crease(pt[0], pt[1], rr(0, Math.PI), rr(6, 42), rr(1.2, 4), rr(.05, .15) * k, r() < .2 ? rr(.1, .22) * k : 0);
+    }
+    if (p.ear) crease(rr(10, 16), h - rr(10, 16), -Math.PI / 4, 30, 3, .22, .45);
+    for (i = 0; i < Math.round(5 * k); i++) {
+      var sx = rr(0, w), sy = rr(0, h), sr = rr(6, 18);
+      var g = x.createRadialGradient(sx, sy, 0, sx, sy, sr);
+      g.addColorStop(0, 'rgba(255,255,255,' + f(rr(.35, .6) * k) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      x.save(); x.translate(sx, sy); x.scale(1.8, .7); x.translate(-sx, -sy);
+      x.fillStyle = g; x.beginPath(); x.arc(sx, sy, sr, 0, 7); x.fill(); x.restore();
+    }
+    for (i = 0; i < (p.stain || 0); i++) {
+      var tx = rr(.15, .85) * w, ty = rr(.15, .85) * h;
+      for (var b = 0; b < 6; b++) {
+        var bx = tx + rr(-14, 14), by = ty + rr(-9, 9), br = rr(8, 18);
+        g = x.createRadialGradient(bx, by, 0, bx, by, br);
+        g.addColorStop(0, 'rgba(146,140,124,.035)'); g.addColorStop(1, 'rgba(146,140,124,0)');
+        x.fillStyle = g; x.beginPath(); x.arc(bx, by, br, 0, 7); x.fill();
+      }
+    }
+    for (i = 0; i < Math.round(700 * k); i++) {
+      x.strokeStyle = 'rgba(90,92,100,' + f(rr(.03, .09)) + ')'; x.lineWidth = .4;
+      var fx0 = rr(0, w), fy0 = rr(0, h), fa = rr(0, 7), fl = rr(.6, 3);
+      x.beginPath(); x.moveTo(fx0, fy0); x.lineTo(fx0 + Math.cos(fa) * fl, fy0 + Math.sin(fa) * fl); x.stroke();
+    }
+    var e = p.edge, sides = [[0, 0, 0, 5], [0, h, 0, h - 5], [0, 0, 5, 0], [w, 0, w - 5, 0]];
+    sides.forEach(function (sd) {
+      var g2 = x.createLinearGradient(sd[0], sd[1], sd[2], sd[3]);
+      g2.addColorStop(0, 'rgba(96,92,88,' + f(.2 * e) + ')'); g2.addColorStop(1, 'rgba(96,92,88,0)');
+      x.fillStyle = g2; x.fillRect(0, 0, w, h);
+    });
+    for (i = 0; i < Math.round(90 * e); i++) {
+      var ep = edgePt(), er = rr(.8, 5);
+      g = x.createRadialGradient(ep[0], ep[1], 0, ep[0], ep[1], er);
+      g.addColorStop(0, 'rgba(92,88,84,' + f(rr(.06, .2) * e) + ')'); g.addColorStop(1, 'rgba(92,88,84,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(ep[0], ep[1], er, 0, 7); x.fill();
+    }
+    div('ftag__wear', tag, 'background-image:url(' + cv.toDataURL() + ')');
+    var mk = document.createElement('canvas');
+    mk.width = cv.width; mk.height = cv.height;
+    var y = mk.getContext('2d');
+    y.scale(dpr, dpr);
+    y.fill(new Path2D(roundRect(w, h, 7)));
+    y.globalCompositeOperation = 'destination-out';
+    for (i = 0; i < Math.round(14 * e); i++) {
+      var cp = edgePt(), cr2 = rr(.4, 1.3);
+      cp = [cp[0] < 1 ? 0 : cp[0] > w - 1 ? w : cp[0], cp[1] < 1 ? 0 : cp[1] > h - 1 ? h : cp[1]];
+      if (cp[0] > 0 && cp[0] < w && cp[1] > 0 && cp[1] < h) cp = r() < .5 ? [cp[0], r() < .5 ? 0 : h] : [r() < .5 ? 0 : w, cp[1]];
+      y.beginPath(); y.ellipse(cp[0], cp[1], cr2 * rr(1, 3), cr2, r() < .5 ? 0 : Math.PI / 2, 0, 7); y.fill();
+    }
+    var mu = 'url(' + mk.toDataURL() + ')';
+    tag.style.webkitMaskImage = tag.style.maskImage = mu;
+    tag.style.webkitMaskSize = tag.style.maskSize = '100% 100%';
   }
 
   function peel(tag, p) {

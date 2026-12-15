@@ -55,6 +55,7 @@ html[data-theme="dark"] .film{ --tag-sh-c:rgba(0,0,0,.45); }
   background:linear-gradient(116deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.55) 44%, rgba(255,255,255,0) 52%);
   mix-blend-mode:soft-light;
 }
+.ftag__wear{ position:absolute; inset:0; border-radius:inherit; background-size:100% 100%; pointer-events:none; }
 .ftag__row{ display:flex; justify-content:space-between; align-items:center; font-size:8.5px; letter-spacing:.12em; color:#656D8C; }
 .ftag__cat{
   display:flex; align-items:center; gap:8px;
