@@ -218,8 +218,8 @@ function boardHTML() {
 
 function floorListHTML() {
   return `<div class="floor-list">${Object.keys(FLOORS).map(f => {
-    const chs = CHALLENGES.filter(c => c.floor === f).map(c => `<span class="ch" data-status="${c.status}">${c.check ? 'Done: ' + c.title : c.title}</span>`).join('');
-    return `<button type="button" class="fl-row" data-floor="${f}"><span class="fn">${f.slice(1)}<small>floor</small></span><span><span class="st">${STAGES[f]}</span><span class="chs">${chs}</span></span></button>`;
+    const chs = CHALLENGES.filter(c => c.floor === f).map(c => `<button type="button" class="ch" data-status="${c.status}" data-room="${c.room}" aria-haspopup="dialog">${c.check ? 'Done: ' + c.title : c.title}</button>`).join('');
+    return `<div class="fl-row"><span class="fn">${f.slice(1)}<small>floor</small></span><span><span class="st">${STAGES[f]}</span><span class="chs">${chs}</span></span></div>`;
   }).join('')}</div>`;
 }
 
@@ -628,7 +628,6 @@ function setFloor(f) {
   for (const ch of CHALLENGES) if (ch.plaque) ch.plaque.classList.toggle('on', ch.floor === f);
   if (f) document.querySelectorAll('.c-floor').forEach(el => { el.innerHTML = floorHTML(f); });
   document.querySelectorAll('.card').forEach(c => c.classList.toggle('floor-on', !!f));
-  document.querySelectorAll('.fl-row').forEach(r => r.classList.toggle('on', r.dataset.floor === f));
 }
 function releaseFloor() {
   clearTimeout(floorTimer);
@@ -668,7 +667,7 @@ const tabs = [...document.querySelectorAll('.tab')];
 const sheet = $('#sheet');
 
 let theta = reduce ? 0 : -20, vel = 0, target = 0, view = 'onboarding', dragging = false;
-let isMobile = false, scale = 1;
+let isMobile = false, scale = 1, sheetMode = null;
 
 function setView(name, focusTab) {
   view = name;
@@ -684,6 +683,7 @@ function setView(name, focusTab) {
     el.setAttribute('aria-hidden', k !== name);
   }
   renderSheet();
+  if (isMobile && scrollY > 0) scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
 }
 
 tabs.forEach(t => t.addEventListener('click', () => setView(t.dataset.view)));
@@ -716,8 +716,8 @@ document.addEventListener('click', e => {
     anyPop.forEach(p => { p.hidden = true; });
     document.querySelectorAll('.c-bell').forEach(b => b.setAttribute('aria-expanded', 'false'));
   }
-  const row = e.target.closest('.fl-row, .c-task');
-  if (row) setFloor(row.dataset.floor);
+  const row = e.target.closest('.c-task, .fl-row .ch');
+  if (row && row.dataset.floor) setFloor(row.dataset.floor);
   if (row && row.dataset.room) openModal(row.dataset.room, row);
 });
 document.addEventListener('keydown', e => {
@@ -735,7 +735,6 @@ function renderSheet() {
     sheet.innerHTML = `<aside class="card" aria-label="Your progress">${cardHTML()}</aside>${floorListHTML()}`;
     setFloor(floorNow);
   }
-  sheet.scrollTop = 0;
 }
 
 let drag = null, suppressClick = false;
@@ -821,7 +820,10 @@ function layout() {
   root.style.setProperty('--s', s);
   root.style.setProperty('--tx', tx + 'px');
   root.style.setProperty('--ty', ty + 'px');
-  renderSheet();
+  if (sheetMode !== isMobile) {
+    sheetMode = isMobile;
+    renderSheet();
+  }
 }
 
 let shadeEls = {
