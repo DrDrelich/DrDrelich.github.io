@@ -853,11 +853,13 @@ function layout() {
     const room = tb.height ? tb.top - 4 : vh;
     s = Math.max(vw / 1344, vh / 756);
     s = Math.min(s, vw / 990, vh / 724, room / (ENTRY_Y - SKY_Y));
+    s = Math.max(s, Math.min(vh / 788, vw / 990));
     const visW = vw / s, visH = vh / s;
     let left = 672 - visW / 2;
     if (visW < 1344) left = Math.max(left, 1232 - visW);
     tx = -left * s;
-    const top = Math.max(visH >= 756 ? -(visH - 756) * 0.62 : (756 - visH) * 0.45, ENTRY_Y - room / s);
+    let top = Math.max(visH >= 756 ? -(visH - 756) * 0.62 : (756 - visH) * 0.45, ENTRY_Y - room / s);
+    top = visH <= 788 ? Math.min(Math.max(top, -16), 772 - visH) : 772 - visH;
     ty = -top * s;
   }
   scale = s;
