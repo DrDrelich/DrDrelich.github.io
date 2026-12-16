@@ -583,7 +583,7 @@ function runClock() {
 }
 
 const hero = $('#hero');
-const ROOM_IMG = { green: 'assets/rooms/green.webp?v=2', red: 'assets/rooms/red.webp?v=2', dark: 'assets/rooms/dark.webp' };
+const ROOM_IMG = { green: 'assets/rooms/green.webp?v=3', red: 'assets/rooms/red.webp?v=2', dark: 'assets/rooms/dark.webp' };
 const roomType = ch => ch && ch.status === 'mystery' ? 'red' : ch && (ch.status === 'active' || ch.check) ? 'green' : 'dark';
 modal.classList.add('room');
 
