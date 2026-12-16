@@ -583,7 +583,7 @@ function runClock() {
 }
 
 const hero = $('#hero');
-const ROOM_IMG = { green: 'assets/rooms/green.webp?v=2', red: 'assets/rooms/red.webp', dark: 'assets/rooms/dark.webp' };
+const ROOM_IMG = { green: 'assets/rooms/green.webp?v=2', red: 'assets/rooms/red.webp?v=2', dark: 'assets/rooms/dark.webp' };
 const roomType = ch => ch && ch.status === 'mystery' ? 'red' : ch && (ch.status === 'active' || ch.check) ? 'green' : 'dark';
 modal.classList.add('room');
 
@@ -702,9 +702,6 @@ function placeRoom() {
   modal.style.setProperty('--oy', `${oy}px`);
   modal.style.setProperty('--wx', `${ox + 407 * k}px`);
   modal.style.setProperty('--wy', `${oy + 331 * k}px`);
-  modal.style.setProperty('--px', `${ox + 1057 * k}px`);
-  modal.style.setProperty('--py', `${oy + 318 * k}px`);
-  modal.style.setProperty('--pk', (150 * k / 33).toFixed(3));
 }
 addEventListener('resize', placeRoom);
 
@@ -720,7 +717,6 @@ function openModal(key, opener) {
     <div class="r-scene">
       <div class="r-img" style="background-image:url(${ROOM_IMG[type]})"></div>
       ${notesOf(type, (challengeOf(key) || {}).title || '')}
-      ${type === 'red' ? '<span class="extra r-pts" aria-hidden="true"><b>EXTRA</b><i>100</i><em>pts</em></span>' : ''}
       <button type="button" class="r-brief" data-act="brief">${BRIEF_RING}<span>Open the brief</span>${BRIEF_ARROW}</button>
     </div>
     <div class="r-dim" data-act="unbrief"></div>
