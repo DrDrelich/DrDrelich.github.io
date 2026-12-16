@@ -61,7 +61,7 @@ const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const INTRO = (() => {
   if (reduce) return false;
   if (new URLSearchParams(location.search).has('intro')) return true;
-  try { return !localStorage.getItem('90days-intro'); } catch (err) { return false; }
+  try { return !localStorage.getItem('90days-rooms-intro'); } catch (err) { return false; }
 })();
 
 const dark = () => root.dataset.theme === 'dark';
@@ -1157,7 +1157,7 @@ function prepIntro() {
 function runIntro() {
   if (!INTRO) return;
   root.classList.add('intro-run');
-  try { localStorage.setItem('90days-intro', '1'); } catch (err) {}
+  try { localStorage.setItem('90days-rooms-intro', '1'); } catch (err) {}
   const cd = parseFloat(getComputedStyle(root).getPropertyValue('--cd')) || 1.6;
   setTimeout(() => {
     const start = performance.now();
