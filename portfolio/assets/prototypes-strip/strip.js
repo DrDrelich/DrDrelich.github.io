@@ -3,8 +3,8 @@
     proto: [
       { name: 'Urban', kind: 'SaaS Traffic dashboard', href: 'urban/', thumb: 'urban.jpg', thumbDark: 'urban-dark.jpg', theme: true },
       { name: 'Crystal Ball', kind: 'WebGL Q&amp;A tool', href: 'crystalball/', thumb: 'crystal.jpg' },
-      { name: '90 Days', kind: 'Gamified 90&#8209;day<br />onboarding process', href: '90days/', thumb: 'days.jpg' },
-      { name: 'Starboard', kind: 'Space project<br />management deck', href: 'https://drdrelich.github.io/command-deck-space-project-management/starboard-index.html', thumb: 'starboard.jpg?v=4' },
+      { name: '90 Days', kind: 'Gamified 90&#8209;day<br />onboarding process', href: '90days/', thumb: 'days.jpg', desk: 1280 },
+      { name: 'Starboard', kind: 'Space project<br />management deck', href: 'https://drdrelich.github.io/command-deck-space-project-management/starboard-index.html', thumb: 'starboard.jpg?v=4', desk: 1280 },
       { name: 'Your Destiny', kind: 'Slot-machine story', href: '../your-destiny/', thumb: 'destiny.jpg', backdrop: 'destiny-bg.jpg', ratio: 402 / 874 }
     ],
     cases: [
@@ -210,6 +210,16 @@
     var w = Math.floor(panel.clientHeight * current.ratio);
     panel.style.setProperty('--ps-fw', Math.min(w, 480, panel.clientWidth) + 'px');
   };
+  var desk = null;
+  var fitDesk = function () {
+    var on = !!desk && !phone.matches && panel.clientWidth < 1100;
+    panel.classList.toggle('ps-desk', on);
+    if (!on) { frame.style.removeProperty('width'); frame.style.removeProperty('height'); frame.style.removeProperty('transform'); return; }
+    var k = panel.clientWidth / desk.desk;
+    frame.style.width = desk.desk + 'px';
+    frame.style.height = Math.round(panel.clientHeight / k) + 'px';
+    frame.style.transform = 'scale(' + k.toFixed(5) + ')';
+  };
   var setBackdrop = function (it) {
     current = it && it.backdrop && !phone.matches ? it : null;
     panel.classList.toggle('ps-backdrop', !!current);
@@ -236,12 +246,15 @@
     home = new URL('./', location.href).href;
     panel.classList.remove('is-loaded');
     setBackdrop(isCase ? null : it);
+    desk = !isCase && it.desk ? it : null;
+    fitDesk();
     frame.setAttribute('src', target);
     document.documentElement.classList.add('dz-lock');
     modal.classList.remove('is-closing');
     modal.classList.add('is-opening');
     modal.showModal();
     fitFrame();
+    fitDesk();
     closeBtn.focus({ preventScroll: true });
     clearTimeout(timers.open);
     timers.open = after(360, function () { modal.classList.remove('is-opening'); });
@@ -264,6 +277,8 @@
     frame.setAttribute('src', 'about:blank');
     panel.classList.remove('is-loaded');
     setBackdrop(null);
+    desk = null;
+    fitDesk();
     if (opener && opener.classList.contains('ps__btn')) opener.focus({ preventScroll: true });
     opener = null;
   });
@@ -290,6 +305,7 @@
     layout();
     if (current && phone.matches) setBackdrop(null);
     fitFrame();
+    fitDesk();
   });
 
   view.addEventListener('click', function (e) {

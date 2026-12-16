@@ -173,3 +173,4 @@ html[data-theme="dark"] .ps__thumb--dark{ display:block; }
   .ct-tab__peek svg{ display:none; }
   .ps-wrap .ps__rail{ background:none; padding:0; border-radius:0; }
 }
+.dz-card__panel.ps-desk iframe{ right:auto; bottom:auto; transform-origin:0 0; }
