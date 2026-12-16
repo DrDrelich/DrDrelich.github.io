@@ -24,7 +24,7 @@ const CHALLENGES = [
   { floor: 'F8', bay: 'D', status: 'locked', title: 'Sign up on Spark', room: 'spark', gold: true }
 ];
 
-const USER = { first: 'Alex M.', last: 'Kowalsky', initials: 'AK', level: 'Level 1', points: 650, daysLeft: 23, activeTasks: 3, rank: 25 };
+const USER = { first: 'Jacek', last: 'Waz', initials: 'JW', level: 'Level 1', points: 650, daysLeft: 23, activeTasks: 3, rank: 25 };
 
 const PEOPLE = [
   { name: 'Jonas Becker', role: 'Onboarding buddy', initials: 'JB' },
@@ -44,7 +44,7 @@ const BOARD = [
   { floor: 'F7', rank: 22, name: 'Daniel Okafor', team: 'Risk', pts: 720 },
   { floor: 'F6', rank: 23, name: 'Marta Lindqvist', team: 'Operations', pts: 705 },
   { floor: 'F5', rank: 24, name: 'Kenji Watanabe', team: 'Technology', pts: 680 },
-  { floor: 'F4', rank: 25, name: 'Alex M. Kowalsky', team: 'Finance', pts: 650, me: true },
+  { floor: 'F4', rank: 25, name: 'Jacek Waz', team: 'Finance', pts: 650, me: true },
   { floor: 'F3', rank: 26, name: 'Sofia Benali', team: 'Wealth', pts: 610 },
   { floor: 'F2', rank: 27, name: 'Lucas Moreau', team: 'Compliance', pts: 585 },
   { floor: 'F1', rank: 28, name: 'Hannah Weiss', team: 'Payments', pts: 560 }
@@ -73,6 +73,7 @@ const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return s[(v 
 const fmt = n => n.toLocaleString('en-US');
 const statusText = ch => ch.check ? 'Completed' : ch.status === 'active' ? 'In progress' : ch.status === 'mystery' ? 'Extra 100 pts' : ch.next ? 'Next in line' : 'Locked';
 const dueText = d => d < 0 ? `Overdue by ${-d} ${-d === 1 ? 'day' : 'days'}` : d === 0 ? 'Due today' : `Due in ${d} ${d === 1 ? 'day' : 'days'}`;
+const avatar = n => `<img src="assets/avatars/${n.toLowerCase().replace(/[^a-z ]/g, '').trim().split(/\s+/).join('-')}.webp" alt="" width="80" height="80" decoding="async">`;
 const initials = n => n.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).map(w => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('');
 
 const ICON = {
@@ -146,12 +147,12 @@ function buildFront() {
 
 function cardHTML() {
   return `
-  <div class="c-ava" aria-hidden="true">${USER.initials}</div>
+  <div class="c-ava" aria-hidden="true">${avatar(USER.first + ' ' + USER.last)}</div>
   <div class="c-icons">
     <button class="c-rank" type="button" data-go="leaderboard" aria-label="Leaderboard position ${USER.rank}${ord(USER.rank)}">${ICON.group}${USER.rank}<sup>${ord(USER.rank)}</sup></button>
     <button class="c-bell" type="button" aria-label="Notifications, 3 new" aria-expanded="false">${ICON.bell}<b>3</b></button>
   </div>
-  <p class="c-name">${USER.first}<br>${USER.last}<span>${USER.level}</span></p>
+  <p class="c-name">${USER.first} ${USER.last}<span>${USER.level}</span></p>
   <div class="c-gauge" aria-label="${USER.points} points">
     <svg viewBox="0 0 120 120" aria-hidden="true">
       <path d="M28.13 98.53 A50 50 0 1 1 91.87 98.53" fill="none" stroke="#d7d8d6" stroke-width="2.2" stroke-linecap="round"/>
@@ -205,7 +206,7 @@ function profileHTML() {
   <div class="lv-head"><h2>${USER.level}</h2><span>${USER.daysLeft} days left</span></div>
   <div class="bar lv-bar"><i style="width:36%"></i></div>
   <div class="who">
-    <div class="ava" aria-hidden="true">${USER.initials}<span class="pts">${USER.points}<small>pts</small></span></div>
+    <div class="ava" aria-hidden="true">${avatar(USER.first + ' ' + USER.last)}<span class="pts">${USER.points}<small>pts</small></span></div>
     <div><h3>${USER.first} ${USER.last}</h3>
       <div class="chips"><span class="chip">Newjoiner</span><span class="chip">${ICON.group}${USER.rank}${ord(USER.rank)} place</span></div>
     </div>
@@ -221,7 +222,7 @@ function boardHTML() {
     const rk = r.lead ? `${ICON.trophy}${r.rank}<sup>${ord(r.rank)}</sup>` : `${r.rank}<sup>${ord(r.rank)}</sup>`;
     const tag = r.me ? '<span class="tag">You</span>' : '';
     const sub = r.team;
-    return `<div class="brow${r.lead ? ' lead' : ''}${r.me ? ' me' : ''}" style="top:${y}px"><span class="rk">${rk}</span><span class="av" aria-hidden="true">${initials(r.name)}</span><span class="nm">${r.name}${tag}<small>${sub}</small></span><span class="pt">${fmt(r.pts)}<small>pts</small></span></div>`;
+    return `<div class="brow${r.lead ? ' lead' : ''}${r.me ? ' me' : ''}" style="top:${y}px"><span class="rk">${rk}</span><span class="av" aria-hidden="true">${avatar(r.name)}</span><span class="nm">${r.name}${tag}<small>${sub}</small></span><span class="pt">${fmt(r.pts)}<small>pts</small></span></div>`;
   });
   const gapY = (FLOORS.F8[1] + FLOORS.F7[0]) / 2 - OY - top;
   rows.splice(1, 0, `<div class="gap" style="top:${gapY}px">20 more players between</div>`);

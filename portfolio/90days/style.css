@@ -321,6 +321,7 @@ button { font: inherit; color: inherit; }
 .who { display: flex; align-items: center; gap: 26px; margin-bottom: 10px; }
 .ava { position: relative; flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--text); color: var(--white); display: grid; place-items: center; font-weight: 600; font-size: 21px; letter-spacing: 0.8px; box-shadow: 0 0 0 2px var(--white); }
 .ava .pts { position: absolute; right: -16px; top: -10px; width: 38px; height: 38px; border-radius: 50%; background: var(--text); color: var(--white); display: grid; place-content: center; text-align: center; box-shadow: 0 0 0 2px var(--white); font-size: 12px; font-weight: 600; line-height: 1; letter-spacing: 0; }
+.ava > img, .c-ava > img, .brow .av > img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
 .ava .pts small { display: block; font-size: 8px; font-weight: 500; margin-top: 1px; }
 .who h3 { margin: 0 0 7px; font-size: 18px; font-weight: 700; line-height: 1.15; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -407,7 +408,7 @@ button { font: inherit; color: inherit; }
 .c-bell.read b { transform: scale(0); opacity: 0; }
 .c-rank:focus-visible, .c-bell:focus-visible, .c-out:focus-visible, .c-task:focus-visible, .c-chat:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .c-name { left: 16px; top: 57px; margin: 0; font-size: 14px; font-weight: 600; line-height: 18px; }
-.c-name span { font-size: 10.5px; font-weight: 500; color: var(--text2); margin-left: 8px; }
+.c-name span { display: block; font-size: 10.5px; font-weight: 500; color: var(--text2); }
 .c-gauge { left: 30px; top: 99px; width: 120px; height: 120px; transition: opacity 0.3s ease, transform 0.3s ease; }
 .c-gauge svg { position: absolute; inset: 0; overflow: visible; }
 .c-gauge .num { position: absolute; left: 0; right: 0; top: 45px; text-align: center; font-family: var(--display); font-size: 32px; line-height: 1; font-weight: 400; }
