@@ -266,8 +266,19 @@
 @keyframes nm-zone-flow {
   to { stroke-dashoffset: -26px; }
 }
+.corridor-map .nm-zone.nm-zone-rev {
+  animation-direction: reverse;
+}
+.corridor-map .nm-zone.nm-zone-two-b {
+  stroke-dashoffset: 13px;
+  animation-name: nm-zone-flow-b;
+}
+@keyframes nm-zone-flow-b {
+  from { stroke-dashoffset: 13px; }
+  to { stroke-dashoffset: 39px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .corridor-map .nm-zone { animation: none; }
+  .corridor-map .nm-zone { animation: none !important; }
 }
 
 .corridor-map:focus,
