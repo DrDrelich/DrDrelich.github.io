@@ -584,6 +584,8 @@ function runClock() {
 
 const hero = $('#hero');
 const ROOM_IMG = { green: 'assets/rooms/green.webp?v=3', red: 'assets/rooms/red.webp?v=2', dark: 'assets/rooms/dark.webp' };
+const ROOM_IMG_NIGHT = { green: 'assets/rooms/night/green.webp?v=1', red: 'assets/rooms/night/red.webp?v=1', dark: 'assets/rooms/night/dark.webp?v=1' };
+const roomImg = type => (dark() ? ROOM_IMG_NIGHT : ROOM_IMG)[type];
 const roomType = ch => ch && ch.status === 'mystery' ? 'red' : ch && (ch.status === 'active' || ch.check) ? 'green' : 'dark';
 modal.classList.add('room');
 
@@ -715,7 +717,7 @@ function openModal(key, opener) {
   modal.dataset.room = type;
   modal.innerHTML = `
     <div class="r-scene">
-      <div class="r-img" style="background-image:url(${ROOM_IMG[type]})"></div>
+      <div class="r-img" style="background-image:url(${roomImg(type)})"></div>
       ${notesOf(type, (challengeOf(key) || {}).title || '')}
       <button type="button" class="r-brief" data-act="brief">${BRIEF_RING}<span>Open the brief</span>${BRIEF_ARROW}</button>
     </div>
@@ -1184,7 +1186,7 @@ Promise.race([
   prev = performance.now();
   requestAnimationFrame(frame);
   const warm = () => {
-    Object.values(ROOM_IMG).forEach(src => loadImg(src));
+    Object.values(dark() ? ROOM_IMG_NIGHT : ROOM_IMG).forEach(src => loadImg(src));
     if (document.fonts) ['400 48px "Caveat Brush"', '500 16px "Caveat"', '700 16px "Caveat"'].forEach(f => document.fonts.load(f));
   };
   setTimeout(() => 'requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 2000 }) : warm(), 1200);
