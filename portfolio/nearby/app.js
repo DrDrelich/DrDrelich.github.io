@@ -131,6 +131,7 @@
   let confirmed = false;
   const openState = new Map(), moreN = new Map();
   let mode = 'idle', drag = null, sd = null, pan = null;
+  let tapSel = null, tapSelT = -1e9, lastCl = [], veilKey = '', camSave = null;
   let activeU = null, chipVisible = false, chipTimer = 0, chipU = {x: 1, y: 0};
   let pulseT = -1e9, dirty = true, lastSheetY = null, growKey = '';
   let tNow = 0, fadeEnd = 0, sonarT = -1e9, blinkT = -1e9, pillTimer = 0, rollOn = false;
@@ -340,8 +341,8 @@
           if (c.inside === inside && (inside !== 'in' || !cats || c.p.cat === p.cat) && Math.hypot(c.sx - sx, c.sy - sy) < lim) { hit = c; break; }
         }
       }
-      if (hit) { hit.n++; hit.cats[p.cat] = (hit.cats[p.cat] || 0) + 1; hit.far = hit.far || p.d > R; continue; }
-      const c = {sx, sy, inside, n: 1, p, cats: {[p.cat]: 1}, far: p.d > R};
+      if (hit) { hit.n++; hit.ps.push(p); hit.cats[p.cat] = (hit.cats[p.cat] || 0) + 1; hit.far = hit.far || p.d > R; continue; }
+      const c = {sx, sy, inside, n: 1, p, ps: [p], cats: {[p.cat]: 1}, far: p.d > R};
       const key = cx + ',' + gy;
       if (!grid.has(key)) grid.set(key, []);
       grid.get(key).push(c);
@@ -408,6 +409,7 @@
     };
 
     const cl = clusters(s, gx);
+    lastCl = cl;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '500 11px "Radio Canada Big"';
     for (const c of cl) {
@@ -480,6 +482,33 @@
     if (lift) drawPass('in');
     if (activeU) drawHandle(activeU);
 
+    if (tapSel) {
+      const a = tapSel.p, px = cx + (a.x - org.x) * s, py = cy + (a.y - org.y) * s;
+      const q = RM.matches ? 1 : Math.min(1, (now - tapSelT) / 200), f = 1 + 0.45 * easeOut(q), z = SD * f;
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (tapSel.ps.length > 1 && tapSel.out) {
+        ctx.beginPath(); ctx.arc(px, py, 10 * f, 0, Math.PI * 2);
+        ctx.fillStyle = T.farFill; ctx.fill();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = T.farStroke; ctx.stroke();
+        ctx.font = `500 ${Math.round(11 * f)}px "Radio Canada Big"`;
+        ctx.fillStyle = T.farText; ctx.fillText(String(tapSel.ps.length), px, py + 0.5);
+      } else {
+        ctx.drawImage(tapSel.ps.length > 1 ? SPR['cl_' + tapSel.lead] : SPR[a.cat], px - z / 2, py - z / 2, z, z);
+        if (tapSel.ps.length > 1) {
+          ctx.font = `500 ${Math.round(12 * f)}px "Radio Canada Big"`;
+          ctx.fillStyle = T.num; ctx.fillText(String(tapSel.ps.length), px, py + 0.5);
+        }
+      }
+      const vk = Math.round(px) + ',' + Math.round(py);
+      if (vk !== veilKey) {
+        veilKey = vk;
+        const m = `radial-gradient(circle at ${Math.round(px)}px ${Math.round(py)}px, transparent 26px, #000 33px)`;
+        scrim.style.webkitMaskImage = m;
+        scrim.style.maskImage = m;
+      }
+    }
+
     if (chipVisible) {
       const u = activeU || chipU;
       const hx = cx + u.x * rc, hy = cy + u.y * rc;
@@ -516,7 +545,7 @@
   function frame(now) {
     runAnims(now);
     applySheet();
-    if (now - pulseT < 340 || now < fadeEnd || now - sonarT < SON + HOP || now - blinkT < 3 * BLINK) dirty = true;
+    if (now - pulseT < 340 || now < fadeEnd || now - sonarT < SON + HOP || now - blinkT < 3 * BLINK || now - tapSelT < 220) dirty = true;
     if (dirty) { dirty = false; draw(now); }
     requestAnimationFrame(frame);
   }
@@ -582,6 +611,7 @@
       const d = Math.hypot(p.x - (cam.ox + u.x * cam.rc), p.y - (cam.oy + u.y * cam.rc));
       if (d < bd) { bd = d; best = u; }
     }
+    if (best) { const c = hitPin(p); if (c && Math.hypot(c.sx - p.x, c.sy - p.y) < bd) best = null; }
     capture(canvas, e.pointerId);
     if (best) {
       mode = 'handle';
@@ -595,13 +625,14 @@
     } else {
       mode = 'pan';
       stop(cam);
-      pan = {id: e.pointerId, last: p, p0: p};
+      pan = {id: e.pointerId, last: p, p0: p, t0: performance.now(), mv: 0};
       canvas.classList.add('grabbing');
     }
     dirty = true;
   });
   canvas.addEventListener('pointermove', e => {
     const p = pt(e);
+    if (mode === 'idle' && e.pointerType === 'mouse') canvas.style.cursor = hitPin(p) ? 'pointer' : '';
     if (mode === 'handle' && drag && e.pointerId === drag.id) {
       const proj = (p.x - drag.p0.x) * drag.u.x + (p.y - drag.p0.y) * drag.u.y;
       const want = rLin(drag.k0) + proj, lo = rLin(1), hi = rLin(10), o = want > hi ? want - hi : want < lo ? want - lo : 0;
@@ -616,6 +647,7 @@
       cam.ox += p.x - pan.last.x;
       cam.oy += p.y - pan.last.y;
       pan.last = p;
+      pan.mv = Math.max(pan.mv, Math.abs(p.x - pan.p0.x) + Math.abs(p.y - pan.p0.y));
       if (Math.abs(p.x - pan.p0.x) + Math.abs(p.y - pan.p0.y) > 4) setAway(true);
       dirty = true;
     }
@@ -631,9 +663,11 @@
       drag = null;
       dirty = true;
     } else if (mode === 'pan' && pan && e.pointerId === pan.id) {
+      const tap = e.type === 'pointerup' && pan.mv < 8 && performance.now() - pan.t0 < 600, p0 = pan.p0;
       mode = 'idle';
       pan = null;
       canvas.classList.remove('grabbing');
+      if (tap) { const c = hitPin(p0); if (c) openPick(c); }
     }
   }
   canvas.addEventListener('pointerup', endCanvas);
@@ -1427,16 +1461,33 @@
     el.classList.remove('open');
     closePop();
     scrim.hidden = true;
+    if (el === placePanel) {
+      tapSel = null;
+      veilKey = '';
+      scrim.classList.remove('veil');
+      scrim.style.webkitMaskImage = '';
+      scrim.style.maskImage = '';
+      if (camSave) animate(cam, camSave, 320);
+      camSave = null;
+      dirty = true;
+    }
     btnSet.setAttribute('aria-expanded', 'false');
     btnAddr.setAttribute('aria-expanded', 'false');
     if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur();
     setTimeout(() => { if (panel !== el) el.hidden = true; }, quick ? 0 : 320);
-    if (!quick) recenter(rule(snapY(ui.st), state.k), 320);
+    if (!quick && el !== placePanel) recenter(rule(snapY(ui.st), state.k), 320);
   }
   app.addEventListener('scroll', () => { if (app.scrollLeft || app.scrollTop) { app.scrollLeft = 0; app.scrollTop = 0; } });
   btnSet.addEventListener('click', () => openPanel('set'));
   btnAddr.addEventListener('click', () => openPanel('addr'));
-  scrim.addEventListener('click', () => closePanel());
+  scrim.addEventListener('click', e => {
+    if (panel === placePanel) {
+      const c = hitPin(pt(e));
+      if (c && tapSel && c.p === tapSel.p && c.ps.length === tapSel.ps.length) return;
+      if (c) { openPick(c); return; }
+    }
+    closePanel();
+  });
   function sheetDrag(el) {
     let d = null;
     el.addEventListener('pointerdown', e => {
@@ -1468,6 +1519,110 @@
   }
   sheetDrag(setPanel);
   sheetDrag(addrPanel);
+
+  const placePanel = $('#placeSheet');
+  const CHEV_L = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const HERE = {kaw: ['kawiarnie', 'kawiarni'], spo: ['sklepy spożywcze', 'sklepów spożywczych'], pie: ['piekarnie', 'piekarni'], apt: ['apteki', 'aptek'], ban: ['bankomaty', 'bankomatów'], pac: ['paczkomaty', 'paczkomatów'], kwi: ['kwiaciarnie', 'kwiaciarni'], mon: ['sklepy monopolowe', 'sklepów monopolowych'], kio: ['kioski', 'kiosków'], sta: ['stacje paliw', 'stacji paliw']};
+  const hereTitle = (n, cat) => { const a = n % 10, b = n % 100, few = a >= 2 && a <= 4 && (b < 12 || b > 14); return `Tutaj ${n} ${cat ? HERE[cat][few ? 0 : 1] : plural(n)}`; };
+  const DAYS = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'];
+  const headPick = (t, back) => back ? headHTML(t).replace('<h2>', `<button class="xbtn pc-back" data-back="1" aria-label="Wróć do listy">${CHEV_L}</button><h2>`) : headHTML(t);
+  function hitPin(p) {
+    for (const pass of ['in', 'dim', 'out']) {
+      let best = null, bd = 22;
+      for (const c of lastCl) {
+        if (c.inside !== pass) continue;
+        const d = Math.hypot(c.sx - p.x, c.sy - p.y);
+        if (d < bd) { bd = d; best = c; }
+      }
+      if (best) return best;
+    }
+    return null;
+  }
+  function hoursHTML(p) {
+    const h = p.h;
+    if (!Array.isArray(h)) return '';
+    const key = i => { const sl = slots(h, i); return sl.length ? sl.map(([o, c]) => `${hm(o)}–${hm(c)}`).join(', ') : 'zamknięte'; };
+    const hol = key(7) === key(6), rows = [];
+    for (let i = 0; i < 7; i++) {
+      const k = key(i), last = rows[rows.length - 1];
+      if (last && last.k === k && last.b === i - 1) last.b = i;
+      else rows.push({a: i, b: i, k});
+    }
+    if (!hol) rows.push({a: 7, b: 7, k: key(7)});
+    const D = dayIx(), cur = D.i === 7 && hol ? 6 : D.i;
+    const lab = r => r.a === 7 ? 'Święta' : r.a === 0 && r.b === 6 ? 'Codziennie' : (r.a === 0 && r.b === 4 ? 'Dni robocze' : r.a === r.b ? DAYS[r.a] : `${DAYS[r.a]}–${DAYS[r.b].toLowerCase()}`) + (hol && r.b === 6 ? ' i święta' : '');
+    return `<div class="pc-hours"><div class="pg-top"><span>Godziny otwarcia</span></div>${rows.map(r => `<div class="pc-h${cur >= r.a && cur <= r.b ? ' on' : ''}"><span>${lab(r)}</span><span>${r.k}</span></div>`).join('')}</div>`;
+  }
+  function cardHTML(p, back) {
+    const R = state.k * 100, c = CAT[p.cat], tam = leg(p.d);
+    const over = p.d > R ? `<span class="over">+${Math.max(1, trip(p.d) - trip(R))} min ponad Twój zasięg</span>` : '';
+    return headPick(p.name, back) + `<div class="ps-body">
+    <div class="pc-meta"><div class="tile" style="background:${c.col}">${iconSvg(p.cat, 22)}</div><div class="desc"><div class="nm">${c.noun}</div><div class="ad">${p.addr ? p.addr + ', ' : ''}<span class="dist">${Math.round(p.d / 5) * 5} m</span></div>${statusHTML(p)}${over}</div></div>
+    <div class="pv"><div class="pv-top"><span class="pv-cap">Cały wypad. Tam i z powrotem</span><span class="pv-min"><b>${trip(p.d)}</b><span class="h-do">min</span>${TW}</span></div>
+      <div class="bar"><i style="flex-grow:${tam};background:var(--surface-accent)"></i><i style="flex-grow:${pref.stay};background:var(--action-primary)"></i><i style="flex-grow:${tam};background:var(--surface-accent)"></i><i style="flex-grow:${pref.buf};background:var(--surface-buffer)"></i></div>
+      <div class="legend"><span><i style="background:var(--surface-accent)"></i><b>${`tam ${fmt(tam)} min`}</b></span><span><i style="background:var(--action-primary)"></i><b>${`pobyt ${pref.stay} min`}</b></span><span><i style="background:var(--surface-accent)"></i><b>${`powrót ${fmt(tam)} min`}</b></span><span><i style="background:var(--surface-buffer)"></i><b>+/- ${pref.buf} min</b></span></div></div>
+    <a class="pc-nav" href="${navUrl(p)}" target="_blank" rel="noopener">${WALK_ICON}Nawiguj</a>
+    ${hoursHTML(p)}
+  </div>`;
+  }
+  function listHTML() {
+    const R = state.k * 100;
+    return headPick(hereTitle(tapSel.ps.length, tapSel.cat), false) + `<div class="ps-body"><div class="group open pc-list">${tapSel.ps.map((p, i) => rowHTML(p, R, CAT[p.cat].col).replace('<div class="row">', `<div class="row pc-row"><button class="pc-open" data-i="${i}" aria-label="Szczegóły: ${p.name}"></button>`)).join('')}</div></div>`;
+  }
+  function renderPick() {
+    placePanel.innerHTML = tapSel.one ? cardHTML(tapSel.one, tapSel.ps.length > 1) : listHTML();
+    placePanel.setAttribute('aria-label', tapSel.one ? tapSel.one.name : hereTitle(tapSel.ps.length, tapSel.cat));
+    placePanel.style.maxHeight = Math.min(L.H - L.FREE - 150, Math.round(L.H * 0.6)) + 'px';
+  }
+  function fitPick() {
+    const s = Math.exp(cam.ls), a = tapSel.p, top = L.FREE, bottom = L.H - placePanel.offsetHeight;
+    const px = cam.ox + (a.x - org.x) * s, py = cam.oy + (a.y - org.y) * s;
+    let dx = 0, dy = 0;
+    if (py < top + 34 || py > bottom - 40) dy = (top + bottom) / 2 - py;
+    if (px < 34) dx = 34 - px;
+    else if (px > W - 34) dx = W - 34 - px;
+    if (!dx && !dy) return;
+    if (!camSave) camSave = {ox: cam.ox, oy: cam.oy};
+    animate(cam, {ox: cam.ox + dx, oy: cam.oy + dy}, 320);
+  }
+  function openPick(c) {
+    if (panel && panel !== placePanel) closePanel(true);
+    const cats = Object.keys(c.cats);
+    tapSel = {p: c.p, ps: c.ps.slice(), lead: lead(c), cat: cats.length === 1 ? cats[0] : null, out: c.inside === 'out', one: c.ps.length === 1 ? c.ps[0] : null};
+    tapSelT = performance.now();
+    canvas.style.cursor = '';
+    renderPick();
+    if (panel !== placePanel) {
+      panel = placePanel;
+      placePanel.hidden = false;
+      scrim.hidden = false;
+      scrim.classList.add('veil');
+      void placePanel.offsetHeight;
+      placePanel.classList.add('open');
+    }
+    fitPick();
+    dirty = true;
+  }
+  placePanel.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) { closePanel(); return; }
+    if (!tapSel) return;
+    if (e.target.closest('[data-back]')) {
+      const i = tapSel.ps.indexOf(tapSel.one);
+      tapSel.one = null;
+      renderPick();
+      fitPick();
+      if (!e.detail) { const b = placePanel.querySelector(`[data-i="${i}"]`); if (b) b.focus(); }
+      return;
+    }
+    const b = e.target.closest('[data-i]');
+    if (b) {
+      tapSel.one = tapSel.ps[+b.dataset.i];
+      renderPick();
+      fitPick();
+      if (!e.detail) { const k = placePanel.querySelector('[data-back]'); if (k) k.focus(); }
+    }
+  });
+  sheetDrag(placePanel);
 
   function place() {
     ui.sheetY = snapY(ui.st);

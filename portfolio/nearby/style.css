@@ -136,6 +136,7 @@ body.phone .status,body.phone .home{display:none}
 .home{position:absolute;left:130px;width:134px;height:5px;border-radius:3px;background:var(--surface-inverted);z-index:6;pointer-events:none}
 
 .scrim{position:absolute;inset:0;z-index:4;background:var(--scrim)}
+.scrim.veil{background:color-mix(in srgb,var(--surface-primary) 66%,transparent)}
 .psheet{position:absolute;left:0;bottom:0;width:393px;z-index:5;display:flex;flex-direction:column;padding-top:10px;background:var(--surface-primary);border-radius:32px 32px 0 0;box-shadow:0 -6px 24px rgba(var(--shadow-rgb),.10);transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 .psheet.open{transform:none}
 .psheet .handle{flex:none}
@@ -170,6 +171,23 @@ body.phone .status,body.phone .home{display:none}
 .ios-lang{color:inherit;text-decoration:none}
 .ios-open{font-weight:500;color:var(--text-primary)}
 .ios-open svg{flex:none;color:var(--text-secondary)}
+.pc-back{flex:none;margin-right:8px}
+.pc-back+h2{flex:1;min-width:0}
+.pc-meta{display:flex;align-items:center;gap:14px}
+.pc-nav{display:flex;align-items:center;justify-content:center;gap:8px;min-height:calc(50px * var(--ts));border-radius:100px;background:var(--action-primary);color:var(--text-on-action);font-size:calc(16px * var(--ts));line-height:calc(20px * var(--ts));font-weight:600;text-decoration:none}
+.pc-nav .walk{width:18px;height:18px}
+.pc-nav:active{opacity:.85}
+.pc-nav:focus-visible{outline:2px solid var(--action-primary);outline-offset:3px}
+.pc-hours{display:flex;flex-direction:column;gap:6px}
+.pc-hours .pg-top{margin-bottom:2px}
+.pc-h{display:flex;justify-content:space-between;gap:12px;font-size:calc(13px * var(--ts));line-height:calc(17px * var(--ts));color:var(--text-secondary)}
+.pc-h span+span{text-align:right}
+.pc-h.on{color:var(--text-primary);font-weight:500}
+.pc-row{position:relative}
+.pc-open{position:absolute;inset:0;z-index:0}
+.pc-open:active{background:rgba(var(--shadow-rgb),.05)}
+.pc-open:focus-visible{outline:2px solid var(--action-primary);outline-offset:-2px;border-radius:24px}
+.pc-row .nav{z-index:1}
 .afield{display:flex;align-items:center;gap:10px;height:calc(52px * var(--ts));padding:0 6px 0 16px;border-radius:26px;background:var(--surface-secondary);cursor:text}
 .afield:focus-within{box-shadow:inset 0 0 0 1.5px var(--action-primary)}
 .apin{flex:none;display:grid;color:var(--action-primary)}
@@ -221,7 +239,7 @@ body.phone .status,body.phone .home{display:none}
 .sp-x::after{content:"";position:absolute;inset:-4px}
 .psheet .handle,.ps-head{touch-action:none;cursor:grab}
 .app.bold{font-weight:600}
-.app.bold :is(.chip,.gh .ct,.desc .nm,.over,.nav,.legend b,.pr-t,.atx b,.tnow,.attr,.ios-open){font-weight:700}
+.app.bold :is(.chip,.gh .ct,.desc .nm,.over,.nav,.legend b,.pr-t,.atx b,.tnow,.attr,.ios-open,.pc-nav,.pc-h.on){font-weight:700}
 .app.bold :is(.pg-top b,.ios-row b){font-weight:600}
 .app.bold :is(.h-min,.h-m,.gh .nm,.mm,.ps-head h2,.pv-min,.range-chip,.wi){font-weight:400}
 @media (prefers-reduced-motion:reduce){.psheet{transform:none;opacity:0;transition:opacity .25s ease-out}.psheet.open{opacity:1}.tpop{animation:tfade .15s ease-out}.range-chip.bump .in{animation:none}}
