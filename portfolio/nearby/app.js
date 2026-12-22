@@ -1561,7 +1561,7 @@
     <div class="pv"><div class="pv-top"><span class="pv-cap">Cały wypad. Tam i z powrotem</span><span class="pv-min"><b>${trip(p.d)}</b><span class="h-do">min</span>${TW}</span></div>
       <div class="bar"><i style="flex-grow:${tam};background:var(--surface-accent)"></i><i style="flex-grow:${pref.stay};background:var(--action-primary)"></i><i style="flex-grow:${tam};background:var(--surface-accent)"></i><i style="flex-grow:${pref.buf};background:var(--surface-buffer)"></i></div>
       <div class="legend"><span><i style="background:var(--surface-accent)"></i><b>${`tam ${fmt(tam)} min`}</b></span><span><i style="background:var(--action-primary)"></i><b>${`pobyt ${pref.stay} min`}</b></span><span><i style="background:var(--surface-accent)"></i><b>${`powrót ${fmt(tam)} min`}</b></span><span><i style="background:var(--surface-buffer)"></i><b>+/- ${pref.buf} min</b></span></div></div>
-    <a class="pc-nav" href="${navUrl(p)}" target="_blank" rel="noopener">${WALK_ICON}Nawiguj</a>
+    <a class="pc-nav" style="--nc:${c.col};--nt:${ink(c.col)}" href="${navUrl(p)}" target="_blank" rel="noopener">${WALK_ICON}Nawiguj</a>
     ${hoursHTML(p)}
   </div>`;
   }

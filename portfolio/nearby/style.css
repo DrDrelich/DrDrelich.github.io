@@ -174,7 +174,7 @@ body.phone .status,body.phone .home{display:none}
 .pc-back{flex:none;margin-right:8px}
 .pc-back+h2{flex:1;min-width:0}
 .pc-meta{display:flex;align-items:center;gap:14px}
-.pc-nav{display:flex;align-items:center;justify-content:center;gap:8px;min-height:calc(50px * var(--ts));border-radius:100px;background:var(--action-primary);color:var(--text-on-action);font-size:calc(16px * var(--ts));line-height:calc(20px * var(--ts));font-weight:600;text-decoration:none}
+.pc-nav{display:flex;align-items:center;justify-content:center;gap:6px;min-height:calc(50px * var(--ts));border:1.5px solid var(--nc,var(--action-primary));border-radius:100px;color:var(--nt,var(--action-primary));font-size:calc(16px * var(--ts));line-height:calc(20px * var(--ts));font-weight:500;text-decoration:none}
 .pc-nav .walk{width:18px;height:18px}
 .pc-nav:active{opacity:.85}
 .pc-nav:focus-visible{outline:2px solid var(--action-primary);outline-offset:3px}
