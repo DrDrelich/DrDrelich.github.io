@@ -97,6 +97,19 @@
 
   const params = new URLSearchParams(location.search);
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  const DARK_Q = matchMedia('(prefers-color-scheme: dark)');
+  const LOOKS = ['auto', 'jasny', 'ciemny'];
+  let look = 'auto', dark = false;
+  try { const v = localStorage.getItem('nearby-wyglad'); if (LOOKS.includes(v)) look = v; } catch (err) {}
+  const DARK_HUE = {'#14202B': '#E5E5EA', '#2B5B84': '#5B8DBE', '#447A58': '#5A9B71', '#6A4C7D': '#9A7BB0'};
+  for (const c of CATS) c.base = c.col;
+  const PAL = {
+    light: {lit: 'rgba(255,255,255,0.475)', ring: '#FFFFFF', icon: '#FFFFFF', num: '#FFFFFF', farFill: 'rgba(255,255,255,0.92)', farStroke: '#E1E3E6', farText: '#A3A8AD', dash: '#14202B', shadow: 'rgba(20,31,43,0.14)', shadow2: 'rgba(20,31,43,0.2)'},
+    dark: {lit: 'rgba(255,255,255,0.07)', ring: '#1C1C1E', icon: '#14202B', num: '#14202B', farFill: 'rgba(44,44,46,0.92)', farStroke: '#48484A', farText: '#98989F', dash: '#FFFFFF', shadow: 'rgba(0,0,0,0.45)', shadow2: 'rgba(0,0,0,0.5)'}
+  };
+  let T = PAL.light;
+  const ASSET = ($('link[href*="style.css"]')?.getAttribute('href') || '').replace(/style\.css.*$/, '');
+  const mapStyle = () => ASSET + (dark ? 'mapa-ciemna.json?v=1' : 'mapa.json?v=2');
   let BOLD = params.get('pogrubiony') === 'tak', TS = 1;
   const settings = {
     center: params.get('srodek') === 'jedzie' ? 'jedzie' : 'stoi'
@@ -273,23 +286,26 @@
     c.width = c.height = SD * S;
     const g = c.getContext('2d');
     g.scale(S, S);
-    g.shadowColor = 'rgba(20,31,43,0.14)';
+    g.shadowColor = T.shadow;
     g.shadowBlur = 12 * S;
     g.shadowOffsetY = 4 * S;
-    g.beginPath(); g.arc(SD / 2, SD / 2, 15, 0, Math.PI * 2); g.fillStyle = '#FFFFFF'; g.fill();
+    g.beginPath(); g.arc(SD / 2, SD / 2, 15, 0, Math.PI * 2); g.fillStyle = T.ring; g.fill();
     g.shadowColor = 'transparent';
     g.beginPath(); g.arc(SD / 2, SD / 2, 13, 0, Math.PI * 2); g.fillStyle = fill; g.fill();
     if (paths) {
       g.save();
       g.translate(SD / 2 - 8, SD / 2 - 8);
-      g.strokeStyle = '#FFFFFF'; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.strokeStyle = T.icon; g.lineCap = 'round'; g.lineJoin = 'round';
       for (const [p, w] of paths) { g.lineWidth = w; g.stroke(p); }
       g.restore();
     }
     return c;
   }
-  for (const c of CATS) SPR[c.id] = sprite(c.col, PATHS[c.id]);
-  for (const c of CATS) SPR['cl_' + c.id] = sprite(c.col);
+  function buildSprites() {
+    for (const c of CATS) SPR[c.id] = sprite(c.col, PATHS[c.id]);
+    for (const c of CATS) SPR['cl_' + c.id] = sprite(c.col);
+  }
+  buildSprites();
 
   function rrect(x, y, w, h, r) {
     if (w <= 0 || h <= 0) return;
@@ -344,7 +360,7 @@
   function initMap() {
     if (!window.maplibregl) return;
     try {
-      map = new maplibregl.Map({container: tiles, style: '../mapa.json?v=2', interactive: false, attributionControl: false, pixelRatio: Math.min(3, L.dpr * L.k), fadeDuration: 0, center: [O.lng, O.lat], zoom: 14});
+      map = new maplibregl.Map({container: tiles, style: mapStyle(), interactive: false, attributionControl: false, pixelRatio: Math.min(3, L.dpr * L.k), fadeDuration: 0, center: [O.lng, O.lat], zoom: 14});
       map.on('load', () => { mapKey = ''; dirty = true; });
     } catch (err) {
       map = null;
@@ -361,12 +377,12 @@
     const rc = Math.max(12, cam.rc + rb.v), gx = grow(state.k), gR = gx ? (gv.k || gx.k) * 100 * s : 0;
     const fR = gx ? gR : rc;
     ctx.beginPath(); ctx.arc(cx, cy, fR, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.475)'; ctx.fill();
+    ctx.fillStyle = T.lit; ctx.fill();
     ctx.beginPath(); ctx.arc(cx, cy, Math.max(0, fR - 0.5), 0, Math.PI * 2);
     ctx.lineWidth = 1; ctx.strokeStyle = '#FF6A2B'; ctx.stroke();
     if (gx) {
       ctx.beginPath(); ctx.arc(cx, cy, rc, 0, Math.PI * 2);
-      ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.strokeStyle = '#14202B'; ctx.stroke(); ctx.setLineDash([]);
+      ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.strokeStyle = T.dash; ctx.stroke(); ctx.setLineDash([]);
     }
     const pp = (now - pulseT) / 320;
     if (pp < 1) { ctx.lineWidth = 2; ctx.strokeStyle = `rgba(255,106,43,${0.6 * (1 - pp)})`; ctx.stroke(); }
@@ -394,9 +410,9 @@
       ctx.globalAlpha = q;
       if (c.n > 1) {
         ctx.beginPath(); ctx.arc(c.sx, c.sy, 10, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
-        ctx.lineWidth = 1.5; ctx.strokeStyle = '#E1E3E6'; ctx.stroke();
-        ctx.fillStyle = '#A3A8AD'; ctx.fillText(String(c.n), c.sx, c.sy + 0.5);
+        ctx.fillStyle = T.farFill; ctx.fill();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = T.farStroke; ctx.stroke();
+        ctx.fillStyle = T.farText; ctx.fillText(String(c.n), c.sx, c.sy + 0.5);
       } else {
         ctx.globalAlpha = 0.45 * q;
         ctx.drawImage(SPR[c.p.cat], c.sx - SD / 2, c.sy - SD / 2, SD, SD);
@@ -417,7 +433,7 @@
           if (l > 0 && l < HOP) z = SD * (1 + 0.25 * Math.sin(Math.PI * l / HOP));
         }
         ctx.drawImage(c.n > 1 ? SPR['cl_' + lead(c)] : SPR[c.p.cat], c.sx - z / 2, c.sy - z / 2, z, z);
-        if (c.n > 1) { ctx.fillStyle = '#FFFFFF'; ctx.fillText(String(c.n), c.sx, c.sy + 0.5); }
+        if (c.n > 1) { ctx.fillStyle = T.num; ctx.fillText(String(c.n), c.sx, c.sy + 0.5); }
       }
       ctx.globalAlpha = 1;
     };
@@ -427,7 +443,7 @@
 
     if (org.label) {
       ctx.save();
-      ctx.shadowColor = 'rgba(20,31,43,0.2)'; ctx.shadowBlur = 8 * K; ctx.shadowOffsetY = 3 * K;
+      ctx.shadowColor = T.shadow2; ctx.shadowBlur = 8 * K; ctx.shadowOffsetY = 3 * K;
       ctx.beginPath(); ctx.moveTo(cx, cy);
       ctx.bezierCurveTo(cx - 3, cy - 7, cx - 12, cy - 12, cx - 12, cy - 21);
       ctx.arc(cx, cy - 21, 12, Math.PI, 0);
@@ -447,7 +463,7 @@
         ctx.beginPath(); ctx.arc(hx, hy, 22, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,106,43,0.14)'; ctx.fill();
       }
       ctx.save();
-      ctx.shadowColor = 'rgba(20,31,43,0.14)'; ctx.shadowBlur = 12 * K; ctx.shadowOffsetY = 4 * K;
+      ctx.shadowColor = T.shadow; ctx.shadowBlur = 12 * K; ctx.shadowOffsetY = 4 * K;
       ctx.beginPath(); ctx.arc(hx, hy, act ? 10 : 6, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
       ctx.restore();
       ctx.beginPath(); ctx.arc(hx, hy, act ? 9.25 : 5.5, 0, Math.PI * 2);
@@ -720,16 +736,18 @@
   }
   const INK = {};
   function ink(hex) {
-    if (INK[hex]) return INK[hex];
+    const key = (dark ? 'd' : 'l') + hex;
+    if (INK[key]) return INK[key];
     const ch = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
     const lum = rgb => { const l = rgb.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * l[0] + .7152 * l[1] + .0722 * l[2]; };
-    const a = ch(hex), d = ch('#14202B');
+    const a = ch(hex), d = dark ? [255, 255, 255] : ch('#14202B'), bg = dark ? lum([44, 44, 46]) + .05 : 1.05;
     let out = a;
     for (let t = 0; t <= 1; t += .02) {
       out = a.map((v, i) => Math.round(v + (d[i] - v) * t));
-      if (1.05 / (lum(out) + .05) >= 4.5) break;
+      const l = lum(out) + .05;
+      if ((dark ? l / bg : bg / l) >= 4.5) break;
     }
-    return INK[hex] = '#' + out.map(v => v.toString(16).padStart(2, '0')).join('');
+    return INK[key] = '#' + out.map(v => v.toString(16).padStart(2, '0')).join('');
   }
   const FG = {};
   function fg(hex) {
@@ -762,7 +780,7 @@
         rows = (near.length ? near : [g.all[0]]).map(p => rowHTML(p, R, g.col)).join('');
       }
     }
-    return `<div class="group${open ? ' open' : ''}"><button class="gh" style="background:${g.col};color:${g.col === '#569792' ? '#FFFFFF' : fg(g.col)}" data-key="${g.key}" aria-expanded="${open}"><span class="nm">${g.label}</span><span class="ct">${g.inn.length}</span><span class="sp"></span><span class="nb">${info}</span>${chev(open)}</button>${rows}</div>`;
+    return `<div class="group${open ? ' open' : ''}"><button class="gh" style="background:${g.col};color:${dark ? '#14202B' : g.col === '#569792' ? '#FFFFFF' : fg(g.col)}" data-key="${g.key}" aria-expanded="${open}"><span class="nm">${g.label}</span><span class="ct">${g.inn.length}</span><span class="sp"></span><span class="nb">${info}</span>${chev(open)}</button>${rows}</div>`;
   }
   function renderGroups(R) {
     let gs;
@@ -968,10 +986,11 @@
   const setPanel = $('#setSheet'), addrPanel = $('#addrSheet'), scrim = $('#scrim');
   setPanel.innerHTML = headHTML('Settings') + `<div class="ps-body">
     <div class="pv"><div class="pv-top"><span class="pv-cap" id="pvCap"></span><span class="pv-min"><span class="h-do">up to</span><b id="pvNum"></b><span class="h-do">min</span>${TW}</span></div>
-      <div class="bar"><i id="pvTam" style="background:#8FD3C9"></i><i id="pvPob" style="background:#FF6A2B"></i><i id="pvPow" style="background:#8FD3C9"></i><i id="pvBuf" style="background:#A3A8AD"></i></div>
-      <div class="legend"><span><i style="background:#8FD3C9"></i><b id="pvLTam"></b></span><span><i style="background:#FF6A2B"></i><b id="pvLPob"></b></span><span><i style="background:#8FD3C9"></i><b id="pvLPow"></b></span><span><i style="background:#A3A8AD"></i><b id="pvLBuf"></b></span></div></div>
+      <div class="bar"><i id="pvTam" style="background:var(--surface-accent)"></i><i id="pvPob" style="background:var(--action-primary)"></i><i id="pvPow" style="background:var(--surface-accent)"></i><i id="pvBuf" style="background:var(--surface-buffer)"></i></div>
+      <div class="legend"><span><i style="background:var(--surface-accent)"></i><b id="pvLTam"></b></span><span><i style="background:var(--action-primary)"></i><b id="pvLPob"></b></span><span><i style="background:var(--surface-accent)"></i><b id="pvLPow"></b></span><span><i style="background:var(--surface-buffer)"></i><b id="pvLBuf"></b></span></div></div>
     ${PREFS.map(p => `<div class="pgroup"><div class="pg-top"><span>${p.title}</span>${p.key === 'walk' ? '<b id="pvKmh"></b>' : ''}</div><div class="tags">${chipsHTML(p.key, p.opts)}</div></div>`).join('')}
     <div class="prow"><span class="pr-t">Start from My Location</span><button class="switch" id="locSwitch" role="switch" aria-label="Start from My Location"><i></i></button></div>
+    <div class="pgroup"><div class="pg-top"><span>Appearance</span></div><div class="tags">${[['auto', 'Automatic'], ['jasny', 'Light'], ['ciemny', 'Dark']].map(([v, t]) => `<button class="chip" data-look="${v}">${t}</button>`).join('')}</div></div>
     <div class="pgroup"><div class="pg-top"><span>In iOS Settings</span></div>
       <div class="ios-card"><div class="ios-row"><span>Language</span><a class="ios-lang" href="../"><b>English</b></a></div><div class="ios-row"><span>Location Access</span><b>While Using the App</b></div><button class="ios-row ios-open" type="button">Open iOS Settings${CHEV_R}</button></div></div>
   </div>`;
@@ -994,10 +1013,23 @@
     const sw = pv('locSwitch');
     sw.classList.toggle('on', pref.loc);
     sw.setAttribute('aria-checked', pref.loc);
+    for (const b of setPanel.querySelectorAll('[data-look]')) {
+      b.classList.toggle('on', b.dataset.look === look);
+      b.setAttribute('aria-pressed', b.dataset.look === look);
+    }
   }
   setPanel.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) { closePanel(); return; }
     if (e.target.closest('#locSwitch')) { pref.loc = !pref.loc; renderPrefs(); return; }
+    const lk = e.target.closest('[data-look]');
+    if (lk) {
+      look = lk.dataset.look;
+      try { localStorage.setItem('nearby-wyglad', look); } catch (err) {}
+      applyLook();
+      renderPrefs();
+      updatePanel();
+      return;
+    }
     const b = e.target.closest('[data-p]');
     if (!b) return;
     const k = b.dataset.p;
@@ -1440,6 +1472,19 @@
     setAway(false);
   }
   window.addEventListener('resize', () => { layout(); place(); dirty = true; });
+  const metaTheme = $('meta[name="theme-color"]');
+  function applyLook() {
+    dark = look === 'ciemny' || (look === 'auto' && DARK_Q.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    T = dark ? PAL.dark : PAL.light;
+    for (const c of CATS) c.col = dark ? DARK_HUE[c.base] || c.base : c.base;
+    buildSprites();
+    if (metaTheme) metaTheme.content = dark ? '#1C1C1E' : '#E9EBEE';
+    if (map) { map.setStyle(mapStyle()); mapKey = ''; }
+    dirty = true;
+  }
+  DARK_Q.addEventListener('change', () => { if (look === 'auto') { applyLook(); updatePanel(); } });
+  applyLook();
 
   TS = (() => {
     const q = +params.get('tekst');
