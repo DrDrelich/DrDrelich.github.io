@@ -120,8 +120,8 @@
   let mode = 'idle', drag = null, sd = null, pan = null;
   let activeU = null, chipVisible = false, chipTimer = 0, chipU = {x: 1, y: 0};
   let pulseT = -1e9, dirty = true, lastSheetY = null, growKey = '';
-  let tNow = 0, fadeEnd = 0, sonarT = -1e9, pillTimer = 0, rollOn = false;
-  const FADE = 160, SON = 600, HOP = 260, rb = {v: 0}, gv = {k: 0};
+  let tNow = 0, fadeEnd = 0, sonarT = -1e9, blinkT = -1e9, pillTimer = 0, rollOn = false;
+  const FADE = 160, SON = 600, HOP = 260, BLINK = 450, rb = {v: 0}, gv = {k: 0};
 
   function layout() {
     const phone = innerWidth < 560;
@@ -324,8 +324,8 @@
           if (c.inside === inside && (inside !== 'in' || !cats || c.p.cat === p.cat) && Math.hypot(c.sx - sx, c.sy - sy) < lim) { hit = c; break; }
         }
       }
-      if (hit) { hit.n++; hit.cats[p.cat] = (hit.cats[p.cat] || 0) + 1; continue; }
-      const c = {sx, sy, inside, n: 1, p, cats: {[p.cat]: 1}};
+      if (hit) { hit.n++; hit.cats[p.cat] = (hit.cats[p.cat] || 0) + 1; hit.far = hit.far || p.d > R; continue; }
+      const c = {sx, sy, inside, n: 1, p, cats: {[p.cat]: 1}, far: p.d > R};
       const key = cx + ',' + gy;
       if (!grid.has(key)) grid.set(key, []);
       grid.get(key).push(c);
@@ -385,6 +385,7 @@
       ctx.lineWidth = 2; ctx.strokeStyle = `rgba(255,106,43,${0.75 * (1 - q)})`; ctx.stroke();
     }
     const fq = c => c.p._t && now - c.p._t < FADE ? (now - c.p._t) / FADE : 1;
+    const bt = now - blinkT;
     const ghost = (c, q) => {
       ctx.globalAlpha = (c.p._pv === 'in' ? 1 : 0.45) * (1 - q);
       ctx.drawImage(SPR[c.p.cat], c.sx - SD / 2, c.sy - SD / 2, SD, SD);
@@ -416,7 +417,7 @@
         if (c.inside !== pass) continue;
         const q = fq(c);
         if (q < 1) ghost(c, q);
-        ctx.globalAlpha = base * q;
+        ctx.globalAlpha = base * q * (pass === 'in' && c.far && bt >= 0 && bt < 3 * BLINK ? 0.575 + 0.425 * Math.cos(2 * Math.PI * bt / BLINK) : 1);
         let z = SD;
         if (pass === 'in' && so < SON + HOP) {
           const l = so - Math.hypot(c.sx - cx, c.sy - cy) / Math.max(fR, 1) * SON;
@@ -499,7 +500,7 @@
   function frame(now) {
     runAnims(now);
     applySheet();
-    if (now - pulseT < 340 || now < fadeEnd || now - sonarT < SON + HOP) dirty = true;
+    if (now - pulseT < 340 || now < fadeEnd || now - sonarT < SON + HOP || now - blinkT < 3 * BLINK) dirty = true;
     if (dirty) { dirty = false; draw(now); }
     requestAnimationFrame(frame);
   }
@@ -830,9 +831,14 @@
       growKey = gk;
       clearTimeout(pillTimer);
       stop(gv);
-      if (!gx) { gv.k = 0; growPill.classList.remove('show'); }
-      else if (RM.matches || from >= gx.k) { gv.k = gx.k; growPill.classList.add('show'); }
-      else {
+      const t = performance.now();
+      if (!gx) { gv.k = 0; blinkT = -1e9; growPill.classList.remove('show'); }
+      else if (RM.matches || from >= gx.k) {
+        gv.k = gx.k;
+        growPill.classList.add('show');
+        if (from < gx.k) blinkT = t;
+      } else {
+        blinkT = t + Math.max(400, sonarT + SON + HOP - t);
         gv.k = from;
         animate(gv, {k: gx.k}, 400);
         growPill.classList.remove('show');
