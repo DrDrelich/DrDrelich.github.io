@@ -110,7 +110,7 @@
   };
 
   const L = {k: 1, H: 852, ti: 54, FREE: 104, FULL: 80, HALF: 405, COLL: 682, dpr: 1};
-  const K0 = 3;
+  const K0 = 5;
   const state = {k: K0};
   const ui = {sheetY: 405, st: 'half'};
   const cam = {ox: W / 2, oy: 254, rc: rLin(K0), ls: Math.log(rLin(K0) / (K0 * 100))};
