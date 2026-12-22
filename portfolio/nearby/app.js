@@ -713,17 +713,15 @@
     if (!confirmed || !sel.size) return idx;
     return [...idx.filter(i => sel.has(i)), ...idx.filter(i => !sel.has(i))];
   }
-  function renderTags(el, counts, line, withConfirm) {
+  function renderTags(el, counts, line) {
     const order = tagOrder();
-    const key = order.join(',') + (line ? 'l' : 'w') + (withConfirm ? 'c' : '');
+    const key = order.join(',') + (line ? 'l' : 'w');
     el.classList.toggle('line', line);
     if (el.dataset.key !== key) {
       el.dataset.key = key;
-      el.innerHTML = order.map(i => `<button class="chip" data-tag="${i}">${TAGS[i].name}<em></em></button>`).join('') + (withConfirm ? '<button class="confirm" data-confirm="1">Zatwierdź wybór</button>' : '');
+      el.innerHTML = order.map(i => `<button class="chip" data-tag="${i}">${TAGS[i].name}<em></em></button>`).join('');
       if (line) el.scrollLeft = 0;
     }
-    const cb = el.querySelector('.confirm');
-    if (cb) { cb.classList.toggle('off', !sel.size); cb.setAttribute('aria-disabled', String(!sel.size)); }
     for (const b of el.querySelectorAll('.chip')) {
       const i = +b.dataset.tag, n = counts[i], on = sel.has(i);
       roll(b.querySelector('em'), String(n));
@@ -831,9 +829,9 @@
     lPob.textContent = `pobyt ${pref.stay} min`;
     lBuf.textContent = `+/- ${pref.buf} min`;
     const counts = TAGS.map(t => inR.filter(p => t.cats.includes(p.cat)).length);
-    if (confirmed && !sel.size) confirmed = false;
-    renderTags(tagsEl, counts, confirmed, !confirmed);
-    renderTags(miniTags, counts, true, false);
+    confirmed = sel.size > 0;
+    renderTags(tagsEl, counts, confirmed);
+    renderTags(miniTags, counts, true);
     needsTitle.textContent = confirmed ? `Wybrane potrzeby (${sel.size})` : 'Zaznacz, czego potrzebujesz';
     needsTitle.parentNode.classList.toggle('done', confirmed);
     clearBtn.hidden = !confirmed;
@@ -892,15 +890,14 @@
   }
 
   function onTag(e) {
-    if (e.target.closest('.confirm')) {
-      if (sel.size) { confirmed = true; if (!RM.matches) sonarT = performance.now(); updatePanel(); }
-      return;
-    }
     const b = e.target.closest('.chip');
     if (!b) return;
     const i = +b.dataset.tag;
-    if (sel.has(i)) sel.delete(i); else sel.add(i);
+    if (sel.has(i)) sel.delete(i);
+    else { sel.add(i); if (!RM.matches) sonarT = performance.now(); }
     updatePanel();
+    const nb = e.currentTarget.querySelector(`[data-tag="${i}"]`);
+    if (nb && e.detail === 0 && document.activeElement !== nb) nb.focus();
   }
   tagsEl.addEventListener('click', onTag);
   miniTags.addEventListener('click', onTag);

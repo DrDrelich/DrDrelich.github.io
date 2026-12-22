@@ -99,9 +99,6 @@ body.phone .status,body.phone .home{display:none}
 .chip.zero em{color:var(--text-primary-disabled)}
 .chip.on{background:var(--action-primary);color:var(--text-on-action)}
 .chip.on em{color:var(--text-on-action)}
-.confirm{position:relative;flex:none;align-self:center;display:inline-flex;align-items:center;height:calc(35px * var(--ts));padding:0 14px;border:1.5px solid var(--action-primary);border-radius:100px;font-size:calc(13px * var(--ts));line-height:calc(17px * var(--ts));font-weight:500;color:var(--action-primary)}
-.confirm::after{content:"";position:absolute;inset:-5px -4px}
-.confirm.off{border-color:var(--text-primary-disabled);color:var(--text-primary-disabled);cursor:default}
 .restitle{font-size:calc(13px * var(--ts));line-height:calc(17px * var(--ts));color:var(--text-secondary)}
 .groups{display:flex;flex-direction:column;gap:10px}
 .group{border-radius:24px;overflow:hidden}
@@ -224,7 +221,7 @@ body.phone .status,body.phone .home{display:none}
 .sp-x::after{content:"";position:absolute;inset:-4px}
 .psheet .handle,.ps-head{touch-action:none;cursor:grab}
 .app.bold{font-weight:600}
-.app.bold :is(.chip,.confirm,.gh .ct,.desc .nm,.over,.nav,.legend b,.pr-t,.atx b,.tnow,.attr,.ios-open){font-weight:700}
+.app.bold :is(.chip,.gh .ct,.desc .nm,.over,.nav,.legend b,.pr-t,.atx b,.tnow,.attr,.ios-open){font-weight:700}
 .app.bold :is(.pg-top b,.ios-row b){font-weight:600}
 .app.bold :is(.h-min,.h-m,.gh .nm,.mm,.ps-head h2,.pv-min,.range-chip,.wi){font-weight:400}
 @media (prefers-reduced-motion:reduce){.psheet{transform:none;opacity:0;transition:opacity .25s ease-out}.psheet.open{opacity:1}.tpop{animation:tfade .15s ease-out}.range-chip.bump .in{animation:none}}
