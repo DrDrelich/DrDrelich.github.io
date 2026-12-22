@@ -1473,14 +1473,7 @@
   app.addEventListener('scroll', () => { if (app.scrollLeft || app.scrollTop) { app.scrollLeft = 0; app.scrollTop = 0; } });
   btnSet.addEventListener('click', () => openPanel('set'));
   btnAddr.addEventListener('click', () => openPanel('addr'));
-  scrim.addEventListener('click', e => {
-    if (panel === placePanel) {
-      const c = hitPin(pt(e));
-      if (c && tapSel && c.p === tapSel.p && c.ps.length === tapSel.ps.length) return;
-      if (c) { openPick(c); return; }
-    }
-    closePanel();
-  });
+  scrim.addEventListener('click', () => closePanel());
   function sheetDrag(el) {
     let d = null;
     el.addEventListener('pointerdown', e => {
