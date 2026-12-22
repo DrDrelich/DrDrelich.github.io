@@ -106,8 +106,7 @@
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   let BOLD = params.get('pogrubiony') === 'tak', TS = 1;
   const settings = {
-    center: params.get('srodek') === 'jedzie' ? 'jedzie' : 'stoi',
-    label: params.get('etykieta') === 'nie' ? 'nie' : 'tak'
+    center: params.get('srodek') === 'jedzie' ? 'jedzie' : 'stoi'
   };
 
   const L = {k: 1, H: 852, ti: 54, FREE: 104, FULL: 80, HALF: 405, COLL: 682, dpr: 1};
@@ -357,9 +356,11 @@
     syncMap(s, cx, cy);
 
     const rc = cam.rc, gx = grow(state.k), gR = gx ? gx.k * 100 * s : 0;
-    ctx.beginPath(); ctx.arc(cx, cy, gx ? gR : rc, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,106,43,0.2)'; ctx.fill();
-    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(163,168,173,0.2)'; ctx.stroke();
+    const fR = gx ? gR : rc;
+    ctx.beginPath(); ctx.arc(cx, cy, fR, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.475)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, Math.max(0, fR - 0.5), 0, Math.PI * 2);
+    ctx.lineWidth = 1; ctx.strokeStyle = '#FF6A2B'; ctx.stroke();
     if (gx) {
       ctx.beginPath(); ctx.arc(cx, cy, rc, 0, Math.PI * 2);
       ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.strokeStyle = '#14202B'; ctx.stroke(); ctx.setLineDash([]);
@@ -420,10 +421,10 @@
       }
       ctx.save();
       ctx.shadowColor = 'rgba(20,31,43,0.14)'; ctx.shadowBlur = 12 * K; ctx.shadowOffsetY = 4 * K;
-      ctx.beginPath(); ctx.arc(hx, hy, act ? 11 : 7, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.beginPath(); ctx.arc(hx, hy, act ? 10 : 6, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
       ctx.restore();
-      ctx.beginPath(); ctx.arc(hx, hy, act ? 9.5 : 6, 0, Math.PI * 2);
-      ctx.lineWidth = act ? 3 : 2; ctx.strokeStyle = '#FF6A2B'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(hx, hy, act ? 9.25 : 5.5, 0, Math.PI * 2);
+      ctx.lineWidth = act ? 1.5 : 1; ctx.strokeStyle = '#FF6A2B'; ctx.stroke();
     };
     for (const u of DIRS) if (activeU !== u) drawHandle(u);
     if (lift) drawPass('in');
@@ -464,7 +465,6 @@
   }
   function showChip(u) {
     clearTimeout(chipTimer);
-    if (settings.label !== 'tak') { chipVisible = false; chip.classList.remove('show'); return; }
     if (u) chipU = u;
     chipText();
     chipVisible = true;
@@ -758,7 +758,7 @@
     if (confirmed && !sel.size) confirmed = false;
     renderTags(tagsEl, counts, confirmed, !confirmed);
     renderTags(miniTags, counts, true, false);
-    needsTitle.textContent = confirmed ? `Wybrane potrzeby: ${sel.size}` : 'Zaznacz, czego potrzebujesz';
+    needsTitle.textContent = confirmed ? `Wybrane potrzeby (${sel.size})` : 'Zaznacz, czego potrzebujesz';
     needsTitle.parentNode.classList.toggle('done', confirmed);
     clearBtn.hidden = !confirmed;
     resTitle.hidden = !confirmed;
@@ -813,14 +813,12 @@
   });
 
   const OPTS = [
-    {key: 'center', title: 'Wyśrodkowanie okręgu w czasie przeciągania', opts: [['stoi', 'Środek stoi pod palcem'], ['jedzie', 'Środek jedzie z panelem']]},
-    {key: 'label', title: 'Etykieta przy uchwycie', opts: [['tak', 'Pokazuj'], ['nie', 'Nie pokazuj']]}
+    {key: 'center', title: 'Wyśrodkowanie okręgu w czasie przeciągania', opts: [['stoi', 'Środek stoi pod palcem'], ['jedzie', 'Środek jedzie z panelem']]}
   ];
   function renderSettings(el) {
     el.innerHTML = OPTS.map(o => `<div class="set-block"><div class="set-title">${o.title}</div><div class="seg">${o.opts.map(([v, t]) => `<button data-k="${o.key}" data-v="${v}" class="${settings[o.key] === v ? 'on' : ''}" aria-pressed="${settings[o.key] === v}">${t}</button>`).join('')}</div></div>`).join('') + '<button class="set-reset" data-reset="1">Od nowa</button>';
   }
   function renderAllSettings() {
-    renderSettings($('#protoOpts'));
     renderSettings($('#settingsSide'));
   }
   function onSettings(e) {
@@ -830,7 +828,6 @@
     settings[b.dataset.k] = b.dataset.v;
     const q = new URLSearchParams();
     if (settings.center === 'jedzie') q.set('srodek', 'jedzie');
-    if (settings.label === 'nie') q.set('etykieta', 'nie');
     history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
     renderAllSettings();
   }
@@ -903,8 +900,7 @@
     ${PREFS.map(p => `<div class="pgroup"><div class="pg-top"><span>${p.title}</span>${p.key === 'walk' ? '<b id="pvKmh"></b>' : ''}</div><div class="tags">${chipsHTML(p.key, p.opts)}</div></div>`).join('')}
     <div class="prow"><span class="pr-t">Startuj z mojej lokalizacji</span><button class="switch" id="locSwitch" role="switch" aria-label="Startuj z mojej lokalizacji"><i></i></button></div>
     <div class="pgroup"><div class="pg-top"><span>W Ustawieniach iOS</span></div>
-      <div class="ios-card"><div class="ios-row"><span>Język</span><b>Polski</b></div><div class="ios-row"><span>Dostęp do lokalizacji</span><b>Podczas używania</b></div><button class="ios-row ios-open" type="button">Otwórz Ustawienia iOS${CHEV_R}</button></div></div>
-    <div class="proto"><div class="pg-top"><span>Opcje prototypu</span></div><div id="protoOpts"></div></div>
+      <div class="ios-card"><div class="ios-row"><span>Język</span><a class="ios-lang" href="en/"><b>Polski</b></a></div><div class="ios-row"><span>Dostęp do lokalizacji</span><b>Podczas używania</b></div><button class="ios-row ios-open" type="button">Otwórz Ustawienia iOS${CHEV_R}</button></div></div>
   </div>`;
   const pv = id => setPanel.querySelector('#' + id);
   function renderPrefs() {
@@ -936,7 +932,6 @@
     chipText();
     updatePanel();
   });
-  $('#protoOpts').addEventListener('click', onSettings);
   $('#settingsSide').addEventListener('click', onSettings);
 
   const norm = s => s.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -993,16 +988,17 @@
   }
 
   addrPanel.innerHTML = headHTML('Punkt startu') + `<div class="ps-body">
-    <label class="afield"><span class="apin">${PIN_ICON(20)}</span><input id="addrIn" type="text" placeholder="Skąd startujesz? Ulica, nr budynku" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Adres startu"><button class="aclear" id="addrClear" type="button" hidden aria-label="Wyczyść">${X_ICON}</button></label>
+    <div class="mebox" id="meBox"></div>
+    <div class="pgroup"><div class="pg-top"><span>lub inne miejsce</span></div><label class="afield"><span class="apin">${PIN_ICON(20)}</span><input id="addrIn" type="text" placeholder="Skąd startujesz? Ulica, nr budynku" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Adres startu"><button class="aclear" id="addrClear" type="button" hidden aria-label="Wyczyść">${X_ICON}</button></label></div>
     <div class="pgroup"><div class="pg-top"><span>Dzień</span></div><div class="tags">${KINDS.map(k => `<button class="chip" data-w="${k[0]}">${k[1]}</button>`).join('')}</div>
       <div class="when-box">
-        <div class="prow"><span class="pr-t">Godzina</span><span class="tpick"><button class="tnow" id="timeBtn" type="button" aria-haspopup="dialog" aria-expanded="false"><span id="timeTxt">Teraz</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M6 9.5l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="treset" id="timeReset" type="button" hidden aria-label="Wróć do teraz">${X_ICON}</button><div class="tpop" id="timePop" role="dialog" aria-label="Wybór godziny" hidden><div class="tband"></div><div class="wheel" id="wheelH" tabindex="0" role="spinbutton" aria-label="Godzina"></div><div class="wheel" id="wheelM" tabindex="0" role="spinbutton" aria-label="Minuty"></div></div></span></div>
+        <div class="prow"><span class="pr-l">Godzina</span><span class="tpick"><button class="tnow" id="timeBtn" type="button" aria-haspopup="dialog" aria-expanded="false"><span id="timeTxt">Teraz</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M6 9.5l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="treset" id="timeReset" type="button" hidden aria-label="Wróć do teraz">${X_ICON}</button><div class="tpop" id="timePop" role="dialog" aria-label="Wybór godziny" hidden><div class="tband"></div><div class="wheel" id="wheelH" tabindex="0" role="spinbutton" aria-label="Godzina"></div><div class="wheel" id="wheelM" tabindex="0" role="spinbutton" aria-label="Minuty"></div></div></span></div>
       </div></div>
     <div class="alist" id="addrList"></div>
     <div class="attr">Adresy: © OpenStreetMap</div>
   </div>`;
   const ap = id => addrPanel.querySelector('#' + id);
-  const addrIn = ap('addrIn'), addrClear = ap('addrClear'), addrList = ap('addrList'), timeBtn = ap('timeBtn'), timeTxt = ap('timeTxt'), timeReset = ap('timeReset'), timePop = ap('timePop');
+  const meBox = ap('meBox'), addrIn = ap('addrIn'), addrClear = ap('addrClear'), addrList = ap('addrList'), timeBtn = ap('timeBtn'), timeTxt = ap('timeTxt'), timeReset = ap('timeReset'), timePop = ap('timePop');
   const draft = {k: 'pow', t: ''};
   let shown = [], picked = null;
   const rowA = (a, i, icon, cls) => `<button class="arow" data-i="${i}"><span class="adisc${cls || ''}">${icon || PIN_ICON(20)}</span><span class="atx"><b>${a.label}</b><span>${a.area}</span></span></button>`;
@@ -1019,9 +1015,10 @@
   function renderAddr() {
     const q = addrIn.value.trim();
     addrClear.hidden = !q;
+    meBox.innerHTML = `<button class="arow" id="meRow"><span class="adisc me">${ARROW_ICON}</span><span class="atx"><b>Moja lokalizacja</b><span>${ME.area}</span></span></button>` + (geoNote ? `<div class="aempty geo" role="status">${geoNote}</div>` : '');
     if (q.length < 2) {
-      shown = [{label: 'Moja lokalizacja', area: ME.area, gps: true}, ...recents];
-      addrList.innerHTML = rowA(shown[0], 0, ARROW_ICON, ' me') + (geoNote ? `<div class="aempty geo" role="status">${geoNote}</div>` : '') + '<div class="alabel">Ostatnie</div>' + recents.map((a, i) => rowA(a, i + 1)).join('');
+      shown = recents;
+      addrList.innerHTML = '<div class="alabel">Ostatnie</div>' + recents.map((a, i) => rowA(a, i)).join('');
     } else {
       shown = suggest(q);
       addrList.innerHTML = shown.length ? '<div class="alabel">Podpowiedzi</div>' + shown.map((a, i) => rowA(a, i)).join('') : ADDR ? '<div class="aempty">Nie znamy takiego adresu w Krakowie. W tej wersji dane obejmują tylko Kraków.</div>' : '<div class="aempty">Wczytuję adresy Krakowa…</div>';
@@ -1094,6 +1091,7 @@
     if (!timePop.hidden && !e.target.closest('.tpick')) { closePop(); return; }
     const w = e.target.closest('[data-w]');
     if (w) { draft.k = w.dataset.w; renderWhen(); commitWhen(); return; }
+    if (e.target.closest('#meRow')) { useMe(); return; }
     const r = e.target.closest('.arow');
     if (r) pick(shown[+r.dataset.i]);
   });
