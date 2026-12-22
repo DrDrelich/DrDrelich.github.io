@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600;700&family=Rubik+Dirt&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
 <svg class="defs" width="0" height="0" aria-hidden="true"><defs><filter id="dirt" filterUnits="userSpaceOnUse" x="0" y="0" width="16" height="14" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -12 0 0 0 7" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter><symbol id="tw" viewBox="0 0 16 14"><g filter="url(#dirt)" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 3.4h12M10.6.9l3 2.5-3 2.5"/><path d="M14.4 10.6h-12M5.4 8.1l-3 2.5 3 2.5"/></g></symbol></defs></svg>
@@ -20,6 +20,7 @@
       <canvas id="map" aria-hidden="true"></canvas>
       <div class="range-chip" id="rangeChip" aria-hidden="true"><span class="in" id="rangeChipIn">do 9 min / 100 m</span></div>
       <div class="grow-pill" id="growPill" role="status"></div>
+      <div class="geo-toast" id="geoToast" role="status" aria-live="polite"></div>
       <div class="range-ctl" id="rangeCtl" role="slider" tabindex="0" aria-label="Zasięg okręgu" aria-valuemin="100" aria-valuemax="1000" aria-valuenow="100" aria-valuetext="do 9 minut, 100 metrów"></div>
 
       <div class="top">
@@ -83,10 +84,10 @@
     <p>Tagi zaznaczasz w pełnym widoku. „Zatwierdź wybór” układa je w jeden rząd i pokazuje listę miejsc, „Wyczyść” wraca do początku. „Nawiguj” otwiera trasę pieszą: na iPhonie w Mapach Apple, na innych urządzeniach w Google Maps.</p>
     <p>Przycisk ustawień otwiera Ustawienia: tempo marszu, czas na miejscu i zapas od razu przeliczają minuty na liście i przy okręgu. Pinezka otwiera Punkt startu: wpisz ulicę w Krakowie albo wybierz podpowiedź lub ostatni adres i dopisz numer budynku. Adres zatwierdzasz klawiszem Enter, krzyżykiem albo ściągnięciem okna w dół. Pomarańczowa strzałka wraca wtedy do Twojej lokalizacji. Dzień (powszedni, sobota, niedziela lub święto) z godziną pokaże, co będzie wtedy otwarte. Dzisiejszy dzień jest zaznaczony od razu, także gdy wypada święto.</p>
     <div id="settingsSide"></div>
-    <p class="small">Mapa, miejsca, adresy i godziny otwarcia pochodzą z OpenStreetMap, stan z 21 grudnia 2026, dla całego Krakowa. Start jest przy ul. Józefa 12 na Kazimierzu. „Moja lokalizacja” w Punkcie startu użyje Twojego położenia, jeśli jesteś w Krakowie. Czas dojścia liczy 30% zapasu na objazdy, bo okrąg mierzy odległość w linii prostej. Gdy miejsce nie ma godzin w OpenStreetMap, lista pisze „Brak danych o godzinach”.</p>
+    <p class="small">Mapa, miejsca, adresy i godziny otwarcia pochodzą z OpenStreetMap, stan z 21 grudnia 2026, dla całego Krakowa. Start jest przy ul. Józefa 12 na Kazimierzu. Na telefonie strona od razu prosi o dostęp do lokalizacji i startuje z Twojego położenia, jeśli jesteś w Krakowie. Pomarańczowa strzałka i „Moja lokalizacja” w Punkcie startu odświeżają położenie. Czas dojścia liczy 30% zapasu na objazdy, bo okrąg mierzy odległość w linii prostej. Gdy miejsce nie ma godzin w OpenStreetMap, lista pisze „Brak danych o godzinach”.</p>
   </aside>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="app.js?v=42"></script>
+<script src="app.js?v=43"></script>
 </body>
 </html>

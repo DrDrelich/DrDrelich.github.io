@@ -38,6 +38,9 @@ body.phone .notes,body.phone .status,body.phone .home{display:none}
 .grow-pill{position:absolute;left:0;top:0;z-index:2;height:29px;padding:6px 12px;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(20,31,43,.14);font-size:13px;line-height:17px;font-weight:500;color:#14202B;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
 .grow-pill{max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
 .grow-pill.show{opacity:1}
+.geo-toast{position:absolute;left:50%;top:calc(var(--ti,54px) + 58px);z-index:3;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:8px 14px;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(20,31,43,.14);font-size:13px;line-height:17px;font-weight:500;color:#14202B;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.geo-toast.low{top:calc(var(--ti,54px) + 102px)}
+.geo-toast.show{opacity:1}
 @keyframes bump{40%{transform:scale(1.08)}}
 .range-ctl{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden}
 

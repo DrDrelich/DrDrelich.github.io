@@ -616,15 +616,13 @@
   grab.addEventListener('pointercancel', endSheet);
 
   gps.addEventListener('click', () => {
-    if (org.label) {
-      setOrigin(ME.lat, ME.lng, '');
-      if (pref.loc && navigator.geolocation) locate().then(c => {
-        if (!inCity(c) || org.label) return;
-        setMe(c);
-        setOrigin(ME.lat, ME.lng, '');
-      }).catch(() => {});
-    }
+    if (org.label) setOrigin(ME.lat, ME.lng, '');
     recenter(rule(snapY(ui.st), state.k), 320);
+    if (pref.loc) findMe().then(r => {
+      if (org.label) return;
+      setOrigin(ME.lat, ME.lng, '');
+      if (r !== 'ok') showToast(GEO_TXT[r]);
+    });
   });
 
   function keyStep(dir) {
@@ -940,6 +938,7 @@
     if (!addrLoad) addrLoad = fetch('dane/adresy.json?v=1').then(r => r.json()).then(j => {
       ADDR = j.ulice.map(r => ({base: r[0], key: norm(r[0].replace(/^(ul\.|pl\.|al\.|os\.)\s+/, '')), lat: r[1], lng: r[2], nums: r.slice(3)}));
       for (const st of ADDR) st.words = st.key.split(/[\s-]+/);
+      if (ME.gps) ME.area = nearAddr(ME.lat, ME.lng) || ME.area;
       if (panel === addrPanel) renderAddr();
     }).catch(() => { addrLoad = null; });
     return addrLoad;
@@ -1025,15 +1024,49 @@
     }
   }
   let geoBusy = false, geoNote = '';
-  const inCity = c => c.latitude >= BB[0] && c.latitude <= BB[2] && c.longitude >= BB[1] && c.longitude <= BB[3];
-  const locate = () => new Promise((res, rej) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(q => res(q.coords), rej, {enableHighAccuracy: true, timeout: 10000, maximumAge: 60000}) : rej(new Error('brak')));
+  const inCity = c => c.latitude >= BB[0] - 0.01 && c.latitude <= BB[2] + 0.01 && c.longitude >= BB[1] - 0.01 && c.longitude <= BB[3] + 0.01;
+  const locate = hi => new Promise((res, rej) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(q => res(q.coords), rej, hi ? {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000} : {enableHighAccuracy: false, timeout: 10000, maximumAge: 120000}) : rej({code: 1}));
+  const GEO_TXT = {
+    poza: 'Jesteś poza Krakowem. Dane obejmują tylko Kraków, więc start zostaje przy ul. Józefa 12.',
+    odmowa: 'Brak dostępu do lokalizacji, więc start zostaje przy ul. Józefa 12. Sprawdź, czy przeglądarka może używać lokalizacji.',
+    blad: 'Nie udało się ustalić lokalizacji. Spróbuj ponownie za chwilę.'
+  };
+  const GEO_NOTE = {
+    poza: GEO_TXT.poza,
+    odmowa: 'Brak dostępu do lokalizacji, więc start zostaje przy ul. Józefa 12. Możesz też wpisać adres.',
+    blad: 'Nie udało się ustalić lokalizacji. Spróbuj ponownie albo wpisz adres.'
+  };
+  const atHome = () => Object.assign(ME, {lat: HOME.lat, lng: HOME.lng, area: HOME.label + ', Kraków', gps: false});
+  let geoReq = null;
+  function findMe() {
+    if (geoReq) return geoReq;
+    geoReq = locate(true).catch(e => e && e.code === 3 ? locate(false) : Promise.reject(e)).then(c => {
+      if (!inCity(c)) { atHome(); return 'poza'; }
+      setMe(c);
+      return 'ok';
+    }, e => {
+      if (e && e.code === 1) { atHome(); return 'odmowa'; }
+      return 'blad';
+    }).finally(() => { geoReq = null; });
+    return geoReq;
+  }
+  const toast = $('#geoToast');
+  let toastT = 0;
+  function showToast(t) {
+    toast.textContent = t;
+    toast.classList.toggle('low', !pill.hidden);
+    toast.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => toast.classList.remove('show'), 5000);
+  }
   function applyWhen() {
     when.k = draft.k === todayKind() ? '' : draft.k;
     when.t = draft.t;
   }
   function setMe(c) {
-    ME.lat = c.latitude; ME.lng = c.longitude;
+    ME.lat = c.latitude; ME.lng = c.longitude; ME.gps = true;
     ME.area = nearAddr(ME.lat, ME.lng) || 'Twoja lokalizacja, Kraków';
+    if (!ADDR) loadAddr();
   }
   function useMe() {
     if (geoBusy) return;
@@ -1042,18 +1075,11 @@
     picked = null;
     geoNote = 'Ustalam lokalizację…';
     renderAddr();
-    locate().then(c => {
-      if (!inCity(c)) throw new Error('poza');
-      setMe(c);
-      geoNote = '';
+    findMe().then(r => {
       applyWhen();
       setOrigin(ME.lat, ME.lng, '');
-      closePanel();
-    }).catch(e => {
-      Object.assign(ME, {lat: HOME.lat, lng: HOME.lng, area: HOME.label + ', Kraków'});
-      geoNote = e && e.message === 'poza' ? 'Jesteś poza Krakowem. Dane obejmują tylko Kraków, więc start zostaje przy ul. Józefa 12.' : 'Brak dostępu do lokalizacji, więc start zostaje przy ul. Józefa 12. Możesz też wpisać adres.';
-      applyWhen();
-      setOrigin(ME.lat, ME.lng, '');
+      if (r === 'ok') { geoNote = ''; closePanel(); return; }
+      geoNote = GEO_NOTE[r];
       if (panel === addrPanel) renderAddr();
     }).finally(() => { geoBusy = false; });
   }
@@ -1341,15 +1367,14 @@
   updatePanel();
   requestAnimationFrame(frame);
   setTimeout(loadAddr, 3000);
-  if (pref.loc && navigator.permissions && navigator.geolocation) {
-    navigator.permissions.query({name: 'geolocation'}).then(st => {
-      if (st.state !== 'granted') return;
-      return locate().then(c => {
-        if (!inCity(c)) return;
-        setMe(c);
-        if (!org.label) setOrigin(ME.lat, ME.lng, '');
-      });
-    }).catch(() => {});
+  if (pref.loc && navigator.geolocation) {
+    const startMe = () => findMe().then(r => {
+      if (org.label) return;
+      setOrigin(ME.lat, ME.lng, '');
+      if (r !== 'ok') showToast(GEO_TXT[r]);
+    });
+    if (document.body.classList.contains('phone')) startMe();
+    else if (navigator.permissions) navigator.permissions.query({name: 'geolocation'}).then(st => { if (st.state === 'granted') startMe(); }).catch(() => {});
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty = true; });
 })();
