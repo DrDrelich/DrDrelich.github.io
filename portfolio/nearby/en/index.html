@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600;700&family=Rubik+Dirt&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../style.css?v=36">
+<link rel="stylesheet" href="../style.css?v=37">
 </head>
 <body>
 <svg class="defs" width="0" height="0" aria-hidden="true"><defs><filter id="dirt" filterUnits="userSpaceOnUse" x="0" y="0" width="16" height="14" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -12 0 0 0 7" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter><symbol id="tw" viewBox="0 0 16 14"><g filter="url(#dirt)" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 3.4h12M10.6.9l3 2.5-3 2.5"/><path d="M14.4 10.6h-12M5.4 8.1l-3 2.5 3 2.5"/></g></symbol></defs></svg>
@@ -75,19 +75,8 @@
       <section class="psheet" id="addrSheet" aria-label="Starting Point" hidden></section>
     </div>
   </div>
-
-  <aside class="notes">
-    <p class="kicker">NEARBY</p>
-    <h1>Dragging the circle</h1>
-    <p>Grab one of the four handles on the edge of the circle. Moving away from the center increases the range, moving toward it decreases the range. The range changes in 100 m steps, from 100 to 1000 m.</p>
-    <p>Dragging the panel handle down shows the map full screen, dragging it up shows the whole list. Dragging the map anywhere else only moves it, and the orange button returns to the starting point. The arrow keys also change the range.</p>
-    <p>Select tags in the full view. “Confirm Selection” puts them in one row and shows the list of places, “Clear” starts over. “Navigate” opens walking directions: in Apple Maps on iPhone, in Google Maps on other devices.</p>
-    <p>The settings button opens Settings: walking pace, stay time and buffer instantly update the minutes in the list and at the circle. The pin opens Starting Point: type a street in Kraków or pick a suggestion or a recent address, then add the building number. Confirm the address with Enter, the cross or by dragging the sheet down. The orange arrow then returns to your location. A day (weekday, Saturday, Sunday or holiday) with a time shows what will be open then. Today is selected from the start, also on a holiday.</p>
-    <div id="settingsSide"></div>
-    <p class="small">The map, places, addresses and opening hours come from OpenStreetMap, as of December 21, 2026, for all of Kraków. The start is at ul. Józefa 12 in Kazimierz. On a phone the page asks for location access right away and starts from your position if you are in Kraków. The orange arrow and “My Location” in Starting Point refresh your position. Walking time adds 30% for detours, because the circle measures straight-line distance. When a place has no hours in OpenStreetMap, the list says “No opening hours data”.</p>
-  </aside>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="app.js?v=55"></script>
+<script src="app.js?v=56"></script>
 </body>
 </html>

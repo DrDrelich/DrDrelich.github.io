@@ -912,26 +912,6 @@
     updatePanel();
   });
 
-  const OPTS = [
-    {key: 'center', title: 'Wyśrodkowanie okręgu w czasie przeciągania', opts: [['stoi', 'Środek stoi pod palcem'], ['jedzie', 'Środek jedzie z panelem']]}
-  ];
-  function renderSettings(el) {
-    el.innerHTML = OPTS.map(o => `<div class="set-block"><div class="set-title">${o.title}</div><div class="seg">${o.opts.map(([v, t]) => `<button data-k="${o.key}" data-v="${v}" class="${settings[o.key] === v ? 'on' : ''}" aria-pressed="${settings[o.key] === v}">${t}</button>`).join('')}</div></div>`).join('') + '<button class="set-reset" data-reset="1">Od nowa</button>';
-  }
-  function renderAllSettings() {
-    renderSettings($('#settingsSide'));
-  }
-  function onSettings(e) {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (b.dataset.reset) { reset(); return; }
-    settings[b.dataset.k] = b.dataset.v;
-    const q = new URLSearchParams();
-    if (settings.center === 'jedzie') q.set('srodek', 'jedzie');
-    history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
-    renderAllSettings();
-  }
-
   const KINDS = [['pow', 'Powszedni', 'dzień powszedni', 'W dni powszednie zamknięte'], ['sob', 'Sobota', 'sobota', 'W soboty zamknięte'], ['nd', 'Niedziela lub święto', 'niedziela lub święto', 'W niedziele i święta zamknięte']];
   const hm = m => m === 1440 ? '24:00' : `${Math.floor(m % 1440 / 60)}:${String(m % 60).padStart(2, '0')}`;
   const kindIx = k => KINDS.findIndex(x => x[0] === k);
@@ -1032,7 +1012,6 @@
     chipText();
     updatePanel();
   });
-  $('#settingsSide').addEventListener('click', onSettings);
 
   const norm = s => s.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   let ADDR = null, addrLoad = null;
@@ -1461,21 +1440,6 @@
   sheetDrag(setPanel);
   sheetDrag(addrPanel);
 
-  function reset() {
-    closePanel(true);
-    Object.assign(pref, DEF);
-    when.t = ''; when.k = '';
-    state.k = K0;
-    sel.clear();
-    confirmed = false;
-    openState.clear();
-    moreN.clear();
-    setOrigin(ME.lat, ME.lng, '');
-    setSheet('half', 320);
-    recenter(rule(L.HALF, K0), 320);
-    updatePanel();
-  }
-
   function place() {
     ui.sheetY = snapY(ui.st);
     lastSheetY = null;
@@ -1505,7 +1469,6 @@
   layout();
   place();
   initMap();
-  renderAllSettings();
   updatePanel();
   requestAnimationFrame(frame);
   setTimeout(loadAddr, 3000);
