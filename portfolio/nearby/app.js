@@ -120,6 +120,8 @@
   let mode = 'idle', drag = null, sd = null, pan = null;
   let activeU = null, chipVisible = false, chipTimer = 0, chipU = {x: 1, y: 0};
   let pulseT = -1e9, dirty = true, lastSheetY = null, growKey = '';
+  let tNow = 0, fadeEnd = 0, sonarT = -1e9, pillTimer = 0, rollOn = false;
+  const FADE = 160, SON = 600, HOP = 260, rb = {v: 0}, gv = {k: 0};
 
   function layout() {
     const phone = innerWidth < 560;
@@ -303,13 +305,17 @@
   }
 
   function clusters(s, gx) {
-    const R = state.k * 100, gR = gx ? gx.k * 100 : 0, cats = needCats(), cell = 44, grid = new Map(), out = [];
+    const R = state.k * 100, gR = gx ? (gv.k || gx.k) * 100 : 0, cats = needCats(), cell = 44, grid = new Map(), out = [];
     for (const p of POIS) {
       const sx = cam.ox + (p.x - org.x) * s, sy = cam.oy + (p.y - org.y) * s;
       if (sx < -30 || sx > W + 30 || sy < -30 || sy > L.H + 30) continue;
       const match = !cats || cats.has(p.cat);
       const lit = match && (p.d <= R || (gx && p.d <= gR && (!gx.cats || gx.cats.has(p.cat))));
       const inside = lit ? 'in' : p.d <= R ? 'dim' : 'out';
+      if (p._st !== inside) {
+        if (p._st) { p._pv = p._st; p._t = tNow; fadeEnd = tNow + FADE; }
+        p._st = inside;
+      }
       const cx = Math.floor(sx / cell), gy = Math.floor(sy / cell);
       const lim = inside === 'out' ? 44 : 30;
       let hit = null;
@@ -354,11 +360,12 @@
 
   function draw(now) {
     const s = Math.exp(cam.ls), cx = cam.ox, cy = cam.oy, K = L.k * L.dpr;
+    tNow = now;
     ctx.setTransform(K, 0, 0, K, 0, 0);
     ctx.clearRect(0, 0, W, L.H);
     syncMap(s, cx, cy);
 
-    const rc = cam.rc, gx = grow(state.k), gR = gx ? gx.k * 100 * s : 0;
+    const rc = Math.max(12, cam.rc + rb.v), gx = grow(state.k), gR = gx ? (gv.k || gx.k) * 100 * s : 0;
     const fR = gx ? gR : rc;
     ctx.beginPath(); ctx.arc(cx, cy, fR, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(255,255,255,0.475)'; ctx.fill();
@@ -370,29 +377,52 @@
     }
     const pp = (now - pulseT) / 320;
     if (pp < 1) { ctx.lineWidth = 2; ctx.strokeStyle = `rgba(255,106,43,${0.6 * (1 - pp)})`; ctx.stroke(); }
+    const so = Math.max(0, now - sonarT);
+    if (so > 0 && so < SON) {
+      const q = so / SON;
+      ctx.beginPath(); ctx.arc(cx, cy, fR * q, 0, Math.PI * 2);
+      ctx.lineWidth = 12; ctx.strokeStyle = `rgba(255,106,43,${0.14 * (1 - q)})`; ctx.stroke();
+      ctx.lineWidth = 2; ctx.strokeStyle = `rgba(255,106,43,${0.75 * (1 - q)})`; ctx.stroke();
+    }
+    const fq = c => c.p._t && now - c.p._t < FADE ? (now - c.p._t) / FADE : 1;
+    const ghost = (c, q) => {
+      ctx.globalAlpha = (c.p._pv === 'in' ? 1 : 0.45) * (1 - q);
+      ctx.drawImage(SPR[c.p.cat], c.sx - SD / 2, c.sy - SD / 2, SD, SD);
+    };
 
     const cl = clusters(s, gx);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '500 11px "Radio Canada Big"';
     for (const c of cl) {
       if (c.inside !== 'out') continue;
+      const q = fq(c);
+      if (q < 1) ghost(c, q);
+      ctx.globalAlpha = q;
       if (c.n > 1) {
         ctx.beginPath(); ctx.arc(c.sx, c.sy, 10, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
         ctx.lineWidth = 1.5; ctx.strokeStyle = '#E1E3E6'; ctx.stroke();
         ctx.fillStyle = '#A3A8AD'; ctx.fillText(String(c.n), c.sx, c.sy + 0.5);
       } else {
-        ctx.globalAlpha = 0.45;
+        ctx.globalAlpha = 0.45 * q;
         ctx.drawImage(SPR[c.p.cat], c.sx - SD / 2, c.sy - SD / 2, SD, SD);
-        ctx.globalAlpha = 1;
       }
+      ctx.globalAlpha = 1;
     }
     const drawPass = pass => {
       ctx.font = '500 12px "Radio Canada Big"';
-      ctx.globalAlpha = pass === 'dim' ? 0.45 : 1;
+      const base = pass === 'dim' ? 0.45 : 1;
       for (const c of cl) {
         if (c.inside !== pass) continue;
-        ctx.drawImage(c.n > 1 ? SPR['cl_' + lead(c)] : SPR[c.p.cat], c.sx - SD / 2, c.sy - SD / 2, SD, SD);
+        const q = fq(c);
+        if (q < 1) ghost(c, q);
+        ctx.globalAlpha = base * q;
+        let z = SD;
+        if (pass === 'in' && so < SON + HOP) {
+          const l = so - Math.hypot(c.sx - cx, c.sy - cy) / Math.max(fR, 1) * SON;
+          if (l > 0 && l < HOP) z = SD * (1 + 0.25 * Math.sin(Math.PI * l / HOP));
+        }
+        ctx.drawImage(c.n > 1 ? SPR['cl_' + lead(c)] : SPR[c.p.cat], c.sx - z / 2, c.sy - z / 2, z, z);
         if (c.n > 1) { ctx.fillStyle = '#FFFFFF'; ctx.fillText(String(c.n), c.sx, c.sy + 0.5); }
       }
       ctx.globalAlpha = 1;
@@ -469,7 +499,7 @@
   function frame(now) {
     runAnims(now);
     applySheet();
-    if (now - pulseT < 340) dirty = true;
+    if (now - pulseT < 340 || now < fadeEnd || now - sonarT < SON + HOP) dirty = true;
     if (dirty) { dirty = false; draw(now); }
     requestAnimationFrame(frame);
   }
@@ -557,7 +587,11 @@
     const p = pt(e);
     if (mode === 'handle' && drag && e.pointerId === drag.id) {
       const proj = (p.x - drag.p0.x) * drag.u.x + (p.y - drag.p0.y) * drag.u.y;
-      const want = rLin(drag.k0) + proj;
+      const want = rLin(drag.k0) + proj, lo = rLin(1), hi = rLin(10), o = want > hi ? want - hi : want < lo ? want - lo : 0;
+      stop(rb);
+      const dim = o > 0 ? 40 : 20;
+      rb.v = RM.matches ? 0 : o * dim * 0.55 / (dim + 0.55 * Math.abs(o));
+      dirty = true;
       let best = 1, be = 1e9;
       for (let k = 1; k <= 10; k++) { const er = Math.abs(rLin(k) - want); if (er < be) { be = er; best = k; } }
       if (best !== state.k && be < Math.abs(rLin(state.k) - want) - 2) setStep(best, {center: drag.c});
@@ -573,6 +607,7 @@
     if (mode === 'handle' && drag && e.pointerId === drag.id) {
       mode = 'idle';
       activeU = null;
+      animate(rb, {v: 0}, 260);
       hideChipSoon(1000);
       setSheet(drag.prev, 320);
       recenter(rule(snapY(drag.prev), state.k), 320);
@@ -674,7 +709,7 @@
     if (cb) { cb.classList.toggle('off', !sel.size); cb.setAttribute('aria-disabled', String(!sel.size)); }
     for (const b of el.querySelectorAll('.chip')) {
       const i = +b.dataset.tag, n = counts[i], on = sel.has(i);
-      b.querySelector('em').textContent = n;
+      roll(b.querySelector('em'), String(n));
       b.classList.toggle('on', on);
       b.classList.toggle('zero', !on && n === 0);
       b.setAttribute('aria-pressed', on);
@@ -712,7 +747,7 @@
   function rowHTML(p, R, col) {
     const c = CAT[p.cat];
     const over = p.d > R ? `<span class="over">+${Math.max(1, trip(p.d) - trip(R))} min ponad Twój zasięg</span>` : '';
-    return `<div class="row"><div class="tile" style="background:${c.col}">${iconSvg(p.cat, 22)}</div><div class="desc"><div class="nm">${p.name}</div><div class="ad">${p.addr ? p.addr + ', ' : ''}${Math.round(p.d / 5) * 5} m</div>${statusHTML(p)}${over}</div><div class="tm"><div class="mm"><b>${trip(p.d)}</b><span>min</span>${TW}</div><a class="nav" style="--nc:${col};--nt:${ink(col)}" href="${navUrl(p)}" target="_blank" rel="noopener" aria-label="Nawiguj do: ${p.name}">${WALK_ICON}Nawiguj</a></div></div>`;
+    return `<div class="row"><div class="tile" style="background:${c.col}">${iconSvg(p.cat, 22)}</div><div class="desc"><div class="nm">${p.name}</div><div class="ad">${p.addr ? p.addr + ', ' : ''}<span class="dist">${Math.round(p.d / 5) * 5} m</span></div>${statusHTML(p)}${over}</div><div class="tm"><div class="mm"><b>${trip(p.d)}</b><span>min</span>${TW}</div><a class="nav" style="--nc:${col};--nt:${ink(col)}" href="${navUrl(p)}" target="_blank" rel="noopener" aria-label="Nawiguj do: ${p.name}">${WALK_ICON}Nawiguj</a></div></div>`;
   }
   function groupHTML(g, R, gx0) {
     const gx = gx0 && (!gx0.cats || g.all.some(p => gx0.cats.has(p.cat))) ? gx0 : null;
@@ -759,9 +794,14 @@
   function updatePanel() {
     const R = state.k * 100, T = trip(R), tam = leg(R);
     const inR = POIS.filter(p => p.d <= R);
-    hNum.textContent = T;
-    hM.textContent = R;
-    hCount.textContent = `${inR.length} ${plural(inR.length)} w zasięgu`;
+    roll(hNum, String(T));
+    roll(hM, String(R));
+    const n0 = hCount.dataset.n === undefined ? null : +hCount.dataset.n;
+    if (n0 !== inR.length) {
+      hCount.dataset.n = inR.length;
+      hCount.innerHTML = `<span class="rn">${inR.length}</span> ${plural(inR.length)} w zasięgu`;
+      if (n0 !== null) roll(hCount.firstChild, null, n0);
+    }
     bTam.style.flexGrow = tam; bPob.style.flexGrow = pref.stay; bPow.style.flexGrow = tam; bBuf.style.flexGrow = pref.buf;
     lTam.textContent = `tam ${fmt(tam)} min`;
     lPow.textContent = `powrót ${fmt(tam)} min`;
@@ -784,10 +824,20 @@
     }
     const gx = grow(state.k);
     if (gx) [growPill.dataset.f, growPill.dataset.s] = pillText(gx);
-    growPill.classList.toggle('show', !!gx);
     const gk = gx ? gx.k + '/' + state.k : '';
     if (gk !== growKey) {
+      const from = growKey ? gv.k : state.k;
       growKey = gk;
+      clearTimeout(pillTimer);
+      stop(gv);
+      if (!gx) { gv.k = 0; growPill.classList.remove('show'); }
+      else if (RM.matches || from >= gx.k) { gv.k = gx.k; growPill.classList.add('show'); }
+      else {
+        gv.k = from;
+        animate(gv, {k: gx.k}, 400);
+        growPill.classList.remove('show');
+        pillTimer = setTimeout(() => { if (grow(state.k)) growPill.classList.add('show'); }, 400);
+      }
       if (mode === 'idle' && !panel) recenter(rule(snapY(ui.st), state.k), 320);
     }
     dirty = true;
@@ -795,11 +845,27 @@
     rangeCtl.setAttribute('aria-valuetext', `do ${T} ${minWord(T)}, ${R} metrów, ${inR.length} ${plural(inR.length)}`);
 
     renderPrefs();
+    rollOn = true;
+  }
+
+  function roll(el, txt, from) {
+    const old = from === undefined ? +el.textContent : from;
+    if (txt !== null) {
+      if (el.textContent === txt) return;
+      const empty = el.textContent === '';
+      el.textContent = txt;
+      if (empty) return;
+    }
+    const now = txt === null ? null : +txt;
+    if (!rollOn || RM.matches || (now !== null && now === old)) return;
+    el.classList.remove('roll-up', 'roll-dn');
+    void el.offsetWidth;
+    el.classList.add((now === null ? +el.textContent : now) > old ? 'roll-up' : 'roll-dn');
   }
 
   function onTag(e) {
     if (e.target.closest('.confirm')) {
-      if (sel.size) { confirmed = true; updatePanel(); }
+      if (sel.size) { confirmed = true; if (!RM.matches) sonarT = performance.now(); updatePanel(); }
       return;
     }
     const b = e.target.closest('.chip');
@@ -1041,8 +1107,9 @@
   const meBox = ap('meBox'), addrErr = ap('addrErr'), addrIn = ap('addrIn'), addrClear = ap('addrClear'), addrList = ap('addrList'), timeBtn = ap('timeBtn'), timeTxt = ap('timeTxt'), timeReset = ap('timeReset'), timePop = ap('timePop');
   const draft = {k: 'pow', t: ''};
   let shown = [], picked = null;
-  const CHECK = '<span class="acheck"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh">wybrano</span></span>';
-  const rowA = (a, i, icon, cls, on) => `<button class="arow" data-i="${i}"><span class="adisc${cls || ''}">${icon || PIN_ICON(20)}</span><span class="atx"><b>${a.label}</b><span>${a.area}</span></span>${on ? CHECK : ''}</button>`;
+  let lastCheck = null, ckCls = '';
+  const CHECK = () => '<span class="acheck' + ckCls + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh">wybrano</span></span>';
+  const rowA = (a, i, icon, cls, on) => `<button class="arow" data-i="${i}"><span class="adisc${cls || ''}">${icon || PIN_ICON(20)}</span><span class="atx"><b>${a.label}</b><span>${a.area}</span></span>${on ? CHECK() : ''}</button>`;
   function renderWhen() {
     for (const b of addrPanel.querySelectorAll('[data-w]')) {
       const on = b.dataset.w === draft.k;
@@ -1054,9 +1121,11 @@
     if (!draft.t) closePop();
   }
   function renderAddr() {
-    const q = addrIn.value.trim(), typing = q.length >= 3;
+    const q = addrIn.value.trim(), typing = q.length >= 3, ck = org.label || '';
+    ckCls = lastCheck !== null && lastCheck !== ck ? ' draw' : '';
+    lastCheck = ck;
     addrClear.hidden = !q;
-    meBox.innerHTML = `<button class="arow" id="meRow"><span class="adisc me">${ARROW_ICON}</span><span class="atx"><b>Moja lokalizacja</b><span>${ME.area}</span></span>${org.label ? '' : CHECK}</button>` + (geoNote ? `<div class="aempty geo" role="status">${geoNote}</div>` : '');
+    meBox.innerHTML = `<button class="arow" id="meRow"><span class="adisc me">${ARROW_ICON}</span><span class="atx"><b>Moja lokalizacja</b><span>${ME.area}</span></span>${org.label ? '' : CHECK()}</button>` + (geoNote ? `<div class="aempty geo" role="status">${geoNote}</div>` : '');
     shown = typing ? suggest(q) : recents;
     const miss = typing && !!ADDR && !shown.length;
     addrErr.textContent = miss ? 'Nie znamy takiego adresu w Krakowie. W tej wersji dane obejmują tylko Kraków.' : '';
@@ -1155,7 +1224,12 @@
   addrIn.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
-    if (addrIn.value.trim().length < 3 || resolveAddr()) closePanel();
+    if (addrIn.value.trim().length < 3 || resolveAddr()) { closePanel(); return; }
+    if (RM.matches) return;
+    const f = addrIn.closest('.afield');
+    f.classList.remove('shake');
+    void f.offsetWidth;
+    f.classList.add('shake');
   });
   addrClear.addEventListener('click', e => { e.preventDefault(); addrIn.value = ''; picked = null; renderAddr(); addrIn.focus(); });
   addrPanel.addEventListener('click', e => {
