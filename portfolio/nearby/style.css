@@ -186,6 +186,8 @@ body.phone .notes,body.phone .status,body.phone .home{display:none}
 .atx{display:flex;flex-direction:column;gap:2px;min-width:0}
 .atx b{font-size:calc(16px * var(--ts));line-height:calc(20px * var(--ts));font-weight:500}
 .atx span{font-size:calc(13px * var(--ts));line-height:calc(17px * var(--ts));color:#5F656C}
+.acheck{flex:none;margin-left:auto;display:grid;place-items:center;color:#14202B}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .aempty{font-size:calc(14px * var(--ts));line-height:calc(20px * var(--ts));color:#5F656C}
 .attr{font-size:calc(12px * var(--ts));line-height:calc(14px * var(--ts));font-weight:500;color:#5F656C}
 .startpill{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--ti,54px) + 58px);z-index:3;display:flex;align-items:center;max-width:361px;height:36px;border-radius:18px}

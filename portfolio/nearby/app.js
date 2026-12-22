@@ -780,7 +780,7 @@
       const ids = new Set();
       for (const g of gs) for (const q of g.inn) ids.add(q);
       const extra = gs.filter(g => !g.inn.length && g.all.length).length;
-      resTitle.textContent = `Miejsca wybrane wg Twoich kryteriów (${ids.size}${extra ? '+' + extra : ''})`;
+      resTitle.textContent = `Miejsca wybrane wg Twoich kryteriów (${ids.size}${extra ? '+' + extra + ' ponad Twój zasięg' : ''})`;
     }
     const gx = grow(state.k);
     if (gx) [growPill.dataset.f, growPill.dataset.s] = pillText(gx);
@@ -1015,7 +1015,8 @@
   const meBox = ap('meBox'), addrIn = ap('addrIn'), addrClear = ap('addrClear'), addrList = ap('addrList'), timeBtn = ap('timeBtn'), timeTxt = ap('timeTxt'), timeReset = ap('timeReset'), timePop = ap('timePop');
   const draft = {k: 'pow', t: ''};
   let shown = [], picked = null;
-  const rowA = (a, i, icon, cls) => `<button class="arow" data-i="${i}"><span class="adisc${cls || ''}">${icon || PIN_ICON(20)}</span><span class="atx"><b>${a.label}</b><span>${a.area}</span></span></button>`;
+  const CHECK = '<span class="acheck"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh">wybrano</span></span>';
+  const rowA = (a, i, icon, cls, on) => `<button class="arow" data-i="${i}"><span class="adisc${cls || ''}">${icon || PIN_ICON(20)}</span><span class="atx"><b>${a.label}</b><span>${a.area}</span></span>${on ? CHECK : ''}</button>`;
   function renderWhen() {
     for (const b of addrPanel.querySelectorAll('[data-w]')) {
       const on = b.dataset.w === draft.k;
@@ -1029,10 +1030,10 @@
   function renderAddr() {
     const q = addrIn.value.trim();
     addrClear.hidden = !q;
-    meBox.innerHTML = `<button class="arow" id="meRow"><span class="adisc me">${ARROW_ICON}</span><span class="atx"><b>Moja lokalizacja</b><span>${ME.area}</span></span></button>` + (geoNote ? `<div class="aempty geo" role="status">${geoNote}</div>` : '');
+    meBox.innerHTML = `<button class="arow" id="meRow"><span class="adisc me">${ARROW_ICON}</span><span class="atx"><b>Moja lokalizacja</b><span>${ME.area}</span></span>${org.label ? '' : CHECK}</button>` + (geoNote ? `<div class="aempty geo" role="status">${geoNote}</div>` : '');
     if (q.length < 2) {
       shown = recents;
-      addrList.innerHTML = '<div class="alabel">Ostatnie</div>' + recents.map((a, i) => rowA(a, i)).join('');
+      addrList.innerHTML = '<div class="alabel">Ostatnie</div>' + recents.map((a, i) => rowA(a, i, '', '', !!org.label && a.label === org.label)).join('');
     } else {
       shown = suggest(q);
       addrList.innerHTML = shown.length ? '<div class="alabel">Podpowiedzi</div>' + shown.map((a, i) => rowA(a, i)).join('') : ADDR ? '<div class="aempty">Nie znamy takiego adresu w Krakowie. W tej wersji dane obejmują tylko Kraków.</div>' : '<div class="aempty">Wczytuję adresy Krakowa…</div>';
