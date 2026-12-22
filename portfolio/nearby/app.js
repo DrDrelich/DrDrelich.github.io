@@ -1006,7 +1006,7 @@
     for (const [o, c] of day) if (t >= o && t < c) return open(c);
     if (!day.length) return `<div class="st shut${D.i >= 6 ? ' sun' : ''}">${D.today ? 'Dziś zamknięte' : when.k === 'nd' ? 'W niedziele i święta zamknięte' : 'W ' + WD[D.i] + ' zamknięte'}</div>`;
     const nx = day.find(([o]) => o > t) || day[0];
-    return `<div class="st shut">${when.t ? 'Zamknięte o ' + when.t : 'Teraz zamknięte'}, czynne ${hm(nx[0])}–${hm(nx[1])}</div>`;
+    return `<div class="st shut">${when.t ? 'Zamknięte o ' + when.t : 'Teraz zamknięte'}<br>Czynne ${hm(nx[0])}–${hm(nx[1])}</div>`;
   }
 
   const X_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
