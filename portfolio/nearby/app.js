@@ -70,7 +70,7 @@
   const DATA = await fetch('dane/miejsca.json?v=1').then(r => r.json());
   const parseH = h => h === 1 ? 'all' : h ? h.split('|').map(d => d === 'x' ? null : d ? d.split(',').map(r => r.split('-').map(Number)) : []) : null;
   const ALL = DATA.poi.map(([cat, la, ln, name, addr, h]) => ({cat, lat: la / 1e5, lng: ln / 1e5, name: esc(name), addr: esc(addr), h: parseH(h), x: 0, y: 0, d: 0}));
-  const pt5 = a => ({...a, label: esc(a.label), lat: a.lat / 1e5, lng: a.lng / 1e5});
+  const pt5 = a => ({...a, text: a.label, num: true, label: esc(a.label), lat: a.lat / 1e5, lng: a.lng / 1e5});
   const HOME = pt5(DATA.start);
   const ME = {lat: HOME.lat, lng: HOME.lng, area: HOME.label + ', Kraków'};
   const BB = DATA.bbox.map(v => v / 1e5);
@@ -941,8 +941,8 @@
     return addrLoad;
   }
   const mkA = (st, i) => i < 0
-    ? {label: esc(st.base), area: 'Kraków', lat: st.lat / 1e5, lng: st.lng / 1e5}
-    : {label: esc(st.base + ' ' + st.nums[i]), area: 'Kraków', lat: (st.lat + st.nums[i + 1]) / 1e5, lng: (st.lng + st.nums[i + 2]) / 1e5};
+    ? {text: st.base, num: false, label: esc(st.base), area: 'Kraków', lat: st.lat / 1e5, lng: st.lng / 1e5}
+    : {text: st.base + ' ' + st.nums[i], num: true, label: esc(st.base + ' ' + st.nums[i]), area: 'Kraków', lat: (st.lat + st.nums[i + 1]) / 1e5, lng: (st.lng + st.nums[i + 2]) / 1e5};
   let recents = DATA.ostatnie.map(pt5);
   function suggest(q) {
     const m = q.match(/\d+\s*[a-z]?(\/\d+[a-z]?)?/i), num = m ? m[0].replace(/\s+/g, '').toLowerCase() : '';
@@ -950,12 +950,12 @@
     if (!name || !ADDR) return [];
     const hits = [];
     for (const st of ADDR) {
-      const sc = st.key.startsWith(name) ? 0 : st.words.some(w => w.startsWith(name)) ? 1 : st.key.includes(name) ? 2 : -1;
+      const sc = st.key === name ? 0 : st.key.startsWith(name) ? 1 : st.words.some(w => w.startsWith(name)) ? 2 : st.key.includes(name) ? 3 : -1;
       if (sc >= 0) hits.push([sc, st]);
     }
     hits.sort((a, b) => a[0] - b[0] || b[1].nums.length - a[1].nums.length || a[1].key.localeCompare(b[1].key, 'pl'));
     const out = [];
-    for (const [, st] of hits) {
+    for (const [sc, st] of hits) {
       if (out.length >= 5) break;
       if (!num) { out.push(mkA(st, -1)); continue; }
       let exact = -1;
@@ -966,6 +966,7 @@
         if (n.startsWith(num)) pre.push(i);
       }
       if (exact >= 0) out.push(mkA(st, exact));
+      else if (!sc && !pre.length) out.push(mkA(st, -1));
       else for (const i of pre.slice(0, 2)) if (out.length < 5) out.push(mkA(st, i));
     }
     return out;
@@ -983,7 +984,7 @@
   }
 
   addrPanel.innerHTML = headHTML('Punkt startu') + `<div class="ps-body">
-    <label class="afield"><span class="apin">${PIN_ICON(20)}</span><input id="addrIn" type="text" placeholder="Skąd startujesz? Ulica, nr budynku" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Adres startu"><button class="aclear" id="addrClear" type="button" hidden aria-label="Wyczyść">${X_ICON}</button></label>
+    <label class="afield"><span class="apin">${PIN_ICON(20)}</span><input id="addrIn" type="text" placeholder="Skąd startujesz? Ulica, nr budynku" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Adres startu"><button class="aclear" id="addrClear" type="button" hidden aria-label="Wyczyść">${X_ICON}</button></label>
     <div class="pgroup"><div class="pg-top"><span>Dzień</span></div><div class="tags">${KINDS.map(k => `<button class="chip" data-w="${k[0]}">${k[1]}</button>`).join('')}</div>
       <div class="when-box">
         <div class="prow"><span class="pr-t">Godzina</span><span class="tpick"><button class="tnow" id="timeBtn" type="button" aria-haspopup="dialog" aria-expanded="false"><span id="timeTxt">Teraz</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M6 9.5l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="treset" id="timeReset" type="button" hidden aria-label="Wróć do teraz">${X_ICON}</button><div class="tpop" id="timePop" role="dialog" aria-label="Wybór godziny" hidden><div class="tband"></div><div class="wheel" id="wheelH" tabindex="0" role="spinbutton" aria-label="Godzina"></div><div class="wheel" id="wheelM" tabindex="0" role="spinbutton" aria-label="Minuty"></div></div></span></div>
@@ -994,7 +995,7 @@
   const ap = id => addrPanel.querySelector('#' + id);
   const addrIn = ap('addrIn'), addrClear = ap('addrClear'), addrList = ap('addrList'), timeBtn = ap('timeBtn'), timeTxt = ap('timeTxt'), timeReset = ap('timeReset'), timePop = ap('timePop');
   const draft = {k: 'pow', t: ''};
-  let shown = [];
+  let shown = [], picked = null;
   const rowA = (a, i, icon, cls) => `<button class="arow" data-i="${i}"><span class="adisc${cls || ''}">${icon || PIN_ICON(20)}</span><span class="atx"><b>${a.label}</b><span>${a.area}</span></span></button>`;
   function renderWhen() {
     for (const b of addrPanel.querySelectorAll('[data-w]')) {
@@ -1031,6 +1032,8 @@
   function useMe() {
     if (geoBusy) return;
     geoBusy = true;
+    addrIn.value = '';
+    picked = null;
     geoNote = 'Ustalam lokalizację…';
     renderAddr();
     locate().then(c => {
@@ -1048,24 +1051,42 @@
       if (panel === addrPanel) renderAddr();
     }).finally(() => { geoBusy = false; });
   }
-  function choose(a) {
+  function pick(a) {
     if (!a) return;
     if (a.gps) { useMe(); return; }
-    applyWhen();
+    picked = a;
+    addrIn.value = a.text + (a.num ? '' : ' ');
+    renderAddr();
+    if (!a.num) { addrIn.focus(); addrIn.setSelectionRange(addrIn.value.length, addrIn.value.length); }
+  }
+  function resolveAddr() {
+    const q = addrIn.value.trim();
+    if (q.length < 2) return null;
+    if (picked && picked.text === q) return picked;
+    return suggest(q)[0] || null;
+  }
+  function commitAddr() {
+    const a = resolveAddr();
+    addrIn.value = '';
+    picked = null;
+    if (!a) return;
     setOrigin(a.lat, a.lng, a.label);
     recents = [a, ...recents.filter(r => r.label !== a.label)].slice(0, 4);
-    closePanel();
   }
   addrIn.addEventListener('input', renderAddr);
-  addrIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (addrIn.value.trim().length >= 2) choose(shown[0]); } });
-  addrClear.addEventListener('click', e => { e.preventDefault(); addrIn.value = ''; renderAddr(); addrIn.focus(); });
+  addrIn.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (addrIn.value.trim().length < 2 || resolveAddr()) closePanel();
+  });
+  addrClear.addEventListener('click', e => { e.preventDefault(); addrIn.value = ''; picked = null; renderAddr(); addrIn.focus(); });
   addrPanel.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) { closePanel(); return; }
     if (!timePop.hidden && !e.target.closest('.tpick')) { closePop(); return; }
     const w = e.target.closest('[data-w]');
     if (w) { draft.k = w.dataset.w; renderWhen(); commitWhen(); return; }
     const r = e.target.closest('.arow');
-    if (r) choose(shown[+r.dataset.i]);
+    if (r) pick(shown[+r.dataset.i]);
   });
   const ROW = 34, HRS = Array.from({length: 24}, (_, i) => pad(i)), MINS = ['00', '15', '30', '45'];
   function wheel(el, values, copies, onChange) {
@@ -1203,6 +1224,7 @@
       draft.k = when.k || todayKind();
       draft.t = when.t;
       addrIn.value = '';
+      picked = null;
       geoNote = geoBusy ? geoNote : '';
       loadAddr();
       renderWhen();
@@ -1218,6 +1240,7 @@
     if (!panel) return;
     const el = panel;
     panel = null;
+    if (el === addrPanel) commitAddr();
     el.classList.remove('open');
     closePop();
     scrim.hidden = true;
