@@ -116,7 +116,7 @@
   const cam = {ox: W / 2, oy: 254, rc: rLin(K0), ls: Math.log(rLin(K0) / (K0 * 100))};
   const sel = new Set();
   let confirmed = false;
-  const openState = new Map();
+  const openState = new Map(), moreN = new Map();
   let mode = 'idle', drag = null, sd = null, pan = null;
   let activeU = null, chipVisible = false, chipTimer = 0, chipU = {x: 1, y: 0};
   let pulseT = -1e9, dirty = true, lastSheetY = null, growKey = '';
@@ -757,9 +757,13 @@
     let rows = '';
     if (open) {
       if (g.inn.length) {
-        rows = g.inn.slice(0, 5).map(p => rowHTML(p, R, g.col)).join('');
-        const more = g.inn.length - 5;
-        if (more > 0) rows += `<div class="more">i jeszcze ${more} ${plural(more)} w zasięgu</div>`;
+        const lim = moreN.get(g.key) || 5;
+        rows = g.inn.slice(0, lim).map(p => rowHTML(p, R, g.col)).join('');
+        const more = g.inn.length - lim;
+        if (more > 0) {
+          const nx = Math.min(10, more), lab = nx === 1 ? 'Pokaż ostatnie' : `Pokaż kolejne ${nx}`, aria = nx === 1 ? `Pokaż ostatnie miejsce, ${g.label}` : `Pokaż kolejne ${nx} ${plural(nx)}, ${g.label}`;
+          rows += `<div class="more"><span>i jeszcze ${more} ${plural(more)} w zasięgu</span><button class="more-btn" data-more="${g.key}" aria-label="${aria}">${lab}</button></div>`;
+        }
       } else if (g.all.length) {
         const near = gx ? g.all.filter(p => p.d <= gx.k * 100).slice(0, 5) : [];
         rows = (near.length ? near : [g.all[0]]).map(p => rowHTML(p, R, g.col)).join('');
@@ -886,14 +890,25 @@
     sel.clear();
     confirmed = false;
     for (const key of [...openState.keys()]) if (key.startsWith('t')) openState.delete(key);
+    for (const key of [...moreN.keys()]) if (key.startsWith('t')) moreN.delete(key);
     updatePanel();
   });
   groupsEl.addEventListener('click', e => {
+    const m = e.target.closest('[data-more]');
+    if (m) {
+      const key = m.dataset.more;
+      moreN.set(key, (moreN.get(key) || 5) + 10);
+      updatePanel();
+      const nb = groupsEl.querySelector(`[data-more="${key}"]`);
+      if (nb && e.detail === 0) nb.focus();
+      return;
+    }
     const h = e.target.closest('.gh');
     if (!h) return;
     const key = h.dataset.key;
     const cur = openState.has(key) ? openState.get(key) : key.startsWith('t');
     openState.set(key, !cur);
+    if (cur) moreN.delete(key);
     updatePanel();
   });
 
@@ -1454,6 +1469,7 @@
     sel.clear();
     confirmed = false;
     openState.clear();
+    moreN.clear();
     setOrigin(ME.lat, ME.lng, '');
     setSheet('half', 320);
     recenter(rule(L.HALF, K0), 320);

@@ -131,7 +131,9 @@ body.phone .notes,body.phone .status,body.phone .home{display:none}
 .tw{flex:none;width:12px;height:10.5px;margin-left:2px;align-self:baseline}
 .h-tw{color:#6B7178;margin-left:0;width:calc(12px * (1 - var(--b)));opacity:calc(1 - var(--b))}
 .nav:focus-visible{outline:2px solid #FF6A2B;outline-offset:2px;border-radius:4px}
-.more{padding:12px 16px 14px;font-size:calc(13px * var(--ts));line-height:calc(17px * var(--ts));color:#6B7178}
+.more{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:12px 16px 14px;font-size:calc(13px * var(--ts));line-height:calc(17px * var(--ts));color:#6B7178}
+.more-btn{position:relative;flex:none;color:#FF6A2B;font-size:calc(13px * var(--ts));line-height:calc(17px * var(--ts))}
+.more-btn::before{content:"";position:absolute;inset:-14px -16px -14px -12px}
 
 .home{position:absolute;left:130px;width:134px;height:5px;border-radius:3px;background:#14202B;z-index:6;pointer-events:none}
 

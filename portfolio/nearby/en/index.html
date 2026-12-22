@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#E9EBEE">
+<title>NEARBY, Kraków data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600;700&family=Rubik+Dirt&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="../style.css?v=36">
+</head>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true"><defs><filter id="dirt" filterUnits="userSpaceOnUse" x="0" y="0" width="16" height="14" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -12 0 0 0 7" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter><symbol id="tw" viewBox="0 0 16 14"><g filter="url(#dirt)" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 3.4h12M10.6.9l3 2.5-3 2.5"/><path d="M14.4 10.6h-12M5.4 8.1l-3 2.5 3 2.5"/></g></symbol></defs></svg>
+<div class="stage">
+  <div class="device" id="device">
+    <div class="app" id="app">
+      <div id="tiles" aria-hidden="true"></div>
+      <canvas id="map" aria-hidden="true"></canvas>
+      <div class="range-chip" id="rangeChip" aria-hidden="true"><span class="in" id="rangeChipIn">up to 9 min / 100 m</span></div>
+      <div class="grow-pill" id="growPill" role="status"></div>
+      <div class="geo-toast" id="geoToast" role="status" aria-live="polite"></div>
+      <div class="range-ctl" id="rangeCtl" role="slider" tabindex="0" aria-label="Circle range" aria-valuemin="100" aria-valuemax="1000" aria-valuenow="100" aria-valuetext="up to 9 minutes, 100 meters"></div>
+
+      <div class="top">
+        <div class="status">
+          <span class="clock">9:41</span>
+          <svg class="sys" viewBox="0 0 66 12" width="66" height="12" fill="none"><path d="M2 8H1C.45 8 0 8.45 0 9v2c0 .55.45 1 1 1h1c.55 0 1-.45 1-1V9c0-.55-.45-1-1-1Z" fill="currentColor"/><path d="M7 6H6c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1h1c.55 0 1-.45 1-1V7c0-.55-.45-1-1-1Z" fill="currentColor"/><path d="M12 3h-1c-.55 0-1 .45-1 1v7c0 .55.45 1 1 1h1c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1Z" fill="currentColor"/><path d="M17 0h-1c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h1c.55 0 1-.45 1-1V1c0-.55-.45-1-1-1Z" fill="currentColor"/><path d="M24 4.5a9 9 0 0 1 12 0M26.5 7.2a5 5 0 0 1 7 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="30" cy="10" r="1.3" fill="currentColor"/><path d="M45 .5h14c1.93 0 3.5 1.57 3.5 3.5v4c0 1.93-1.57 3.5-3.5 3.5H45c-1.93 0-3.5-1.57-3.5-3.5V4c0-1.93 1.57-3.5 3.5-3.5Z" stroke="currentColor"/><path d="M56.5 2.5h-11c-1.1 0-2 .9-2 2v3c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2v-3c0-1.1-.9-2-2-2Z" fill="currentColor"/><path d="M65.3 4.9a.9.9 0 0 0-1.8 0v2.2a.9.9 0 0 0 1.8 0V4.9Z" fill="currentColor"/></svg>
+        </div>
+        <div class="controls">
+          <img class="logo" src="../logo.svg?v=1" width="201" height="47" alt="NEARBY">
+          <div class="btns">
+            <button class="rbtn" id="btnAddr" aria-label="Starting point"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.8"/></svg></button>
+            <button class="rbtn" id="btnSet" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 20 20" width="20" height="20" fill="none"><path d="M3.33 5.83h7.5M15 5.83h1.67M3.33 14.17h2.5M9.17 14.17h7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12.92" cy="5.83" r="1.92" stroke="currentColor" stroke-width="1.8"/><circle cx="7.33" cy="14.17" r="1.92" stroke="currentColor" stroke-width="1.8"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="startpill" id="startPill" hidden><button class="sp-open" id="spOpen" aria-label="Change starting point"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="2"/></svg><span id="spTxt"></span></button><button class="sp-x" id="spX" aria-label="Back to my location and the current time"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+
+      <div class="osm-attr" id="osmAttr"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a></div>
+      <button class="gps" id="gps" aria-label="View at starting point"><svg viewBox="0 0 22 22" width="22" height="22" fill="none"><path d="M18.33 3.67 3.67 10.08l6.41 1.84 1.84 6.41 6.41-14.66Z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+      <section class="sheet" id="sheet" aria-label="Results in range">
+        <div class="grab" id="grab">
+          <div class="handle"></div>
+          <div class="head">
+            <div class="h-time">
+              <div class="h-cap">The whole trip. There and back</div>
+              <div class="h-min"><span class="h-do">up to</span><span class="h-num" id="hNum">9</span><span class="h-do">min</span><svg class="tw h-tw" viewBox="0 0 16 14" role="img" aria-label="there and back"><use href="#tw"/></svg></div>
+            </div>
+            <div class="h-range">
+              <div class="h-m"><span id="hM">100</span><span class="h-unit"> m</span></div>
+              <div class="h-count" id="hCount">12 places in range</div>
+            </div>
+          </div>
+        </div>
+        <div class="mini" id="mini"><div class="tags line" id="miniTags"></div></div>
+        <div class="body" id="body">
+          <div class="trip">
+            <div class="bar"><i id="bTam" style="background:#8FD3C9"></i><i id="bPob" style="background:#FF6A2B"></i><i id="bPow" style="background:#8FD3C9"></i><i id="bBuf" style="background:#A3A8AD"></i></div>
+            <div class="legend"><span><i style="background:#8FD3C9"></i><b id="lTam">there 1 min</b></span><span><i style="background:#FF6A2B"></i><b id="lPob">stay 5 min</b></span><span><i style="background:#8FD3C9"></i><b id="lPow">back 1 min</b></span><span><i style="background:#A3A8AD"></i><b id="lBuf">+/- 2 min</b></span></div>
+          </div>
+          <div class="needs"><span id="needsTitle">Select what you need</span><button id="clear" hidden>Clear</button></div>
+          <div class="tags" id="tags"></div>
+          <div class="restitle" id="resTitle" hidden>Matching your criteria</div>
+          <div class="groups" id="groups"></div>
+        </div>
+      </section>
+
+      <div class="home" id="home"></div>
+      <div class="scrim" id="scrim" hidden></div>
+      <section class="psheet" id="setSheet" aria-label="Settings" hidden></section>
+      <section class="psheet" id="addrSheet" aria-label="Starting Point" hidden></section>
+    </div>
+  </div>
+
+  <aside class="notes">
+    <p class="kicker">NEARBY</p>
+    <h1>Dragging the circle</h1>
+    <p>Grab one of the four handles on the edge of the circle. Moving away from the center increases the range, moving toward it decreases the range. The range changes in 100 m steps, from 100 to 1000 m.</p>
+    <p>Dragging the panel handle down shows the map full screen, dragging it up shows the whole list. Dragging the map anywhere else only moves it, and the orange button returns to the starting point. The arrow keys also change the range.</p>
+    <p>Select tags in the full view. “Confirm Selection” puts them in one row and shows the list of places, “Clear” starts over. “Navigate” opens walking directions: in Apple Maps on iPhone, in Google Maps on other devices.</p>
+    <p>The settings button opens Settings: walking pace, stay time and buffer instantly update the minutes in the list and at the circle. The pin opens Starting Point: type a street in Kraków or pick a suggestion or a recent address, then add the building number. Confirm the address with Enter, the cross or by dragging the sheet down. The orange arrow then returns to your location. A day (weekday, Saturday, Sunday or holiday) with a time shows what will be open then. Today is selected from the start, also on a holiday.</p>
+    <div id="settingsSide"></div>
+    <p class="small">The map, places, addresses and opening hours come from OpenStreetMap, as of December 21, 2026, for all of Kraków. The start is at ul. Józefa 12 in Kazimierz. On a phone the page asks for location access right away and starts from your position if you are in Kraków. The orange arrow and “My Location” in Starting Point refresh your position. Walking time adds 30% for detours, because the circle measures straight-line distance. When a place has no hours in OpenStreetMap, the list says “No opening hours data”.</p>
+  </aside>
+</div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="app.js?v=55"></script>
+</body>
+</html>
