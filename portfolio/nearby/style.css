@@ -40,7 +40,7 @@ body.phone .status,body.phone .home{display:none}
 .grow-pill{max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
 .grow-pill{translate:0 -6px;transition:opacity .2s,translate .2s ease-out}
 .grow-pill.show{opacity:1;translate:0 0}
-.ad .dist{color:var(--text-primary)}
+.ad .dist{color:var(--text-primary);white-space:nowrap}
 #hM,.rn{display:inline-block}
 .roll-up{animation:rollUp .16s ease-out}
 .roll-dn{animation:rollDn .16s ease-out}
