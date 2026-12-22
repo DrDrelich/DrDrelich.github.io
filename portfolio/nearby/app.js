@@ -184,10 +184,13 @@
     return {k: Math.ceil(far.d / 100), p: far, miss, cats: new Set(miss.flatMap(m => m.cats))};
   }
   function pillText(gx) {
-    const m = d => Math.round(d / 5) * 5;
-    if (gx.miss.length > 1) return gx.miss.map(x => `${x.name} ${trip(x.p.d)} min`).join(', ');
-    const x = gx.miss[0];
-    return `${gx.cats && sel.size > 1 ? x.name + ': najbliżej' : 'Najbliżej'} ${trip(x.p.d)} min, ${m(x.p.d)} m`;
+    const R = state.k * 100, plus = x => Math.max(1, trip(x.p.d) - trip(R)), tail = n => `+${n} min ponad Twój zasięg`;
+    if (gx.miss.length > 1) {
+      const t = tail(Math.max(...gx.miss.map(plus)));
+      return [gx.miss.map(x => x.name).join(', ') + ': ' + t, t];
+    }
+    const x = gx.miss[0], t = tail(plus(x));
+    return [gx.cats && sel.size > 1 ? x.name + ': ' + t : t, t];
   }
   function fitGrow(rc, k, lim) {
     const gx = grow(k);
@@ -440,11 +443,23 @@
     }
 
     if (gx) {
-      const w = growPill.offsetWidth || 156, h = 29;
-      const x = clamp(cx - w / 2, 12, W - 12 - w);
-      const hit = y => cl.some(c => c.inside === 'in' && c.sx > x - 15 && c.sx < x + w + 15 && c.sy > y - 15 && c.sy < y + h + 15);
-      let y = Math.max(L.FREE, Math.min(cy + gR - h / 2, ui.sheetY - h - 20));
-      if (hit(y)) { const y2 = Math.max(L.FREE, cy - gR - h / 2); if (!hit(y2)) y = y2; }
+      const h = 29, gTop = ui.sheetY - 68, gRight = 313;
+      ctx.font = '500 13px "Radio Canada Big"';
+      const size = t => Math.ceil(ctx.measureText(t || '').width) + 24;
+      const yFor = (x, w) => {
+        const hit = y => cl.some(c => c.inside === 'in' && c.sx > x - 15 && c.sx < x + w + 15 && c.sy > y - 15 && c.sy < y + h + 15);
+        let y = Math.max(L.FREE, Math.min(cy + gR - h / 2, ui.sheetY - h - 36));
+        if (hit(y)) { const y2 = Math.max(L.FREE, cy - gR - h / 2); if (!hit(y2)) y = y2; }
+        return y;
+      };
+      let txt = growPill.dataset.f, w = size(txt);
+      if (w > W - 24) { txt = growPill.dataset.s; w = size(txt); }
+      let x = clamp(cx - w / 2, 12, W - 12 - w), y = yFor(x, w);
+      if (ui.sheetY >= L.FREE + 190 && y < gTop + 52 && y + h > gTop) {
+        if (w > gRight - 12) { txt = growPill.dataset.s; w = size(txt); }
+        x = clamp(cx - w / 2, 12, gRight - w);
+      }
+      if (growPill.textContent !== txt) growPill.textContent = txt;
       growPill.style.transform = `translate(${x}px, ${y}px)`;
     }
   }
@@ -768,7 +783,7 @@
       resTitle.textContent = `Miejsca wybrane wg Twoich kryteriów (${ids.size}${extra ? '+' + extra : ''})`;
     }
     const gx = grow(state.k);
-    if (gx) growPill.textContent = pillText(gx);
+    if (gx) [growPill.dataset.f, growPill.dataset.s] = pillText(gx);
     growPill.classList.toggle('show', !!gx);
     const gk = gx ? gx.k + '/' + state.k : '';
     if (gk !== growKey) {
