@@ -8,6 +8,7 @@ button:focus-visible,.range-ctl:focus-visible{outline:2px solid #FF6A2B;outline-
 .stage{height:100%;display:flex;align-items:center;justify-content:center;gap:40px;padding:24px}
 .device{position:relative;flex:none;border-radius:44px;overflow:hidden;background:#fff;box-shadow:0 24px 64px rgba(20,32,43,.16)}
 .app{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#fff;--ts:1;--tsd:1;--hl:1;user-select:none;-webkit-user-select:none}
+#tiles{position:absolute;left:0;top:0;background:#F0F0F0;pointer-events:none}
 #map{position:absolute;left:0;top:0;touch-action:none;cursor:grab}
 #map.grabbing{cursor:grabbing}
 
@@ -193,7 +194,7 @@ body.phone .proto{display:block;padding-top:16px;border-top:1px solid #E3E3E3}
 .rbtn,.xbtn,.startpill{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 .5px rgba(255,255,255,.6),0 0 0 .5px rgba(20,32,43,.08),0 4px 12px rgba(20,31,43,.14)}
 @media (prefers-reduced-transparency:reduce){.rbtn,.xbtn,.startpill{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-contrast:more){.rbtn,.xbtn,.startpill{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 1px #6B7178,0 4px 12px rgba(20,31,43,.14)}}
-.desc .st.shut{color:#6B7178}
+.desc .st.shut,.desc .st.na{color:#6B7178}
 .desc .st.shut.sun{color:#B91C1C}
 .chip,.tnow,.treset,.sp-x{position:relative}
 .chip::after,.tnow::after{content:"";position:absolute;inset:-4.5px 0}
@@ -221,3 +222,5 @@ body.phone .proto{display:block;padding-top:16px;border-top:1px solid #E3E3E3}
 .notes #settingsSide .seg button{background:#fff}
 .notes #settingsSide .seg button.on{background:#FF6A2B}
 .notes .small{font-size:12px;line-height:17px;color:#6B7178;margin:0}
+.osm-attr{position:absolute;left:12px;top:0;font-size:11px;line-height:16px;font-weight:500;color:#5F656C;z-index:2;transition:opacity .2s;white-space:nowrap}
+.osm-attr a{color:inherit;text-decoration:none}

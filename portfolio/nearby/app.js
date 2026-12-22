@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   const W = 393;
   const PACE = {wolno: 4, zwykle: 5, szybko: 6};
   const DEF = {walk: 'zwykle', stay: 5, buf: 2, loc: true};
@@ -49,7 +49,8 @@
     {name: 'Toaleta', cats: ['sta'], main: 'sta'}
   ];
 
-  const walk = () => PACE[pref.walk] * 1000 / 60;
+  const DETOUR = 1.3;
+  const walk = () => PACE[pref.walk] * 1000 / 60 / DETOUR;
   const trip = d => Math.round(2 * d / walk() + pref.stay + pref.buf);
   const leg = R => Math.round(R / walk() * 2) / 2;
   const fmt = x => String(x).replace('.', ',');
@@ -65,203 +66,27 @@
   };
   const rLin = k => W * (0.25 + 0.65 * (k - 1) / 9) / 2;
 
-  function mulberry(a) {
-    return () => {
-      a |= 0; a = a + 0x6D2B79F5 | 0;
-      let t = Math.imul(a ^ a >>> 15, 1 | a);
-      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-      return ((t ^ t >>> 14) >>> 0) / 4294967296;
-    };
+  const esc = v => String(v).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch]));
+  const DATA = await fetch('dane/miejsca.json?v=1').then(r => r.json());
+  const parseH = h => h === 1 ? 'all' : h ? h.split('|').map(d => d === 'x' ? null : d ? d.split(',').map(r => r.split('-').map(Number)) : []) : null;
+  const ALL = DATA.poi.map(([cat, la, ln, name, addr, h]) => ({cat, lat: la / 1e5, lng: ln / 1e5, name: esc(name), addr: esc(addr), h: parseH(h), x: 0, y: 0, d: 0}));
+  const pt5 = a => ({...a, label: esc(a.label), lat: a.lat / 1e5, lng: a.lng / 1e5});
+  const HOME = pt5(DATA.start);
+  const ME = {lat: HOME.lat, lng: HOME.lng, area: HOME.label + ', Kraków'};
+  const BB = DATA.bbox.map(v => v / 1e5);
+  const O = {lat: 0, lng: 0, mx: 1, my: 1};
+  function setRef(lat, lng) {
+    const f = lat * Math.PI / 180;
+    Object.assign(O, {lat, lng, mx: 111412.84 * Math.cos(f) - 93.5 * Math.cos(3 * f), my: 111132.954 - 559.822 * Math.cos(2 * f) + 1.175 * Math.cos(4 * f)});
   }
-  const rnd = mulberry(20261221);
-  const rr = (a, b) => a + (b - a) * rnd();
-
-  const H_ANCH = [
-    {c: -204, w: 26, n: 'Józefa', lab: 'JÓZEFA', at: -90},
-    {c: 24, w: 40, n: 'Dietla', lab: 'DIETLA', at: 150},
-    {c: 224, w: 26, n: 'Szeroka', lab: 'SZEROKA', at: 150},
-    {c: 418, w: 24, n: 'Miodowa', lab: 'MIODOWA', at: -270}
-  ];
-  const V_ANCH = [
-    {c: -132, w: 28, n: 'Krakowska', lab: 'KRAKOWSKA', at: 560},
-    {c: 60, w: 44, n: 'Starowiślna', lab: 'STAROWIŚLNA', at: -190}
-  ];
-  const H_UP = ['Meiselsa', 'Bożego Ciała', 'Św. Wawrzyńca', 'Gazowa', 'Bocheńska', 'Węgłowa'];
-  const H_DOWN = ['Podgórska', 'Halicka', 'Brzozowa', 'Wąska', 'Rzeźnicza', 'Wietora'];
-  const V_LEFT = ['Skawińska', 'Augustiańska', 'Paulińska', 'Bonifraterska', 'Trynitarska'];
-  const V_RIGHT = ['Estery', 'Izaaka', 'Jakuba', 'Ciemna', 'Lewkowa'];
-
-  function streets(anch, lo, hi, before, after) {
-    const out = anch.map(a => ({...a}));
-    let c = anch[0].c, i = 0;
-    while (c > lo) { c -= rr(150, 215); out.unshift({c, w: rr(18, 28), n: before[i++ % before.length]}); }
-    c = anch[anch.length - 1].c; i = 0;
-    while (c < hi) { c += rr(150, 215); out.push({c, w: rr(18, 28), n: after[i++ % after.length]}); }
-    return out;
+  const toLL = (x, y) => ({lat: O.lat - y / O.my, lng: O.lng + x / O.mx});
+  let POIS = [];
+  function project() {
+    for (const p of ALL) { p.x = (p.lng - O.lng) * O.mx; p.y = (O.lat - p.lat) * O.my; p.d = Math.hypot(p.x, p.y); }
+    POIS = ALL.filter(p => p.d <= 3000).sort((a, b) => a.d - b.d);
   }
-  const HS = streets(H_ANCH, -2300, 3900, H_UP, H_DOWN);
-  const VS = streets(V_ANCH, -2700, 2700, V_LEFT, V_RIGHT);
-
-  const RIVER = [[-3400, 1800], [-1800, 1380], [-440, 1030], [440, 790], [1500, 640], [2600, 690], [3400, 940]];
-  const RW = 190;
-  function segDist(px, py, ax, ay, bx, by) {
-    const dx = bx - ax, dy = by - ay;
-    const t = clamp(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy), 0, 1);
-    return Math.hypot(px - ax - t * dx, py - ay - t * dy);
-  }
-  function riverDist(x, y) {
-    let m = 1e9;
-    for (let i = 0; i < RIVER.length - 1; i++) m = Math.min(m, segDist(x, y, RIVER[i][0], RIVER[i][1], RIVER[i + 1][0], RIVER[i + 1][1]));
-    return m;
-  }
-
-  const PARKS = [[358, -94], [-228, 128]];
-  const BLOCKS = [];
-  function buildings(x0, y0, x1, y1) {
-    const a = x0 + 10, b = y0 + 10, c = x1 - 10, d = y1 - 10, g = 8;
-    if (c - a < 24 || d - b < 24) return [[a, b, c, d]];
-    const r = rnd(), wide = c - a >= d - b;
-    if (r < 0.22) return [[a, b, c, d]];
-    if (r < 0.55) {
-      if (wide) { const m = a + (c - a) * rr(0.38, 0.62); return [[a, b, m - g / 2, d], [m + g / 2, b, c, d]]; }
-      const m = b + (d - b) * rr(0.38, 0.62); return [[a, b, c, m - g / 2], [a, m + g / 2, c, d]];
-    }
-    if (r < 0.86) {
-      const mx = a + (c - a) * rr(0.4, 0.6), my = b + (d - b) * rr(0.4, 0.6);
-      const q = [[a, b, mx - g / 2, my - g / 2], [mx + g / 2, b, c, my - g / 2], [a, my + g / 2, mx - g / 2, d], [mx + g / 2, my + g / 2, c, d]];
-      if (rnd() < 0.25) q.splice(Math.floor(rnd() * 4), 1);
-      return q;
-    }
-    if (wide) { const m1 = a + (c - a) / 3, m2 = a + (c - a) * 2 / 3; return [[a, b, m1 - g / 2, d], [m1 + g / 2, b, m2 - g / 2, d], [m2 + g / 2, b, c, d]]; }
-    const m1 = b + (d - b) / 3, m2 = b + (d - b) * 2 / 3;
-    return [[a, b, c, m1 - g / 2], [a, m1 + g / 2, c, m2 - g / 2], [a, m2 + g / 2, c, d]];
-  }
-  function addBlock(x0, y0, x1, y1) {
-    if (x1 - x0 < 30 || y1 - y0 < 30) return;
-    const pts = [[(x0 + x1) / 2, (y0 + y1) / 2], [x0, y0], [x1, y0], [x0, y1], [x1, y1]];
-    if (Math.min(...pts.map(p => riverDist(p[0], p[1]))) < RW / 2 + 12) return;
-    const hasOrigin = x0 < 0 && x1 > 0 && y0 < 0 && y1 > 0;
-    const forced = PARKS.some(([px, py]) => px > x0 && px < x1 && py > y0 && py < y1);
-    const park = !hasOrigin && (forced || rnd() < 0.06);
-    const blk = {x0, y0, x1, y1, park, bld: [], trees: []};
-    if (park) {
-      const n = 6 + Math.floor(rnd() * 5);
-      for (let i = 0; i < n; i++) blk.trees.push([rr(x0 + 14, x1 - 14), rr(y0 + 14, y1 - 14), rr(4, 8)]);
-    } else blk.bld = buildings(x0, y0, x1, y1);
-    BLOCKS.push(blk);
-  }
-  for (let i = 0; i < HS.length - 1; i++) {
-    for (let j = 0; j < VS.length - 1; j++) {
-      const x0 = VS[j].c + VS[j].w / 2, x1 = VS[j + 1].c - VS[j + 1].w / 2;
-      const y0 = HS[i].c + HS[i].w / 2, y1 = HS[i + 1].c - HS[i + 1].w / 2;
-      const w = x1 - x0, h = y1 - y0;
-      if (w > 170 && rnd() < 0.35) { const m = x0 + w * rr(0.42, 0.58); addBlock(x0, y0, m - 8, y1); addBlock(m + 8, y0, x1, y1); }
-      else if (h > 170 && rnd() < 0.3) { const m = y0 + h * rr(0.42, 0.58); addBlock(x0, y0, x1, m - 8); addBlock(x0, m + 8, x1, y1); }
-      else addBlock(x0, y0, x1, y1);
-    }
-  }
-
-  const GS = 250, GRID = new Map();
-  for (const b of BLOCKS) {
-    if (b.park) continue;
-    for (let gx = Math.floor(b.x0 / GS); gx <= Math.floor(b.x1 / GS); gx++) {
-      for (let gy = Math.floor(b.y0 / GS); gy <= Math.floor(b.y1 / GS); gy++) {
-        const key = gx + ',' + gy;
-        if (!GRID.has(key)) GRID.set(key, []);
-        GRID.get(key).push(b);
-      }
-    }
-  }
-  function snap(x, y) {
-    const gx = Math.floor(x / GS), gy = Math.floor(y / GS);
-    let best = null, bd = 1e9;
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
-      for (const b of GRID.get((gx + dx) + ',' + (gy + dy)) || []) {
-        const d = Math.hypot(x - clamp(x, b.x0, b.x1), y - clamp(y, b.y0, b.y1));
-        if (d < bd) { bd = d; best = b; }
-      }
-    }
-    if (!best || bd > 60) return null;
-    const b = best, ins = 6;
-    let px = clamp(x, b.x0 + ins, b.x1 - ins), py = clamp(y, b.y0 + ins, b.y1 - ins);
-    if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) {
-      const dl = x - b.x0, dr = b.x1 - x, dt = y - b.y0, db = b.y1 - y, m = Math.min(dl, dr, dt, db);
-      if (m === dl) px = b.x0 + ins; else if (m === dr) px = b.x1 - ins; else if (m === dt) py = b.y0 + ins; else py = b.y1 - ins;
-    }
-    return {x: px, y: py};
-  }
-  function streetName(x, y) {
-    let best = HS[0], bd = 1e9;
-    for (const s of HS) { const d = Math.abs(y - s.c); if (d < bd) { bd = d; best = s; } }
-    for (const s of VS) { const d = Math.abs(x - s.c); if (d < bd) { bd = d; best = s; } }
-    return best.n;
-  }
-
-  const POIS = [];
-  const PG = new Map();
-  const tooClose = q => {
-    const gx = Math.floor(q.x / 20), gy = Math.floor(q.y / 20);
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
-      for (const p of PG.get((gx + dx) + ',' + (gy + dy)) || []) if (Math.hypot(p.x - q.x, p.y - q.y) < 9) return true;
-    }
-    return false;
-  };
-  const POOL = {
-    kaw: ['Ziarno', 'Filiżanka', 'Pianka', 'Dzbanek', 'Kubek', 'Spodek', 'Mielona', 'Czarna', 'Parzona', 'Cynamon'],
-    pie: ['Kłos', 'Zakwas', 'Bochenek', 'Rogal', 'Żytnia', 'Skórka'],
-    apt: ['Pod Wagą', 'Rodzinna', 'Centralna', 'Na Rogu', 'Zdrowie', 'Pod Lipą'],
-    kwi: ['Tulipan', 'Bukiet', 'Konwalia', 'Storczyk', 'Piwonia']
-  };
-  const usedNames = new Set(), poolIdx = {};
-  function poiName(c, st) {
-    if (!c.own) return c.noun;
-    let n = c.noun + ' ' + st;
-    if (usedNames.has(n)) {
-      const pool = POOL[c.id], i = poolIdx[c.id] = (poolIdx[c.id] || 0) + 1;
-      n = c.noun + ' ' + pool[(i - 1) % pool.length] + (i > pool.length ? ' ' + (Math.floor((i - 1) / pool.length) + 1) : '');
-    }
-    usedNames.add(n);
-    return n;
-  }
-  function addPoi(cat, q, d) {
-    const c = CAT[cat], st = streetName(q.x, q.y);
-    const p = {cat, x: q.x, y: q.y, d, name: '', st, addr: 'ul. ' + st + ' ' + (1 + Math.floor(rnd() * 58))};
-    POIS.push(p);
-    const key = Math.floor(q.x / 20) + ',' + Math.floor(q.y / 20);
-    if (!PG.has(key)) PG.set(key, []);
-    PG.get(key).push(p);
-    return p;
-  }
-  const RINGS = [[0, 100], [100, 300], [300, 600], [600, 1000], [1000, 1900], [1900, 3200]];
-  for (const c of CATS) {
-    const want = [c.n[0], c.n[1] - c.n[0], c.n[2], c.n[3], c.n[4], c.n[5]];
-    const ri = RINGS.findIndex(([lo, hi]) => c.near > lo && c.near <= hi);
-    const [lo0, hi0] = RINGS[ri];
-    let minD = 0;
-    for (let t = 0; t < 400; t++) {
-      const a = rnd() * Math.PI * 2;
-      const q = snap(Math.cos(a) * c.near, Math.sin(a) * c.near);
-      if (!q) continue;
-      const d = Math.hypot(q.x, q.y);
-      if (Math.abs(d - c.near) > 7 || trip(d) !== trip(c.near) || d <= lo0 || d > hi0 || tooClose(q)) continue;
-      addPoi(c.id, q, d); want[ri]--; minD = d + 2; break;
-    }
-    RINGS.forEach(([lo, hi], i) => {
-      for (let n = 0; n < want[i]; n++) {
-        for (let t = 0; t < 400; t++) {
-          const lo2 = Math.max(lo, minD);
-          const r = Math.sqrt(rr(lo2 * lo2, hi * hi)), a = rnd() * Math.PI * 2;
-          const q = snap(Math.cos(a) * r, Math.sin(a) * r);
-          if (!q) continue;
-          const d = Math.hypot(q.x, q.y);
-          if (d <= lo || d > hi || d < minD || tooClose(q)) continue;
-          addPoi(c.id, q, d); break;
-        }
-      }
-    });
-  }
-  POIS.sort((a, b) => a.d - b.d);
-  for (const p of POIS) p.name = poiName(CAT[p.cat], p.st);
+  setRef(HOME.lat, HOME.lng);
+  project();
 
   const PATHS = {};
   for (const id in ICON) {
@@ -274,6 +99,8 @@
   const sheet = $('#sheet'), grab = $('#grab'), body = $('#body'), mini = $('#mini');
   const gps = $('#gps'), chip = $('#rangeChip'), chipIn = $('#rangeChipIn'), home = $('#home'), growPill = $('#growPill');
   const btnSet = $('#btnSet'), btnAddr = $('#btnAddr'), rangeCtl = $('#rangeCtl');
+  const tiles = $('#tiles'), osmAttr = $('#osmAttr');
+  let map = null, mapKey = '';
 
   const params = new URLSearchParams(location.search);
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
@@ -323,6 +150,13 @@
     canvas.height = Math.round(L.H * L.k * L.dpr);
     canvas.style.width = W + 'px';
     canvas.style.height = L.H + 'px';
+    tiles.style.width = W + 'px';
+    tiles.style.height = L.H + 'px';
+    if (map) {
+      if (map.setPixelRatio) map.setPixelRatio(Math.min(3, L.dpr * L.k));
+      map.resize();
+      mapKey = '';
+    }
     sheet.style.height = (L.H - L.FULL + 40) + 'px';
     home.style.top = (L.H - 14) + 'px';
     dirty = true;
@@ -431,6 +265,9 @@
     gps.style.transform = `translateY(${y - 16 - 52}px)`;
     gps.style.opacity = y < L.FREE + 190 ? 0 : 1;
     gps.style.pointerEvents = y < L.FREE + 190 ? 'none' : '';
+    osmAttr.style.transform = `translateY(${y - 16 - 16}px)`;
+    osmAttr.style.opacity = y < L.FREE + 190 ? 0 : 1;
+    osmAttr.style.pointerEvents = y < L.FREE + 190 ? 'none' : '';
   }
 
   const SPR = {};
@@ -495,45 +332,30 @@
     return best;
   }
 
+  function syncMap(s, cx, cy) {
+    if (!map) return;
+    const ll = toLL(org.x + (W / 2 - cx) / s, org.y + (L.H / 2 - cy) / s);
+    const zoom = Math.log2(O.mx * s * 360 / 512);
+    const key = ll.lat.toFixed(7) + ',' + ll.lng.toFixed(7) + ',' + zoom.toFixed(4);
+    if (key === mapKey) return;
+    mapKey = key;
+    map.jumpTo({center: [ll.lng, ll.lat], zoom});
+  }
+  function initMap() {
+    if (!window.maplibregl) return;
+    try {
+      map = new maplibregl.Map({container: tiles, style: 'mapa.json?v=2', interactive: false, attributionControl: false, pixelRatio: Math.min(3, L.dpr * L.k), fadeDuration: 0, center: [O.lng, O.lat], zoom: 14});
+      map.on('load', () => { mapKey = ''; dirty = true; });
+    } catch (err) {
+      map = null;
+    }
+  }
+
   function draw(now) {
-    const s = Math.exp(cam.ls), cx = cam.ox, cy = cam.oy, ox = cx - org.x * s, oy = cy - org.y * s, K = L.k * L.dpr;
+    const s = Math.exp(cam.ls), cx = cam.ox, cy = cam.oy, K = L.k * L.dpr;
     ctx.setTransform(K, 0, 0, K, 0, 0);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, W, L.H);
-
-    ctx.strokeStyle = '#BFE6E0'; ctx.lineWidth = RW * s; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath();
-    RIVER.forEach(([x, y], i) => { const X = ox + x * s, Y = oy + y * s; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
-    ctx.stroke();
-
-    const wx0 = -ox / s, wx1 = (W - ox) / s, wy0 = -oy / s, wy1 = (L.H - oy) / s;
-    const vis = BLOCKS.filter(b => b.x1 > wx0 && b.x0 < wx1 && b.y1 > wy0 && b.y0 < wy1);
-    const r1 = Math.max(1.5, 12 * s), r2 = Math.max(1, 6 * s);
-    ctx.fillStyle = '#F0F0F0'; ctx.beginPath();
-    for (const b of vis) if (!b.park) rrect(ox + b.x0 * s, oy + b.y0 * s, (b.x1 - b.x0) * s, (b.y1 - b.y0) * s, r1);
-    ctx.fill();
-    ctx.fillStyle = '#E5E5E5'; ctx.beginPath();
-    for (const b of vis) for (const q of b.bld) rrect(ox + q[0] * s, oy + q[1] * s, (q[2] - q[0]) * s, (q[3] - q[1]) * s, r2);
-    ctx.fill();
-    ctx.fillStyle = '#D3EBC4'; ctx.beginPath();
-    for (const b of vis) if (b.park) rrect(ox + b.x0 * s, oy + b.y0 * s, (b.x1 - b.x0) * s, (b.y1 - b.y0) * s, r1);
-    ctx.fill();
-    ctx.fillStyle = '#BCDDA5'; ctx.beginPath();
-    for (const b of vis) for (const t of b.trees) { const X = ox + t[0] * s, Y = oy + t[1] * s, r = Math.max(1.5, t[2] * s); ctx.moveTo(X + r, Y); ctx.arc(X, Y, r, 0, Math.PI * 2); }
-    ctx.fill();
-
-    ctx.font = '500 10px "Radio Canada Big"';
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
-    ctx.fillStyle = '#A0A4A8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (const st of H_ANCH) {
-      const X = ox + st.at * s, Y = oy + st.c * s;
-      if (X > -60 && X < W + 60 && Y > 0 && Y < L.H) ctx.fillText(st.lab, X, Y);
-    }
-    for (const st of V_ANCH) {
-      const X = ox + st.c * s, Y = oy + st.at * s;
-      if (X > 0 && X < W && Y > -80 && Y < L.H + 80) { ctx.save(); ctx.translate(X, Y); ctx.rotate(-Math.PI / 2); ctx.fillText(st.lab, 0, 0); ctx.restore(); }
-    }
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    ctx.clearRect(0, 0, W, L.H);
+    syncMap(s, cx, cy);
 
     const rc = cam.rc, gx = grow(state.k), gR = gx ? gx.k * 100 * s : 0;
     ctx.beginPath(); ctx.arc(cx, cy, gx ? gR : rc, 0, Math.PI * 2);
@@ -839,12 +661,10 @@
 
   const chev = open => `<svg class="chev${open ? ' up' : ''}" viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M6 9.5l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const LAT0 = 50.05327, LNG0 = 19.94376;
   const TW = '<svg class="tw" viewBox="0 0 16 14" role="img" aria-label="tam i z powrotem"><use href="#tw"/></svg>';
   const WALK_ICON = '<svg class="walk" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="1"/><path d="M7 21l3-4M16 21l-2-4-3-3 1-6M6 12l2-3 4-1 3 3 3 1"/></svg>';
   function navUrl(p) {
-    const lat = (LAT0 - p.y / 111320).toFixed(6);
-    const lng = (LNG0 + p.x / (111320 * Math.cos(LAT0 * Math.PI / 180))).toFixed(6);
+    const lat = p.lat.toFixed(6), lng = p.lng.toFixed(6);
     return IOS ? `https://maps.apple.com/?daddr=${lat},${lng}&dirflg=w` : `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`;
   }
   const INK = {};
@@ -870,7 +690,7 @@
   function rowHTML(p, R, col) {
     const c = CAT[p.cat];
     const over = p.d > R ? `<span class="over">+${Math.max(1, trip(p.d) - trip(R))} min ponad Twój zasięg</span>` : '';
-    return `<div class="row"><div class="tile" style="background:${c.col}">${iconSvg(p.cat, 22)}</div><div class="desc"><div class="nm">${p.name}</div><div class="ad">${p.addr}, ${Math.round(p.d / 5) * 5} m</div>${statusHTML(c)}${over}</div><div class="tm"><div class="mm"><b>${trip(p.d)}</b><span>min</span>${TW}</div><a class="nav" style="--nc:${col};--nt:${ink(col)}" href="${navUrl(p)}" target="_blank" rel="noopener" aria-label="Nawiguj do: ${p.name}">${WALK_ICON}Nawiguj</a></div></div>`;
+    return `<div class="row"><div class="tile" style="background:${c.col}">${iconSvg(p.cat, 22)}</div><div class="desc"><div class="nm">${p.name}</div><div class="ad">${p.addr ? p.addr + ', ' : ''}${Math.round(p.d / 5) * 5} m</div>${statusHTML(p)}${over}</div><div class="tm"><div class="mm"><b>${trip(p.d)}</b><span>min</span>${TW}</div><a class="nav" style="--nc:${col};--nt:${ink(col)}" href="${navUrl(p)}" target="_blank" rel="noopener" aria-label="Nawiguj do: ${p.name}">${WALK_ICON}Nawiguj</a></div></div>`;
   }
   function groupHTML(g, R, gx0) {
     const gx = gx0 && (!gx0.cats || g.all.some(p => gx0.cats.has(p.cat))) ? gx0 : null;
@@ -1007,17 +827,7 @@
   }
 
   const KINDS = [['pow', 'Powszedni', 'dzień powszedni', 'W dni powszednie zamknięte'], ['sob', 'Sobota', 'sobota', 'W soboty zamknięte'], ['nd', 'Niedziela lub święto', 'niedziela lub święto', 'W niedziele i święta zamknięte']];
-  const HOURS = {
-    kaw: [[7, 22], [8, 22], [9, 20]],
-    spo: [[6, 23], [6, 23], null],
-    pie: [[6, 19], [6, 15], [7, 12]],
-    apt: [[8, 20], [9, 15], null],
-    kwi: [[9, 18], [9, 15], [10, 14]],
-    mon: [[6, 23], [6, 23], null],
-    kio: [[6, 21], [7, 15], null],
-    ban: 'all', pac: 'all', sta: 'all'
-  };
-  const hm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  const hm = m => m === 1440 ? '24:00' : `${Math.floor(m % 1440 / 60)}:${String(m % 60).padStart(2, '0')}`;
   const kindIx = k => KINDS.findIndex(x => x[0] === k);
   function easter(y) {
     const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
@@ -1037,14 +847,31 @@
   }
   const pad = n => String(n).padStart(2, '0');
   const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-  function statusHTML(c) {
-    const h = HOURS[c.id];
-    if ((!when.k && !when.t) || !h || h === 'all') return `<div class="st">${c.open}</div>`;
-    const i = kindIx(when.k || todayKind()), slot = h[i], at = when.t || nowHM();
-    if (!slot) return `<div class="st shut${i === 2 ? ' sun' : ''}">${KINDS[i][3]}</div>`;
-    const [th, tm] = at.split(':').map(Number), t = th * 60 + tm, o = slot[0] * 60, cl = slot[1] * 60;
-    if (t >= o && t < cl) return `<div class="st">Otwarte do ${hm(cl)}</div>`;
-    return `<div class="st shut">${when.t ? 'Zamknięte o ' + when.t : 'Teraz zamknięte'}, czynne ${hm(o)}–${hm(cl)}</div>`;
+  const WD = ['poniedziałki', 'wtorki', 'środy', 'czwartki', 'piątki', 'soboty', 'niedziele'];
+  const wday = d => (d.getDay() + 6) % 7;
+  function dayIx() {
+    const d = new Date();
+    if (when.k === 'sob') return {i: 5, p: 4};
+    if (when.k === 'nd') return {i: 6, p: 5};
+    if (when.k === 'pow') {
+      const x = new Date(d);
+      while (wday(x) > 4 || holiday(x)) x.setDate(x.getDate() + 1);
+      return {i: wday(x), p: (wday(x) + 6) % 7};
+    }
+    return {i: holiday(d) ? 7 : wday(d), p: (wday(d) + 6) % 7, today: true};
+  }
+  const slots = (h, i) => h[i] || (i === 7 ? h[6] : []);
+  function statusHTML(p) {
+    const h = p.h, he = p.cat === 'ban' || p.cat === 'pac' ? 'Czynny' : 'Otwarte';
+    if (!h) return '<div class="st na">Brak danych o godzinach</div>';
+    if (h === 'all') return `<div class="st">${he} całą dobę</div>`;
+    const D = dayIx(), [th, tm] = (when.t || nowHM()).split(':').map(Number), t = th * 60 + tm, day = slots(h, D.i);
+    const open = c => `<div class="st">${he} do ${hm(c)}</div>`;
+    for (const [, c] of slots(h, D.p)) if (c > 1440 && t < c - 1440) return open(c);
+    for (const [o, c] of day) if (t >= o && t < c) return open(c);
+    if (!day.length) return `<div class="st shut${D.i >= 6 ? ' sun' : ''}">${D.today ? 'Dziś zamknięte' : when.k === 'nd' ? 'W niedziele i święta zamknięte' : 'W ' + WD[D.i] + ' zamknięte'}</div>`;
+    const nx = day.find(([o]) => o > t) || day[0];
+    return `<div class="st shut">${when.t ? 'Zamknięte o ' + when.t : 'Teraz zamknięte'}, czynne ${hm(nx[0])}–${hm(nx[1])}</div>`;
   }
 
   const X_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -1104,32 +931,55 @@
   $('#settingsSide').addEventListener('click', onSettings);
 
   const norm = s => s.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const STREETS = [];
-  for (const [list, h] of [[HS, true], [VS, false]]) {
-    for (const s of list) {
-      const o = STREETS.find(t => t.n === s.n);
-      if (!o) STREETS.push({pre: 'ul.', n: s.n, h, c: s.c});
-      else if (Math.abs(s.c) < Math.abs(o.c)) Object.assign(o, {h, c: s.c});
-    }
+  let ADDR = null, addrLoad = null;
+  function loadAddr() {
+    if (!addrLoad) addrLoad = fetch('dane/adresy.json?v=1').then(r => r.json()).then(j => {
+      ADDR = j.ulice.map(r => ({base: r[0], key: norm(r[0].replace(/^(ul\.|pl\.|al\.|os\.)\s+/, '')), lat: r[1], lng: r[2], nums: r.slice(3)}));
+      for (const st of ADDR) st.words = st.key.split(/[\s-]+/);
+      if (panel === addrPanel) renderAddr();
+    }).catch(() => { addrLoad = null; });
+    return addrLoad;
   }
-  STREETS.push({pre: 'pl.', n: 'Nowy', sq: true});
-  function mkAddr(st, num) {
-    let x, y;
-    if (st.sq) { x = -40; y = 130; }
-    else if (st.h) { x = num ? clamp(-300 + num * 12, -2400, 2400) : 0; y = st.c; }
-    else { x = st.c; y = num ? clamp(-500 + num * 12, -2000, 3000) : 0; }
-    const label = `${st.pre} ${st.n}${num ? ' ' + num : ''}`;
-    return {label, area: Math.hypot(x, y) > 900 ? 'Kraków' : 'Kazimierz, Kraków', x, y};
-  }
-  const byName = n => STREETS.find(s => s.n === n);
-  let recents = [['Szeroka', 2], ['Nowy', 7], ['Starowiślna', 41], ['Dietla', 50]].map(([n, k]) => mkAddr(byName(n), k));
+  const mkA = (st, i) => i < 0
+    ? {label: esc(st.base), area: 'Kraków', lat: st.lat / 1e5, lng: st.lng / 1e5}
+    : {label: esc(st.base + ' ' + st.nums[i]), area: 'Kraków', lat: (st.lat + st.nums[i + 1]) / 1e5, lng: (st.lng + st.nums[i + 2]) / 1e5};
+  let recents = DATA.ostatnie.map(pt5);
   function suggest(q) {
-    const m = q.match(/\d+/), num = m ? Math.min(+m[0], 199) : 0;
-    const name = norm(q.replace(/\d.*$/, '').replace(/^\s*(ul\.?|ulica|pl\.?|plac)\s+/i, '').trim());
-    if (!name) return [];
-    const starts = STREETS.filter(s => norm(s.n).startsWith(name));
-    const inner = STREETS.filter(s => !norm(s.n).startsWith(name) && norm(s.n).includes(name));
-    return [...starts, ...inner].slice(0, 5).map(s => mkAddr(s, num));
+    const m = q.match(/\d+\s*[a-z]?(\/\d+[a-z]?)?/i), num = m ? m[0].replace(/\s+/g, '').toLowerCase() : '';
+    const name = norm(q.replace(/\d.*$/, '').replace(/^\s*(ul\.?|ulica|pl\.?|plac|al\.?|aleja|os\.?|osiedle)\s+/i, '').trim());
+    if (!name || !ADDR) return [];
+    const hits = [];
+    for (const st of ADDR) {
+      const sc = st.key.startsWith(name) ? 0 : st.words.some(w => w.startsWith(name)) ? 1 : st.key.includes(name) ? 2 : -1;
+      if (sc >= 0) hits.push([sc, st]);
+    }
+    hits.sort((a, b) => a[0] - b[0] || b[1].nums.length - a[1].nums.length || a[1].key.localeCompare(b[1].key, 'pl'));
+    const out = [];
+    for (const [, st] of hits) {
+      if (out.length >= 5) break;
+      if (!num) { out.push(mkA(st, -1)); continue; }
+      let exact = -1;
+      const pre = [];
+      for (let i = 0; i < st.nums.length; i += 3) {
+        const n = st.nums[i].toLowerCase();
+        if (n === num) { exact = i; break; }
+        if (n.startsWith(num)) pre.push(i);
+      }
+      if (exact >= 0) out.push(mkA(st, exact));
+      else for (const i of pre.slice(0, 2)) if (out.length < 5) out.push(mkA(st, i));
+    }
+    return out;
+  }
+  function nearAddr(lat, lng) {
+    if (!ADDR) return '';
+    let best = '', bd = 60;
+    for (const st of ADDR) {
+      for (let i = 0; i < st.nums.length; i += 3) {
+        const d = Math.hypot((st.lat + st.nums[i + 1]) / 1e5 - lat, ((st.lng + st.nums[i + 2]) / 1e5 - lng) * 0.643) * 111200;
+        if (d < bd) { bd = d; best = st.base + ' ' + st.nums[i]; }
+      }
+    }
+    return best ? esc(best) + ', Kraków' : '';
   }
 
   addrPanel.innerHTML = headHTML('Punkt startu') + `<div class="ps-body">
@@ -1160,22 +1010,50 @@
     const q = addrIn.value.trim();
     addrClear.hidden = !q;
     if (q.length < 2) {
-      shown = [{label: 'Moja lokalizacja', area: 'ul. Józefa 12, Kazimierz, Kraków', gps: true}, ...recents];
-      addrList.innerHTML = rowA(shown[0], 0, ARROW_ICON, ' me') + '<div class="alabel">Ostatnie</div>' + recents.map((a, i) => rowA(a, i + 1)).join('');
+      shown = [{label: 'Moja lokalizacja', area: ME.area, gps: true}, ...recents];
+      addrList.innerHTML = rowA(shown[0], 0, ARROW_ICON, ' me') + (geoNote ? `<div class="aempty geo" role="status">${geoNote}</div>` : '') + '<div class="alabel">Ostatnie</div>' + recents.map((a, i) => rowA(a, i + 1)).join('');
     } else {
       shown = suggest(q);
-      addrList.innerHTML = shown.length ? '<div class="alabel">Podpowiedzi</div>' + shown.map((a, i) => rowA(a, i)).join('') : '<div class="aempty">Nie znamy takiego adresu w Krakowie. W tej wersji dane obejmują tylko Kraków.</div>';
+      addrList.innerHTML = shown.length ? '<div class="alabel">Podpowiedzi</div>' + shown.map((a, i) => rowA(a, i)).join('') : ADDR ? '<div class="aempty">Nie znamy takiego adresu w Krakowie. W tej wersji dane obejmują tylko Kraków.</div>' : '<div class="aempty">Wczytuję adresy Krakowa…</div>';
     }
+  }
+  let geoBusy = false, geoNote = '';
+  const inCity = c => c.latitude >= BB[0] && c.latitude <= BB[2] && c.longitude >= BB[1] && c.longitude <= BB[3];
+  const locate = () => new Promise((res, rej) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(q => res(q.coords), rej, {enableHighAccuracy: true, timeout: 10000, maximumAge: 60000}) : rej(new Error('brak')));
+  function applyWhen() {
+    when.k = draft.k === todayKind() ? '' : draft.k;
+    when.t = draft.t;
+  }
+  function setMe(c) {
+    ME.lat = c.latitude; ME.lng = c.longitude;
+    ME.area = nearAddr(ME.lat, ME.lng) || 'Twoja lokalizacja, Kraków';
+  }
+  function useMe() {
+    if (geoBusy) return;
+    geoBusy = true;
+    geoNote = 'Ustalam lokalizację…';
+    renderAddr();
+    locate().then(c => {
+      if (!inCity(c)) throw new Error('poza');
+      setMe(c);
+      geoNote = '';
+      applyWhen();
+      setOrigin(ME.lat, ME.lng, '');
+      closePanel();
+    }).catch(e => {
+      Object.assign(ME, {lat: HOME.lat, lng: HOME.lng, area: HOME.label + ', Kraków'});
+      geoNote = e && e.message === 'poza' ? 'Jesteś poza Krakowem. Dane obejmują tylko Kraków, więc start zostaje przy ul. Józefa 12.' : 'Brak dostępu do lokalizacji, więc start zostaje przy ul. Józefa 12. Możesz też wpisać adres.';
+      applyWhen();
+      setOrigin(ME.lat, ME.lng, '');
+      if (panel === addrPanel) renderAddr();
+    }).finally(() => { geoBusy = false; });
   }
   function choose(a) {
     if (!a) return;
-    when.k = draft.k === todayKind() ? '' : draft.k;
-    when.t = draft.t;
-    if (a.gps) setOrigin(0, 0, '');
-    else {
-      setOrigin(a.x, a.y, a.label);
-      recents = [a, ...recents.filter(r => r.label !== a.label)].slice(0, 4);
-    }
+    if (a.gps) { useMe(); return; }
+    applyWhen();
+    setOrigin(a.lat, a.lng, a.label);
+    recents = [a, ...recents.filter(r => r.label !== a.label)].slice(0, 4);
     closePanel();
   }
   addrIn.addEventListener('input', renderAddr);
@@ -1288,10 +1166,11 @@
     updatePanel();
     dirty = true;
   }
-  function setOrigin(x, y, label) {
-    org.x = x; org.y = y; org.label = label;
-    for (const p of POIS) p.d = Math.hypot(p.x - x, p.y - y);
-    POIS.sort((a, b) => a.d - b.d);
+  function setOrigin(lat, lng, label) {
+    org.label = label;
+    setRef(lat, lng);
+    project();
+    mapKey = '';
     renderPill();
     chipText();
     updatePanel();
@@ -1300,7 +1179,7 @@
   $('#spOpen').addEventListener('click', () => openPanel('addr'));
   $('#spX').addEventListener('click', () => {
     when.t = ''; when.k = '';
-    setOrigin(0, 0, '');
+    setOrigin(ME.lat, ME.lng, '');
     recenter(rule(snapY(ui.st), state.k), 320);
   });
 
@@ -1324,6 +1203,8 @@
       draft.k = when.k || todayKind();
       draft.t = when.t;
       addrIn.value = '';
+      geoNote = geoBusy ? geoNote : '';
+      loadAddr();
       renderWhen();
       renderAddr();
       el.style.height = (L.H - L.ti - 66) + 'px';
@@ -1390,7 +1271,7 @@
     sel.clear();
     confirmed = false;
     openState.clear();
-    setOrigin(0, 0, '');
+    setOrigin(ME.lat, ME.lng, '');
     setSheet('half', 320);
     recenter(rule(L.HALF, K0), 320);
     updatePanel();
@@ -1424,8 +1305,20 @@
   app.classList.toggle('big', TS > 1.15);
   layout();
   place();
+  initMap();
   renderAllSettings();
   updatePanel();
   requestAnimationFrame(frame);
+  setTimeout(loadAddr, 3000);
+  if (pref.loc && navigator.permissions && navigator.geolocation) {
+    navigator.permissions.query({name: 'geolocation'}).then(st => {
+      if (st.state !== 'granted') return;
+      return locate().then(c => {
+        if (!inCity(c)) return;
+        setMe(c);
+        if (!org.label) setOrigin(ME.lat, ME.lng, '');
+      });
+    }).catch(() => {});
+  }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty = true; });
 })();

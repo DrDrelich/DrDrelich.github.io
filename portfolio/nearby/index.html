@@ -4,17 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#E9EBEE">
-<title>NEARBY, przeciąganie okręgu</title>
+<title>NEARBY, dane Krakowa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600;700&family=Rubik+Dirt&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css?v=29">
 </head>
 <body>
 <svg class="defs" width="0" height="0" aria-hidden="true"><defs><filter id="dirt" filterUnits="userSpaceOnUse" x="0" y="0" width="16" height="14" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -12 0 0 0 7" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter><symbol id="tw" viewBox="0 0 16 14"><g filter="url(#dirt)" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 3.4h12M10.6.9l3 2.5-3 2.5"/><path d="M14.4 10.6h-12M5.4 8.1l-3 2.5 3 2.5"/></g></symbol></defs></svg>
 <div class="stage">
   <div class="device" id="device">
     <div class="app" id="app">
+      <div id="tiles" aria-hidden="true"></div>
       <canvas id="map" aria-hidden="true"></canvas>
       <div class="range-chip" id="rangeChip" aria-hidden="true"><span class="in" id="rangeChipIn">do 9 min / 100 m</span></div>
       <div class="grow-pill" id="growPill" role="status"></div>
@@ -36,6 +38,7 @@
 
       <div class="startpill" id="startPill" hidden><button class="sp-open" id="spOpen" aria-label="Zmień punkt startu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="2"/></svg><span id="spTxt"></span></button><button class="sp-x" id="spX" aria-label="Wróć do mojej lokalizacji i bieżącej godziny"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
 
+      <div class="osm-attr" id="osmAttr"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a></div>
       <button class="gps" id="gps" aria-label="Widok na punkcie startu"><svg viewBox="0 0 22 22" width="22" height="22" fill="none"><path d="M18.33 3.67 3.67 10.08l6.41 1.84 1.84 6.41 6.41-14.66Z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
       <section class="sheet" id="sheet" aria-label="Wyniki w zasięgu">
@@ -80,9 +83,10 @@
     <p>Tagi zaznaczasz w pełnym widoku. „Zatwierdź wybór” układa je w jeden rząd i pokazuje listę miejsc, „Wyczyść” wraca do początku. „Nawiguj” otwiera trasę pieszą: na iPhonie w Mapach Apple, na innych urządzeniach w Google Maps.</p>
     <p>Przycisk ustawień otwiera Ustawienia: tempo marszu, czas na miejscu i zapas od razu przeliczają minuty na liście i przy okręgu. Pinezka otwiera Punkt startu: wpisz ulicę w Krakowie albo wybierz ostatni adres, a dzień (powszedni, sobota, niedziela lub święto) z godziną pokaże, co będzie wtedy otwarte. Dzisiejszy dzień jest zaznaczony od razu, także gdy wypada święto.</p>
     <div id="settingsSide"></div>
-    <p class="small">Liczby pochodzą z jednego zbioru danych. Dla 100 m i 300 m zgadzają się z ekranem A1 i listą kategorii (OSM, Kazimierz). Dalsze miejsca, nazwy i układ ulic są przykładowe.</p>
+    <p class="small">Mapa, miejsca, adresy i godziny otwarcia pochodzą z OpenStreetMap, stan z 21 grudnia 2026, dla całego Krakowa. Start jest przy ul. Józefa 12 na Kazimierzu. „Moja lokalizacja” w Punkcie startu użyje Twojego położenia, jeśli jesteś w Krakowie. Czas dojścia liczy 30% zapasu na objazdy, bo okrąg mierzy odległość w linii prostej. Gdy miejsce nie ma godzin w OpenStreetMap, lista pisze „Brak danych o godzinach”.</p>
   </aside>
 </div>
-<script src="app.js?v=37"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="app.js?v=39"></script>
 </body>
 </html>
