@@ -222,10 +222,9 @@
   }
   let away = false;
   function setAway(v) {
-    if (away === v) return;
     away = v;
-    gps.classList.toggle('away', v);
-    gps.setAttribute('aria-label', v ? 'Wróć na punkt startu' : 'Widok na punkcie startu');
+    gps.classList.toggle('away', v || !!org.label);
+    gps.setAttribute('aria-label', org.label ? 'Wróć do mojej lokalizacji' : v ? 'Wróć na punkt startu' : 'Widok na punkcie startu');
   }
   function recenter(target, dur) {
     setAway(false);
@@ -616,7 +615,17 @@
   grab.addEventListener('pointerup', endSheet);
   grab.addEventListener('pointercancel', endSheet);
 
-  gps.addEventListener('click', () => recenter(rule(snapY(ui.st), state.k), 320));
+  gps.addEventListener('click', () => {
+    if (org.label) {
+      setOrigin(ME.lat, ME.lng, '');
+      if (pref.loc && navigator.geolocation) locate().then(c => {
+        if (!inCity(c) || org.label) return;
+        setMe(c);
+        setOrigin(ME.lat, ME.lng, '');
+      }).catch(() => {});
+    }
+    recenter(rule(snapY(ui.st), state.k), 320);
+  });
 
   function keyStep(dir) {
     if (mode !== 'idle') return;
@@ -1192,6 +1201,7 @@
     setRef(lat, lng);
     project();
     mapKey = '';
+    setAway(away);
     renderPill();
     chipText();
     updatePanel();
