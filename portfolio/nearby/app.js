@@ -952,7 +952,7 @@
   function loadAddr() {
     if (!addrLoad) addrLoad = fetch('dane/adresy.json?v=1').then(r => r.json()).then(j => {
       ADDR = j.ulice.map(r => ({base: r[0], key: norm(r[0].replace(/^(ul\.|pl\.|al\.|os\.)\s+/, '')), lat: r[1], lng: r[2], nums: r.slice(3)}));
-      for (const st of ADDR) st.words = st.key.split(/[\s-]+/);
+      for (const st of ADDR) { st.words = st.key.split(/[\s-]+/); st.starts = [0, ...[...st.key.matchAll(/[\s-]+/g)].map(m => m.index + m[0].length)]; }
       if (ME.gps) ME.area = nearAddr(ME.lat, ME.lng) || ME.area;
       if (panel === addrPanel) renderAddr();
     }).catch(() => { addrLoad = null; });
@@ -962,18 +962,43 @@
     ? {text: st.base, num: false, label: esc(st.base), area: 'Kraków', lat: st.lat / 1e5, lng: st.lng / 1e5}
     : {text: st.base + ' ' + st.nums[i], num: true, label: esc(st.base + ' ' + st.nums[i]), area: 'Kraków', lat: (st.lat + st.nums[i + 1]) / 1e5, lng: (st.lng + st.nums[i + 2]) / 1e5};
   let recents = DATA.ostatnie.map(pt5);
+  function fuzzy(a, b, k) {
+    const n = a.length, m = b.length;
+    let p2 = null, p = Array.from({length: m + 1}, (_, j) => j);
+    for (let i = 1; i <= n; i++) {
+      const c = [i];
+      let low = i;
+      for (let j = 1; j <= m; j++) {
+        let v = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (p2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, p2[j - 2] + 1);
+        c.push(v);
+        if (v < low) low = v;
+      }
+      if (low > k) return null;
+      p2 = p; p = c;
+    }
+    const best = Math.min(...p);
+    return best > k ? null : {d: best, full: p[m] <= k};
+  }
   function suggest(q) {
     const m = q.match(/\d+\s*[a-z]?(\/\d+[a-z]?)?/i), num = m ? m[0].replace(/\s+/g, '').toLowerCase() : '';
     const name = norm(q.replace(/\d.*$/, '').replace(/^\s*(ul\.?|ulica|pl\.?|plac|al\.?|aleja|os\.?|osiedle)\s+/i, '').trim());
     if (!name || !ADDR) return [];
-    const hits = [];
+    const hits = [], k = name.length >= 8 ? 2 : name.length >= 4 ? 1 : 0;
     for (const st of ADDR) {
       const sc = st.key === name ? 0 : st.key.startsWith(name) ? 1 : st.words.some(w => w.startsWith(name)) ? 2 : st.key.includes(name) ? 3 : -1;
-      if (sc >= 0) hits.push([sc, st]);
+      if (sc >= 0) { hits.push([sc, st, !sc]); continue; }
+      if (!k) continue;
+      let f = null;
+      for (const s of st.starts) {
+        const r = fuzzy(name, st.key.slice(s), k);
+        if (r && (!f || r.d < f.d || (r.d === f.d && r.full && !f.full))) f = r;
+      }
+      if (f) hits.push([4 + f.d, st, f.full]);
     }
     hits.sort((a, b) => a[0] - b[0] || b[1].nums.length - a[1].nums.length || a[1].key.localeCompare(b[1].key, 'pl'));
     const out = [];
-    for (const [sc, st] of hits) {
+    for (const [sc, st, full] of hits) {
       if (out.length >= 5) break;
       if (!num) { out.push(mkA(st, -1)); continue; }
       let exact = -1;
@@ -984,7 +1009,7 @@
         if (n.startsWith(num)) pre.push(i);
       }
       if (exact >= 0) out.push(mkA(st, exact));
-      else if (!sc && !pre.length) out.push(mkA(st, -1));
+      else if (full && !pre.length) out.push(mkA(st, -1));
       else for (const i of pre.slice(0, 2)) if (out.length < 5) out.push(mkA(st, i));
     }
     return out;
@@ -1003,7 +1028,7 @@
 
   addrPanel.innerHTML = headHTML('Punkt startu') + `<div class="ps-body">
     <div class="mebox" id="meBox"></div>
-    <div class="pgroup"><div class="pg-top"><span>lub inne miejsce</span></div><label class="afield"><span class="apin">${PIN_ICON(20)}</span><input id="addrIn" type="text" placeholder="Skąd startujesz? Ulica, nr budynku" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Adres startu"><button class="aclear" id="addrClear" type="button" hidden aria-label="Wyczyść">${X_ICON}</button></label></div>
+    <div class="pgroup"><div class="pg-top"><span>lub inne miejsce</span></div><div class="aerr" id="addrErr" role="status" aria-live="polite"></div><label class="afield"><span class="apin">${PIN_ICON(20)}</span><input id="addrIn" type="text" placeholder="Skąd startujesz? Ulica, nr budynku" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Adres startu" aria-describedby="addrErr"><button class="aclear" id="addrClear" type="button" hidden aria-label="Wyczyść">${X_ICON}</button></label></div>
     <div class="pgroup"><div class="pg-top"><span>Dzień</span></div><div class="tags">${KINDS.map(k => `<button class="chip" data-w="${k[0]}">${k[1]}</button>`).join('')}</div>
       <div class="when-box">
         <div class="prow"><span class="pr-l">Godzina</span><span class="tpick"><button class="tnow" id="timeBtn" type="button" aria-haspopup="dialog" aria-expanded="false"><span id="timeTxt">Teraz</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M6 9.5l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="treset" id="timeReset" type="button" hidden aria-label="Wróć do teraz">${X_ICON}</button><div class="tpop" id="timePop" role="dialog" aria-label="Wybór godziny" hidden><div class="tband"></div><div class="wheel" id="wheelH" tabindex="0" role="spinbutton" aria-label="Godzina"></div><div class="wheel" id="wheelM" tabindex="0" role="spinbutton" aria-label="Minuty"></div></div></span></div>
@@ -1012,7 +1037,8 @@
     <div class="attr">Adresy: © OpenStreetMap</div>
   </div>`;
   const ap = id => addrPanel.querySelector('#' + id);
-  const meBox = ap('meBox'), addrIn = ap('addrIn'), addrClear = ap('addrClear'), addrList = ap('addrList'), timeBtn = ap('timeBtn'), timeTxt = ap('timeTxt'), timeReset = ap('timeReset'), timePop = ap('timePop');
+  const addrGroup = ap('addrIn').closest('.pgroup'), dayGroup = addrPanel.querySelector('[data-w]').closest('.pgroup');
+  const meBox = ap('meBox'), addrErr = ap('addrErr'), addrIn = ap('addrIn'), addrClear = ap('addrClear'), addrList = ap('addrList'), timeBtn = ap('timeBtn'), timeTxt = ap('timeTxt'), timeReset = ap('timeReset'), timePop = ap('timePop');
   const draft = {k: 'pow', t: ''};
   let shown = [], picked = null;
   const CHECK = '<span class="acheck"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh">wybrano</span></span>';
@@ -1028,15 +1054,19 @@
     if (!draft.t) closePop();
   }
   function renderAddr() {
-    const q = addrIn.value.trim();
+    const q = addrIn.value.trim(), typing = q.length >= 3;
     addrClear.hidden = !q;
     meBox.innerHTML = `<button class="arow" id="meRow"><span class="adisc me">${ARROW_ICON}</span><span class="atx"><b>Moja lokalizacja</b><span>${ME.area}</span></span>${org.label ? '' : CHECK}</button>` + (geoNote ? `<div class="aempty geo" role="status">${geoNote}</div>` : '');
-    if (q.length < 2) {
-      shown = recents;
+    shown = typing ? suggest(q) : recents;
+    const miss = typing && !!ADDR && !shown.length;
+    addrErr.textContent = miss ? 'Nie znamy takiego adresu w Krakowie. W tej wersji dane obejmują tylko Kraków.' : '';
+    addrIn.setAttribute('aria-invalid', miss);
+    const at = typing ? addrGroup : dayGroup;
+    if (addrList.previousElementSibling !== at) at.after(addrList);
+    if (!typing) {
       addrList.innerHTML = '<div class="alabel">Ostatnie</div>' + recents.map((a, i) => rowA(a, i, '', '', !!org.label && a.label === org.label)).join('');
     } else {
-      shown = suggest(q);
-      addrList.innerHTML = shown.length ? '<div class="alabel">Podpowiedzi</div>' + shown.map((a, i) => rowA(a, i)).join('') : ADDR ? '<div class="aempty">Nie znamy takiego adresu w Krakowie. W tej wersji dane obejmują tylko Kraków.</div>' : '<div class="aempty">Wczytuję adresy Krakowa…</div>';
+      addrList.innerHTML = shown.length ? '<div class="alabel">Podpowiedzi</div>' + shown.map((a, i) => rowA(a, i)).join('') : ADDR ? '' : '<div class="aempty">Wczytuję adresy Krakowa…</div>';
     }
   }
   let geoBusy = false, geoNote = '';
@@ -1109,7 +1139,7 @@
   }
   function resolveAddr() {
     const q = addrIn.value.trim();
-    if (q.length < 2) return null;
+    if (q.length < 3) return null;
     if (picked && picked.text === q) return picked;
     return suggest(q)[0] || null;
   }
@@ -1125,7 +1155,7 @@
   addrIn.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
-    if (addrIn.value.trim().length < 2 || resolveAddr()) closePanel();
+    if (addrIn.value.trim().length < 3 || resolveAddr()) closePanel();
   });
   addrClear.addEventListener('click', e => { e.preventDefault(); addrIn.value = ''; picked = null; renderAddr(); addrIn.focus(); });
   addrPanel.addEventListener('click', e => {
