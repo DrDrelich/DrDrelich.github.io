@@ -245,3 +245,6 @@ html[data-theme="dark"] .ps__thumb--dark{ display:block; }
 @media (max-width:759px){
   .ps-note{ display:block; margin:2px 0 0; white-space:normal; text-wrap:balance; }
 }
+@media (max-width:599px){
+  .ps-note{ margin-top:4px; font-size:14px; line-height:1.3; }
+}
