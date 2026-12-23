@@ -1,7 +1,7 @@
 (function () {
   var lists = {
     proto: [
-      { name: 'Nearby', kind: 'Time-based city<br />discovery app', href: 'nearby/en/', thumb: 'nearby.jpg', thumbDark: 'nearby-dark.jpg', note: 'This demo prototype covers only Kraków, Poland', stage: true },
+      { name: 'Nearby', kind: 'Time-based city<br />discovery app', href: 'nearby/en/', thumb: 'nearby.jpg', thumbDark: 'nearby-dark.jpg', note: 'This demo prototype covers only Kraków, Poland', stage: true, theme: true },
       { name: '90 Days', kind: 'Gamified 90&#8209;day<br />onboarding process', href: '90days-rooms/', thumb: 'days.jpg', desk: 1280 },
       { name: 'Urban', kind: 'SaaS Traffic dashboard', href: 'urban/', thumb: 'urban.jpg', thumbDark: 'urban-dark.jpg', theme: true },
       { name: 'Crystal Ball', kind: 'WebGL Q&amp;A tool', href: 'crystalball/', thumb: 'crystal.jpg' },
@@ -252,11 +252,13 @@
     panel.insertBefore(stageBg, stageDev);
   };
   var stageItem = null;
+  var stageUrl = '';
   var fitStage = function () {
     var w = panel.clientWidth, h = panel.clientHeight;
     stageOn = !!stageItem && w >= 600 && (!phone.matches || h >= 560);
     if (stageOn && !stageBg) buildStage();
     panel.classList.toggle('ps-stage', stageOn);
+    if (stageOn && stageUrl) stageBg.querySelector('.ps-stage__full').href = stageUrl;
     if (!stageOn) { panel.classList.remove('ps-stage--slim', 'ps-stage--dark'); return; }
     var k = Math.min(1, (h - 48) / 852, (w - 380) / 393);
     var y = (h - 852 * k) / 2, pin = y + 277 * k;
@@ -282,7 +284,7 @@
     if (!stageOn) return;
     try {
       var root = frame.contentDocument.documentElement;
-      var paint = function () { panel.classList.toggle('ps-stage--dark', (root.getAttribute('data-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark'); };
+      var paint = function () { panel.classList.toggle('ps-stage--dark', (root.getAttribute('data-theme') || document.documentElement.getAttribute('data-theme')) === 'dark'); };
       stageEye = new MutationObserver(paint);
       stageEye.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
       paint();
@@ -311,6 +313,7 @@
     var u = new URL(it.href + (it.pdf ? '#navpanes=0' : ''), location.href);
     if (it.theme) u.searchParams.set('theme', document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
     target = u.href;
+    if (it.stage) stageUrl = target;
     home = new URL('./', location.href).href;
     panel.classList.remove('is-loaded');
     setBackdrop(isCase ? null : it);

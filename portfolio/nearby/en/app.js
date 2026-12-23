@@ -101,6 +101,8 @@
   const LOOKS = ['auto', 'jasny', 'ciemny'];
   let look = 'auto', dark = false;
   try { const v = localStorage.getItem('nearby-wyglad'); if (LOOKS.includes(v)) look = v; } catch (err) {}
+  const LOOK_URL = {light: 'jasny', dark: 'ciemny'}[new URLSearchParams(location.search).get('theme')];
+  if (LOOK_URL) look = LOOK_URL;
   const DARK_HUE = {'#14202B': '#E5E5EA', '#2B5B84': '#5B8DBE', '#447A58': '#5A9B71', '#6A4C7D': '#9A7BB0'};
   for (const c of CATS) c.base = c.col;
   const PAL = {
