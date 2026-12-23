@@ -15,38 +15,39 @@
     pac: '<path d="M2.67 5.33 8 2.67l5.33 2.66v5.34L8 13.33l-5.33-2.66V5.33Z" stroke-width="1.8"/><path d="M2.67 5.33 8 8m0 0 5.33-2.67M8 8v5.33" stroke-width="1.8"/>',
     kwi: '<path d="M4.67 3l1.66 1.67L8 2.67l1.67 2L11.33 3v3.33a3.33 3.33 0 0 1-6.66 0V3Z" stroke-width="1.8"/><path d="M8 9.67V14" stroke-width="1.8"/><path d="M8 12.67c0-1.47 1.2-2.34 3-2.34 0 1.47-1.2 2.34-3 2.34Z" stroke-width="1.8"/>',
     mon: '<path d="M5.33 2h5.34l-.34 3.33a2.33 2.33 0 0 1-4.66 0L5.33 2Z" stroke-width="1.8"/><path d="M8 7.67v5.66M5.67 13.33h4.66" stroke-width="1.8"/>',
-    kio: '<path d="M2.67 3.33h8v8.34c0 .55.44 1 1 1H4c-.73 0-1.33-.6-1.33-1.34v-8Z" stroke-width="1.8"/><path d="M10.67 6h2.66v5.67c0 .55-.44 1-1 1h-.66" stroke-width="1.8"/><path d="M4.67 6h4M4.67 8h4M4.67 10h2.66" stroke-width="1.8"/>',
+    res: '<path d="M3.67 2.67v2.66a2 2 0 0 0 4 0V2.67M5.67 2.67v10.66" stroke-width="1.8"/><path d="M12 13.33V2.67c-1.47.66-2.33 2.33-2.33 4.33v2H12" stroke-width="1.8"/>',
     sta: '<path d="M3.33 13.33v-10c0-.37.3-.66.67-.66h4c.37 0 .67.3.67.66v10M2.67 13.33h6.66M4.67 5.33h2.66" stroke-width="1.8"/><path d="M8.67 6.67h1c.55 0 1 .44 1 1V10a1 1 0 0 0 2 0V5.67L11.33 4.33" stroke-width="1.8"/>'
   };
 
   const CATS = [
     {id: 'kaw', name: 'Kawiarnie', noun: 'Kawiarnia', own: true, col: '#76A9C9', open: 'Otwarte do 22:00', near: 40, n: [4, 37, 45, 40, 60, 30]},
     {id: 'spo', name: 'Spożywcze', noun: 'Sklep spożywczy', col: '#C87892', open: 'Otwarte do 23:00', near: 70, n: [1, 13, 22, 35, 70, 35]},
-    {id: 'pie', name: 'Piekarnie', noun: 'Piekarnia', own: true, col: '#DEC05B', open: 'Otwarte do 19:00', near: 165, n: [0, 5, 8, 12, 25, 12]},
+    {id: 'pie', name: 'Piekarnie', noun: 'Piekarnia', own: true, col: '#A3BD72', open: 'Otwarte do 19:00', near: 165, n: [0, 5, 8, 12, 25, 12]},
     {id: 'apt', name: 'Apteki', noun: 'Apteka', own: true, col: '#14202B', open: 'Otwarte do 20:00', near: 95, n: [1, 4, 6, 9, 20, 10]},
     {id: 'ban', name: 'Bankomaty', noun: 'Bankomat', col: '#2B5B84', open: 'Czynny całą dobę', near: 40, n: [4, 16, 18, 20, 40, 20]},
-    {id: 'pac', name: 'Paczkomaty', noun: 'Paczkomat', col: '#A3BD72', open: 'Czynny całą dobę', near: 340, n: [0, 0, 7, 14, 30, 15]},
-    {id: 'kwi', name: 'Kwiaciarnie', noun: 'Kwiaciarnia', own: true, col: '#569792', open: 'Otwarte do 18:00', near: 95, n: [1, 4, 5, 6, 12, 6]},
-    {id: 'mon', name: 'Monopolowe', noun: 'Sklep monopolowy', col: '#447A58', open: 'Otwarte do 23:00', near: 90, n: [1, 6, 8, 12, 25, 12]},
-    {id: 'kio', name: 'Kioski', noun: 'Kiosk', col: '#8FC8D3', open: 'Otwarte do 21:00', near: 170, n: [0, 2, 4, 7, 15, 8]},
+    {id: 'pac', name: 'Paczkomaty', noun: 'Paczkomat', col: '#447A58', open: 'Czynny całą dobę', near: 340, n: [0, 0, 7, 14, 30, 15]},
+    {id: 'kwi', name: 'Kwiaciarnie', noun: 'Kwiaciarnia', own: true, col: '#8FC8D3', open: 'Otwarte do 18:00', near: 95, n: [1, 4, 5, 6, 12, 6]},
+    {id: 'mon', name: 'Monopolowe', noun: 'Sklep monopolowy', col: '#569792', open: 'Otwarte do 23:00', near: 90, n: [1, 6, 8, 12, 25, 12]},
+    {id: 'res', name: 'Restauracje', noun: 'Restauracja', col: '#DEC05B'},
     {id: 'sta', name: 'Stacje paliw', noun: 'Stacja paliw', col: '#6A4C7D', open: 'Otwarte całą dobę', near: 830, n: [0, 0, 0, 2, 6, 4]}
   ];
   const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
   const ALPHA = CATS.map(c => c.id).sort((a, b) => CAT[a].name.localeCompare(CAT[b].name, 'pl'));
 
   const TAGS = [
-    {name: 'Alkohol', cats: ['mon'], main: 'mon'},
+    {name: 'Alkohol', cats: ['kaw', 'mon', 'bar', 'res', 'spo', 'sta'], main: 'mon'},
     {name: 'Gotówka', cats: ['ban'], main: 'ban'},
-    {name: 'Kawa', cats: ['kaw'], main: 'kaw'},
+    {name: 'Jedzenie', cats: ['kaw', 'pie', 'res', 'spo', 'sta'], main: 'res'},
+    {name: 'Kawa', cats: ['kaw', 'pie', 'res', 'spo', 'sta'], main: 'kaw'},
     {name: 'Kwiaty', cats: ['kwi'], main: 'kwi'},
-    {name: 'Leki', cats: ['apt'], main: 'apt'},
+    {name: 'Leki', cats: ['apt', 'sta'], main: 'apt'},
     {name: 'Paczka', cats: ['pac'], main: 'pac'},
     {name: 'Paliwo', cats: ['sta'], main: 'sta'},
-    {name: 'Papierosy', cats: ['kio', 'mon'], main: 'kio'},
-    {name: 'Pieczywo', cats: ['pie'], main: 'pie'},
-    {name: 'Przekąska', cats: ['spo'], main: 'spo'},
-    {name: 'Spożywcze', cats: ['spo'], main: 'spo'},
-    {name: 'Toaleta', cats: ['sta'], main: 'sta'}
+    {name: 'Papierosy', cats: ['mon', 'spo', 'sta'], main: 'mon'},
+    {name: 'Pieczywo', cats: ['kaw', 'pie', 'spo', 'sta'], main: 'pie'},
+    {name: 'Przekąska', cats: ['kaw', 'mon', 'pie', 'bar', 'res', 'spo', 'sta'], main: 'spo'},
+    {name: 'Spożywcze', cats: ['mon', 'pie', 'spo', 'sta'], main: 'spo'},
+    {name: 'Toaleta', cats: ['kaw', 'bar', 'res', 'sta'], main: 'sta'}
   ];
 
   const DETOUR = 1.3;
@@ -67,9 +68,9 @@
   const rLin = k => W * (0.25 + 0.65 * (k - 1) / 9) / 2;
 
   const esc = v => String(v).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch]));
-  const DATA = await fetch('dane/miejsca.json?v=1').then(r => r.json());
+  const DATA = await fetch('dane/miejsca.json?v=3').then(r => r.json());
   const parseH = h => h === 1 ? 'all' : h ? h.split('|').map(d => d === 'x' ? null : d ? d.split(',').map(r => r.split('-').map(Number)) : []) : null;
-  const ALL = DATA.poi.map(([cat, la, ln, name, addr, h]) => ({cat, lat: la / 1e5, lng: ln / 1e5, name: esc(name), addr: esc(addr), h: parseH(h), x: 0, y: 0, d: 0}));
+  const ALL = DATA.poi.map(([cat, la, ln, name, addr, h, bar]) => ({cat, kind: bar ? 'bar' : cat, lat: la / 1e5, lng: ln / 1e5, name: esc(name), addr: esc(addr), h: parseH(h), x: 0, y: 0, d: 0}));
   const pt5 = a => ({...a, text: a.label, num: true, label: esc(a.label), lat: a.lat / 1e5, lng: a.lng / 1e5});
   const HOME = pt5(DATA.start);
   const ME = {lat: HOME.lat, lng: HOME.lng, area: HOME.label + ', Kraków'};
@@ -193,7 +194,7 @@
     }
     const miss = [];
     for (const i of [...sel].sort((a, b) => a - b)) {
-      const t = TAGS[i], p = POIS.find(q => t.cats.includes(q.cat));
+      const t = TAGS[i], p = POIS.find(q => t.cats.includes(q.kind));
       if (p && p.d > R && p.d <= 1000) miss.push({name: t.name, cats: t.cats, p});
     }
     if (!miss.length) return null;
@@ -331,8 +332,8 @@
     for (const p of POIS) {
       const sx = cam.ox + (p.x - org.x) * s, sy = cam.oy + (p.y - org.y) * s;
       if (sx < -30 || sx > W + 30 || sy < -30 || sy > L.H + 30) continue;
-      const match = !cats || cats.has(p.cat);
-      const lit = match && (p.d <= R || (gx && p.d <= gR && (!gx.cats || gx.cats.has(p.cat))));
+      const match = !cats || cats.has(p.kind);
+      const lit = match && (p.d <= R || (gx && p.d <= gR && (!gx.cats || gx.cats.has(p.kind))));
       const inside = lit ? 'in' : p.d <= R ? 'dim' : 'out';
       if (p._st !== inside) {
         if (p._st) { p._pv = p._st; p._t = tNow; fadeEnd = tNow + FADE; }
@@ -353,7 +354,23 @@
       grid.get(key).push(c);
       out.push(c);
     }
-    return out;
+    return cats ? joinClusters(out) : out;
+  }
+  function joinClusters(list) {
+    const needs = [...sel].map(i => TAGS[i].cats), res = [], lit = [];
+    for (const c of list) {
+      if (c.inside !== 'in') { res.push(c); continue; }
+      const kinds = [...new Set(c.ps.map(p => p.kind))];
+      c.nd = needs.filter(n => kinds.every(k => n.includes(k)));
+      const h = lit.find(q => q.far === c.far && Math.hypot(q.sx - c.sx, q.sy - c.sy) < 30 && q.nd.some(n => c.nd.includes(n)));
+      if (!h) { lit.push(c); res.push(c); continue; }
+      h.n += c.n;
+      h.ps.push(...c.ps);
+      h.nd = h.nd.filter(n => c.nd.includes(n));
+      for (const id in c.cats) h.cats[id] = (h.cats[id] || 0) + c.cats[id];
+    }
+    for (const c of lit) c.ps.sort((a, b) => a.d - b.d);
+    return res;
   }
   function lead(c) {
     let best = c.p.cat;
@@ -943,7 +960,7 @@
     return `<div class="row"><div class="tile" style="background:${c.col}">${iconSvg(p.cat, 22)}</div><div class="desc"><div class="nm">${p.name}</div><div class="ad">${p.addr ? p.addr + ', ' : ''}<span class="dist">${Math.round(p.d / 5) * 5} m</span></div>${statusHTML(p)}${over}</div><div class="tm"><div class="mm"><b>${trip(p.d)}</b><span>min</span>${TW}</div><a class="nav" style="--nc:${col};--nt:${ink(col)}" href="${navUrl(p)}" target="_blank" rel="noopener" aria-label="Nawiguj do: ${p.name}">${WALK_ICON}Nawiguj</a></div></div>`;
   }
   function groupHTML(g, R, gx0) {
-    const gx = gx0 && (!gx0.cats || g.all.some(p => gx0.cats.has(p.cat))) ? gx0 : null;
+    const gx = gx0 && (!gx0.cats || g.all.some(p => gx0.cats.has(p.kind))) ? gx0 : null;
     const open = openState.has(g.key) ? openState.get(g.key) : g.defOpen;
     const info = g.inn.length ? `najbliżej ${trip(g.inn[0].d)} min` : gx && g.all.length ? `najbliżej ${trip(g.all[0].d)} min` : 'brak w zasięgu';
     let rows = '';
@@ -961,13 +978,13 @@
         rows = (near.length ? near : [g.all[0]]).map(p => rowHTML(p, R, g.col)).join('');
       }
     }
-    return `<div class="group${open ? ' open' : ''}"><button class="gh" style="background:${g.col};color:${dark ? '#14202B' : g.col === CAT.kwi.col ? '#FFFFFF' : fg(g.col)}" data-key="${g.key}" aria-expanded="${open}"><span class="nm">${g.label}</span><span class="ct">${g.inn.length}</span><span class="sp"></span><span class="nb">${info}</span>${chev(open)}</button>${rows}</div>`;
+    return `<div class="group${open ? ' open' : ''}"><button class="gh${g.key[0] === 't' ? ' need"' : `" style="background:${g.col};color:${dark ? '#14202B' : g.col === '#569792' ? '#FFFFFF' : fg(g.col)}"`} data-key="${g.key}" aria-expanded="${open}"><span class="nm">${g.label}</span><span class="ct">${g.inn.length}</span><span class="sp"></span><span class="nb">${info}</span>${chev(open)}</button>${rows}</div>`;
   }
   function renderGroups(R) {
     let gs;
     if (confirmed && sel.size) {
       gs = [...sel].sort((a, b) => a - b).map(i => {
-        const t = TAGS[i], all = POIS.filter(p => t.cats.includes(p.cat));
+        const t = TAGS[i], all = POIS.filter(p => t.cats.includes(p.kind));
         return {key: 't' + i, label: t.name, col: CAT[t.main].col, all, inn: all.filter(p => p.d <= R), defOpen: true, ord: i};
       });
     } else {
@@ -1004,7 +1021,7 @@
     lPow.textContent = `powrót ${fmt(tam)} min`;
     lPob.textContent = `pobyt ${pref.stay} min`;
     lBuf.textContent = `+/- ${pref.buf} min`;
-    const counts = TAGS.map(t => inR.filter(p => t.cats.includes(p.cat)).length);
+    const counts = TAGS.map(t => inR.filter(p => t.cats.includes(p.kind)).length);
     confirmed = sel.size > 0;
     renderTags(tagsEl, counts, confirmed);
     renderTags(miniTags, counts, true);
@@ -1695,7 +1712,7 @@
 
   const placePanel = $('#placeSheet');
   const CHEV_L = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const HERE = {kaw: ['kawiarnie', 'kawiarni'], spo: ['sklepy spożywcze', 'sklepów spożywczych'], pie: ['piekarnie', 'piekarni'], apt: ['apteki', 'aptek'], ban: ['bankomaty', 'bankomatów'], pac: ['paczkomaty', 'paczkomatów'], kwi: ['kwiaciarnie', 'kwiaciarni'], mon: ['sklepy monopolowe', 'sklepów monopolowych'], kio: ['kioski', 'kiosków'], sta: ['stacje paliw', 'stacji paliw']};
+  const HERE = {kaw: ['kawiarnie', 'kawiarni'], spo: ['sklepy spożywcze', 'sklepów spożywczych'], pie: ['piekarnie', 'piekarni'], apt: ['apteki', 'aptek'], ban: ['bankomaty', 'bankomatów'], pac: ['paczkomaty', 'paczkomatów'], kwi: ['kwiaciarnie', 'kwiaciarni'], mon: ['sklepy monopolowe', 'sklepów monopolowych'], res: ['restauracje', 'restauracji'], sta: ['stacje paliw', 'stacji paliw']};
   const hereTitle = (n, cat) => { const a = n % 10, b = n % 100, few = a >= 2 && a <= 4 && (b < 12 || b > 14); return `Tutaj ${n} ${cat ? HERE[cat][few ? 0 : 1] : plural(n)}`; };
   const DAYS = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'];
   const headPick = (t, back) => back ? headHTML(t).replace('<h2>', `<button class="xbtn pc-back" data-back="1" aria-label="Wróć do listy">${CHEV_L}</button><h2>`) : headHTML(t);
@@ -1998,7 +2015,7 @@
       await gWait(900);
     },
     async () => {
-      const n = TAGS.map(t => POIS.filter(p => p.d <= state.k * 100 && t.cats.includes(p.cat)).length);
+      const n = TAGS.map(t => POIS.filter(p => p.d <= state.k * 100 && t.cats.includes(p.kind)).length);
       const kaw = TAGS.findIndex(t => t.main === 'kaw'), i = n[kaw] ? kaw : n.indexOf(Math.max(...n));
       const b = box(tagsEl.querySelector(`[data-tag="${i}"]`));
       await gTap(b.x + b.w / 2, b.y + b.h / 2);
@@ -2018,7 +2035,7 @@
       const timed = p => Array.isArray(p.h);
       let solo = null;
       TAGS.forEach((t, i) => {
-        const ps = POIS.filter(p => p.d <= state.k * 100 && t.cats.includes(p.cat)).map(p => ({p, i, ...at(p)}));
+        const ps = POIS.filter(p => p.d <= state.k * 100 && t.cats.includes(p.kind)).map(p => ({p, i, ...at(p)}));
         for (const a of ps) {
           if (!timed(a.p) || a.y < lo || a.y > hi || a.x < 40 || a.x > W - 40 || Math.hypot(a.x - cam.ox, a.y - cam.oy) < 34) continue;
           const tight = ps.some(b => b !== a && Math.hypot(a.x - b.x, a.y - b.y) < 46), fav = a.p.cat === G_POI;

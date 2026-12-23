@@ -126,6 +126,8 @@ body.phone .status,body.phone .home{display:none}
 .group{border-radius:24px;overflow:hidden}
 .group.open{background:var(--surface-secondary)}
 .gh{display:flex;align-items:center;gap:10px;width:100%;min-height:calc(52px * var(--ts));padding:6px 20px;color:var(--icon-on-category);text-align:left}
+.gh.need{background:var(--surface-stage);color:var(--text-primary)}
+[data-theme="dark"] .gh.need{background:var(--surface-popover)}
 .gh .nm{font-family:"Rubik Dirt",sans-serif;font-size:calc(18px * var(--tsd));line-height:calc(23px * var(--tsd))}
 .gh .ct{background:var(--surface-secondary);color:var(--text-primary);font-size:calc(12px * var(--ts));line-height:calc(14px * var(--ts));font-weight:500;padding:3px 8px;border-radius:100px}
 .gh .sp{flex:1}
