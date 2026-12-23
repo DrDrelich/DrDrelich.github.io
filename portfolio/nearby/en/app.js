@@ -1766,6 +1766,7 @@
   ];
   const gCard = $('#gCard'), gShield = $('#gShield'), gTip = $('#gTip'), gFinger = $('#gFinger'), gNext = $('#gNext'), gEnd = $('#gEnd'), gNever = $('#gNever');
   const gHoles = [...gShield.querySelectorAll('mask .hole')], gVeil = gShield.querySelector('.gveil');
+  const G_POI = 'apt';
   const G_KEY = 'nearby-przewodnik';
   const gRead = () => { try { return localStorage.getItem(G_KEY) || ''; } catch (err) { return 'koniec'; } };
   const gWrite = v => { try { localStorage.setItem(G_KEY, v); return localStorage.getItem(G_KEY) === v; } catch (err) { return false; } };
@@ -1779,7 +1780,7 @@
 
   function foldCard(open) {
     if (open) gCard.hidden = false;
-    const h = gCard.firstElementChild.offsetHeight + 14;
+    const h = gCard.firstElementChild.offsetHeight + 50;
     gCard.style.height = (open ? 0 : h) + 'px';
     void gCard.offsetHeight;
     gCard.classList.toggle('show', open);
@@ -1791,7 +1792,7 @@
   }
   function cardUsed() {
     if (guide || gCard.hidden || !gCard.classList.contains('show')) return;
-    const c = box(gCard), t = box(body.querySelector('.trip'));
+    const c = box(gCard.firstElementChild), t = box(body.querySelector('.trip'));
     if (c.y + c.h > t.y + t.h) { foldCard(false); return; }
     const y = box(groupsEl).y;
     body.style.overflowAnchor = 'none';
@@ -1934,8 +1935,14 @@
       await gWait(960);
       gLift();
       await gWait(1700);
-      const key = (heads.find(b => POIS.some(p => 'c' + p.cat === b.dataset.key && p.d <= state.k * 100)) || heads[0]).dataset.key;
-      const b = box(groupsEl.querySelector(`[data-key="${key}"]`));
+      const key = (heads.find(b => b.dataset.key === 'c' + G_POI && POIS.some(p => p.cat === G_POI && p.d <= state.k * 100)) || heads.find(b => POIS.some(p => 'c' + p.cat === b.dataset.key && p.d <= state.k * 100)) || heads[0]).dataset.key;
+      let b = box(groupsEl.querySelector(`[data-key="${key}"]`));
+      const below = b.y + b.h + 16 - L.H;
+      if (below > 0) {
+        animate(body, {scrollTop: body.scrollTop + below}, D(420), easeInOut);
+        await gWait(500);
+        b = box(groupsEl.querySelector(`[data-key="${key}"]`));
+      }
       await gTap(b.x + b.w - 24, b.y + b.h / 2);
       openState.set(key, true);
       updatePanel();
@@ -1974,8 +1981,9 @@
         const ps = POIS.filter(p => p.d <= state.k * 100 && t.cats.includes(p.cat)).map(p => ({p, i, ...at(p)}));
         for (const a of ps) {
           if (!timed(a.p) || a.y < lo || a.y > hi || a.x < 40 || a.x > W - 40 || Math.hypot(a.x - cam.ox, a.y - cam.oy) < 34) continue;
-          if (ps.some(b => b !== a && Math.hypot(a.x - b.x, a.y - b.y) < 46)) continue;
-          a.v = ps.length * 4 + Math.abs(a.x - W / 2);
+          const tight = ps.some(b => b !== a && Math.hypot(a.x - b.x, a.y - b.y) < 46), fav = a.p.cat === G_POI;
+          if (tight && !fav) continue;
+          a.v = (tight ? 2e3 : 0) + (G_POI && !fav ? 1e4 : 0) + ps.length * 4 + Math.abs(a.x - W / 2);
           if (!solo || a.v < solo.v) solo = a;
         }
       });
