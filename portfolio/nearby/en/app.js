@@ -582,6 +582,7 @@
     if (intro) stepIntro(now);
     if (fly) stepFly(now);
     applySheet();
+    if (guide) stepGuide(now);
     if (now - pulseT < 340 || now < fadeEnd || now - sonarT < SON + HOP || now - blinkT < 3 * BLINK || now - tapSelT < 220) dirty = true;
     if (dirty) { dirty = false; draw(now); }
     requestAnimationFrame(frame);
@@ -740,6 +741,7 @@
       hideChipSoon(1000);
       setSheet(drag.prev, 320);
       recenter(rule(snapY(drag.prev), state.k), 320);
+      if (state.k !== drag.k0) cardUsed();
       drag = null;
       dirty = true;
     } else if (mode === 'pan' && pan && e.pointerId === pan.id) {
@@ -755,7 +757,7 @@
   canvas.addEventListener('click', () => {
     const c = tapAt && hitPin(tapAt);
     tapAt = null;
-    if (c) openPick(c);
+    if (c) { openPick(c); cardUsed(); }
   });
 
   grab.addEventListener('pointerdown', e => {
@@ -1031,6 +1033,7 @@
     if (sel.has(i)) sel.delete(i);
     else { sel.add(i); if (!RM.matches) sonarT = performance.now(); }
     updatePanel();
+    cardUsed();
     const nb = e.currentTarget.querySelector(`[data-tag="${i}"]`);
     if (nb && e.detail === 0 && document.activeElement !== nb) nb.focus();
   }
@@ -1060,6 +1063,7 @@
     openState.set(key, !cur);
     if (cur) moreN.delete(key);
     updatePanel();
+    cardUsed();
   });
 
   const KINDS = [['pow', 'Weekday', 'weekday', 'Closed on weekdays'], ['sob', 'Saturday', 'Saturday', 'Closed on Saturdays'], ['nd', 'Sunday or Holiday', 'Sunday or holiday', 'Closed on Sundays and holidays']];
@@ -1130,6 +1134,7 @@
     ${PREFS.map(p => `<div class="pgroup"><div class="pg-top"><span>${p.title}</span>${p.key === 'walk' ? '<b id="pvKmh"></b>' : ''}</div><div class="tags">${chipsHTML(p.key, p.opts)}</div></div>`).join('')}
     <div class="prow"><span class="pr-t">Start from My Location</span><button class="switch" id="locSwitch" role="switch" aria-label="Start from My Location"><i></i></button></div>
     <div class="pgroup"><div class="pg-top"><span>Appearance</span></div><div class="tags">${[['auto', 'Automatic'], ['jasny', 'Light'], ['ciemny', 'Dark']].map(([v, t]) => `<button class="chip" data-look="${v}">${t}</button>`).join('')}</div></div>
+    <div class="ios-card"><button class="ios-row ios-open" id="gShow" type="button"><span>Show Guide</span>${CHEV_R}</button></div>
     <div class="pgroup"><div class="pg-top"><span>In iOS Settings</span></div>
       <div class="ios-card"><div class="ios-row"><span>Language</span><a class="ios-lang" href="../"><b>English</b></a></div><div class="ios-row"><span>Location Access</span><b>While Using the App</b></div><button class="ios-row ios-open" type="button">Open iOS Settings${CHEV_R}</button></div></div>
   </div>`;
@@ -1159,6 +1164,7 @@
   }
   setPanel.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) { closePanel(); return; }
+    if (e.target.closest('#gShow')) { startGuide(); return; }
     if (e.target.closest('#locSwitch')) { pref.loc = !pref.loc; renderPrefs(); if (pref.loc) startMe(); return; }
     const lk = e.target.closest('[data-look]');
     if (lk) {
@@ -1411,6 +1417,7 @@
     picked = null;
     if (!a) return;
     flyTo(a.lat, a.lng, a.label, 180);
+    cardUsed();
     recents = [a, ...recents.filter(r => r.label !== a.label)].slice(0, 4);
   }
   addrIn.addEventListener('input', renderAddr);
@@ -1701,7 +1708,7 @@
     placePanel.style.maxHeight = Math.min(L.H - L.FREE - 150, Math.round(L.H * 0.6)) + 'px';
   }
   function fitPick() {
-    const s = Math.exp(cam.ls), a = tapSel.p, top = L.FREE, bottom = L.H - placePanel.offsetHeight;
+    const s = Math.exp(cam.ls), a = tapSel.p, top = guide ? guide.bottom : L.FREE, bottom = L.H - placePanel.offsetHeight;
     const px = cam.ox + (a.x - org.x) * s, py = cam.oy + (a.y - org.y) * s;
     let dx = 0, dy = 0;
     if (py < top + 34 || py > bottom - 40) dy = (top + bottom) / 2 - py;
@@ -1749,6 +1756,349 @@
     }
   });
   sheetDrag(placePanel);
+
+  const GUIDE = [
+    ['Drag the circle', 'See at once how many minutes the whole trip takes, there and back.'],
+    ['Pull the list up', 'See every category. Tap one to open the nearest places.'],
+    ['Select what you need', 'The map and list show only those places, quickest trip first.'],
+    ['Tap an icon on the map', 'See opening hours, trip time and the Navigate button.'],
+    ['Starting somewhere else?', 'Set the address, day and time. Find this guide again in\u00a0Settings.']
+  ];
+  const gCard = $('#gCard'), gShield = $('#gShield'), gTip = $('#gTip'), gFinger = $('#gFinger'), gNext = $('#gNext'), gEnd = $('#gEnd'), gNever = $('#gNever');
+  const gHoles = [...gShield.querySelectorAll('mask .hole')], gVeil = gShield.querySelector('.gveil');
+  const G_KEY = 'nearby-przewodnik';
+  const gRead = () => { try { return localStorage.getItem(G_KEY) || ''; } catch (err) { return 'koniec'; } };
+  const gWrite = v => { try { localStorage.setItem(G_KEY, v); return localStorage.getItem(G_KEY) === v; } catch (err) { return false; } };
+  let gSeen = 0, lastTouch = 0;
+  window.addEventListener('pointerdown', () => { lastTouch = performance.now(); }, true);
+  const D = ms => RM.matches ? 1 : ms;
+  const box = el => {
+    const a = app.getBoundingClientRect(), r = el.getBoundingClientRect();
+    return {x: (r.left - a.left) / L.k, y: (r.top - a.top) / L.k, w: r.width / L.k, h: r.height / L.k};
+  };
+
+  function foldCard(open) {
+    if (open) gCard.hidden = false;
+    const h = gCard.firstElementChild.offsetHeight + 14;
+    gCard.style.height = (open ? 0 : h) + 'px';
+    void gCard.offsetHeight;
+    gCard.classList.toggle('show', open);
+    gCard.style.height = (open ? h : 0) + 'px';
+    setTimeout(() => {
+      if (gCard.classList.contains('show')) gCard.style.height = '';
+      else gCard.hidden = true;
+    }, D(300));
+  }
+  function cardUsed() {
+    if (guide || gCard.hidden || !gCard.classList.contains('show')) return;
+    const c = box(gCard), t = box(body.querySelector('.trip'));
+    if (c.y + c.h > t.y + t.h) { foldCard(false); return; }
+    const y = box(groupsEl).y;
+    body.style.overflowAnchor = 'none';
+    gCard.classList.remove('show');
+    gCard.style.height = '';
+    gCard.hidden = true;
+    body.scrollTop += box(groupsEl).y - y;
+    setTimeout(() => { body.style.overflowAnchor = ''; }, 300);
+  }
+  function offerGuide() {
+    const v = gRead();
+    if (v === 'koniec' || +v >= 2 || guide || sel.size) return;
+    if (intro || panel || mode !== 'idle' || ui.st === 'coll' || body.scrollTop > 4 || performance.now() - lastTouch < 1200) { setTimeout(offerGuide, 400); return; }
+    gSeen = (+v || 0) + 1;
+    if (gWrite(String(gSeen))) foldCard(true);
+  }
+  gNever.addEventListener('click', () => {
+    const on = gNever.getAttribute('aria-checked') !== 'true';
+    gNever.setAttribute('aria-checked', on);
+    gWrite(on ? 'koniec' : String(gSeen));
+  });
+  $('#gSkip').addEventListener('click', () => foldCard(false));
+  $('#gGo').addEventListener('click', () => startGuide());
+
+  let guide = null;
+  const GONE = {};
+  function gWait(ms) {
+    const g = guide, t = g.tok;
+    return new Promise((res, rej) => setTimeout(() => guide === g && g.tok === t ? res() : rej(GONE), ms));
+  }
+  async function gMove(x, y, ms = 520) {
+    const f = guide.f;
+    if (!f.on) { f.x = x + 26; f.y = y + 34; f.on = true; gFinger.classList.add('on'); }
+    animate(f, {x, y}, D(ms), easeInOut);
+    await gWait(ms + 60);
+  }
+  function gPress(v) { gFinger.classList.toggle('down', v); }
+  function gLift() { gPress(false); guide.f.on = false; gFinger.classList.remove('on'); }
+  async function gTap(x, y) {
+    await gMove(x, y);
+    gPress(true);
+    await gWait(170);
+    gPress(false);
+  }
+  function gBase() {
+    if (panel) closePanel();
+    sel.clear();
+    confirmed = false;
+    openState.clear();
+    moreN.clear();
+    activeU = null;
+    state.k = K0;
+    setSheet('half', D(360));
+    updatePanel();
+    recenter(rule(L.HALF, K0), D(360));
+    animate(body, {scrollTop: 0}, D(260));
+  }
+  function gPlace(at) {
+    guide.at = at;
+    const h = gTip.offsetHeight, low = L.H - h - (document.body.classList.contains('phone') ? 12 : 26);
+    let y = low;
+    if (at === 'high') y = L.ti + 4;
+    else if (at === 'top') y = L.ti + 62;
+    else if (at === 'mid') y = Math.min(low, Math.max(low, 0) < guide.tagY + 48 ? guide.tagY - h - 10 : low);
+    guide.y = y;
+    guide.bottom = y + h;
+    gTip.style.transform = `translateY(${y}px)`;
+    gTip.classList.toggle('arrow', at === 'top' && guide.i === 4);
+  }
+  const ringHole = () => {
+    const r = Math.max(cam.rc, (gv.k || 0) * 100 * Math.exp(cam.ls)) + 18;
+    return [cam.ox - r, cam.oy - r, 2 * r, 2 * r, r];
+  };
+  const HOLES = [
+    () => [ringHole(), [8, ui.sheetY + 22, W - 16, 98, 24]],
+    () => [[0, ui.sheetY, W, L.H, 32]],
+    () => { const t = box(tagsEl); return [ringHole(), [6, t.y - 8, W - 12, t.h + 16, 26]]; },
+    () => [ringHole()],
+    () => { const b = box(btnAddr), r = b.w / 2 + 9; return [[b.x + b.w / 2 - r, b.y + b.h / 2 - r, 2 * r, 2 * r, r]]; }
+  ];
+  function stepGuide(now) {
+    if (guide.tick) guide.tick();
+    const g = guide, want = HOLES[g.i](), q = RM.matches || !g.holes ? 1 : 1 - Math.exp(-(now - g.last) / 70);
+    g.last = now;
+    if (!g.holes) g.holes = [];
+    gHoles.forEach((el, i) => {
+      const w = want[i], c = g.holes[i], to = w || (c ? [c[0] + c[2] / 2, c[1] + c[3] / 2, 0, 0, 0] : [W / 2, L.H / 2, 0, 0, 0]);
+      const n = c ? c.map((v, j) => v + (to[j] - v) * q) : to;
+      g.holes[i] = n;
+      ['x', 'y', 'width', 'height', 'rx'].forEach((a, j) => el.setAttribute(a, Math.max(j < 2 ? -999 : 0, n[j]).toFixed(1)));
+    });
+    gVeil.classList.toggle('off', panel === placePanel);
+    gFinger.style.transform = `translate(${g.f.x}px, ${g.f.y}px)`;
+    dirty = true;
+  }
+
+  const SCENES = [
+    async () => {
+      const h = () => ({x: cam.ox + cam.rc, y: cam.oy});
+      let p = h();
+      await gMove(p.x, p.y);
+      gPress(true);
+      activeU = DIRS[1];
+      await gWait(200);
+      let from = K0;
+      for (const [to, ms, hold] of [[8, 1300, 700], [2, 1700, 700], [K0, 1000, 300]]) {
+        const v = {k: from};
+        animate(v, {k: to}, D(ms), easeInOut);
+        guide.tick = () => {
+          introAt(v.k);
+          p = h();
+          guide.f.x = p.x; guide.f.y = p.y;
+        };
+        await gWait(D(ms) + 60 + (RM.matches ? 1600 : hold));
+        guide.tick = null;
+        from = to;
+      }
+      activeU = null;
+      gLift();
+      await gWait(1300);
+    },
+    async () => {
+      await gMove(W / 2, ui.sheetY + 14);
+      gPress(true);
+      await gWait(160);
+      setSheet('full', D(800));
+      recenter(rule(L.FULL, state.k), D(800));
+      gPlace('high');
+      animate(guide.f, {y: Math.max(L.FULL + 14, guide.bottom + 60)}, D(800), easeOut);
+      while (Math.abs(ui.sheetY - L.FULL) > 0.5) await gWait(60);
+      await gWait(100);
+      const heads = [...groupsEl.querySelectorAll('.gh')], aim = () => { const t = box(body.querySelector('.trip')); return Math.max(guide.bottom + 14, t.y + t.h + 8); };
+      const up = Math.max(0, box(heads[0]).y - aim());
+      gPress(false);
+      await gMove(W * 0.62, Math.min(L.H - 70, guide.bottom + 60 + up), 380);
+      gPress(true);
+      await gWait(120);
+      animate(body, {scrollTop: body.scrollTop + up}, D(900), easeInOut);
+      animate(guide.f, {y: guide.f.y - up}, D(900), easeInOut);
+      await gWait(960);
+      gLift();
+      await gWait(1700);
+      const key = (heads.find(b => POIS.some(p => 'c' + p.cat === b.dataset.key && p.d <= state.k * 100)) || heads[0]).dataset.key;
+      const b = box(groupsEl.querySelector(`[data-key="${key}"]`));
+      await gTap(b.x + b.w - 24, b.y + b.h / 2);
+      openState.set(key, true);
+      updatePanel();
+      animate(body, {scrollTop: body.scrollTop + box(groupsEl.querySelector(`[data-key="${key}"]`)).y - aim()}, D(320));
+      await gWait(320);
+      gLift();
+      await gWait(3200);
+      openState.clear();
+      updatePanel();
+      setSheet('half', D(420));
+      recenter(rule(L.HALF, state.k), D(420));
+      animate(body, {scrollTop: 0}, D(300));
+      await gWait(900);
+    },
+    async () => {
+      const n = TAGS.map(t => POIS.filter(p => p.d <= state.k * 100 && t.cats.includes(p.cat)).length);
+      const kaw = TAGS.findIndex(t => t.main === 'kaw'), i = n[kaw] ? kaw : n.indexOf(Math.max(...n));
+      const b = box(tagsEl.querySelector(`[data-tag="${i}"]`));
+      await gTap(b.x + b.w / 2, b.y + b.h / 2);
+      sel.add(i);
+      if (!RM.matches) sonarT = performance.now();
+      updatePanel();
+      await gWait(260);
+      gLift();
+      await gWait(3200);
+      sel.clear();
+      updatePanel();
+      await gWait(1100);
+    },
+    async () => {
+      const lo = guide.bottom + 22, hi = ui.sheetY - 22;
+      const s = Math.exp(cam.ls), at = p => ({x: cam.ox + (p.x - org.x) * s, y: cam.oy + (p.y - org.y) * s});
+      const timed = p => Array.isArray(p.h);
+      let solo = null;
+      TAGS.forEach((t, i) => {
+        const ps = POIS.filter(p => p.d <= state.k * 100 && t.cats.includes(p.cat)).map(p => ({p, i, ...at(p)}));
+        for (const a of ps) {
+          if (!timed(a.p) || a.y < lo || a.y > hi || a.x < 40 || a.x > W - 40 || Math.hypot(a.x - cam.ox, a.y - cam.oy) < 34) continue;
+          if (ps.some(b => b !== a && Math.hypot(a.x - b.x, a.y - b.y) < 46)) continue;
+          a.v = ps.length * 4 + Math.abs(a.x - W / 2);
+          if (!solo || a.v < solo.v) solo = a;
+        }
+      });
+      if (solo) {
+        sel.add(solo.i);
+        updatePanel();
+        await gWait(500);
+      }
+      const near = lastCl.filter(c => c.inside === 'in' && c.ps.some(timed) && c.sy > lo && c.sy < hi && c.sx > 24 && c.sx < W - 24 && Math.hypot(c.sx - cam.ox, c.sy - cam.oy) > 24);
+      const by = (a, b) => (solo ? (b.p === solo.p) - (a.p === solo.p) : 0) || (a.n > 1) - (b.n > 1) || Math.abs(a.sx - W / 2) - Math.abs(b.sx - W / 2);
+      const c = near.sort(by)[0] || lastCl.filter(x => x.inside === 'in' && x.ps.some(timed)).sort(by)[0];
+      if (!c) { await gWait(3000); return; }
+      await gTap(c.sx, c.sy);
+      openPick(c);
+      if (!tapSel.one || !timed(tapSel.one)) {
+        tapSel.one = c.ps.find(timed);
+        renderPick();
+        fitPick();
+      }
+      await gWait(200);
+      gLift();
+      await gWait(3800);
+      closePanel();
+      sel.clear();
+      updatePanel();
+      await gWait(1100);
+    },
+    async () => {
+      const b = box(btnAddr);
+      await gTap(b.x + b.w / 2, b.y + b.h / 2);
+      await gWait(700);
+      gLift();
+      await gWait(1200);
+    }
+  ];
+  async function gRun() {
+    const g = guide, i = g.i;
+    g.tok++;
+    g.tick = null;
+    if (g.f.on) gLift();
+    gTip.querySelector('h2').textContent = GUIDE[i][0];
+    gTip.querySelector('p').textContent = GUIDE[i][1];
+    gTip.querySelector('.gn').textContent = `${i + 1} of ${GUIDE.length}`;
+    gEnd.hidden = i === GUIDE.length - 1;
+    gNext.textContent = i === GUIDE.length - 1 ? 'Done' : 'Next';
+    gBase();
+    const t = box(tagsEl);
+    g.tagY = L.HALF + (t.y - ui.sheetY) + body.scrollTop;
+    gPlace(['low', 'low', 'mid', 'top', 'top'][i]);
+    try {
+      await gWait(620);
+      if (i === 2) { g.tagY = box(tagsEl).y; gPlace('mid'); }
+      do { await SCENES[i](); } while (!RM.matches);
+    } catch (err) {
+      if (err !== GONE) throw err;
+    }
+  }
+  const gRest = () => [...app.children].filter(el => ![gShield, gTip, gFinger].includes(el));
+  function startGuide() {
+    if (guide) return;
+    endIntro();
+    endFly();
+    hideToast();
+    if (!gCard.hidden) { gCard.classList.remove('show'); gCard.hidden = true; }
+    if (panel) closePanel();
+    guide = {
+      i: 0, tok: 0, last: performance.now(), holes: null, f: {x: W / 2, y: L.H / 2, on: false},
+      back: {k: state.k, st: ui.st, sel: [...sel], open: [...openState], more: [...moreN], top: body.scrollTop, cam: away ? {ox: cam.ox, oy: cam.oy} : null}
+    };
+    for (const el of gRest()) el.inert = true;
+    body.style.paddingBottom = L.H + 'px';
+    gShield.hidden = gTip.hidden = gFinger.hidden = false;
+    gTip.style.transition = 'none';
+    gRun();
+    void gTip.offsetHeight;
+    gTip.style.transition = '';
+    gShield.classList.add('on');
+    gTip.classList.add('on');
+    gNext.focus({preventScroll: true});
+  }
+  function endGuide() {
+    if (!guide) return;
+    const b = guide.back;
+    gBase();
+    gLift();
+    stop(guide.f);
+    guide = null;
+    gWrite('koniec');
+    for (const el of gRest()) el.inert = false;
+    for (const i of b.sel) sel.add(i);
+    for (const [k, v] of b.open) openState.set(k, v);
+    for (const [k, v] of b.more) moreN.set(k, v);
+    state.k = b.k;
+    setSheet(b.st, D(360));
+    chipText();
+    updatePanel();
+    recenter(rule(snapY(b.st), b.k), D(360));
+    if (b.cam) { animate(cam, b.cam, D(360)); setAway(true); }
+    stop(body);
+    body.style.paddingBottom = '';
+    body.scrollTop = b.top;
+    gShield.classList.remove('on');
+    gTip.classList.remove('on');
+    setTimeout(() => { if (!guide) gShield.hidden = gTip.hidden = gFinger.hidden = true; }, 240);
+  }
+  gNext.addEventListener('click', () => {
+    if (!guide) return;
+    if (guide.i === GUIDE.length - 1) { endGuide(); return; }
+    guide.i++;
+    gRun();
+  });
+  gEnd.addEventListener('click', endGuide);
+  gShield.addEventListener('click', () => {
+    gTip.classList.remove('nudge');
+    void gTip.offsetWidth;
+    gTip.classList.add('nudge');
+  });
+  window.addEventListener('keydown', e => {
+    if (!guide) return;
+    if (e.key === 'Escape') { e.preventDefault(); endGuide(); }
+    if (e.key === 'Escape' || e.key.startsWith('Arrow')) e.stopImmediatePropagation();
+  }, true);
+  window.addEventListener('resize', () => { if (guide) gRun(); });
 
   function place() {
     ui.sheetY = snapY(ui.st);
@@ -1807,6 +2157,6 @@
     else if (navigator.permissions) navigator.permissions.query({name: 'geolocation'}).then(st => { if (st.state === 'granted') geoReady = startMe(); }).catch(() => {});
   }
   const geoState = navigator.permissions ? navigator.permissions.query({name: 'geolocation'}).then(st => st.state, () => 'prompt') : Promise.resolve('prompt');
-  Promise.all([mapReady, geoState]).then(([, st]) => geoReady && (st === 'prompt' ? geoReady : Promise.race([geoReady, wait(1500)]))).then(() => wait(350)).then(startIntro);
+  Promise.all([mapReady, geoState]).then(([, st]) => geoReady && (st === 'prompt' ? geoReady : Promise.race([geoReady, wait(1500)]))).then(() => wait(350)).then(startIntro).then(() => wait(900)).then(offerGuide);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty = true; });
 })();

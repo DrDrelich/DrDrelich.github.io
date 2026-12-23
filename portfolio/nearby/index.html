@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600;700&family=Rubik+Dirt&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=49">
 <script>(function(){var v="";try{v=localStorage.getItem("nearby-wyglad")||""}catch(e){}var d=v==="ciemny"||(v!=="jasny"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";if(d)document.querySelector('meta[name="theme-color"]').content="#1C1C1E"})();</script>
 </head>
 <body>
@@ -64,6 +64,7 @@
             <div class="bar"><i id="bTam" style="background:var(--surface-accent)"></i><i id="bPob" style="background:var(--action-primary)"></i><i id="bPow" style="background:var(--surface-accent)"></i><i id="bBuf" style="background:var(--surface-buffer)"></i></div>
             <div class="legend"><span><i style="background:var(--surface-accent)"></i><b id="lTam">tam 1 min</b></span><span><i style="background:var(--action-primary)"></i><b id="lPob">pobyt 5 min</b></span><span><i style="background:var(--surface-accent)"></i><b id="lPow">powrót 1 min</b></span><span><i style="background:var(--surface-buffer)"></i><b id="lBuf">+/- 2 min</b></span></div>
           </div>
+          <div class="gcard" id="gCard" role="group" aria-label="Przewodnik" hidden><div class="gc-in"><h2>Pierwszy raz w&nbsp;NEARBY?</h2><p>Zobacz w&nbsp;pół minuty, jak to działa.</p><div class="g-row"><button class="g-never" id="gNever" type="button" role="checkbox" aria-checked="false"><i></i>Nie pokazuj więcej</button><span class="g-btns"><button class="g-txt" id="gSkip" type="button">Zamknij</button><button class="g-go" id="gGo" type="button">Pokaż</button></span></div></div></div>
           <div class="needs"><span id="needsTitle">Zaznacz, czego potrzebujesz</span><button id="clear" hidden>Wyczyść</button></div>
           <div class="tags" id="tags"></div>
           <div class="restitle" id="resTitle" hidden>Wybrane wg Twoich kryteriów</div>
@@ -76,10 +77,13 @@
       <section class="psheet" id="setSheet" aria-label="Ustawienia" hidden></section>
       <section class="psheet" id="addrSheet" aria-label="Punkt startu" hidden></section>
       <section class="psheet" id="placeSheet" hidden></section>
+      <div class="gshield" id="gShield" hidden><svg width="100%" height="100%" aria-hidden="true"><mask id="gMask"><rect width="100%" height="100%" fill="#fff"/><rect class="hole" fill="#000"/><rect class="hole" fill="#000"/></mask><rect class="gveil" width="100%" height="100%" mask="url(#gMask)"/></svg></div>
+      <div class="gfinger" id="gFinger" aria-hidden="true" hidden><i></i></div>
+      <section class="gtip" id="gTip" role="dialog" aria-label="Przewodnik" hidden><div class="gt-in"><div aria-live="polite"><h2></h2><p></p></div><div class="g-row"><span class="gn"></span><span class="g-btns"><button class="g-txt" id="gEnd" type="button">Zamknij</button><button class="g-go" id="gNext" type="button">Dalej</button></span></div></div></section>
     </div>
   </div>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="app.js?v=68"></script>
+<script src="app.js?v=71"></script>
 </body>
 </html>
