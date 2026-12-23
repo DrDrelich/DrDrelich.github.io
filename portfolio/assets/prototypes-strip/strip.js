@@ -1,7 +1,7 @@
 (function () {
   var lists = {
     proto: [
-      { name: 'Nearby', kind: 'Time-based city<br />discovery app', href: 'nearby/en/', thumb: 'nearby.jpg', stage: true },
+      { name: 'Nearby', kind: 'Time-based city<br />discovery app', href: 'nearby/en/', thumb: 'nearby.jpg', thumbDark: 'nearby-dark.jpg', stage: true },
       { name: 'Urban', kind: 'SaaS Traffic dashboard', href: 'urban/', thumb: 'urban.jpg', thumbDark: 'urban-dark.jpg', theme: true },
       { name: 'Crystal Ball', kind: 'WebGL Q&amp;A tool', href: 'crystalball/', thumb: 'crystal.jpg' },
       { name: '90 Days', kind: 'Gamified 90&#8209;day<br />onboarding process', href: '90days-rooms/', thumb: 'days.jpg', desk: 1280 },
