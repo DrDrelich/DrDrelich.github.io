@@ -241,3 +241,7 @@ html[data-theme="dark"] .ps__thumb--dark{ display:block; }
 .ps-stage--dark .ps-stage__card{ background:#2C2C2E; box-shadow:0 10px 30px rgba(0,0,0,.35); }
 .ps-stage--dark .ps-stage__card li{ border-color:rgba(255,255,255,.22); }
 .ps-stage--dark .dz-card__spin{ border-color:rgba(255,255,255,.2); border-top-color:#fff; }
+.ps-note{ margin-left:calc(10px * var(--dz-s)); color:rgba(244,239,234,.78); }
+@media (max-width:759px){
+  .ps-note{ display:block; margin:2px 0 0; white-space:normal; text-wrap:balance; }
+}

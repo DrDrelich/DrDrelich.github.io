@@ -1,10 +1,10 @@
 (function () {
   var lists = {
     proto: [
-      { name: 'Nearby', kind: 'Time-based city<br />discovery app', href: 'nearby/en/', thumb: 'nearby.jpg', thumbDark: 'nearby-dark.jpg', stage: true },
+      { name: 'Nearby', kind: 'Time-based city<br />discovery app', href: 'nearby/en/', thumb: 'nearby.jpg', thumbDark: 'nearby-dark.jpg', note: 'This demo prototype covers only Kraków, Poland', stage: true },
+      { name: '90 Days', kind: 'Gamified 90&#8209;day<br />onboarding process', href: '90days-rooms/', thumb: 'days.jpg', desk: 1280 },
       { name: 'Urban', kind: 'SaaS Traffic dashboard', href: 'urban/', thumb: 'urban.jpg', thumbDark: 'urban-dark.jpg', theme: true },
       { name: 'Crystal Ball', kind: 'WebGL Q&amp;A tool', href: 'crystalball/', thumb: 'crystal.jpg' },
-      { name: '90 Days', kind: 'Gamified 90&#8209;day<br />onboarding process', href: '90days-rooms/', thumb: 'days.jpg', desk: 1280 },
       { name: 'Starboard', kind: 'Space project<br />management deck', href: 'https://drdrelich.github.io/command-deck-space-project-management/starboard-index.html', thumb: 'starboard.jpg?v=4', desk: 1280 },
       { name: 'Your Destiny', kind: 'Slot-machine story', href: '../your-destiny/', thumb: 'destiny.jpg', backdrop: 'destiny-bg.jpg', ratio: 402 / 874 }
     ],
@@ -79,13 +79,8 @@
     prev.disabled = view.scrollLeft <= 2;
     next.disabled = view.scrollLeft >= max - 2;
   };
-  var step = function (dir) {
-    var li = view.querySelector('.ps__item');
-    var gap = parseFloat(getComputedStyle(list).columnGap) || 0;
-    view.scrollBy({ left: dir * (li.offsetWidth + gap), behavior: 'smooth' });
-  };
-  prev.addEventListener('click', function () { step(-1); });
-  next.addEventListener('click', function () { step(1); });
+  prev.addEventListener('click', function () { view.scrollTo({ left: 0, behavior: 'smooth' }); });
+  next.addEventListener('click', function () { view.scrollTo({ left: view.scrollWidth, behavior: 'smooth' }); });
   view.addEventListener('scroll', updateNav, { passive: true });
 
   var side = null;
@@ -301,6 +296,12 @@
     opener = from;
     byPointer(pointer);
     mTitle.textContent = isCase ? it.title : it.name;
+    if (it.note) {
+      var note = document.createElement('span');
+      note.className = 'ps-note';
+      note.textContent = it.note;
+      mTitle.append(' ', note);
+    }
     mSub.innerHTML = isCase ? 'Case study' : it.kind.replace(/<br\s*\/?>/g, ' ');
     frame.title = (isCase ? it.title : it.name) + (isCase ? ', case study' : ', interactive prototype');
     layout();
