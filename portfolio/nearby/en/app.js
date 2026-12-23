@@ -45,9 +45,9 @@
     {name: 'Fuel', cats: ['sta'], main: 'sta'},
     {name: 'Groceries', cats: ['mon', 'pie', 'spo', 'sta'], main: 'spo'},
     {name: 'Medicine', cats: ['apt', 'sta'], main: 'apt'},
-    {name: 'Parcel', cats: ['pac'], main: 'pac'},
-    {name: 'Restroom', cats: ['kaw', 'bar', 'res', 'sta'], main: 'sta'},
-    {name: 'Snack', cats: ['kaw', 'mon', 'pie', 'bar', 'res', 'spo', 'sta'], main: 'spo'}
+    {name: 'Parcels', cats: ['pac'], main: 'pac'},
+    {name: 'Restrooms', cats: ['kaw', 'bar', 'res', 'sta'], main: 'sta'},
+    {name: 'Snacks', cats: ['kaw', 'mon', 'pie', 'bar', 'res', 'spo', 'sta'], main: 'spo'}
   ];
 
   const DETOUR = 1.3;
