@@ -403,10 +403,40 @@
     if (!window.maplibregl) return;
     try {
       map = new maplibregl.Map({container: tiles, style: mapStyle(), interactive: false, attributionControl: false, pixelRatio: Math.min(3, L.dpr * L.k), fadeDuration: 0, center: [O.lng, O.lat], zoom: 14});
-      map.on('load', () => { mapKey = ''; dirty = true; });
+      map.on('load', () => { mapKey = ''; dirty = true; fitStage(); });
     } catch (err) {
       map = null;
     }
+  }
+  const stageTiles = $('#stageTiles'), EMBED = window.self !== window.top;
+  let stageMap = null, stageReady = false;
+  function fitStage(dur = 0) {
+    if (EMBED || !map) return;
+    const on = !document.body.classList.contains('phone');
+    document.body.classList.toggle('mapped', on && stageReady);
+    if (!on) return;
+    const w = innerWidth / L.k, h = innerHeight / L.k, r = rule(L.HALF, K0), s = Math.exp(r.ls);
+    const top = device.getBoundingClientRect().top / L.k + r.oy;
+    const zoom = Math.log2(O.mx * s * 360 / 512), n = 512 * 2 ** zoom;
+    const y = Math.asinh(Math.tan(O.lat * Math.PI / 180)) - (h / 2 - top) / n * 2 * Math.PI;
+    const view = {center: [O.lng, Math.atan(Math.sinh(y)) * 180 / Math.PI], zoom};
+    stageTiles.style.width = w + 'px';
+    stageTiles.style.height = h + 'px';
+    stageTiles.style.transform = `scale(${L.k})`;
+    const ratio = Math.min(2, L.dpr * L.k);
+    if (!stageMap) {
+      try {
+        stageMap = new maplibregl.Map({container: stageTiles, style: mapStyle(), interactive: false, attributionControl: false, pixelRatio: ratio, fadeDuration: 0, ...view});
+        stageMap.once('load', () => { stageReady = true; fitStage(); });
+      } catch (err) {
+        stageMap = null;
+      }
+      return;
+    }
+    stageMap.setPixelRatio(ratio);
+    stageMap.resize();
+    if (dur) stageMap.flyTo({...view, duration: dur, curve: RHO, easing: easeInOut});
+    else stageMap.jumpTo(view);
   }
 
   function draw(now) {
@@ -1555,6 +1585,7 @@
     chipText();
     updatePanel();
     dirty = true;
+    fitStage(fly && fly.go ? fly.dur : 0);
   }
   $('#spOpen').addEventListener('click', () => openPanel('addr'));
   $('#spX').addEventListener('click', () => {
@@ -2116,7 +2147,7 @@
     Object.assign(cam, rule(ui.sheetY, state.k));
     setAway(false);
   }
-  window.addEventListener('resize', () => { layout(); place(); dirty = true; });
+  window.addEventListener('resize', () => { layout(); place(); dirty = true; fitStage(); });
   const metaTheme = $('meta[name="theme-color"]');
   function applyLook() {
     dark = look === 'ciemny' || (look === 'auto' && DARK_Q.matches);
@@ -2126,6 +2157,10 @@
     buildSprites();
     if (metaTheme) metaTheme.content = dark ? '#1C1C1E' : '#E9EBEE';
     if (map) { map.setStyle(mapStyle()); mapKey = ''; }
+    if (stageMap) {
+      stageMap.once('style.load', () => fitStage());
+      stageMap.setStyle(mapStyle());
+    }
     dirty = true;
   }
   DARK_Q.addEventListener('change', () => { if (look === 'auto') { applyLook(); updatePanel(); } });
