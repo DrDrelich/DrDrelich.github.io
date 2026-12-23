@@ -1120,7 +1120,7 @@
   }
   setPanel.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) { closePanel(); return; }
-    if (e.target.closest('#locSwitch')) { pref.loc = !pref.loc; renderPrefs(); return; }
+    if (e.target.closest('#locSwitch')) { pref.loc = !pref.loc; renderPrefs(); if (pref.loc) startMe(); return; }
     const lk = e.target.closest('[data-look]');
     if (lk) {
       look = lk.dataset.look;
@@ -1280,7 +1280,18 @@
   let geoReq = null;
   function findMe() {
     if (geoReq) return geoReq;
-    geoReq = locate(true).catch(e => e && e.code === 3 ? locate(false) : Promise.reject(e)).then(c => {
+    let first = null;
+    const fine = locate(true), rough = locate(false).then(c => inCity(c) ? c : Promise.reject({code: 2}));
+    fine.then(c => {
+      if (!first || first === c || !inCity(c)) return;
+      setMe(c);
+      if (!org.label) setOrigin(ME.lat, ME.lng, '');
+    }, () => {});
+    geoReq = new Promise((res, rej) => {
+      fine.then(res, e => rough.then(res, () => rej(e)));
+      rough.then(res, () => {});
+    }).then(c => {
+      first = c;
       if (!inCity(c)) { atHome(); return 'poza'; }
       setMe(c);
       return 'ok';
@@ -1290,14 +1301,28 @@
     }).finally(() => { geoReq = null; });
     return geoReq;
   }
+  const startMe = () => {
+    const t = setTimeout(() => { if (!org.label) showToast('Finding your location…', 30000); }, 800);
+    return findMe().then(r => {
+      clearTimeout(t);
+      hideToast();
+      if (org.label) return;
+      setOrigin(ME.lat, ME.lng, '');
+      if (r !== 'ok') showToast(GEO_TXT[r], 12000);
+    });
+  };
   const toast = $('#geoToast');
   let toastT = 0;
-  function showToast(t) {
+  function hideToast() {
+    clearTimeout(toastT);
+    toast.classList.remove('show');
+  }
+  function showToast(t, ms = 5000) {
     toast.textContent = t;
     toast.classList.toggle('low', !pill.hidden);
     toast.classList.add('show');
     clearTimeout(toastT);
-    toastT = setTimeout(() => toast.classList.remove('show'), 5000);
+    toastT = setTimeout(hideToast, ms);
   }
   function applyWhen() {
     when.k = draft.k === todayKind() ? '' : draft.k;
@@ -1724,17 +1749,13 @@
   updatePanel();
   requestAnimationFrame(frame);
   setTimeout(loadAddr, 3000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && pref.loc && geoReady && !ME.gps && !org.label) startMe(); });
   const wait = ms => new Promise(res => setTimeout(res, ms));
   const mapReady = Promise.race([map ? new Promise(res => map.once('load', res)) : wait(300), wait(2500)]);
   let geoReady = null;
   if (pref.loc && navigator.geolocation) {
-    const startMe = () => geoReady = findMe().then(r => {
-      if (org.label) return;
-      setOrigin(ME.lat, ME.lng, '');
-      if (r !== 'ok') showToast(GEO_TXT[r]);
-    });
-    if (document.body.classList.contains('phone')) startMe();
-    else if (navigator.permissions) navigator.permissions.query({name: 'geolocation'}).then(st => { if (st.state === 'granted') startMe(); }).catch(() => {});
+    if (IOS || matchMedia('(pointer: coarse)').matches || document.body.classList.contains('phone')) geoReady = startMe();
+    else if (navigator.permissions) navigator.permissions.query({name: 'geolocation'}).then(st => { if (st.state === 'granted') geoReady = startMe(); }).catch(() => {});
   }
   const geoState = navigator.permissions ? navigator.permissions.query({name: 'geolocation'}).then(st => st.state, () => 'prompt') : Promise.resolve('prompt');
   Promise.all([mapReady, geoState]).then(([, st]) => geoReady && (st === 'prompt' ? geoReady : Promise.race([geoReady, wait(1500)]))).then(() => wait(350)).then(startIntro);
