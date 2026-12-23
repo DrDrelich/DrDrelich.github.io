@@ -92,7 +92,7 @@
   const sheet = $('#sheet'), grab = $('#grab'), body = $('#body'), mini = $('#mini');
   const gps = $('#gps'), chip = $('#rangeChip'), chipIn = $('#rangeChipIn'), home = $('#home'), growPill = $('#growPill');
   const btnSet = $('#btnSet'), btnAddr = $('#btnAddr'), rangeCtl = $('#rangeCtl');
-  const tiles = $('#tiles'), osmAttr = $('#osmAttr');
+  const tiles = $('#tiles'), mePulse = $('#mePulse'), osmAttr = $('#osmAttr');
   let map = null, mapKey = '';
 
   const params = new URLSearchParams(location.search);
@@ -142,7 +142,7 @@
       L.H = 852;
       L.ti = 54;
     }
-    L.FREE = L.ti + 50 + (org.label || when.k || when.t ? 44 : 0);
+    L.FREE = L.ti + 50 + (pillOn() ? 44 : 0);
     L.FULL = L.ti + 26;
     sheet.style.setProperty('--b', '0');
     L.COLL = L.H - (grab.offsetHeight + 16 + Math.round(35 * TS) + 58);
@@ -231,11 +231,14 @@
   function stop(obj) {
     for (let i = anims.length - 1; i >= 0; i--) if (anims[i].obj === obj) anims.splice(i, 1);
   }
-  let away = false;
+  let away = false, locating = false, noGps = false;
+  const pillOn = () => !!(org.label || when.k || when.t || noGps);
   function setAway(v) {
     away = v;
-    gps.classList.toggle('away', v || !!org.label);
-    gps.setAttribute('aria-label', org.label ? 'Back to my location' : v ? 'Back to starting point' : 'View at starting point');
+    const off = noGps && !locating;
+    gps.classList.toggle('away', v || !!org.label || !ME.gps);
+    gps.classList.toggle('off', off);
+    gps.setAttribute('aria-label', off ? 'No GPS, find my location' : org.label ? 'Back to my location' : v ? 'Back to starting point' : 'View at starting point');
   }
   function recenter(target, dur) {
     setAway(false);
@@ -439,11 +442,17 @@
       }
       ctx.globalAlpha = 1;
     };
-    const lift = !!needCats();
+    const lift = !!needCats(), live = !org.label && !!ME.gps;
+    if (live && ME.acc * s > 14) {
+      ctx.beginPath(); ctx.arc(cx, cy, ME.acc * s, 0, Math.PI * 2);
+      ctx.fillStyle = dark ? 'rgba(255,106,43,0.22)' : 'rgba(255,106,43,0.16)'; ctx.fill();
+    }
+    mePulse.classList.toggle('on', live);
+    if (live) mePulse.style.transform = `translate(${cx}px, ${cy}px)`;
     drawPass('dim');
     if (!lift) drawPass('in');
 
-    if (org.label) {
+    if (org.label || (!ME.gps && !locating)) {
       ctx.save();
       ctx.shadowColor = T.shadow2; ctx.shadowBlur = 8 * K; ctx.shadowOffsetY = 3 * K;
       ctx.beginPath(); ctx.moveTo(cx, cy);
@@ -455,8 +464,11 @@
       ctx.lineWidth = 2; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
       ctx.beginPath(); ctx.arc(cx, cy - 21, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
     } else {
-      ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
-      ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fillStyle = '#FF6A2B'; ctx.fill();
+      ctx.save();
+      ctx.shadowColor = T.shadow2; ctx.shadowBlur = 6 * K; ctx.shadowOffsetY = K;
+      ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fillStyle = ME.gps ? '#FF6A2B' : '#8E8E93'; ctx.fill();
     }
 
     const drawHandle = u => {
@@ -466,10 +478,8 @@
       }
       ctx.save();
       ctx.shadowColor = T.shadow; ctx.shadowBlur = 12 * K; ctx.shadowOffsetY = 4 * K;
-      ctx.beginPath(); ctx.arc(hx, hy, act ? 10 : 6, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.beginPath(); ctx.arc(hx, hy, act ? 11 : 7, 0, Math.PI * 2); ctx.fillStyle = '#FF6A2B'; ctx.fill();
       ctx.restore();
-      ctx.beginPath(); ctx.arc(hx, hy, act ? 9.25 : 5.5, 0, Math.PI * 2);
-      ctx.lineWidth = act ? 1.5 : 1; ctx.strokeStyle = '#FF6A2B'; ctx.stroke();
     };
     for (const u of DIRS) if (activeU !== u) drawHandle(u);
     if (lift) drawPass('in');
@@ -761,11 +771,7 @@
   gps.addEventListener('click', () => {
     if (org.label) setOrigin(ME.lat, ME.lng, '');
     recenter(rule(snapY(ui.st), state.k), 320);
-    if (pref.loc) findMe().then(r => {
-      if (org.label) return;
-      setOrigin(ME.lat, ME.lng, '');
-      if (r !== 'ok') showToast(GEO_TXT[r]);
-    });
+    if (pref.loc || !ME.gps) startMe();
   });
 
   function resetView() {
@@ -776,7 +782,7 @@
     moreN.clear();
     when.t = ''; when.k = '';
     state.k = K0;
-    if (!pref.loc) atHome();
+    if (!pref.loc) { atHome(); noGps = true; }
     setOrigin(ME.lat, ME.lng, '');
     body.scrollTop = 0;
     tagsEl.scrollLeft = 0;
@@ -1280,6 +1286,9 @@
   let geoReq = null;
   function findMe() {
     if (geoReq) return geoReq;
+    locating = true;
+    setAway(away);
+    dirty = true;
     let first = null;
     const fine = locate(true), rough = locate(false).then(c => inCity(c) ? c : Promise.reject({code: 2}));
     fine.then(c => {
@@ -1298,7 +1307,7 @@
     }, e => {
       if (e && e.code === 1) { atHome(); return 'odmowa'; }
       return 'blad';
-    }).finally(() => { geoReq = null; });
+    }).finally(() => { geoReq = null; locating = false; noGps = !ME.gps; setAway(away); dirty = true; });
     return geoReq;
   }
   const startMe = () => {
@@ -1329,7 +1338,7 @@
     when.t = draft.t;
   }
   function setMe(c) {
-    ME.lat = c.latitude; ME.lng = c.longitude; ME.gps = true;
+    ME.lat = c.latitude; ME.lng = c.longitude; ME.gps = true; ME.acc = c.accuracy || 0;
     ME.area = nearAddr(ME.lat, ME.lng) || 'Your location, Kraków';
     if (!ADDR) loadAddr();
   }
@@ -1477,9 +1486,10 @@
 
   const pill = $('#startPill'), pillTxt = $('#spTxt');
   function renderPill() {
-    const on = !!(org.label || when.k || when.t);
+    const on = pillOn();
     pill.hidden = !on;
-    pillTxt.textContent = (org.label || 'My Location') + (when.k || when.t ? `, ${when.k ? KINDS[kindIx(when.k)][2] : 'today'}${when.t ? ' ' + when.t : ''}` : '');
+    pill.classList.toggle('plain', !(org.label || when.k || when.t));
+    pillTxt.textContent = (org.label || (noGps ? `${HOME.text}, no GPS` : 'My Location')) + (when.k || when.t ? `, ${when.k ? KINDS[kindIx(when.k)][2] : 'today'}${when.t ? ' ' + when.t : ''}` : '');
     L.FREE = L.ti + 50 + (on ? 44 : 0);
   }
   function commitWhen() {
@@ -1496,7 +1506,9 @@
     project();
     mapKey = '';
     setAway(away);
+    const free = L.FREE;
     renderPill();
+    if (free !== L.FREE && !away && mode === 'idle' && !panel) recenter(rule(snapY(ui.st), state.k), 320);
     chipText();
     updatePanel();
     dirty = true;
@@ -1744,6 +1756,9 @@
   app.classList.toggle('bold', BOLD);
   app.classList.toggle('big', TS > 1.15);
   layout();
+  const TOUCH = IOS || matchMedia('(pointer: coarse)').matches || document.body.classList.contains('phone');
+  noGps = !(TOUCH && pref.loc && navigator.geolocation);
+  renderPill();
   place();
   initMap();
   updatePanel();
@@ -1754,7 +1769,7 @@
   const mapReady = Promise.race([map ? new Promise(res => map.once('load', res)) : wait(300), wait(2500)]);
   let geoReady = null;
   if (pref.loc && navigator.geolocation) {
-    if (IOS || matchMedia('(pointer: coarse)').matches || document.body.classList.contains('phone')) geoReady = startMe();
+    if (TOUCH) geoReady = startMe();
     else if (navigator.permissions) navigator.permissions.query({name: 'geolocation'}).then(st => { if (st.state === 'granted') geoReady = startMe(); }).catch(() => {});
   }
   const geoState = navigator.permissions ? navigator.permissions.query({name: 'geolocation'}).then(st => st.state, () => 'prompt') : Promise.resolve('prompt');

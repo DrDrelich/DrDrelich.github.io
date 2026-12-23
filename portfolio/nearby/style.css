@@ -33,6 +33,13 @@ body.phone .status,body.phone .home{display:none}
 .gps{position:absolute;left:321px;top:0;width:52px;height:52px;border-radius:26px;background:var(--action-primary);color:var(--icon-on-action);display:grid;place-items:center;box-shadow:0 4px 12px rgba(var(--shadow-rgb),.14);z-index:2;transition:opacity .2s}
 .gps svg path{transition:fill-opacity .15s}
 .gps.away svg path{fill-opacity:0}
+.gps .cut{display:none}
+.gps.off .cut{display:inline}
+.me-pulse{position:absolute;left:-11px;top:-11px;width:22px;height:22px;pointer-events:none;display:none}
+.me-pulse.on{display:block}
+.me-pulse::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--action-primary);opacity:0;animation:me-pulse 2.6s ease-out infinite}
+@keyframes me-pulse{0%{transform:scale(.8);opacity:.45}70%,100%{transform:scale(2.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.me-pulse::before{animation:none}}
 
 .range-chip{position:absolute;left:0;top:0;z-index:2;height:41px;padding:9px 14px;border-radius:100px;background:var(--surface-secondary);box-shadow:6px 6px 4px rgba(0,0,0,.06);font-family:"Rubik Dirt",sans-serif;font-size:18px;line-height:23px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
 .range-chip.show{opacity:1}
@@ -227,6 +234,8 @@ body.phone .status,body.phone .home{display:none}
 .attr{font-size:calc(12px * var(--ts));line-height:calc(14px * var(--ts));font-weight:500;color:var(--text-secondary)}
 .startpill{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--ti,54px) + 58px);z-index:3;display:flex;align-items:center;max-width:361px;height:36px;border-radius:18px}
 .sp-open{display:flex;align-items:center;gap:6px;min-width:0;height:36px;padding-left:12px;font-size:14px;line-height:17px;font-weight:500;color:var(--text-primary)}
+.startpill.plain .sp-x{display:none}
+.startpill.plain .sp-open{padding-right:14px}
 .sp-open svg{flex:none;color:var(--text-primary)}
 .sp-open span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-x{flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--text-tertiary)}
