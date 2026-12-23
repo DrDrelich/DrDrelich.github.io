@@ -20,9 +20,13 @@ body.phone .stage{padding:0;display:block}
 .stage-attr{display:none;position:fixed;left:14px;top:10px;font-size:11px;line-height:16px;font-weight:500;color:var(--text-secondary)}
 .stage-attr a{color:inherit;text-decoration:none}
 body.mapped .stage-map{opacity:1}
+.stage-map::after{content:"";position:absolute;inset:0;background:rgba(20,32,43,.05)}
+:root[data-theme="dark"] .stage-map::after{background:rgba(255,255,255,.055)}
+.stage-attr{color:#3F464D}
+:root[data-theme="dark"] .stage-attr{color:#C7C7CC}
 body.mapped .stage-attr{display:block}
 body.mapped .device{box-shadow:0 0 0 1px var(--device-ring),0 24px 60px rgba(20,31,43,.3)}
-:root[data-theme="dark"] body.mapped .device{box-shadow:0 0 0 1px var(--device-ring),0 24px 60px rgba(0,0,0,.55)}
+:root[data-theme="dark"] body.mapped .device{box-shadow:0 0 0 1px var(--device-ring),0 12px 32px rgba(0,0,0,.08)}
 @media (prefers-reduced-motion:reduce){.stage-map{transition:none}}
 body.phone .device{border-radius:0;box-shadow:none}
 body.phone .status,body.phone .home{display:none}
