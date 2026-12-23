@@ -359,9 +359,45 @@
     return best;
   }
 
+  const FLY_OUT = 140, FLY_IN = 220, RHO = 1.42;
+  let fly = null;
+  function flyTo(lat, lng) {
+    const d = Math.hypot((lng - O.lng) * O.mx, (lat - O.lat) * O.my);
+    if (fly && !fly.go) { fly.lat = lat; fly.lng = lng; return; }
+    if (fly || RM.matches || !map || d < 40 || mode !== 'idle') { setOrigin(lat, lng, ''); return; }
+    const b = RHO * RHO * d * Math.exp(cam.ls) / (2 * W);
+    fly = {t0: performance.now(), a: {lat: O.lat, lng: O.lng}, lat, lng, dur: clamp(500 + 500 * Math.asinh(b), 700, 1600), go: false, pins: 1, p: 0};
+    dirty = true;
+  }
+  function stepFly(now) {
+    const t = Math.max(0, now - fly.t0) - FLY_OUT;
+    dirty = true;
+    if (t < 0) { fly.pins = -t / FLY_OUT; return; }
+    fly.pins = clamp((t - fly.dur) / FLY_IN, 0, 1);
+    fly.p = easeInOut(Math.min(1, t / fly.dur));
+    if (!fly.go) { fly.go = true; setOrigin(fly.lat, fly.lng, ''); }
+    if (t >= fly.dur + FLY_IN) fly = null;
+  }
+  function endFly() {
+    if (!fly) return;
+    const f = fly;
+    fly = null;
+    if (!f.go) setOrigin(f.lat, f.lng, '');
+    dirty = true;
+  }
+  window.addEventListener('pointerdown', endFly, true);
+  function flyView(s) {
+    const x = (fly.a.lng - O.lng) * O.mx, y = (O.lat - fly.a.lat) * O.my, d = Math.hypot(x, y);
+    if (d < 1) return {x: 0, y: 0, s};
+    const w = W / s, b = RHO * RHO * d / (2 * w), r = Math.asinh(b), a = r * (2 * fly.p - 1);
+    const rest = 1 - (w / (RHO * RHO) * (Math.cosh(r) * Math.tanh(a) + Math.sinh(r))) / d;
+    return {x: x * rest, y: y * rest, s: s * Math.cosh(a) / Math.cosh(r)};
+  }
   function syncMap(s, cx, cy) {
     if (!map) return;
-    const ll = toLL(org.x + (W / 2 - cx) / s, org.y + (L.H / 2 - cy) / s);
+    const v = fly && fly.go ? flyView(s) : {x: 0, y: 0, s};
+    s = v.s;
+    const ll = toLL(org.x + v.x + (W / 2 - cx) / s, org.y + v.y + (L.H / 2 - cy) / s);
     const zoom = Math.log2(O.mx * s * 360 / 512);
     const key = ll.lat.toFixed(7) + ',' + ll.lng.toFixed(7) + ',' + zoom.toFixed(4);
     if (key === mapKey) return;
@@ -407,11 +443,11 @@
     const fq = c => c.p._t && now - c.p._t < FADE ? (now - c.p._t) / FADE : 1;
     const bt = now - blinkT;
     const ghost = (c, q) => {
-      ctx.globalAlpha = (c.p._pv === 'in' ? 1 : 0.45) * (1 - q);
+      ctx.globalAlpha = pa * (c.p._pv === 'in' ? 1 : 0.45) * (1 - q);
       ctx.drawImage(SPR[c.p.cat], c.sx - SD / 2, c.sy - SD / 2, SD, SD);
     };
 
-    const cl = clusters(s, gx);
+    const pa = fly ? fly.pins : 1, cl = pa > 0 ? clusters(s, gx) : [];
     lastCl = cl;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '500 11px "Radio Canada Big"';
@@ -419,14 +455,14 @@
       if (c.inside !== 'out') continue;
       const q = fq(c);
       if (q < 1) ghost(c, q);
-      ctx.globalAlpha = q;
+      ctx.globalAlpha = pa * q;
       if (c.n > 1) {
         ctx.beginPath(); ctx.arc(c.sx, c.sy, 10, 0, Math.PI * 2);
         ctx.fillStyle = T.farFill; ctx.fill();
         ctx.lineWidth = 1.5; ctx.strokeStyle = T.farStroke; ctx.stroke();
         ctx.fillStyle = T.farText; ctx.fillText(String(c.n), c.sx, c.sy + 0.5);
       } else {
-        ctx.globalAlpha = 0.45 * q;
+        ctx.globalAlpha = pa * 0.45 * q;
         ctx.drawImage(SPR[c.p.cat], c.sx - SD / 2, c.sy - SD / 2, SD, SD);
       }
       ctx.globalAlpha = 1;
@@ -438,7 +474,7 @@
         if (c.inside !== pass) continue;
         const q = fq(c);
         if (q < 1) ghost(c, q);
-        ctx.globalAlpha = base * q * (pass === 'in' && c.far && bt >= 0 && bt < 3 * BLINK ? 0.575 + 0.425 * Math.cos(2 * Math.PI * bt / BLINK) : 1);
+        ctx.globalAlpha = pa * base * q * (pass === 'in' && c.far && bt >= 0 && bt < 3 * BLINK ? 0.575 + 0.425 * Math.cos(2 * Math.PI * bt / BLINK) : 1);
         let z = SD;
         if (pass === 'in' && so < SON + HOP) {
           const l = so - Math.hypot(c.sx - cx, c.sy - cy) / Math.max(fR, 1) * SON;
@@ -551,6 +587,7 @@
   function frame(now) {
     runAnims(now);
     if (intro) stepIntro(now);
+    if (fly) stepFly(now);
     applySheet();
     if (now - pulseT < 340 || now < fadeEnd || now - sonarT < SON + HOP || now - blinkT < 3 * BLINK || now - tapSelT < 220) dirty = true;
     if (dirty) { dirty = false; draw(now); }
@@ -772,9 +809,9 @@
   grab.addEventListener('pointercancel', endSheet);
 
   gps.addEventListener('click', () => {
-    if (org.label) setOrigin(ME.lat, ME.lng, '');
+    if (org.label && ME.gps) flyTo(ME.lat, ME.lng);
     recenter(rule(snapY(ui.st), state.k), 320);
-    if (pref.loc || !ME.gps) startMe();
+    if (pref.loc || !ME.gps) startMe(true);
   });
 
   function resetView() {
@@ -1313,13 +1350,14 @@
     }).finally(() => { geoReq = null; locating = false; noGps = !ME.gps; setAway(away); dirty = true; });
     return geoReq;
   }
-  const startMe = () => {
-    const t = setTimeout(() => { if (!org.label) showToast('Ustalam Twoją lokalizację…', 30000); }, 800);
+  const startMe = back => {
+    const t = setTimeout(() => { if (back || !org.label) showToast('Ustalam Twoją lokalizację…', 30000); }, 800);
     return findMe().then(r => {
       clearTimeout(t);
       hideToast();
-      if (org.label) return;
-      setOrigin(ME.lat, ME.lng, '');
+      if (org.label && !back) return;
+      if (back) flyTo(ME.lat, ME.lng);
+      else setOrigin(ME.lat, ME.lng, '');
       if (r !== 'ok') showToast(GEO_TXT[r], 12000);
     });
   };
