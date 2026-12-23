@@ -123,7 +123,7 @@
   const sel = new Set();
   let confirmed = false;
   const openState = new Map(), moreN = new Map();
-  let mode = 'idle', drag = null, sd = null, pan = null;
+  let mode = 'idle', drag = null, sd = null, pan = null, tapAt = null;
   let tapSel = null, tapSelT = -1e9, lastCl = [], veilKey = '', camSave = null;
   let activeU = null, chipVisible = false, chipTimer = 0, chipU = {x: 1, y: 0};
   let pulseT = -1e9, dirty = true, lastSheetY = null, growKey = '';
@@ -537,6 +537,7 @@
 
   function frame(now) {
     runAnims(now);
+    if (intro) stepIntro(now);
     applySheet();
     if (now - pulseT < 340 || now < fadeEnd || now - sonarT < SON + HOP || now - blinkT < 3 * BLINK || now - tapSelT < 220) dirty = true;
     if (dirty) { dirty = false; draw(now); }
@@ -586,6 +587,48 @@
     return true;
   }
 
+  const INTRO = [[1, 650, 200], [10, 1100, 250], [K0, 750, 0]];
+  const easeInOut = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2;
+  let intro = null, introOff = false;
+  function introAt(k) {
+    stop(cam);
+    Object.assign(cam, rule(ui.sheetY, k));
+    const n = Math.round(k);
+    if (n !== state.k) {
+      state.k = n;
+      chipText();
+      updatePanel();
+    }
+    dirty = true;
+  }
+  function startIntro() {
+    if (introOff || RM.matches || mode !== 'idle' || panel) return;
+    introOff = true;
+    setAway(false);
+    showChip({x: 1, y: 0});
+    intro = {t0: performance.now()};
+  }
+  function stepIntro(now) {
+    let t = Math.max(0, now - intro.t0), from = K0;
+    for (const [to, dur, hold] of INTRO) {
+      if (t < dur + hold) { introAt(from + (to - from) * easeInOut(Math.min(1, t / dur))); return; }
+      t -= dur + hold;
+      from = to;
+    }
+    intro = null;
+    introAt(K0);
+    hideChipSoon(1000);
+  }
+  function endIntro() {
+    introOff = true;
+    if (!intro) return;
+    intro = null;
+    introAt(K0);
+    hideChipSoon(0);
+  }
+  window.addEventListener('pointerdown', endIntro, true);
+  window.addEventListener('keydown', endIntro, true);
+
   function capture(el, id) {
     try { el.setPointerCapture(id); } catch (err) {}
   }
@@ -597,6 +640,7 @@
 
   canvas.addEventListener('pointerdown', e => {
     if (mode !== 'idle') return;
+    tapAt = null;
     closePanel();
     const p = pt(e);
     let best = null, bd = 26;
@@ -656,15 +700,20 @@
       drag = null;
       dirty = true;
     } else if (mode === 'pan' && pan && e.pointerId === pan.id) {
-      const tap = e.type === 'pointerup' && pan.mv < 8 && performance.now() - pan.t0 < 600, p0 = pan.p0;
+      const tap = e.type === 'pointerup' && pan.mv < (e.pointerType === 'mouse' ? 8 : 14) && performance.now() - pan.t0 < 600;
+      tapAt = tap ? pan.p0 : null;
       mode = 'idle';
       pan = null;
       canvas.classList.remove('grabbing');
-      if (tap) { const c = hitPin(p0); if (c) openPick(c); }
     }
   }
   canvas.addEventListener('pointerup', endCanvas);
   canvas.addEventListener('pointercancel', endCanvas);
+  canvas.addEventListener('click', () => {
+    const c = tapAt && hitPin(tapAt);
+    tapAt = null;
+    if (c) openPick(c);
+  });
 
   grab.addEventListener('pointerdown', e => {
     if (mode !== 'idle') return;
@@ -718,6 +767,26 @@
       if (r !== 'ok') showToast(GEO_TXT[r]);
     });
   });
+
+  function resetView() {
+    closePanel(true);
+    sel.clear();
+    confirmed = false;
+    openState.clear();
+    moreN.clear();
+    when.t = ''; when.k = '';
+    state.k = K0;
+    if (!pref.loc) atHome();
+    setOrigin(ME.lat, ME.lng, '');
+    body.scrollTop = 0;
+    tagsEl.scrollLeft = 0;
+    miniTags.scrollLeft = 0;
+    hideChipSoon(0);
+    setSheet('half', 320);
+    recenter(rule(L.HALF, K0), 320);
+    if (pref.loc) findMe().then(() => { if (!org.label) setOrigin(ME.lat, ME.lng, ''); });
+  }
+  $('#logoBtn').addEventListener('click', resetView);
 
   function keyStep(dir) {
     if (mode !== 'idle') return;
@@ -1655,8 +1724,11 @@
   updatePanel();
   requestAnimationFrame(frame);
   setTimeout(loadAddr, 3000);
+  const wait = ms => new Promise(res => setTimeout(res, ms));
+  const mapReady = Promise.race([map ? new Promise(res => map.once('load', res)) : wait(300), wait(2500)]);
+  let geoReady = null;
   if (pref.loc && navigator.geolocation) {
-    const startMe = () => findMe().then(r => {
+    const startMe = () => geoReady = findMe().then(r => {
       if (org.label) return;
       setOrigin(ME.lat, ME.lng, '');
       if (r !== 'ok') showToast(GEO_TXT[r]);
@@ -1664,5 +1736,7 @@
     if (document.body.classList.contains('phone')) startMe();
     else if (navigator.permissions) navigator.permissions.query({name: 'geolocation'}).then(st => { if (st.state === 'granted') startMe(); }).catch(() => {});
   }
+  const geoState = navigator.permissions ? navigator.permissions.query({name: 'geolocation'}).then(st => st.state, () => 'prompt') : Promise.resolve('prompt');
+  Promise.all([mapReady, geoState]).then(([, st]) => geoReady && (st === 'prompt' ? geoReady : Promise.race([geoReady, wait(1500)]))).then(() => wait(350)).then(startIntro);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty = true; });
 })();

@@ -23,7 +23,9 @@ body.phone .status,body.phone .home{display:none}
 .clock{position:absolute;left:40px;top:21px;font-size:18px;line-height:23px;font-weight:500}
 .sys{position:absolute;left:295px;top:27px;color:var(--text-primary)}
 .controls{position:absolute;left:0;top:var(--ti,54px);width:393px;height:50px}
-.logo{position:absolute;left:19px;top:5px;display:block;width:201px;height:47px}
+.logo{position:absolute;left:19px;top:5px;display:block;width:201px;height:47px;padding:0;pointer-events:auto;touch-action:manipulation}
+.logo img{display:block}
+.logo:active{opacity:.6}
 .btns{position:absolute;right:20px;top:6px;display:flex;gap:10px;pointer-events:auto}
 .rbtn{width:44px;height:44px;border-radius:22px;color:var(--text-primary);display:grid;place-items:center}
 .rbtn[aria-expanded="true"]{background:var(--action-primary);color:var(--text-on-action)}
