@@ -354,12 +354,12 @@
 
   const FLY_OUT = 140, FLY_IN = 220, RHO = 1.42;
   let fly = null;
-  function flyTo(lat, lng) {
+  function flyTo(lat, lng, label = '', wait = 0) {
     const d = Math.hypot((lng - O.lng) * O.mx, (lat - O.lat) * O.my);
-    if (fly && !fly.go) { fly.lat = lat; fly.lng = lng; return; }
-    if (fly || RM.matches || !map || d < 40 || mode !== 'idle') { setOrigin(lat, lng, ''); return; }
+    if (fly && !fly.go) { Object.assign(fly, {lat, lng, label}); return; }
+    if (fly || RM.matches || !map || d < 40 || mode !== 'idle') { setOrigin(lat, lng, label); return; }
     const b = RHO * RHO * d * Math.exp(cam.ls) / (2 * W);
-    fly = {t0: performance.now(), a: {lat: O.lat, lng: O.lng}, lat, lng, dur: clamp(500 + 500 * Math.asinh(b), 700, 1600), go: false, pins: 1, p: 0};
+    fly = {t0: performance.now() + wait, a: {lat: O.lat, lng: O.lng}, lat, lng, label, dur: clamp(500 + 500 * Math.asinh(b), 700, 1600), go: false, pins: 1, p: 0};
     dirty = true;
   }
   function stepFly(now) {
@@ -368,14 +368,14 @@
     if (t < 0) { fly.pins = -t / FLY_OUT; return; }
     fly.pins = clamp((t - fly.dur) / FLY_IN, 0, 1);
     fly.p = easeInOut(Math.min(1, t / fly.dur));
-    if (!fly.go) { fly.go = true; setOrigin(fly.lat, fly.lng, ''); }
+    if (!fly.go) { fly.go = true; setOrigin(fly.lat, fly.lng, fly.label); }
     if (t >= fly.dur + FLY_IN) fly = null;
   }
   function endFly() {
     if (!fly) return;
     const f = fly;
     fly = null;
-    if (!f.go) setOrigin(f.lat, f.lng, '');
+    if (!f.go) setOrigin(f.lat, f.lng, f.label);
     dirty = true;
   }
   window.addEventListener('pointerdown', endFly, true);
@@ -1385,8 +1385,8 @@
     renderAddr();
     findMe().then(r => {
       applyWhen();
+      if (r === 'ok') { geoNote = ''; closePanel(); flyTo(ME.lat, ME.lng, '', 180); return; }
       setOrigin(ME.lat, ME.lng, '');
-      if (r === 'ok') { geoNote = ''; closePanel(); return; }
       geoNote = GEO_NOTE[r];
       if (panel === addrPanel) renderAddr();
     }).finally(() => { geoBusy = false; });
@@ -1410,7 +1410,7 @@
     addrIn.value = '';
     picked = null;
     if (!a) return;
-    setOrigin(a.lat, a.lng, a.label);
+    flyTo(a.lat, a.lng, a.label, 180);
     recents = [a, ...recents.filter(r => r.label !== a.label)].slice(0, 4);
   }
   addrIn.addEventListener('input', renderAddr);
@@ -1550,7 +1550,7 @@
   $('#spOpen').addEventListener('click', () => openPanel('addr'));
   $('#spX').addEventListener('click', () => {
     when.t = ''; when.k = '';
-    setOrigin(ME.lat, ME.lng, '');
+    flyTo(ME.lat, ME.lng);
     recenter(rule(snapY(ui.st), state.k), 320);
   });
 
