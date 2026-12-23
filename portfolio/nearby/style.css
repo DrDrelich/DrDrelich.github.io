@@ -73,7 +73,7 @@ body.phone .status,body.phone .home{display:none}
 .acheck.draw path{stroke-dasharray:20;animation:ckDraw .22s ease-out .3s both}
 @keyframes ckDraw{from{stroke-dashoffset:20}to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.grow-pill{translate:0 0}.roll-up,.roll-dn,.afield.shake,.acheck.draw path{animation:none}}
-.geo-toast{position:absolute;left:50%;top:calc(var(--ti,54px) + 58px);z-index:3;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:8px 14px;border-radius:14px;background:var(--surface-secondary);box-shadow:0 2px 8px rgba(var(--shadow-rgb),.14);font-size:13px;line-height:17px;font-weight:500;color:var(--text-primary);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.geo-toast{white-space:pre-line;position:absolute;left:50%;top:calc(var(--ti,54px) + 58px);z-index:3;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:8px 14px;border-radius:14px;background:var(--surface-secondary);box-shadow:0 2px 8px rgba(var(--shadow-rgb),.14);font-size:13px;line-height:17px;font-weight:500;color:var(--text-primary);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
 .geo-toast.low{top:calc(var(--ti,54px) + 102px)}
 .geo-toast.show{opacity:1}
 @keyframes bump{40%{transform:scale(1.08)}}

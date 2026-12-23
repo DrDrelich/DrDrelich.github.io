@@ -1345,7 +1345,7 @@
   const locate = hi => new Promise((res, rej) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(q => res(q.coords), rej, hi ? {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000} : {enableHighAccuracy: false, timeout: 10000, maximumAge: 120000}) : rej({code: 1}));
   const GEO_TXT = {
     poza: 'You’re outside Kraków. The data covers only Kraków, so the start stays at ul. Józefa 12.',
-    odmowa: 'No access to your location, so the start stays at ul. Józefa 12. Check that your browser may use your location.',
+    odmowa: 'Access to your location is unavailable, so\nthe starting point stays at ul. Józefa 12, Kraków.\nCheck whether your browser may use your location.',
     blad: 'Couldn’t find your location. Try again in a moment.'
   };
   const GEO_NOTE = {

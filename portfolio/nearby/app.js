@@ -1352,7 +1352,7 @@
   const locate = hi => new Promise((res, rej) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(q => res(q.coords), rej, hi ? {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000} : {enableHighAccuracy: false, timeout: 10000, maximumAge: 120000}) : rej({code: 1}));
   const GEO_TXT = {
     poza: 'Jesteś poza Krakowem. Dane obejmują tylko Kraków, więc start zostaje przy ul. Józefa 12.',
-    odmowa: 'Brak dostępu do lokalizacji, więc start zostaje przy ul. Józefa 12. Sprawdź, czy przeglądarka może używać lokalizacji.',
+    odmowa: 'Dostęp do Twojej lokalizacji jest niedostępny, punkt\npoczątkowy pozostaje przy ul. Józefa 12 w Krakowie.\nWłącz lokalizację w przeglądarce.',
     blad: 'Nie udało się ustalić lokalizacji. Spróbuj ponownie za chwilę.'
   };
   const GEO_NOTE = {
