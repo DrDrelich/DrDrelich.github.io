@@ -443,10 +443,6 @@
       ctx.globalAlpha = 1;
     };
     const lift = !!needCats(), live = !org.label && !!ME.gps;
-    if (live && ME.acc * s > 14) {
-      ctx.beginPath(); ctx.arc(cx, cy, ME.acc * s, 0, Math.PI * 2);
-      ctx.fillStyle = dark ? 'rgba(255,106,43,0.22)' : 'rgba(255,106,43,0.16)'; ctx.fill();
-    }
     mePulse.classList.toggle('on', live);
     if (live) mePulse.style.transform = `translate(${cx}px, ${cy}px)`;
     drawPass('dim');
@@ -1338,7 +1334,7 @@
     when.t = draft.t;
   }
   function setMe(c) {
-    ME.lat = c.latitude; ME.lng = c.longitude; ME.gps = true; ME.acc = c.accuracy || 0;
+    ME.lat = c.latitude; ME.lng = c.longitude; ME.gps = true;
     ME.area = nearAddr(ME.lat, ME.lng) || 'Your location, Kraków';
     if (!ADDR) loadAddr();
   }
