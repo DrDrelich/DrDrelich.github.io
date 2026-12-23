@@ -1,6 +1,7 @@
 (function () {
   var lists = {
     proto: [
+      { name: 'Nearby', kind: 'Time-based city<br />discovery app', href: 'nearby/en/', thumb: 'nearby.jpg', stage: true },
       { name: 'Urban', kind: 'SaaS Traffic dashboard', href: 'urban/', thumb: 'urban.jpg', thumbDark: 'urban-dark.jpg', theme: true },
       { name: 'Crystal Ball', kind: 'WebGL Q&amp;A tool', href: 'crystalball/', thumb: 'crystal.jpg' },
       { name: '90 Days', kind: 'Gamified 90&#8209;day<br />onboarding process', href: '90days-rooms/', thumb: 'days.jpg', desk: 1280 },
@@ -227,6 +228,72 @@
     else { panel.style.removeProperty('--ps-bg'); panel.style.removeProperty('--ps-fw'); }
   };
 
+  var stageOn = false;
+  var stageBg = null;
+  var stageDev = null;
+  var stageEye = null;
+  var buildStage = function () {
+    var font = document.createElement('link');
+    font.rel = 'stylesheet';
+    font.href = 'https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@500;600&family=Rubik+Dirt&display=swap';
+    document.head.appendChild(font);
+    stageBg = document.createElement('div');
+    stageBg.className = 'ps-stage__bg';
+    stageBg.innerHTML =
+      '<div class="ps-stage__map"></div>' +
+      '<p class="ps-stage__attr">© OpenStreetMap, OpenFreeMap</p>' +
+      '<div class="ps-stage__cards"><div class="ps-stage__side"><div class="ps-stage__card">' +
+        '<h3>How far can you go and still be back on time?</h3>' +
+        '<p>Ordinary maps show distance.<br /><span>NEARBY counts the whole trip:</span> the walk there, your stay and the walk back.</p>' +
+      '</div></div>' +
+      '<div class="ps-stage__side"><div class="ps-stage__card"><ol>' +
+        '<li>Drag the circle to set your time</li><li>Select what you need. Pick a place</li><li>Walk there, stay there, and&nbsp;walk&nbsp;back</li>' +
+      '</ol><a class="ps-stage__full" href="' + stageItem.href + '"' + blank + ' aria-label="View full size, opens in a new tab">View full size' +
+        '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 3H3.8A1.3 1.3 0 0 0 2.5 4.3v7.9a1.3 1.3 0 0 0 1.3 1.3h7.9a1.3 1.3 0 0 0 1.3-1.3V9.5M9.5 2.5h4v4M13.5 2.5 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</a></div></div></div>';
+    stageDev = document.createElement('div');
+    stageDev.className = 'ps-stage__device';
+    panel.insertBefore(stageDev, panel.firstChild);
+    panel.insertBefore(stageBg, stageDev);
+  };
+  var stageItem = null;
+  var fitStage = function () {
+    var w = panel.clientWidth, h = panel.clientHeight;
+    stageOn = !!stageItem && w >= 600 && (!phone.matches || h >= 560);
+    if (stageOn && !stageBg) buildStage();
+    panel.classList.toggle('ps-stage', stageOn);
+    if (!stageOn) { panel.classList.remove('ps-stage--slim', 'ps-stage--dark'); return; }
+    var k = Math.min(1, (h - 48) / 852, (w - 380) / 393);
+    var y = (h - 852 * k) / 2, pin = y + 277 * k;
+    var m = Math.max(k, pin / 327, (h - pin) / 673, w / 1800);
+    var set = function (n, v) { panel.style.setProperty(n, v + 'px'); };
+    panel.style.setProperty('--st-k', k.toFixed(5));
+    set('--st-w', 393 * k);
+    set('--st-h', 852 * k);
+    set('--st-y', y);
+    set('--st-mw', 1800 * m);
+    set('--st-mh', 1000 * m);
+    set('--st-my', pin - 327 * m);
+    panel.classList.toggle('ps-stage--slim', (w - 393 * k) / 2 < 300);
+    stageTheme();
+  };
+  var setStage = function (it) {
+    stageItem = it;
+    fitStage();
+  };
+  var stageTheme = function () {
+    if (stageEye) stageEye.disconnect();
+    stageEye = null;
+    if (!stageOn) return;
+    try {
+      var root = frame.contentDocument.documentElement;
+      var paint = function () { panel.classList.toggle('ps-stage--dark', (root.getAttribute('data-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark'); };
+      stageEye = new MutationObserver(paint);
+      stageEye.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      paint();
+    } catch (err) {}
+  };
+
   var openModal = function (s, i, from, pointer) {
     if (modal.open) return;
     var it = lists[s][i];
@@ -246,6 +313,7 @@
     home = new URL('./', location.href).href;
     panel.classList.remove('is-loaded');
     setBackdrop(isCase ? null : it);
+    setStage(!isCase && it.stage ? it : null);
     desk = !isCase && it.desk ? it : null;
     fitDesk();
     frame.setAttribute('src', target);
@@ -254,6 +322,7 @@
     modal.classList.add('is-opening');
     modal.showModal();
     fitFrame();
+    fitStage();
     fitDesk();
     closeBtn.focus({ preventScroll: true });
     clearTimeout(timers.open);
@@ -277,6 +346,8 @@
     frame.setAttribute('src', 'about:blank');
     panel.classList.remove('is-loaded');
     setBackdrop(null);
+    setStage(null);
+    stageTheme();
     desk = null;
     fitDesk();
     if (opener && opener.classList.contains('ps__btn')) opener.focus({ preventScroll: true });
@@ -296,6 +367,7 @@
       if (here === home && target.split('#')[0] !== home) { closeModal(); return; }
     } catch (err) {}
     panel.classList.add('is-loaded');
+    stageTheme();
     try {
       frame.contentWindow.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
     } catch (err) {}
@@ -305,6 +377,7 @@
     layout();
     if (current && phone.matches) setBackdrop(null);
     fitFrame();
+    fitStage();
     fitDesk();
   });
 

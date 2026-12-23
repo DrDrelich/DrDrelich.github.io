@@ -174,3 +174,70 @@ html[data-theme="dark"] .ps__thumb--dark{ display:block; }
   .ps-wrap .ps__rail{ background:none; padding:0; border-radius:0; }
 }
 .dz-card__panel.ps-desk iframe{ right:auto; bottom:auto; transform-origin:0 0; }
+
+.ps-stage__bg, .ps-stage__device{ display:none; }
+.dz-card__panel.ps-stage{ background:#F0F0F0; }
+.ps-stage .ps-stage__bg{
+  position:absolute; inset:0; z-index:0; display:block; overflow:hidden;
+  color:#14202B; font-family:"Radio Canada Big", system-ui, sans-serif;
+}
+.ps-stage .ps-stage__device{
+  position:absolute; z-index:1; left:50%; top:var(--st-y); display:block;
+  width:var(--st-w); height:var(--st-h); transform:translateX(-50%);
+  border-radius:44px; background:#F0F0F0; pointer-events:none;
+  box-shadow:0 0 0 1px rgba(20,32,43,.08), 0 24px 60px rgba(20,31,43,.3);
+}
+.dz-card__panel.ps-stage iframe{
+  z-index:2; top:calc(var(--st-y) - 24px); bottom:auto; height:calc(var(--st-h) + 48px); background:transparent;
+  clip-path:inset(24px calc((100% - var(--st-w)) / 2) round 44px);
+}
+.ps-stage .dz-card__spin{ z-index:3; border-color:rgba(20,32,43,.2); border-top-color:#14202B; }
+.ps-stage__map{
+  position:absolute; left:50%; top:var(--st-my);
+  width:var(--st-mw); height:var(--st-mh); transform:translateX(-50%);
+  background:url("nearby-map.jpg") center / 100% 100% no-repeat;
+}
+.ps-stage__attr{ position:absolute; left:14px; top:10px; margin:0; font-size:11px; line-height:16px; font-weight:500; color:#5F656C; }
+.ps-stage__cards{ position:absolute; left:0; right:0; bottom:0; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:var(--st-w); }
+.ps-stage__side{
+  display:grid; box-sizing:border-box;
+  padding:calc(48px * var(--st-k)) calc(52px * var(--st-k));
+}
+.ps-stage__card{
+  display:flex; flex-direction:column; justify-content:space-between;
+  padding:calc(28px * var(--st-k)); border-radius:calc(28px * var(--st-k));
+  background:#fff; box-shadow:0 10px 30px rgba(20,31,43,.12);
+  font-size:max(14px, calc(17px * var(--st-k))); line-height:1.45; font-weight:500;
+}
+.ps-stage__card h3{ margin:0; font-size:calc(30px * var(--st-k)); line-height:1.16; font-weight:600; letter-spacing:-.01em; text-wrap:balance; }
+.ps-stage__card p{ margin:calc(14px * var(--st-k)) 0 0; text-wrap:pretty; }
+.ps-stage__card p span{ color:#FF6A2B; }
+.ps-stage__card ol{ margin:0; padding:0; list-style:none; counter-reset:st; }
+.ps-stage__card li{ text-wrap:balance; display:flex; gap:14px; align-items:baseline; padding:calc(8px * var(--st-k)) 0; border-top:1px solid rgba(20,32,43,.28); counter-increment:st; }
+.ps-stage__card li:first-child{ border-top:0; padding-top:0; }
+.ps-stage__card li:last-child{ border-bottom:1px solid rgba(20,32,43,.28); }
+.ps-stage__card li::before{ content:counter(st); min-width:1em; font:400 calc(24px * var(--st-k))/1 "Rubik Dirt", sans-serif; color:#FF6A2B; }
+.ps-stage__full{
+  display:flex; align-items:center; gap:8px; width:fit-content;
+  position:relative; margin-top:calc(7px * var(--st-k)); border-radius:4px;
+  color:#FF6A2B; font-weight:600; text-decoration:none;
+}
+.ps-stage__full::after{ content:""; position:absolute; inset:-4px 0; }
+.ps-stage__full svg{ width:1em; height:1em; flex:none; }
+.ps-stage__full:hover{ text-decoration:underline; text-underline-offset:3px; }
+.ps-stage__full:focus-visible{ outline:2px solid #FF6A2B; outline-offset:3px; }
+.ps-stage--slim .ps-stage__side{ padding:16px 12px; }
+.ps-stage--slim .ps-stage__card{ padding:14px; border-radius:18px; font-size:14px; line-height:1.4; }
+.ps-stage--slim .ps-stage__card h3{ font-size:16px; }
+.ps-stage--slim .ps-stage__card p{ margin-top:8px; }
+.ps-stage--slim .ps-stage__card li{ gap:8px; padding:4px 0; }
+.ps-stage--slim .ps-stage__card li:first-child{ padding-top:0; }
+.ps-stage--slim .ps-stage__card li::before{ font-size:18px; }
+.dz-card__panel.ps-stage--dark.ps-stage{ background:#242426; }
+.ps-stage--dark .ps-stage__bg{ color:#fff; }
+.ps-stage--dark .ps-stage__map{ background-image:url("nearby-map-dark.jpg"); }
+.ps-stage--dark .ps-stage__device{ background:#1C1C1E; box-shadow:0 0 0 1px #3A3A3C, 0 24px 60px rgba(0,0,0,.55); }
+.ps-stage--dark .ps-stage__attr{ color:#AEAEB2; }
+.ps-stage--dark .ps-stage__card{ background:#2C2C2E; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+.ps-stage--dark .ps-stage__card li{ border-color:rgba(255,255,255,.22); }
+.ps-stage--dark .dz-card__spin{ border-color:rgba(255,255,255,.2); border-top-color:#fff; }
