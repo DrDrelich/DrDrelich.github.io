@@ -610,6 +610,12 @@
     }
     .sm img{ display:block; width:402px; height:874px; max-width:none; }
 
+    .nb-intro{
+      position:absolute; left:0; top:0; width:402px; height:874px;
+      object-fit:fill; pointer-events:none; opacity:0; transition:opacity .25s ease;
+    }
+    .nb-intro.is-playing{ opacity:1; transition-duration:0s; }
+
     .live-slot--ua{ aspect-ratio:412 / 917; }
     .ua{
       width:402px; height:894.74px;
@@ -1320,6 +1326,19 @@
     </div>
   </template>
 
+  <template id="tpl-nb-start">
+    <div class="sm"><img src="./NATIVE MOBILE APPS/nearby/1.webp" width="402" height="874" alt="" decoding="async" /><video class="nb-intro" src="./NATIVE MOBILE APPS/nearby/1-intro.mp4" width="402" height="874" preload="auto" muted playsinline disablepictureinpicture tabindex="-1"></video></div>
+  </template>
+  <template id="tpl-nb-list">
+    <div class="sm"><img src="./NATIVE MOBILE APPS/nearby/2.webp" width="402" height="874" alt="" decoding="async" /></div>
+  </template>
+  <template id="tpl-nb-needs">
+    <div class="sm"><img src="./NATIVE MOBILE APPS/nearby/3.webp" width="402" height="874" alt="" decoding="async" /></div>
+  </template>
+  <template id="tpl-nb-pharmacy">
+    <div class="sm"><img src="./NATIVE MOBILE APPS/nearby/4.webp" width="402" height="874" alt="" decoding="async" /></div>
+  </template>
+
   <template id="tpl-sm-slot">
     <div class="sm"><img src="./NATIVE MOBILE APPS/surprise-me/1.webp" width="402" height="874" alt="" decoding="async" /></div>
   </template>
@@ -1363,6 +1382,14 @@
     var IMAGE_DIR = './NATIVE MOBILE APPS/';
 
     var SECTIONS = [
+      {"title": "Native iOS application", "link": {"text": "View the prototype", "href": "https://drdrelich.github.io/portfolio/nearby/en/"}, "alt": "Nearby, a time-based city discovery app: a circle on the map of Kraków showing how far you can go and still be back within 23 minutes, the list of place categories in range, and in dark mode the Cash and Medicine needs selected on the map and the list of pharmacies with the time of the whole trip",
+       "layout": {"aspect": "2000 / 1057.9", "top": 2.269, "width": 22.95, "slot": "live-slot--dq"},
+       "overlays": [
+         {"template": "tpl-nb-start",    "left": 1.6},
+         {"template": "tpl-nb-list",     "left": 26.2},
+         {"template": "tpl-nb-needs",    "left": 50.75},
+         {"template": "tpl-nb-pharmacy", "left": 75.4}
+       ]},
       {"file": "2.webp", "w": 2000, "h": 1067, "title": "Native iOS application", "alt": "Native iOS in-flight quiz game: a flight-deck dashboard with the flight route, the last played category and a winning streak, an animated radar searching for a duel opponent for the Brussels challenge, the opponent found with their rankings, and a trivia question about Brussels sprouts",
        "layout": {"aspect": "2000 / 1110.4", "top": 2.161, "width": 22.95},
        "overlays": [
@@ -1737,9 +1764,18 @@
     liveSlots.forEach(DQ.init);
     DQ.update();
 
+    function playIntro(video){
+      if (!video || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      video.muted = true;
+      video.addEventListener('playing', function (){ video.classList.add('is-playing'); });
+      video.addEventListener('ended', function (){ video.classList.remove('is-playing'); });
+      var started = video.play();
+      if (started) started.catch(function (){});
+    }
+
     (function startEntrances(){
-      var slots = liveSlots.filter(function (s){ return s.querySelector('.cs-rise, [data-dq]'); });
-      function show(s){ s.classList.add('is-visible'); DQ.play(s); }
+      var slots = liveSlots.filter(function (s){ return s.querySelector('.cs-rise, [data-dq], .nb-intro'); });
+      function show(s){ s.classList.add('is-visible'); DQ.play(s); playIntro(s.querySelector('.nb-intro')); }
       if (!('IntersectionObserver' in window)){
         slots.forEach(show);
         return;
