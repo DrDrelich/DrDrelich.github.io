@@ -1442,13 +1442,13 @@
     if (!draft.t) closePop();
   }
   function renderAddr() {
-    const q = addrIn.value.trim(), typing = q.length >= 3, ck = org.label || '';
+    const q = addrIn.value.trim(), typing = q.length >= 2, ck = org.label || '';
     ckCls = lastCheck !== null && lastCheck !== ck ? ' draw' : '';
     lastCheck = ck;
     addrClear.hidden = !q;
     meBox.innerHTML = `<button class="arow" id="meRow"><span class="adisc me">${ARROW_ICON}</span><span class="atx"><b>Moja lokalizacja</b><span>${ME.area}</span></span>${org.label ? '' : CHECK()}</button>` + (geoNote ? `<div class="aempty geo" role="status">${geoNote}</div>` : '');
     shown = typing ? suggest(q) : recents;
-    const miss = typing && !!ADDR && !shown.length;
+    const miss = q.length >= 3 && !!ADDR && !shown.length;
     addrErr.textContent = miss ? 'Nie znamy takiego adresu ani miejsca w Krakowie. W tej wersji dane obejmują tylko Kraków.' : '';
     addrIn.setAttribute('aria-invalid', miss);
     const at = typing ? addrGroup : dayGroup;
@@ -1562,7 +1562,7 @@
   }
   function resolveAddr() {
     const q = addrIn.value.trim();
-    if (q.length < 3) return null;
+    if (q.length < 2) return null;
     if (picked && picked.text === q) return picked;
     return suggest(q)[0] || null;
   }
@@ -1579,7 +1579,7 @@
   addrIn.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
-    if (addrIn.value.trim().length < 3 || resolveAddr()) { closePanel(); return; }
+    if (addrIn.value.trim().length < 2 || resolveAddr()) { closePanel(); return; }
     if (RM.matches) return;
     const f = addrIn.closest('.afield');
     f.classList.remove('shake');
