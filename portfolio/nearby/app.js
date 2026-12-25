@@ -69,7 +69,7 @@
   const rLin = k => W * (0.25 + 0.65 * (k - 1) / 9) / 2;
 
   const esc = v => String(v).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch]));
-  const DATA = await fetch('dane/miejsca.json?v=3').then(r => r.json());
+  const DATA = await fetch('dane/miejsca.json?v=4').then(r => r.json());
   const parseH = h => h === 1 ? 'all' : h ? h.split('|').map(d => d === 'x' ? null : d ? d.split(',').map(r => r.split('-').map(Number)) : []) : null;
   const ALL = DATA.poi.map(([cat, la, ln, name, addr, h, bar]) => ({cat, kind: bar ? 'bar' : cat, lat: la / 1e5, lng: ln / 1e5, name: esc(name), addr: esc(addr), h: parseH(h), x: 0, y: 0, d: 0}));
   const pt5 = a => ({...a, text: a.label, num: true, label: esc(a.label), lat: a.lat / 1e5, lng: a.lng / 1e5});
@@ -1254,28 +1254,67 @@
   });
 
   const norm = s => s.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  let ADDR = null, addrLoad = null;
+  let ADDR = null, OBJ = [], addrLoad = null;
+  const KIND = {ul: 'ul.', ulica: 'ul.', pl: 'pl.', plac: 'pl.', al: 'al.', aleja: 'al.', aleje: 'al.', os: 'os.', osiedle: 'os.'};
+  const KIND_RE = /^\s*(ulica|ul|plac|pl|aleja|aleje|al|osiedle|os)(?:\.\s*|\s+)/i;
+  const ABBR = {sw: ['swietego', 'swietej', 'swietych'], ks: ['ksiedza', 'ksiecia'], gen: ['generala'], prof: ['profesora'], dr: ['doktora'], plk: ['pulkownika'], ppor: ['podporucznika'], por: ['porucznika'], mjr: ['majora'], kpt: ['kapitana'], rtm: ['rotmistrza'], marsz: ['marszalka'], bp: ['biskupa'], abp: ['arcybiskupa'], kard: ['kardynala'], hm: ['harcmistrza', 'harcmistrzyni'], inz: ['inzyniera'], bl: ['blogoslawionego', 'blogoslawionej']};
+  const plain = v => norm(v).replace(/([a-z])\./g, '$1 ').replace(/(^|\s)(im|imienia)\s+/g, '$1').replace(/\s+/g, ' ').trim();
+  const expand = name => {
+    let all = [''];
+    for (const w of name.split(' ')) all = all.flatMap(a => (ABBR[w] || [w]).map(x => a ? a + ' ' + x : x)).slice(0, 6);
+    return all;
+  };
+  const SHORT = Object.entries(ABBR).flatMap(([a, l]) => l.map(w => [w, a]));
+  const fold = v => SHORT.reduce((t, [w, a]) => t.replace(new RegExp('(^|\\s)' + w + '(?=\\s|$)', 'g'), '$1' + a), v.replace(/["„”“'’]/g, '').replace(/(^|\s)pw\s+/g, '$1'));
+  const mkKey = (key, name) => {
+    const words = key.split(/[\s-]+/);
+    return {key, name, words, starts: [0, ...[...key.matchAll(/[\s-]+/g)].map(m => m.index + m[0].length)]};
+  };
+  const inOrder = (words, name) => {
+    let i = 0;
+    for (const w of name.split(/[\s-]+/)) {
+      while (i < words.length && !words[i].startsWith(w)) i++;
+      if (i++ >= words.length) return false;
+    }
+    return true;
+  };
+  const inRange = (v, n) => {
+    if (!/^\d+$/.test(n)) return false;
+    const x = +n, m = v.match(/^(\d+)[a-z]?\s*-\s*(\d+)[a-z]?$/);
+    if (m) return x >= +m[1] && x <= +m[2] && (x - m[1]) % 2 === 0;
+    return /[;,]/.test(v) && v.replace(/"/g, '').split(/[;,]/).some(p => p.trim() === n);
+  };
   function loadAddr() {
-    if (!addrLoad) addrLoad = fetch('dane/adresy.json?v=1').then(r => r.json()).then(j => {
-      ADDR = j.ulice.map(r => ({base: r[0], key: norm(r[0].replace(/^(ul\.|pl\.|al\.|os\.)\s+/, '')), lat: r[1], lng: r[2], nums: r.slice(3)}));
-      for (const st of ADDR) { st.words = st.key.split(/[\s-]+/); st.starts = [0, ...[...st.key.matchAll(/[\s-]+/g)].map(m => m.index + m[0].length)]; }
+    if (!addrLoad) addrLoad = fetch('dane/adresy.json?v=3').then(r => r.json()).then(j => {
+      const row = (r, part) => {
+        const keys = [r[0], ...(j.inne[r[0]] || [])].map(v => mkKey(plain(v.replace(KIND_RE, '')), v));
+        return {base: r[0], key: keys[0].key, keys, part, lat: r[1], lng: r[2], nums: r.slice(3)};
+      };
+      ADDR = [...j.ulice.map(r => row(r, false)), ...j.dzielnice.map(r => row(r, true))];
+      const obj = (names, lat, lng, area, own, en) => ({obj: true, own, area: area || 'Kraków', lat, lng, key: norm(names[0]), keys: names.map(v => mkKey(fold(plain(v.replace(KIND_RE, ''))), v)).concat(en ? {...mkKey(fold(plain(en)), en), en: names[0]} : [])});
+      const per = {}, food = DATA.poi.filter(p => (p[0] === 'res' || p[0] === 'kaw') && !['Kawiarnia', 'Restauracja', 'Fast food', 'Bar', 'Pub'].includes(p[3]));
+      for (const p of food) per[p[3]] = (per[p[3]] || 0) + 1;
+      OBJ = [...j.obiekty.map(r => obj([r[0], ...r.slice(5)], r[1], r[2], r[3], 0.25, r[4])), ...food.filter(p => per[p[3]] < 4).map(p => obj([p[3]], p[1], p[2], p[4], 0.4))];
       if (ME.gps) ME.area = nearAddr(ME.lat, ME.lng) || ME.area;
       if (panel === addrPanel) renderAddr();
     }).catch(() => { addrLoad = null; });
     return addrLoad;
   }
-  const mkA = (st, i) => i < 0
-    ? {text: st.base, num: false, label: esc(st.base), area: 'Kraków', lat: st.lat / 1e5, lng: st.lng / 1e5}
+  const mkA = (st, i, name) => st.obj
+    ? {text: name, num: true, label: esc(name), area: esc(st.area), lat: st.lat / 1e5, lng: st.lng / 1e5}
+    : i < 0
+    ? {text: st.base, num: st.part, label: esc(st.base), area: 'Kraków', lat: st.lat / 1e5, lng: st.lng / 1e5}
     : {text: st.base + ' ' + st.nums[i], num: true, label: esc(st.base + ' ' + st.nums[i]), area: 'Kraków', lat: (st.lat + st.nums[i + 1]) / 1e5, lng: (st.lng + st.nums[i + 2]) / 1e5};
+  const raw = v => new DOMParser().parseFromString(v, 'text/html').body.textContent;
   const R_KEY = 'nearby-ostatnie';
   let recents = [];
   try {
     const v = JSON.parse(localStorage.getItem(R_KEY));
-    if (Array.isArray(v)) recents = v.filter(a => a && typeof a.text === 'string' && a.lat >= BB[0] && a.lat <= BB[2] && a.lng >= BB[1] && a.lng <= BB[3]).slice(0, 3).map(a => ({text: a.text, num: !!a.num, label: esc(a.text), area: 'Kraków', lat: a.lat, lng: a.lng, me: !!a.me}));
+    if (Array.isArray(v)) recents = v.filter(a => a && typeof a.text === 'string' && a.lat >= BB[0] && a.lat <= BB[2] && a.lng >= BB[1] && a.lng <= BB[3]).slice(0, 3).map(a => ({text: a.text, num: !!a.num, label: esc(a.text), area: typeof a.area === 'string' ? esc(a.area) : 'Kraków', lat: a.lat, lng: a.lng, me: !!a.me}));
   } catch (err) {}
   function remember(a) {
-    recents = [a, ...recents.filter(r => r.label !== a.label && !(a.me && r.me && Math.hypot(r.lat - a.lat, (r.lng - a.lng) * 0.643) * 111200 < 60))].slice(0, 3);
-    try { localStorage.setItem(R_KEY, JSON.stringify(recents.map(({text, num, lat, lng, me}) => ({text, num, lat, lng, me})))); } catch (err) {}
+    recents = [a, ...recents.filter(r => !(r.label === a.label && r.area === a.area) && !(a.me && r.me && Math.hypot(r.lat - a.lat, (r.lng - a.lng) * 0.643) * 111200 < 60))].slice(0, 3);
+    try { localStorage.setItem(R_KEY, JSON.stringify(recents.map(({text, num, area, lat, lng, me}) => ({text, num, area: raw(area), lat, lng, me})))); } catch (err) {}
     if (panel === addrPanel) renderAddr();
   }
   function fuzzy(a, b, k) {
@@ -1296,38 +1335,66 @@
     const best = Math.min(...p);
     return best > k ? null : {d: best, full: p[m] <= k};
   }
-  function suggest(q) {
-    const m = q.match(/\d+\s*[a-z]?(\/\d+[a-z]?)?/i), num = m ? m[0].replace(/\s+/g, '').toLowerCase() : '';
-    const name = norm(q.replace(/\d.*$/, '').replace(/^\s*(ul\.?|ulica|pl\.?|plac|al\.?|aleja|os\.?|osiedle)\s+/i, '').trim());
-    if (!name || !ADDR) return [];
-    const hits = [], k = name.length >= 8 ? 2 : name.length >= 4 ? 1 : 0;
-    for (const st of ADDR) {
-      const sc = st.key === name ? 0 : st.key.startsWith(name) ? 1 : st.words.some(w => w.startsWith(name)) ? 2 : st.key.includes(name) ? 3 : -1;
-      if (sc >= 0) { hits.push([sc, st, !sc]); continue; }
-      if (!k) continue;
-      let f = null;
-      for (const s of st.starts) {
-        const r = fuzzy(name, st.key.slice(s), k);
-        if (r && (!f || r.d < f.d || (r.d === f.d && r.full && !f.full))) f = r;
+  function score(st, name, digits, k) {
+    let best = null;
+    for (const {key, words, starts, name: full, en} of st.keys) {
+      if (!digits.every(d => words.some(w => w.includes(d)))) continue;
+      const sc = key === name ? 0 : key.startsWith(name) ? 1 : words.some(w => w.startsWith(name)) ? 2 : key.includes(name) || inOrder(words, name) ? 3 : -1;
+      if (sc >= 0) { if (!best || sc < best[0]) best = [sc, !sc, en && sc > 1 ? en : full]; continue; }
+      if (!k || !digits.every(d => words.includes(d))) continue;
+      for (const s of starts) {
+        const r = fuzzy(name, key.slice(s), k);
+        if (r && (!best || 4 + r.d < best[0] || (4 + r.d === best[0] && r.full && !best[1]))) best = [4 + r.d, r.full, en || full];
       }
-      if (f) hits.push([4 + f.d, st, f.full]);
     }
-    hits.sort((a, b) => a[0] - b[0] || b[1].nums.length - a[1].nums.length || a[1].key.localeCompare(b[1].key, 'pl'));
+    return best;
+  }
+  function suggest(q) {
+    if (!ADDR) return [];
+    const pre0 = q.match(KIND_RE), kind = pre0 ? KIND[pre0[1].toLowerCase()] : '';
+    const rest = (pre0 ? q.slice(pre0[0].length) : q).replace(/(\d)\.(?=\s|$)/g, '$1').replace(/\s+(blok|bl\.?|numer|nr\.?)\s*(?=\d)/i, ' ').replace(/\s+/g, ' ').trim();
+    const reads = [[rest, '']];
+    for (const m of rest.matchAll(/\d+\s*[a-z]?([\/-]\d+[a-z]?)?/gi)) reads.push([rest.slice(0, m.index).replace(/[\s,]+$/, ''), m[0].replace(/\s+/g, '').toLowerCase()]);
+    const hits = [];
+    for (const [part, num] of reads) {
+      const typed = plain(part);
+      if (!typed) continue;
+      const names = expand(typed), wide = names[0] !== typed || names.length > 1, from = hits.length;
+      for (const [name, near] of [...(wide ? names.map(n => [n, false]) : []), ...names.map(n => [n, true])]) {
+        if (wide && near && hits.length > from && !hits[from].near) break;
+        const k = !near ? 0 : name.length >= 8 ? 2 : name.length >= 4 ? 1 : 0, digits = name.match(/\d+/g) || [];
+        for (const st of ADDR) {
+          const own = kind && st.base.startsWith(kind) ? 0.5 : 0, best = score(st, name, digits, k);
+          if (best && !(st.part && num && best[0])) hits.push(Object.assign([best[0] - own, st, best[1], num], {near}));
+        }
+      }
+      if (num) continue;
+      const name = fold(typed), digits = name.match(/\d+/g) || [], k = name.length >= 8 ? 2 : name.length >= 4 ? 1 : 0;
+      for (const st of OBJ) {
+        const best = score(st, name, digits, k);
+        if (best) hits.push([best[0] + st.own, st, best[1], '', best[2]]);
+      }
+    }
+    hits.sort((a, b) => a[0] - b[0] || (b[1].nums || '').length - (a[1].nums || '').length || a[1].key.localeCompare(b[1].key, 'pl'));
     const out = [];
-    for (const [sc, st, full] of hits) {
+    const add = a => { if (out.length < 5 && !out.some(o => o.label === a.label && o.area === a.area)) out.push(a); };
+    for (const [, st, full, num, name] of hits) {
       if (out.length >= 5) break;
-      if (!num) { out.push(mkA(st, -1)); continue; }
-      let exact = -1;
+      if (!num) { add(mkA(st, -1, name)); continue; }
+      let exact = -1, range = -1;
       const pre = [];
       for (let i = 0; i < st.nums.length; i += 3) {
         const n = st.nums[i].toLowerCase();
         if (n === num) { exact = i; break; }
-        if (n.startsWith(num)) pre.push(i);
+        if (range < 0 && inRange(n, num)) range = i;
+        else if (n.startsWith(num)) pre.push(i);
       }
-      if (exact >= 0) out.push(mkA(st, exact));
-      else if (full && !pre.length) out.push(mkA(st, -1));
-      else for (const i of pre.slice(0, 2)) if (out.length < 5) out.push(mkA(st, i));
+      if (exact < 0) exact = range;
+      if (exact >= 0) add(mkA(st, exact));
+      else if (full && !pre.length) add(mkA(st, -1));
+      else for (const i of pre.slice(0, 2)) add(mkA(st, i));
     }
+    if (!out.length) for (const [sc, st] of hits) if (sc < 4 && out.length < 3) add(mkA(st, -1));
     return out;
   }
   function nearPt(lat, lng) {
@@ -1348,7 +1415,7 @@
 
   addrPanel.innerHTML = headHTML('Punkt startu') + `<div class="ps-body">
     <div class="mebox" id="meBox"></div>
-    <div class="pgroup"><div class="pg-top"><span>lub inne miejsce</span></div><div class="aerr" id="addrErr" role="status" aria-live="polite"></div><label class="afield"><span class="apin">${PIN_ICON(20)}</span><input id="addrIn" type="text" placeholder="Skąd startujesz? Ulica, nr budynku" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Adres startu" aria-describedby="addrErr"><button class="aclear" id="addrClear" type="button" hidden aria-label="Wyczyść">${X_ICON}</button></label></div>
+    <div class="pgroup"><div class="pg-top"><span>lub inne miejsce</span></div><div class="aerr" id="addrErr" role="status" aria-live="polite"></div><label class="afield"><span class="apin">${PIN_ICON(20)}</span><input id="addrIn" type="text" placeholder="Skąd startujesz? Adres lub miejsce" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Adres lub miejsce startu" aria-describedby="addrErr"><button class="aclear" id="addrClear" type="button" hidden aria-label="Wyczyść">${X_ICON}</button></label></div>
     <div class="pgroup"><div class="pg-top"><span>Dzień</span></div><div class="tags">${KINDS.map(k => `<button class="chip" data-w="${k[0]}">${k[1]}</button>`).join('')}</div>
       <div class="when-box">
         <div class="prow"><span class="pr-l">Godzina</span><span class="tpick"><button class="tnow" id="timeBtn" type="button" aria-haspopup="dialog" aria-expanded="false"><span id="timeTxt">Teraz</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M6 9.5l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="treset" id="timeReset" type="button" hidden aria-label="Wróć do teraz">${X_ICON}</button><div class="tpop" id="timePop" role="dialog" aria-label="Wybór godziny" hidden><div class="tband"></div><div class="wheel" id="wheelH" tabindex="0" role="spinbutton" aria-label="Godzina"></div><div class="wheel" id="wheelM" tabindex="0" role="spinbutton" aria-label="Minuty"></div></div></span></div>
@@ -1382,12 +1449,12 @@
     meBox.innerHTML = `<button class="arow" id="meRow"><span class="adisc me">${ARROW_ICON}</span><span class="atx"><b>Moja lokalizacja</b><span>${ME.area}</span></span>${org.label ? '' : CHECK()}</button>` + (geoNote ? `<div class="aempty geo" role="status">${geoNote}</div>` : '');
     shown = typing ? suggest(q) : recents;
     const miss = typing && !!ADDR && !shown.length;
-    addrErr.textContent = miss ? 'Nie znamy takiego adresu w Krakowie. W tej wersji dane obejmują tylko Kraków.' : '';
+    addrErr.textContent = miss ? 'Nie znamy takiego adresu ani miejsca w Krakowie. W tej wersji dane obejmują tylko Kraków.' : '';
     addrIn.setAttribute('aria-invalid', miss);
     const at = typing ? addrGroup : dayGroup;
     if (addrList.previousElementSibling !== at) at.after(addrList);
     if (!typing) {
-      addrList.innerHTML = !recents.length ? '' : '<div class="alabel">Ostatnie</div>' + recents.map((a, i) => rowA(a, i, '', '', !!org.label && a.label === org.label)).join('');
+      addrList.innerHTML = !recents.length ? '' : '<div class="alabel">Ostatnie</div>' + recents.map((a, i) => rowA(a, i, '', '', !!org.label && a.text === org.label)).join('');
     } else {
       addrList.innerHTML = shown.length ? '<div class="alabel">Podpowiedzi</div>' + shown.map((a, i) => rowA(a, i)).join('') : ADDR ? '' : '<div class="aempty">Wczytuję adresy Krakowa…</div>';
     }
@@ -1504,7 +1571,7 @@
     addrIn.value = '';
     picked = null;
     if (!a) return;
-    flyTo(a.lat, a.lng, a.label, 180);
+    flyTo(a.lat, a.lng, a.text, 180);
     cardUsed();
     remember({...a, me: false});
   }
