@@ -16,7 +16,7 @@
     ]
   };
   var base = 'assets/prototypes-strip/';
-  var arrow = '<img class="ps__ext" src="assets/new-layout/group6.svg" width="7" height="7" alt="" />';
+  var arrow = '<svg class="ps__ext" viewBox="0 0 8 8" aria-hidden="true"><path d="M1 7L7 1M7 6V1H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var stage = document.querySelector('.stage');
   var canvasWrap = document.querySelector('.canvas-wrap');
   if (!stage || !canvasWrap) return;

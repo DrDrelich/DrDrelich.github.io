@@ -53,8 +53,7 @@ html[data-theme="dark"] .ps__thumb--dark{ display:block; }
 }
 .ps__btn:hover{ background:var(--ink); color:var(--card); }
 .ps__btn:focus-visible{ outline:2px solid var(--forest); outline-offset:2px; }
-.ps__ext{ width:7px; height:7px; flex:none; }
-.ps__btn:hover .ps__ext{ filter:invert(1); }
+.ps__ext{ width:7px; height:7px; flex:none; overflow:visible; }
 
 .ps-wrap.is-compact .ps__kind{ margin-top:2px; font-size:9.5px; line-height:12px; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
 .ps-wrap.is-compact .ps__item{ padding:6px; gap:10px; }
