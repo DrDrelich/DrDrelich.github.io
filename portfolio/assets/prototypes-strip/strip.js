@@ -6,7 +6,7 @@
       { name: 'Urban', kind: 'SaaS Traffic dashboard', href: 'urban/', thumb: 'urban.jpg', thumbDark: 'urban-dark.jpg', theme: true },
       { name: 'Crystal Ball', kind: 'WebGL Q&amp;A tool', href: 'crystalball/', thumb: 'crystal.jpg' },
       { name: 'Starboard', kind: 'Space project<br />management deck', href: 'https://drdrelich.github.io/command-deck-space-project-management/starboard-index.html', thumb: 'starboard.jpg?v=4', desk: 1280 },
-      { name: 'Your Destiny', kind: 'Slot-machine story', href: '../your-destiny/', thumb: 'destiny.jpg', backdrop: 'destiny-bg.jpg', ratio: 402 / 874 }
+      { name: 'Your Destiny', kind: 'Slot-machine story', href: '../your-destiny/', thumb: 'destiny.jpg', backdrop: 'destiny-bg.jpg', ratio: 402 / 874, info: true }
     ],
     cases: [
       { name: 'Fintech', title: 'Configurable Operator Dashboards', kind: 'Configurable operator<br />dashboards', href: 'fintech-dashboards-case-study.html', thumb: 'cs-fintech.jpg' },
@@ -200,11 +200,42 @@
   var byPointer = function (on) { modal.classList.toggle('dz-pointer', on); };
   document.addEventListener('keydown', function () { if (modal.classList.contains('dz-pointer')) byPointer(false); }, true);
 
+  var fullLink = function (href) {
+    return '<a class="ps-stage__full" href="' + href + '"' + blank + ' aria-label="View full size, opens in a new tab">View full size' +
+      '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 3H3.8A1.3 1.3 0 0 0 2.5 4.3v7.9a1.3 1.3 0 0 0 1.3 1.3h7.9a1.3 1.3 0 0 0 1.3-1.3V9.5M9.5 2.5h4v4M13.5 2.5 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
+  };
   var current = null;
+  var tale = null;
+  var buildTale = function (it) {
+    var font = document.createElement('link');
+    font.rel = 'stylesheet';
+    font.href = 'https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Rubik+Mono+One&display=swap';
+    document.head.appendChild(font);
+    tale = document.createElement('div');
+    tale.className = 'ps-tale';
+    tale.innerHTML =
+      '<div class="ps-stage__cards"><div class="ps-stage__side"><div class="ps-stage__card">' +
+        '<h3>Discover your destiny</h3>' +
+        '<p>Two reels, 25 random pairs, 75 destinies.<br /><span>You can discover only one path in life.</span><br />The others remain inaccessible.</p>' +
+      '</div></div>' +
+      '<div class="ps-stage__side"><div class="ps-stage__card"><ol>' +
+        '<li>Pull the lever to spin the reels</li><li>Unlock the mysterious box</li><li>Pick one of three envelopes</li>' +
+      '</ol>' + fullLink(it.href) + '</div></div></div>';
+    panel.insertBefore(tale, panel.firstChild);
+  };
   var fitFrame = function () {
+    if (tale) tale.hidden = true;
     if (!current) return;
-    var w = Math.floor(panel.clientHeight * current.ratio);
-    panel.style.setProperty('--ps-fw', Math.min(w, 480, panel.clientWidth) + 'px');
+    var h = panel.clientHeight, pw = panel.clientWidth;
+    var w = Math.min(Math.floor(h * current.ratio), 480, pw);
+    panel.style.setProperty('--ps-fw', w + 'px');
+    var side = (pw - w) / 2;
+    if (!current.info || side < 220) return;
+    if (!tale) buildTale(current);
+    tale.hidden = false;
+    tale.style.setProperty('--st-k', Math.min(1, (h - 48) / 852).toFixed(5));
+    tale.style.setProperty('--st-w', w + 'px');
+    tale.classList.toggle('ps-stage--slim', side < 300);
   };
   var desk = null;
   var fitDesk = function () {
@@ -220,7 +251,7 @@
     current = it && it.backdrop && !phone.matches ? it : null;
     panel.classList.toggle('ps-backdrop', !!current);
     if (current) panel.style.setProperty('--ps-bg', 'url("' + new URL(base + current.backdrop, location.href).href + '")');
-    else { panel.style.removeProperty('--ps-bg'); panel.style.removeProperty('--ps-fw'); }
+    else { panel.style.removeProperty('--ps-bg'); panel.style.removeProperty('--ps-fw'); if (tale) tale.hidden = true; }
   };
 
   var stageOn = false;
@@ -243,9 +274,7 @@
       '</div></div>' +
       '<div class="ps-stage__side"><div class="ps-stage__card"><ol>' +
         '<li>Drag the circle to set your time</li><li>Select what you need. Pick a place</li><li>Walk there, stay there, and&nbsp;walk&nbsp;back</li>' +
-      '</ol><a class="ps-stage__full" href="' + stageItem.href + '"' + blank + ' aria-label="View full size, opens in a new tab">View full size' +
-        '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 3H3.8A1.3 1.3 0 0 0 2.5 4.3v7.9a1.3 1.3 0 0 0 1.3 1.3h7.9a1.3 1.3 0 0 0 1.3-1.3V9.5M9.5 2.5h4v4M13.5 2.5 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      '</a></div></div></div>';
+      '</ol>' + fullLink(stageItem.href) + '</div></div></div>';
     stageDev = document.createElement('div');
     stageDev.className = 'ps-stage__device';
     panel.insertBefore(stageDev, panel.firstChild);
