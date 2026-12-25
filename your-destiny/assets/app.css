@@ -7,7 +7,6 @@
   --blue: #1F6FD1;
   --blue-2: #1E70D6;
   --yellow: #FFCB2E;
-  --backdrop: #E8E2D4;
 }
 
 * { box-sizing: border-box; }
@@ -42,7 +41,11 @@ p, h1, h2 { margin: 0; }
 }
 @supports (overflow: clip) { .app { overflow: clip; } }
 @media (min-width: 560px) {
-  html, body { background: var(--backdrop); }
+  body { background: none; }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: url(img/bg-confetti.svg) center top / 1920px, linear-gradient(#FEFDFB 45%, #E8E7E5);
+  }
   .app { box-shadow: 0 0 0 1px rgba(27, 58, 138, .08), 0 30px 80px rgba(27, 58, 138, .16); }
 }
 @media (min-width: 560px) and (min-height: 560px) {
