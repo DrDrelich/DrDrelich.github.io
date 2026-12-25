@@ -585,7 +585,7 @@
         }
       }
       const vk = Math.round(px) + ',' + Math.round(py);
-      if (vk !== veilKey) {
+      if (vk !== veilKey && !tapSel.flat) {
         veilKey = vk;
         const m = `radial-gradient(circle at ${Math.round(px)}px ${Math.round(py)}px, transparent 26px, #000 33px)`;
         scrim.style.webkitMaskImage = m;
@@ -947,10 +947,10 @@
     const L = .2126 * l[0] + .7152 * l[1] + .0722 * l[2];
     return FG[hex] = 1.05 / (L + .05) >= (L + .05) / .0636 ? '#FFFFFF' : '#14202B';
   }
-  function rowHTML(p, R, col) {
+  function rowHTML(p, R, col, at) {
     const c = CAT[p.cat];
     const over = p.d > R ? `<span class="over">+${Math.max(1, trip(p.d) - trip(R))} min beyond your range</span>` : '';
-    return `<div class="row"><div class="tile" style="background:${c.col}">${iconSvg(p.cat, 22)}</div><div class="desc"><div class="nm">${p.name}</div><div class="ad">${p.addr ? p.addr + ', ' : ''}<span class="dist">${Math.round(p.d / 5) * 5} m</span></div>${statusHTML(p)}${over}</div><div class="tm"><div class="mm"><b>${trip(p.d)}</b><span>min</span>${TW}</div><a class="nav" style="--nc:${col};--nt:${ink(col)}" href="${navUrl(p)}" target="_blank" rel="noopener" aria-label="Navigate to ${p.name}">${WALK_ICON}Navigate</a></div></div>`;
+    return `<div class="row pc-row"><button class="pc-open" ${at} aria-label="Details: ${p.name}"></button><div class="tile" style="background:${c.col}">${iconSvg(p.cat, 22)}</div><div class="desc"><div class="nm">${p.name}</div><div class="ad">${p.addr ? p.addr + ', ' : ''}<span class="dist">${Math.round(p.d / 5) * 5} m</span></div>${statusHTML(p)}${over}</div><div class="tm"><div class="mm"><b>${trip(p.d)}</b><span>min</span>${TW}</div><a class="nav" style="--nc:${col};--nt:${ink(col)}" href="${navUrl(p)}" target="_blank" rel="noopener" aria-label="Navigate to ${p.name}">${WALK_ICON}Navigate</a></div></div>`;
   }
   function groupHTML(g, R, gx0) {
     const gx = gx0 && (!gx0.cats || g.all.some(p => gx0.cats.has(p.kind))) ? gx0 : null;
@@ -960,7 +960,7 @@
     if (open) {
       if (g.inn.length) {
         const lim = moreN.get(g.key) || 5;
-        rows = g.inn.slice(0, lim).map(p => rowHTML(p, R, g.col)).join('');
+        rows = g.inn.slice(0, lim).map(p => rowHTML(p, R, g.col, `data-p="${POIS.indexOf(p)}"`)).join('');
         const more = g.inn.length - lim;
         if (more > 0) {
           const nx = Math.min(10, more), lab = nx === 1 ? 'Show the last one' : `Show next ${nx}`, aria = nx === 1 ? `Show the last place, ${g.label}` : `Show next ${nx} ${plural(nx)}, ${g.label}`;
@@ -968,7 +968,7 @@
         }
       } else if (g.all.length) {
         const near = gx ? g.all.filter(p => p.d <= gx.k * 100).slice(0, 5) : [];
-        rows = (near.length ? near : [g.all[0]]).map(p => rowHTML(p, R, g.col)).join('');
+        rows = (near.length ? near : [g.all[0]]).map(p => rowHTML(p, R, g.col, `data-p="${POIS.indexOf(p)}"`)).join('');
       }
     }
     return `<div class="group${open ? ' open' : ''}"><button class="gh${g.key[0] === 't' ? ' need"' : `" style="background:${g.col};color:${dark ? '#14202B' : g.col === '#569792' ? '#FFFFFF' : fg(g.col)}"`} data-key="${g.key}" aria-expanded="${open}"><span class="nm">${g.label}</span><span class="ct">${g.inn.length}</span><span class="sp"></span><span class="nb">${info}</span>${chev(open)}</button>${rows}</div>`;
@@ -1103,6 +1103,13 @@
       updatePanel();
       const nb = groupsEl.querySelector(`[data-more="${key}"]`);
       if (nb && e.detail === 0) nb.focus();
+      return;
+    }
+    const o = e.target.closest('[data-p]');
+    if (o) {
+      const p = POIS[+o.dataset.p], full = ui.st === 'full';
+      openPick({p, ps: [p], cats: {[p.cat]: 1}, inside: p.d <= state.k * 100 ? 'in' : 'out'}, full);
+      if (!e.detail) { pickFrom = o; placePanel.querySelector('[data-close]').focus(); }
       return;
     }
     const h = e.target.closest('.gh');
@@ -1246,7 +1253,17 @@
   const mkA = (st, i) => i < 0
     ? {text: st.base, num: false, label: esc(st.base), area: 'Kraków', lat: st.lat / 1e5, lng: st.lng / 1e5}
     : {text: st.base + ' ' + st.nums[i], num: true, label: esc(st.base + ' ' + st.nums[i]), area: 'Kraków', lat: (st.lat + st.nums[i + 1]) / 1e5, lng: (st.lng + st.nums[i + 2]) / 1e5};
-  let recents = DATA.ostatnie.map(pt5);
+  const R_KEY = 'nearby-ostatnie';
+  let recents = [];
+  try {
+    const v = JSON.parse(localStorage.getItem(R_KEY));
+    if (Array.isArray(v)) recents = v.filter(a => a && typeof a.text === 'string' && a.lat >= BB[0] && a.lat <= BB[2] && a.lng >= BB[1] && a.lng <= BB[3]).slice(0, 4).map(a => ({text: a.text, num: !!a.num, label: esc(a.text), area: 'Kraków', lat: a.lat, lng: a.lng, me: !!a.me}));
+  } catch (err) {}
+  function remember(a) {
+    recents = [a, ...recents.filter(r => r.label !== a.label && !(a.me && r.me && Math.hypot(r.lat - a.lat, (r.lng - a.lng) * 0.643) * 111200 < 60))].slice(0, 4);
+    try { localStorage.setItem(R_KEY, JSON.stringify(recents.map(({text, num, lat, lng, me}) => ({text, num, lat, lng, me})))); } catch (err) {}
+    if (panel === addrPanel) renderAddr();
+  }
   function fuzzy(a, b, k) {
     const n = a.length, m = b.length;
     let p2 = null, p = Array.from({length: m + 1}, (_, j) => j);
@@ -1299,16 +1316,20 @@
     }
     return out;
   }
-  function nearAddr(lat, lng) {
-    if (!ADDR) return '';
-    let best = '', bd = 60;
+  function nearPt(lat, lng) {
+    if (!ADDR) return null;
+    let best = null, bd = 60;
     for (const st of ADDR) {
       for (let i = 0; i < st.nums.length; i += 3) {
         const d = Math.hypot((st.lat + st.nums[i + 1]) / 1e5 - lat, ((st.lng + st.nums[i + 2]) / 1e5 - lng) * 0.643) * 111200;
-        if (d < bd) { bd = d; best = st.base + ' ' + st.nums[i]; }
+        if (d < bd) { bd = d; best = [st, i]; }
       }
     }
-    return best ? esc(best) + ', Kraków' : '';
+    return best && mkA(best[0], best[1]);
+  }
+  function nearAddr(lat, lng) {
+    const a = nearPt(lat, lng);
+    return a ? a.label + ', Kraków' : '';
   }
 
   addrPanel.innerHTML = headHTML('Starting Point') + `<div class="ps-body">
@@ -1352,7 +1373,7 @@
     const at = typing ? addrGroup : dayGroup;
     if (addrList.previousElementSibling !== at) at.after(addrList);
     if (!typing) {
-      addrList.innerHTML = '<div class="alabel">Recents</div>' + recents.map((a, i) => rowA(a, i, '', '', !!org.label && a.label === org.label)).join('');
+      addrList.innerHTML = !recents.length ? '' : '<div class="alabel">Recents</div>' + recents.map((a, i) => rowA(a, i, '', '', !!org.label && a.label === org.label)).join('');
     } else {
       addrList.innerHTML = shown.length ? '<div class="alabel">Suggestions</div>' + shown.map((a, i) => rowA(a, i)).join('') : ADDR ? '' : '<div class="aempty">Loading Kraków addresses…</div>';
     }
@@ -1396,6 +1417,10 @@
       if (e && e.code === 1) { atHome(); return 'odmowa'; }
       return 'blad';
     }).finally(() => { geoReq = null; locating = false; noGps = !ME.gps; setAway(away); dirty = true; });
+    Promise.all([geoReq, fine.catch(() => {})]).then(([r]) => r === 'ok' && loadAddr().then(() => {
+      const a = ME.gps && nearPt(ME.lat, ME.lng);
+      if (a) remember({...a, me: true});
+    }));
     return geoReq;
   }
   const startMe = back => {
@@ -1467,7 +1492,7 @@
     if (!a) return;
     flyTo(a.lat, a.lng, a.label, 180);
     cardUsed();
-    recents = [a, ...recents.filter(r => r.label !== a.label)].slice(0, 4);
+    remember({...a, me: false});
   }
   addrIn.addEventListener('input', renderAddr);
   addrIn.addEventListener('keydown', e => {
@@ -1664,6 +1689,8 @@
     btnSet.setAttribute('aria-expanded', 'false');
     btnAddr.setAttribute('aria-expanded', 'false');
     if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur();
+    if (pickFrom && pickFrom.isConnected && !quick) pickFrom.focus();
+    pickFrom = null;
     setTimeout(() => { if (panel !== el) el.hidden = true; }, quick ? 0 : 320);
     if (!quick && el !== placePanel) recenter(rule(snapY(ui.st), state.k), 320);
   }
@@ -1750,7 +1777,7 @@
   }
   function listHTML() {
     const R = state.k * 100;
-    return headPick(hereTitle(tapSel.ps.length, tapSel.cat), false) + `<div class="ps-body"><div class="group open pc-list">${tapSel.ps.map((p, i) => rowHTML(p, R, CAT[p.cat].col).replace('<div class="row">', `<div class="row pc-row"><button class="pc-open" data-i="${i}" aria-label="Details: ${p.name}"></button>`)).join('')}</div></div>`;
+    return headPick(hereTitle(tapSel.ps.length, tapSel.cat), false) + `<div class="ps-body"><div class="group open pc-list">${tapSel.ps.map((p, i) => rowHTML(p, R, CAT[p.cat].col, `data-i="${i}"`)).join('')}</div></div>`;
   }
   function renderPick() {
     placePanel.innerHTML = tapSel.one ? cardHTML(tapSel.one, tapSel.ps.length > 1) : listHTML();
@@ -1768,10 +1795,11 @@
     if (!camSave) camSave = {ox: cam.ox, oy: cam.oy};
     animate(cam, {ox: cam.ox + dx, oy: cam.oy + dy}, 320);
   }
-  function openPick(c) {
+  let pickFrom = null;
+  function openPick(c, flat) {
     if (panel && panel !== placePanel) closePanel(true);
     const cats = Object.keys(c.cats);
-    tapSel = {p: c.p, ps: c.ps.slice(), lead: lead(c), cat: cats.length === 1 ? cats[0] : null, out: c.inside === 'out', one: c.ps.length === 1 ? c.ps[0] : null};
+    tapSel = {p: c.p, ps: c.ps.slice(), lead: lead(c), cat: cats.length === 1 ? cats[0] : null, out: c.inside === 'out', one: c.ps.length === 1 ? c.ps[0] : null, flat};
     tapSelT = performance.now();
     canvas.style.cursor = '';
     renderPick();
@@ -1783,7 +1811,7 @@
       void placePanel.offsetHeight;
       placePanel.classList.add('open');
     }
-    fitPick();
+    if (!flat) fitPick();
     dirty = true;
   }
   placePanel.addEventListener('click', e => {
