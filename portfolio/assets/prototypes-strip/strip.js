@@ -52,8 +52,8 @@
   wrap.innerHTML =
     '<nav class="ps" aria-label="Live prototypes and case studies">' +
       '<div class="ps__intro ct-tabs" role="tablist" aria-orientation="vertical">' +
-        tab('proto', 'LIVE PROTOTYPES', 'Try them<br />in action', 'Live prototypes') +
-        tab('cases', 'CASE STUDIES', 'Read the<br />stories', 'Case studies') +
+        tab('proto', 'TRY THEM IN ACTION', 'Live<br />prototypes', 'Live prototypes') +
+        tab('cases', 'READ THE STORIES', 'Case<br />studies', 'Case studies') +
       '</div>' +
       '<div class="ps__rail" id="ct-panel" role="tabpanel">' +
         '<button class="ps__nav ps__nav--prev" type="button" aria-label="Previous">' + chev('M7.5 2.5 4 6l3.5 3.5') + '</button>' +
