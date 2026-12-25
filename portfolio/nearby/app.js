@@ -104,7 +104,7 @@
   const tiles = $('#tiles'), mePulse = $('#mePulse'), osmAttr = $('#osmAttr');
   let map = null, mapKey = '';
 
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(location.search), STAGE = params.get('stage') === 'map';
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   const DARK_Q = matchMedia('(prefers-color-scheme: dark)');
   const LOOKS = ['auto', 'jasny', 'ciemny'];
@@ -149,7 +149,7 @@
       L.H = Math.round(innerHeight / L.k);
       L.ti = 8;
     } else {
-      L.k = Math.min(1, (innerHeight - 48) / 852);
+      L.k = Math.min(1, (innerHeight - 48) / 852, STAGE && innerWidth >= 600 ? (innerWidth - 380) / 393 : 1);
       L.H = 852;
       L.ti = 54;
     }
@@ -433,7 +433,7 @@
       map = null;
     }
   }
-  const stageTiles = $('#stageTiles'), EMBED = window.self !== window.top;
+  const stageTiles = $('#stageTiles'), EMBED = window.self !== window.top && !STAGE;
   let stageMap = null, stageReady = false;
   function fitStage(dur = 0) {
     if (EMBED || !map) return;

@@ -188,9 +188,13 @@ html[data-theme="dark"] .ps__thumb--dark{ display:block; }
   box-shadow:0 0 0 1px rgba(20,32,43,.08), 0 24px 60px rgba(20,31,43,.3);
 }
 .dz-card__panel.ps-stage iframe{
-  z-index:2; top:calc(var(--st-y) - 24px); bottom:auto; height:calc(var(--st-h) + 48px); background:transparent;
-  clip-path:inset(24px calc((100% - var(--st-w)) / 2) round 44px);
+  z-index:2; background:transparent;
+  clip-path:inset(var(--st-y) calc((100% - var(--st-w)) / 2) round 44px);
 }
+.dz-card__panel.ps-stage--live iframe{ clip-path:none; }
+.ps-stage--live .ps-stage__bg{ z-index:3; pointer-events:none; }
+.ps-stage--live .ps-stage__map, .ps-stage--live .ps-stage__attr{ display:none; }
+.ps-stage--live .ps-stage__card{ pointer-events:auto; }
 .ps-stage .dz-card__spin{ z-index:3; border-color:rgba(20,32,43,.2); border-top-color:#14202B; }
 .ps-stage__map{
   position:absolute; left:50%; top:var(--st-my);

@@ -259,7 +259,7 @@
     if (stageOn && !stageBg) buildStage();
     panel.classList.toggle('ps-stage', stageOn);
     if (stageOn && stageUrl) stageBg.querySelector('.ps-stage__full').href = stageUrl;
-    if (!stageOn) { panel.classList.remove('ps-stage--slim', 'ps-stage--dark'); return; }
+    if (!stageOn) { panel.classList.remove('ps-stage--slim', 'ps-stage--dark', 'ps-stage--live'); return; }
     var k = Math.min(1, (h - 48) / 852, (w - 380) / 393);
     var y = (h - 852 * k) / 2, pin = y + 277 * k;
     var m = Math.max(k, pin / 327, (h - pin) / 673, w / 1800);
@@ -281,13 +281,21 @@
   var stageTheme = function () {
     if (stageEye) stageEye.disconnect();
     stageEye = null;
+    clearTimeout(timers.live);
     if (!stageOn) return;
     try {
-      var root = frame.contentDocument.documentElement;
+      var root = frame.contentDocument.documentElement, body = frame.contentDocument.body;
+      var live = function () {
+        clearTimeout(timers.live);
+        if (!body.classList.contains('mapped')) { panel.classList.remove('ps-stage--live'); return; }
+        timers.live = setTimeout(function () { panel.classList.add('ps-stage--live'); }, 450);
+      };
       var paint = function () { panel.classList.toggle('ps-stage--dark', (root.getAttribute('data-theme') || document.documentElement.getAttribute('data-theme')) === 'dark'); };
-      stageEye = new MutationObserver(paint);
+      stageEye = new MutationObserver(function () { paint(); live(); });
       stageEye.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      stageEye.observe(body, { attributes: true, attributeFilter: ['class'] });
       paint();
+      if (!panel.classList.contains('ps-stage--live')) live();
     } catch (err) {}
   };
 
@@ -313,7 +321,7 @@
     var u = new URL(it.href + (it.pdf ? '#navpanes=0' : ''), location.href);
     if (it.theme) u.searchParams.set('theme', document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
     target = u.href;
-    if (it.stage) stageUrl = target;
+    if (it.stage) { stageUrl = target; u.searchParams.set('stage', 'map'); target = u.href; }
     home = new URL('./', location.href).href;
     panel.classList.remove('is-loaded');
     setBackdrop(isCase ? null : it);
