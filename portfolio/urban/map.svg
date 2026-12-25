@@ -33,7 +33,7 @@
 </g></g>
 
 </g>
-<g transform="translate(0 125) scale(0.821918)">
+<g id="nm-map" transform="translate(0 125) scale(0.821918)">
 <clipPath id="nm-clip-light"><rect width="1557.33" height="730"/></clipPath>
 <g clip-path="url(#nm-clip-light)">
 
@@ -143,6 +143,17 @@
 
 </g>
 </g>
+<defs>
+<clipPath id="nm-glass-clip"><rect x="1215" y="162" width="44.75" height="59" rx="6"/></clipPath>
+<filter id="nm-glass-blur" x="1200" y="147" width="75" height="89" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.5"/><feColorMatrix type="saturate" values="1.8"/></filter>
+<filter id="nm-glass-shadow" x="1195" y="145" width="85" height="103" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="4"/><feComposite in2="SourceAlpha" operator="out"/></filter>
+<linearGradient id="nm-glass-edge" x1="1215" y1="162" x2="1259.75" y2="221" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0.45"/></linearGradient>
+</defs>
+<g opacity="0.16"><rect x="1215" y="162" width="44.75" height="59" rx="6" fill="#0F1B2D" filter="url(#nm-glass-shadow)"/></g>
+<g clip-path="url(#nm-glass-clip)"><rect x="1215" y="162" width="44.75" height="59" rx="6" fill="#EEF2F8"/><g filter="url(#nm-glass-blur)"><use href="#nm-map"/></g><rect x="1215" y="162" width="44.75" height="59" rx="6" fill="#FFFFFF" fill-opacity="0.2"/></g>
+<rect x="1215.6" y="162.6" width="43.55" height="57.8" rx="5.4" fill="none" stroke="url(#nm-glass-edge)" stroke-width="1.2"/>
+<g transform="translate(0 15)"><path d="M1240.91 161.273V170H1239.5L1235.39 164.055H1235.32V170H1233.74V161.273H1235.15L1239.26 167.222H1239.34V161.273H1240.91Z" fill="#0F1B2D"/>
+<path d="M1238.1 180.489L1242.23 184.614C1242.42 184.808 1242.53 185.07 1242.53 185.344C1242.53 185.617 1242.42 185.88 1242.23 186.073C1242.04 186.267 1241.77 186.376 1241.5 186.376C1241.23 186.376 1240.96 186.267 1240.77 186.073C1239.9 185.201 1238.41 185.818 1238.41 187.052V191.531C1238.41 191.805 1238.3 192.067 1238.1 192.26C1237.91 192.454 1237.65 192.562 1237.38 192.562C1237.1 192.562 1236.84 192.454 1236.65 192.26C1236.45 192.067 1236.34 191.805 1236.34 191.531V187.052C1236.34 185.818 1234.85 185.201 1233.98 186.073C1233.79 186.267 1233.52 186.376 1233.25 186.376C1232.98 186.376 1232.71 186.267 1232.52 186.073C1232.33 185.88 1232.22 185.617 1232.22 185.344C1232.22 185.07 1232.33 184.808 1232.52 184.614L1236.65 180.489C1236.74 180.393 1236.85 180.317 1236.98 180.265C1237.11 180.213 1237.24 180.187 1237.38 180.187C1237.51 180.187 1237.64 180.213 1237.77 180.265C1237.9 180.317 1238.01 180.393 1238.1 180.489Z" fill="#0F1B2D"/></g>
 <g transform="translate(-23.014 105.733) scale(0.821918)">
 <path d="M55 762H29C28.4477 762 28 762.448 28 763V767C28 767.552 28.4477 768 29 768H55C55.5523 768 56 767.552 56 767V763C56 762.448 55.5523 762 55 762Z" fill="#2F9E6E"/>
 <path d="M292.73 762H266.73C266.178 762 265.73 762.448 265.73 763V767C265.73 767.552 266.178 768 266.73 768H292.73C293.282 768 293.73 767.552 293.73 767V763C293.73 762.448 293.282 762 292.73 762Z" fill="#8DB2F4"/>
