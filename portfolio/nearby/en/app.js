@@ -1264,10 +1264,10 @@
   let recents = [];
   try {
     const v = JSON.parse(localStorage.getItem(R_KEY));
-    if (Array.isArray(v)) recents = v.filter(a => a && typeof a.text === 'string' && a.lat >= BB[0] && a.lat <= BB[2] && a.lng >= BB[1] && a.lng <= BB[3]).slice(0, 4).map(a => ({text: a.text, num: !!a.num, label: esc(a.text), area: 'Kraków', lat: a.lat, lng: a.lng, me: !!a.me}));
+    if (Array.isArray(v)) recents = v.filter(a => a && typeof a.text === 'string' && a.lat >= BB[0] && a.lat <= BB[2] && a.lng >= BB[1] && a.lng <= BB[3]).slice(0, 3).map(a => ({text: a.text, num: !!a.num, label: esc(a.text), area: 'Kraków', lat: a.lat, lng: a.lng, me: !!a.me}));
   } catch (err) {}
   function remember(a) {
-    recents = [a, ...recents.filter(r => r.label !== a.label && !(a.me && r.me && Math.hypot(r.lat - a.lat, (r.lng - a.lng) * 0.643) * 111200 < 60))].slice(0, 4);
+    recents = [a, ...recents.filter(r => r.label !== a.label && !(a.me && r.me && Math.hypot(r.lat - a.lat, (r.lng - a.lng) * 0.643) * 111200 < 60))].slice(0, 3);
     try { localStorage.setItem(R_KEY, JSON.stringify(recents.map(({text, num, lat, lng, me}) => ({text, num, lat, lng, me})))); } catch (err) {}
     if (panel === addrPanel) renderAddr();
   }
