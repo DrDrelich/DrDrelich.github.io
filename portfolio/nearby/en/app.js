@@ -3,6 +3,7 @@
   const PACE = {wolno: 4, zwykle: 5, szybko: 6};
   const DEF = {walk: 'zwykle', stay: 5, buf: 2, loc: true};
   const pref = {...DEF};
+  try { if (localStorage.getItem('nearby-start-gps') === '0') pref.loc = false; } catch (err) {}
   const org = {x: 0, y: 0, label: ''};
   const when = {t: '', k: ''};
 
@@ -1221,7 +1222,13 @@
   setPanel.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) { closePanel(); return; }
     if (e.target.closest('#gShow')) { startGuide(); return; }
-    if (e.target.closest('#locSwitch')) { pref.loc = !pref.loc; renderPrefs(); if (pref.loc) startMe(); return; }
+    if (e.target.closest('#locSwitch')) {
+      pref.loc = !pref.loc;
+      try { localStorage.setItem('nearby-start-gps', pref.loc ? '1' : '0'); } catch (err) {}
+      renderPrefs();
+      if (pref.loc) startMe();
+      return;
+    }
     const lk = e.target.closest('[data-look]');
     if (lk) {
       look = lk.dataset.look;
@@ -2231,22 +2238,31 @@
   app.classList.toggle('big', TS > 1.15);
   layout();
   const TOUCH = IOS || matchMedia('(pointer: coarse)').matches || document.body.classList.contains('phone');
-  noGps = !(TOUCH && pref.loc && navigator.geolocation);
+  noGps = !(pref.loc && navigator.geolocation);
   renderPill();
   place();
   initMap();
   updatePanel();
   requestAnimationFrame(frame);
   setTimeout(loadAddr, 3000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && pref.loc && geoReady && !ME.gps && !org.label) startMe(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && pref.loc && geoReady && (TOUCH || geoPerm !== 'denied') && !ME.gps && !org.label) startMe(); });
   const wait = ms => new Promise(res => setTimeout(res, ms));
   const mapReady = Promise.race([map ? new Promise(res => map.once('load', res)) : wait(300), wait(2500)]);
-  let geoReady = null;
-  if (pref.loc && navigator.geolocation) {
-    if (TOUCH) geoReady = startMe();
-    else if (navigator.permissions) navigator.permissions.query({name: 'geolocation'}).then(st => { if (st.state === 'granted') geoReady = startMe(); }).catch(() => {});
-  }
-  const geoState = navigator.permissions ? navigator.permissions.query({name: 'geolocation'}).then(st => st.state, () => 'prompt') : Promise.resolve('prompt');
-  Promise.all([mapReady, geoState]).then(([, st]) => geoReady && (st === 'prompt' ? geoReady : Promise.race([geoReady, wait(1500)]))).then(() => wait(350)).then(startIntro).then(() => wait(900)).then(offerGuide);
+  let geoReady = null, geoPerm = '';
+  const autoMe = () => {
+    if (!pref.loc || org.label || ME.gps || geoReq) return;
+    const free = L.FREE;
+    noGps = false;
+    renderPill();
+    if (free !== L.FREE && mode === 'idle' && !panel) recenter(rule(snapY(ui.st), state.k), 320);
+    geoReady = startMe();
+  };
+  const geoState = navigator.permissions ? navigator.permissions.query({name: 'geolocation'}).then(st => {
+    geoPerm = st.state;
+    st.addEventListener('change', () => { geoPerm = st.state; if (st.state === 'granted') autoMe(); });
+    return st.state;
+  }).catch(() => '') : Promise.resolve('');
+  if (navigator.geolocation) autoMe();
+  Promise.all([mapReady, geoState]).then(([, st]) => geoReady && (st === 'prompt' || !st ? (TOUCH ? geoReady : Promise.race([geoReady, wait(8000)])) : Promise.race([geoReady, wait(1500)]))).then(() => wait(350)).then(startIntro).then(() => wait(900)).then(offerGuide);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty = true; });
 })();
