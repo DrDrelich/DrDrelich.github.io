@@ -1454,7 +1454,21 @@
   }
   let geoBusy = false, geoNote = '';
   const inCity = c => c.latitude >= BB[0] - 0.01 && c.latitude <= BB[2] + 0.01 && c.longitude >= BB[1] - 0.01 && c.longitude <= BB[3] + 0.01;
-  const locate = hi => new Promise((res, rej) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(q => res(q.coords), rej, hi ? {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000} : {enableHighAccuracy: false, timeout: 10000, maximumAge: 120000}) : rej({code: 1}));
+  let geo = navigator.geolocation, geoBox = null, geoDenied = false;
+  const freshGeo = () => {
+    geoDenied = false;
+    if (!IOS || !geo) return;
+    if (geoBox) geoBox.remove();
+    geoBox = document.createElement('iframe');
+    geoBox.allow = 'geolocation';
+    geoBox.title = '';
+    geoBox.tabIndex = -1;
+    geoBox.setAttribute('aria-hidden', 'true');
+    geoBox.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden';
+    document.body.append(geoBox);
+    geo = geoBox.contentWindow.navigator.geolocation || navigator.geolocation;
+  };
+  const locate = hi => new Promise((res, rej) => geo ? geo.getCurrentPosition(q => res(q.coords), rej, hi ? {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000} : {enableHighAccuracy: false, timeout: 10000, maximumAge: 120000}) : rej({code: 1}));
   const GEO_TXT = {
     poza: 'You’re outside Kraków. The data covers only Kraków, so the start stays at ul. Józefa 12.',
     odmowa: 'Access to your location is unavailable, so\nthe starting point stays at ul. Józefa 12, Kraków.\nCheck whether your browser may use your location.',
@@ -1469,6 +1483,7 @@
   let geoReq = null;
   function findMe() {
     if (geoReq) return geoReq;
+    if (geoDenied) freshGeo();
     locating = true;
     setAway(away);
     dirty = true;
@@ -1488,7 +1503,7 @@
       setMe(c);
       return 'ok';
     }, e => {
-      if (e && e.code === 1) { atHome(); return 'odmowa'; }
+      if (e && e.code === 1) { geoDenied = true; atHome(); return 'odmowa'; }
       return 'blad';
     }).finally(() => { geoReq = null; locating = false; noGps = !ME.gps; setAway(away); dirty = true; });
     Promise.all([geoReq, fine.catch(() => {})]).then(([r]) => r === 'ok' && loadAddr().then(() => {
