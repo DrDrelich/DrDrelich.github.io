@@ -1472,7 +1472,7 @@
   const GEO_TXT = {
     poza: 'You’re outside Kraków. The data covers only Kraków, so the start stays at ul. Józefa 12.',
     odmowa: 'Access to your location is unavailable, so\nthe starting point stays at ul. Józefa 12, Kraków.\nCheck whether your browser may use your location.',
-    blad: 'Couldn’t find your location. Try again in a moment.'
+    blad: 'Couldn’t find your location.\nTurn on GPS on your device.'
   };
   const GEO_NOTE = {
     poza: GEO_TXT.poza,

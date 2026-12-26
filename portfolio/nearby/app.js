@@ -1479,7 +1479,7 @@
   const GEO_TXT = {
     poza: 'Jesteś poza Krakowem. Dane obejmują tylko Kraków, więc start zostaje przy ul. Józefa 12.',
     odmowa: 'Dostęp do Twojej lokalizacji jest niedostępny, punkt\npoczątkowy pozostaje przy ul. Józefa 12 w Krakowie.\nWłącz lokalizację w przeglądarce.',
-    blad: 'Nie udało się ustalić lokalizacji. Spróbuj ponownie za chwilę.'
+    blad: 'Nie udało się ustalić Twojej lokalizacji.\nWłącz GPS w Twoim urządzeniu.'
   };
   const GEO_NOTE = {
     poza: GEO_TXT.poza,
