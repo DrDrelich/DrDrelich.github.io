@@ -10,9 +10,10 @@
     ],
     cases: [
       { name: 'Fintech', title: 'Configurable Operator Dashboards', kind: 'Configurable operator<br />dashboards', href: 'fintech-dashboards-case-study.html', thumb: 'cs-fintech.jpg' },
+      { name: 'Nearby', title: 'Nearby. City Discovery', kind: 'Time-based city<br />discovery app', href: 'nearby-case-study.html', thumb: 'nearby.jpg', thumbDark: 'nearby-dark.jpg' },
       { name: 'Forex', title: 'Forex. Withdrawal Process', kind: 'Withdrawal process<br />redesign', href: 'forex-withdrawal.html', thumb: 'cs-forex.jpg' },
-      { name: 'Interaction', title: 'Interaction Design', kind: 'Patterns, states<br />&amp; handoff spec', href: 'interaction-design-case-study.html', thumb: 'cs-interaction.jpg' },
-      { name: 'Urban', title: 'SaaS Urban. Corridor Traffic Analytics', kind: 'SaaS Traffic dashboard', href: 'case-studies/SaaS-Urban-Case-Study-EN.pdf', pdf: true, thumb: 'cs-urban.jpg' }
+      { name: 'Urban', title: 'SaaS Urban. Corridor Traffic Analytics', kind: 'SaaS Traffic dashboard', href: 'case-studies/SaaS-Urban-Case-Study-EN.pdf', pdf: true, thumb: 'cs-urban.jpg', thumbDark: 'urban-dark.jpg' },
+      { name: 'Interaction', title: 'Interaction Design', kind: 'Patterns, states<br />&amp; handoff spec', href: 'interaction-design-case-study.html', thumb: 'cs-interaction.jpg' }
     ]
   };
   var base = 'assets/prototypes-strip/';
