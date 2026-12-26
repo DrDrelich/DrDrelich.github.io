@@ -195,29 +195,75 @@
       letter-spacing:0;
       color:#1F2E25;
     }
-    .gallery__link{
-      margin-left:32px;
-      color:var(--blue);
+    .gallery__head{ display:flex; align-items:center; gap:28px; padding:16px 24px 6px; }
+    .gallery__head .gallery__title{ padding:0; }
+    .gallery__actions{ display:flex; align-items:center; gap:8px; }
+    .proto-btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+      height:44px;
+      padding:0 18px 0 17px;
+      border-radius:22px;
+      background:#1B2659;
+      color:#fff;
+      font-family:"JetBrains Mono", ui-monospace, monospace;
+      font-size:11px;
+      line-height:14.52px;
+      text-transform:uppercase;
       text-decoration:none;
       white-space:nowrap;
+      cursor:pointer;
+      user-select:none;
+      -webkit-tap-highlight-color:transparent;
+      box-shadow:0 8px 18px -8px rgba(27,38,89,.6);
+      transition:background-color .18s ease, color .18s ease, transform .12s ease, box-shadow .18s ease;
     }
-    .gallery__link:hover{ text-decoration:underline; text-underline-offset:3px; }
-    .gallery__link-icon{ width:16px; height:16px; margin-left:8px; vertical-align:-2px; }
-    .gallery__link:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; border-radius:2px; }
+    .proto-btn__ext{ display:block; flex:none; width:12.8px; height:12.8px; margin:-0.9px; overflow:visible; }
+    .proto-btn__arrow{ transition:transform .18s ease; }
+    .proto-btn:hover .proto-btn__arrow{ transform:translate(1.2px,-1.2px); }
+    .proto-btn:active{ transform:scale(.96); }
+    .proto-btn:focus-visible{ outline:2px solid; outline-offset:2px; }
+    .proto-btn__live{
+      position:relative;
+      flex:none;
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:#8BCEA0;
+    }
+    .proto-btn__live::after{
+      content:"";
+      position:absolute; inset:0;
+      border-radius:inherit;
+      background:inherit;
+      animation:proto-btn-live 2.2s cubic-bezier(0,0,.2,1) infinite;
+    }
+    @keyframes proto-btn-live{
+      0%{ transform:scale(1); opacity:.8; }
+      70%, 100%{ transform:scale(2.8); opacity:0; }
+    }
+    .proto-btn{ background:#006CB7; color:#fff; box-shadow:0 8px 18px -8px rgba(0,108,183,.6); }
+    .proto-btn:hover{ background:#00528C; color:#fff; box-shadow:0 10px 22px -8px rgba(0,82,140,.7); }
+    .proto-btn:active{ background:#003F6B; color:#fff; box-shadow:inset 0 2px 4px rgba(0,0,0,.18); }
+    .proto-btn:focus-visible{ outline-color:#006CB7; }
+    html[data-theme="dark"] .proto-btn{ background:#8FB8F4; color:#0F1B2D; box-shadow:0 8px 20px -8px rgba(0,0,0,.7); }
+    html[data-theme="dark"] .proto-btn:hover{ background:#D2E3FA; color:#0F1B2D; box-shadow:0 10px 24px -8px rgba(143,184,244,.45); }
+    html[data-theme="dark"] .proto-btn:active{ background:#4A8CF0; color:#0F1B2D; }
+    html[data-theme="dark"] .proto-btn:focus-visible{ outline-color:#8FB8F4; }
+    html[data-theme="dark"] .proto-btn__live{ background:#4F7A5F; }
     .case-btn{
       display:inline-flex; align-items:center; justify-content:center; gap:10px;
-      height:44px; padding:0 17px 0 16px; border-radius:22px;
+      height:44px; padding:0 18px; border-radius:22px;
       border:1px solid rgba(27,38,89,.35); background:transparent; color:#1B2659;
       font-family:"JetBrains Mono", ui-monospace, monospace;
       font-size:11px; line-height:14.52px; text-transform:uppercase;
-      text-decoration:none; white-space:nowrap; vertical-align:middle; margin:-13px 0 -13px 24px; cursor:pointer; user-select:none;
+      text-decoration:none; white-space:nowrap; cursor:pointer; user-select:none;
       -webkit-tap-highlight-color:transparent;
       transition:background-color .18s ease, border-color .18s ease, color .18s ease, transform .12s ease, box-shadow .18s ease;
     }
-    .case-btn__ext{ display:block; flex:0 0 auto; width:12.8px; height:12.8px; margin:-.9px; overflow:visible; }
-    .case-btn__arrow{ transition:transform .18s ease; }
     .case-btn:hover{ background:#2667C4; border-color:#2667C4; color:#fff; box-shadow:0 10px 22px -8px rgba(38,103,196,.75); }
-    .case-btn:hover .case-btn__arrow{ transform:translate(1.2px,-1.2px); }
     .case-btn:active{ background:#2E4637; border-color:#2E4637; color:#fff; transform:scale(.96); box-shadow:inset 0 2px 4px rgba(0,0,0,.18); }
     .case-btn:focus-visible{ outline:2px solid #2E4637; outline-offset:2px; }
 
@@ -227,7 +273,8 @@
     html[data-theme="dark"] .case-btn:focus-visible{ outline-color:#CCB46A; }
 
     @media (prefers-reduced-motion: reduce){
-      .case-btn, .case-btn__arrow{ transition:none; }
+      .case-btn, .proto-btn, .proto-btn__arrow{ transition:none; }
+      .proto-btn__live::after{ animation:none; opacity:0; }
     }
     .gallery__media{ position:relative; }
 
@@ -653,8 +700,8 @@
 
     .gallery__tiles{ display:none; }
     @media (max-width:759px){
-      .gallery__link{ display:block; width:fit-content; margin:6px 0 0; }
-      .case-btn{ display:flex; width:fit-content; margin:12px 0 0; }
+      .gallery__head{ flex-direction:column; align-items:stretch; gap:14px; padding:16px 16px 6px; }
+      .gallery__actions{ flex-direction:column; align-items:stretch; }
       .gallery__media--phones > .gallery__img{ display:none; }
       .gallery__tiles,
       .gallery__media--live{
@@ -1409,7 +1456,7 @@
     var IMAGE_DIR = './NATIVE MOBILE APPS/';
 
     var SECTIONS = [
-      {"title": "Native iOS application", "link": {"text": "View the prototype", "href": "https://drdrelich.github.io/portfolio/nearby/en/"}, "caseStudy": {"href": "nearby-case-study.html", "label": "Case Study: NEARBY, opens in a new tab"}, "alt": "Nearby, a time-based city discovery app: a circle on the map of Kraków showing how far you can go and still be back within 23 minutes, the list of place categories in range, and in dark mode the Cash and Medicine needs selected on the map and the list of pharmacies with the time of the whole trip",
+      {"title": "Native iOS application", "prototype": {"href": "https://drdrelich.github.io/portfolio/nearby/en/", "label": "View Interactive Prototype of NEARBY, opens in a new tab"}, "caseStudy": {"href": "nearby-case-study.html", "label": "Case Study: NEARBY"}, "alt": "Nearby, a time-based city discovery app: a circle on the map of Kraków showing how far you can go and still be back within 23 minutes, the list of place categories in range, and in dark mode the Cash and Medicine needs selected on the map and the list of pharmacies with the time of the whole trip",
        "layout": {"aspect": "2000 / 1057.9", "top": 2.269, "width": 22.95, "slot": "live-slot--dq"},
        "overlays": [
          {"template": "tpl-nb-start",    "left": 1.6},
@@ -1426,7 +1473,7 @@
          {"template": "tpl-duel",              "left": 75.4}
        ]},
       {"file": "1.webp", "w": 2000, "h": 1062, "title": "Native iOS application", "phones": true, "alt": "Native iOS fitness coaching game: notifications, avatar configuration and two My player screens with food, training and energy levels"},
-      {"title": "Native Android application", "link": {"text": "View the prototype", "href": "https://drdrelich.github.io/portfolio/urban/mobile/"}, "alt": "Native Android traffic patrol app for Kraków's road authority, in Polish: the ul. Opolska corridor with travel times in both directions, the route axis with nodes W0 to W6 and the patrol's position, field interventions to confirm, and a Where are you? sheet to set the position by GPS or by node, in light and dark mode",
+      {"title": "Native Android application", "prototype": {"href": "https://drdrelich.github.io/portfolio/urban/mobile/", "label": "View Interactive Prototype of the Urban Android app, opens in a new tab"}, "alt": "Native Android traffic patrol app for Kraków's road authority, in Polish: the ul. Opolska corridor with travel times in both directions, the route axis with nodes W0 to W6 and the patrol's position, field interventions to confirm, and a Where are you? sheet to set the position by GPS or by node, in light and dark mode",
        "layout": {"aspect": "2000 / 1081.6", "top": 2.219, "width": 22.95, "slot": "live-slot--ua"},
        "overlays": [
          {"template": "tpl-ua-patrol",      "left": 1.6},
@@ -1434,7 +1481,7 @@
          {"template": "tpl-ua-patrol-dark", "left": 50.75},
          {"template": "tpl-ua-where-dark",  "left": 75.4}
        ]},
-      {"title": "Native iOS application", "link": {"text": "View the prototype", "href": "https://drdrelich.github.io/your-destiny/"}, "alt": "Surprise Me mobile flow: a slot machine to choose your destiny, a box with five envelopes and the chosen offer, a VIP invitation asking to confirm the e-mail address, and the confirmation that the e-mail was sent",
+      {"title": "Native iOS application", "prototype": {"href": "https://drdrelich.github.io/your-destiny/", "label": "View Interactive Prototype of Your Destiny, opens in a new tab"}, "alt": "Surprise Me mobile flow: a slot machine to choose your destiny, a box with five envelopes and the chosen offer, a VIP invitation asking to confirm the e-mail address, and the confirmation that the e-mail was sent",
        "layout": {"aspect": "2000 / 1057.9", "top": 2.269, "width": 22.95, "slot": "live-slot--dq"},
        "overlays": [
          {"template": "tpl-sm-slot",     "left": 1.6},
@@ -1482,6 +1529,9 @@
       };
     })();
 
+    var PROTO_BTN = '<span class="proto-btn__live" aria-hidden="true"></span><span>View Interactive Prototype</span><svg class="proto-btn__ext" viewBox="0 0 12.8 12.8" fill="none" aria-hidden="true"><path d="M10.4 7.4v3.5c0 .5-.5 1-1 1H1.9c-.5 0-1-.5-1-1V3.4c0-.5.5-1 1-1h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path class="proto-btn__arrow" d="M11.9 4.9v-4h-4M11.9.9l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var CASE_BTN = '<span>Case Study</span>';
+
     var liveSlots = [];
 
     var PHONE_CROPS = [0.008, 0.254, 0.4995, 0.746];
@@ -1497,29 +1547,25 @@
         var title = document.createElement('h2');
         title.className = 'gallery__title';
         title.textContent = section.title;
-        if (section.link) {
-          var link = document.createElement('a');
-          link.className = 'gallery__link';
-          link.href = section.link.href;
-          link.target = '_blank';
-          link.rel = 'noopener';
-          link.textContent = section.link.text;
-          link.insertAdjacentHTML('beforeend',
-            '<svg class="gallery__link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
-            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-            '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>');
-          link.setAttribute('aria-label', section.link.text + ' (opens in a new window)');
-          title.appendChild(link);
-        }
-        if (section.caseStudy) {
-          var btn = document.createElement('a');
-          btn.className = 'case-btn';
-          btn.href = section.caseStudy.href;
-          btn.target = '_blank';
-          btn.rel = 'noopener noreferrer';
-          btn.setAttribute('aria-label', section.caseStudy.label);
-          btn.innerHTML = '<span>Case Study</span><svg class="case-btn__ext" viewBox="0 0 12.8 12.8" fill="none" aria-hidden="true"><path d="M10.4 7.4v3.5c0 .5-.5 1-1 1H1.9c-.5 0-1-.5-1-1V3.4c0-.5.5-1 1-1h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path class="case-btn__arrow" d="M11.9 4.9v-4h-4M11.9.9l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-          title.appendChild(btn);
+
+        var head = title;
+        if (section.prototype || section.caseStudy) {
+          head = document.createElement('div');
+          head.className = 'gallery__head';
+          head.appendChild(title);
+          var actions = document.createElement('div');
+          actions.className = 'gallery__actions';
+          [[section.prototype, 'proto-btn', PROTO_BTN], [section.caseStudy, 'case-btn', CASE_BTN]].forEach(function (b){
+            if (!b[0]) return;
+            var a = document.createElement('a');
+            a.className = b[1];
+            a.href = b[0].href;
+            if (b[1] === 'proto-btn') { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+            a.setAttribute('aria-label', b[0].label);
+            a.innerHTML = b[2];
+            actions.appendChild(a);
+          });
+          head.appendChild(actions);
         }
 
         var img = document.createElement('img');
@@ -1575,7 +1621,7 @@
           liveSlots.push(slot);
         });
 
-        fig.appendChild(title);
+        fig.appendChild(head);
         fig.appendChild(media);
         frag.appendChild(fig);
       });
