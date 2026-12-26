@@ -2,7 +2,7 @@
   var lists = {
     proto: [
       { name: 'Nearby', kind: 'Time-based city<br />discovery app', href: 'nearby/en/', thumb: 'nearby.jpg', thumbDark: 'nearby-dark.jpg', note: 'This demo prototype covers only Kraków, Poland', stage: true, theme: true },
-      { name: '90 Days', kind: 'Gamified 90&#8209;day<br />onboarding process', href: '90days-rooms/', thumb: 'days.jpg', desk: 1280 },
+      { name: '90 Days', kind: 'Gamified 90&#8209;day<br />onboarding process', href: '90days-rooms/', thumb: 'days.jpg', thumbDark: 'days-dark.jpg', desk: 1280 },
       { name: 'Urban', kind: 'SaaS Traffic dashboard', href: 'urban/', thumb: 'urban.jpg', thumbDark: 'urban-dark.jpg', theme: true },
       { name: 'Crystal Ball', kind: 'WebGL Q&amp;A tool', href: 'crystalball/', thumb: 'crystal.jpg' },
       { name: 'Starboard', kind: 'Space project<br />management deck', href: 'https://drdrelich.github.io/command-deck-space-project-management/starboard-index.html', thumb: 'starboard.jpg?v=4', desk: 1280 },
