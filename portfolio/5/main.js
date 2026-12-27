@@ -262,17 +262,17 @@ const STOPS = [.36, .77], SPAN = (STOPS[1] - STOPS[0]) / 5;
 const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
 if (!calm) addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; });
 const scrollP = () => clamp(scrollY / ($('track').offsetHeight - innerHeight));
-let skip = false, slowmo = false, P = scrollP(), active = -2, foc = 24;
+let glide = 0, aim = null, early = false, P = scrollP(), active = -2, foc = 24;
 const focusW = PARTS.map(() => 0), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E3 = new THREE.Euler(), V = new THREE.Vector3(), SC = new THREE.Vector3(), look = new THREE.Vector3();
 
 function pose(t, dt) {
-  const target = scrollP(), k = calm ? 1 : 1 - Math.exp(-dt * 5.5); let move = (target - P) * k;
-  if (slowmo) { move = Math.min(move, dt * mix(P < .89 ? 1.2 : .13, .024, step(.86, .876, P) * (1 - step(.896, .912, P)))); if (P > .94) slowmo = false; }
-  P += move;
-  
+  const target = scrollP(), k = calm ? 1 : 1 - Math.exp(-dt * 5.5), ahead = target - P;
+  P += ahead * k;
   if (clk >= END) { const e = 1 - Math.exp(-dt * mix(.4, 4, step(0, 2, clk - END))); mouse.sx += (mouse.x - mouse.sx) * e; mouse.sy += (mouse.y - mouse.sy) * e; }
   const now = Math.max(0, clk - END), burst = Math.max(.001, step(1.1, 2.6, clk)), idle = calm ? 0 : now, open = step(.06, .32, P) * (1 - step(.79, .93, P)), end = step(.86, .97, P);
-  const f = !skip && P > STOPS[0] && P < STOPS[1] ? Math.min(4, Math.floor((P - STOPS[0]) / SPAN)) : -1;
+  if (P > STOPS[0]) early = true; else if (P < .2 || (ahead < -.002 && P < .35)) early = false; else if (ahead > .002) early = true;
+  if (aim !== null && !glide && Math.abs(ahead) < .004) aim = null;
+  const f = !early || P >= STOPS[1] ? -1 : aim !== null ? aim : clamp(Math.floor((P - STOPS[0]) / SPAN), 0, 4);
   setCopy(P < .1 ? -1 : f >= 0 ? f : P > .93 ? 9 : -3); setToggle(P);
   const kf = calm ? 1 : 1 - Math.exp(-dt * 3.6); let sum = 0;
   focusW.forEach((v, i) => { focusW[i] += ((i === f ? 1 : 0) - v) * kf; sum += focusW[i]; });
@@ -350,13 +350,12 @@ const range = () => $('track').offsetHeight - innerHeight;
 const marks = [0, ...PARTS.map((_, i) => STOPS[0] + SPAN * (i + .5)), 1];
 const toStep = p => { let i = 0; while (i < marks.length - 2 && p > marks[i + 1]) i++; return i + clamp((p - marks[i]) / (marks[i + 1] - marks[i])); };
 const toP = v => { v = clamp(v, 0, marks.length - 1); const i = Math.min(marks.length - 2, Math.floor(v)); return mix(marks[i], marks[i + 1], v - i); };
-let glide = 0;
-const halt = () => { cancelAnimationFrame(glide); glide = 0; skip = false; slowmo = false; };
+const halt = () => { cancelAnimationFrame(glide); glide = 0; aim = null; };
 function goto(p) {
   halt(); if (calm) { scrollTo(0, p * range()); return; }
   const from = scrollP(), gap = Math.abs(toStep(p) - toStep(from)), ms = 700 + Math.min(1500, Math.abs(p - from) * 2600); let t0 = 0;
-  skip = gap > 1.2; slowmo = p === 1 && P < .858;
-  const run = t => { t0 ||= t; const k = clamp((t - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2; scrollTo(0, mix(from, p, e) * range()); if (k < 1) glide = requestAnimationFrame(run); else { glide = 0; skip = false; } };
+  if (gap > 1.2) aim = p > 0 && p < 1 ? marks.indexOf(p) - 1 : -1;
+  const run = t => { t0 ||= t; const k = clamp((t - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2; scrollTo(0, mix(from, p, e) * range()); if (k < 1) glide = requestAnimationFrame(run); else glide = 0; };
   glide = requestAnimationFrame(run);
 }
 addEventListener('wheel', halt, { passive: true }); addEventListener('touchstart', halt, { passive: true }); addEventListener('keydown', e => { if (/^(Arrow|Page|Home|End)/.test(e.key)) halt(); });
@@ -401,7 +400,7 @@ function loop(ms) {
   const t = ms / 1000, raw = t - last, dt = Math.min(.05, raw); last = t;
   const held = clk < END; clk += dt * (held && scrollP() > .02 ? 6 : 1);
   if (held && clk >= END) { document.documentElement.classList.add('drawn'); mask.dispose(); }
-  if (raw < .2 && clk > 1.3) { slow += raw; const lot = clk < END ? 12 : 50; if (++frames >= lot) { const f = slow / frames, low = f > .03 && clk > END + 1 ? .8 : 1; if (f > .02 && quality > low) { quality = Math.max(low, quality * .85); resize(); } slow = frames = 0; } }
+  if (raw < .2 && clk > 1.3) { slow += raw; const lot = clk < END ? 12 : 50; if (++frames >= lot) { const f = slow / frames, low = f > .03 && clk > END + 1 ? .8 : 1; if (f > .02 && quality > low && !glide && Math.abs(scrollP() - P) < .002) { quality = Math.max(low, quality * .85); resize(); } slow = frames = 0; } }
   pose(t, dt); draw(); lastP = scrollP(); requestAnimationFrame(loop);
 }
 function refit() {
