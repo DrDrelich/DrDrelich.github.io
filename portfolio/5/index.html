@@ -7,9 +7,10 @@
 <meta name="description" content="One shoe in five materials. Scroll to take it apart and put it back together.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css?v=5">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<link rel="modulepreload" href="vendor/three.module.min.js">
 </head>
 <body>
 <main id="track">
@@ -21,9 +22,10 @@
     </h1>
     <div id="foot">
       <section class="copy" id="intro"><p>Five materials. Nothing matches.</p></section>
-      <section class="copy" id="part" aria-live="polite" hidden>
-        <h2 id="name"></h2>
-        <p id="text"></p>
+      <section class="copy" id="part" aria-live="polite">
+        <h2 id="name">Nylon</h2>
+        <p id="text">Thin, shiny and creased like a windbreaker,
+with three fuzzy black stripes sewn on top.</p>
       </section>
       <section class="copy" id="outro" hidden><p>Five materials. Everything fits.</p></section>
       <p id="dare"><strong role="img" aria-label="Impressed?"><svg viewBox="-140 -868 5525 1019" aria-hidden="true"><path d="M37 -714V0H223V-714ZM297 -714V0H471V-532H473L572 0H706L805 -532H807V0H981V-714H715L640 -291H638L563 -714ZM1241 -406V-580H1276Q1348 -580 1348 -493Q1348 -448 1330 -427Q1311 -406 1276 -406ZM1055 -714V0H1241V-272H1306Q1421 -272 1480 -328Q1540 -383 1540 -494Q1540 -541 1528 -581Q1516 -621 1490 -650Q1465 -680 1426 -697Q1387 -714 1334 -714ZM1785 -412V-580H1821Q1863 -580 1882 -561Q1900 -542 1900 -497Q1900 -459 1881 -436Q1862 -412 1822 -412ZM1599 -714V0H1785V-286H1834Q1851 -286 1862 -282Q1874 -277 1882 -266Q1889 -254 1892 -234Q1895 -214 1895 -184V-136Q1895 -125 1896 -108Q1896 -90 1898 -71Q1899 -52 1902 -33Q1906 -14 1913 0H2111V-10Q2102 -15 2098 -20Q2094 -26 2090 -32Q2087 -38 2085 -49Q2083 -60 2082 -74Q2081 -87 2081 -102Q2081 -117 2081 -131V-192Q2081 -264 2056 -305Q2031 -346 1964 -352V-354Q2028 -364 2057 -408Q2086 -452 2086 -524Q2086 -565 2076 -600Q2065 -635 2042 -660Q2018 -686 1980 -700Q1943 -714 1890 -714ZM2173 -714V0H2605V-152H2359V-294H2581V-440H2359V-562H2596V-714ZM2951 -508H3125Q3125 -623 3070 -676Q3016 -728 2894 -728Q2776 -728 2718 -671Q2660 -614 2660 -505Q2660 -442 2682 -403Q2703 -364 2736 -340Q2768 -316 2806 -301Q2844 -286 2876 -272Q2909 -257 2930 -236Q2952 -216 2952 -181Q2952 -152 2936 -132Q2921 -112 2892 -112Q2865 -112 2848 -130Q2831 -149 2831 -195V-212H2651V-187Q2651 -131 2667 -93Q2683 -55 2714 -32Q2744 -8 2788 2Q2833 11 2891 11Q3014 11 3079 -40Q3144 -92 3144 -206Q3144 -271 3122 -312Q3099 -352 3065 -377Q3031 -402 2992 -418Q2953 -433 2919 -448Q2885 -463 2862 -484Q2840 -504 2840 -539Q2840 -563 2854 -582Q2868 -602 2898 -602Q2925 -602 2938 -580Q2951 -557 2951 -525ZM3488 -508H3662Q3662 -623 3608 -676Q3553 -728 3431 -728Q3313 -728 3255 -671Q3197 -614 3197 -505Q3197 -442 3218 -403Q3240 -364 3272 -340Q3305 -316 3343 -301Q3381 -286 3414 -272Q3446 -257 3468 -236Q3489 -216 3489 -181Q3489 -152 3474 -132Q3458 -112 3429 -112Q3402 -112 3385 -130Q3368 -149 3368 -195V-212H3188V-187Q3188 -131 3204 -93Q3220 -55 3250 -32Q3281 -8 3326 2Q3370 11 3428 11Q3551 11 3616 -40Q3681 -92 3681 -206Q3681 -271 3658 -312Q3636 -352 3602 -377Q3568 -402 3529 -418Q3490 -433 3456 -448Q3422 -463 3400 -484Q3377 -504 3377 -539Q3377 -563 3391 -582Q3405 -602 3435 -602Q3462 -602 3475 -580Q3488 -557 3488 -525ZM3747 -714V0H4179V-152H3933V-294H4155V-440H3933V-562H4170V-714ZM4247 -714V0H4517Q4598 0 4643 -30Q4688 -59 4710 -108Q4733 -158 4738 -222Q4743 -287 4743 -357Q4743 -427 4738 -492Q4733 -556 4710 -606Q4688 -655 4643 -684Q4598 -714 4517 -714ZM4433 -134V-580H4470Q4497 -580 4513 -572Q4529 -565 4538 -541Q4546 -517 4548 -473Q4551 -429 4551 -357Q4551 -285 4548 -241Q4546 -197 4538 -173Q4529 -149 4513 -142Q4497 -134 4470 -134ZM4937 -158V0H5105V-158ZM4809 -488H4977Q4977 -528 4980 -552Q4984 -577 4990 -590Q4996 -603 5005 -608Q5014 -612 5026 -612Q5049 -612 5060 -594Q5071 -576 5071 -547Q5071 -529 5066 -506Q5062 -482 5042 -459L4983 -392Q4958 -363 4949 -328Q4940 -292 4940 -235V-207H5102Q5102 -239 5106 -264Q5111 -289 5125 -305L5198 -388Q5224 -417 5234 -452Q5245 -488 5245 -530Q5245 -620 5194 -674Q5142 -728 5033 -728Q4978 -728 4936 -716Q4895 -703 4866 -674Q4838 -646 4824 -600Q4809 -554 4809 -488Z"/></svg></strong> <span>Are you bold enough to stand out?</span> <span>Nothing matches you either.</span></p>
@@ -31,9 +33,11 @@
     </div>
     <button id="build" type="button">Take it apart</button>
     <nav id="parts" aria-label="Shoe parts"></nav>
-    <p id="load" role="status">Loading the shoe</p>
+    <svg id="trace" aria-hidden="true"><path id="ghost"/><path id="edge"/><circle id="tip" r="6"/></svg>
+    <p id="load" role="status">Loading<br>the shoe <span id="percent" aria-hidden="true"></span></p>
   </div>
 </main>
-<script type="module" src="main.js"></script>
+<script type="module" src="frame.js?v=3"></script>
+<script type="module" src="main.js?v=6"></script>
 </body>
 </html>

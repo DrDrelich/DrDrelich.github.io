@@ -3,7 +3,7 @@ html{font-size:clamp(15px,.5vw + .9vh,34px);background:#2b2b31;color:#fff;font-f
 #track{height:900vh}
 #stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #stage.drag,#stage.drag *{cursor:grabbing}
-#scene{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .3s}
 .ready #scene{opacity:1}
 #slogan{position:absolute;left:var(--m);top:var(--b);line-height:0;pointer-events:none}
 #slogan svg{display:block;height:2.1rem;width:auto;fill:#0e0e10;background:#f0b320}
@@ -32,8 +32,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #parts button{min-height:max(44px,2.75rem);padding:0 .6rem;font-size:1.06rem;font-weight:700;font-stretch:80%;border-bottom:3px solid transparent}
 #parts button:hover{border-color:#fff}
 #parts button[aria-current=true]{color:#f3ba2c;border-color:#f3ba2c}
-#load{position:absolute;left:0;right:0;top:50%;text-align:center;font-weight:700}
-.ready #load{display:none}
+#trace{position:absolute;inset:0;width:100%;height:100%;fill:none;pointer-events:none;transition:opacity .9s}
+#ghost{stroke:rgb(255 255 255/.13);stroke-width:1.5}
+#edge{stroke:#f0b320;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+#tip{fill:#fff;stroke:#f0b320;stroke-width:4}
+#load{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;font-size:1.12rem;line-height:1.25;font-weight:500;transition:opacity .2s}
+#percent{display:block;font-size:2.4em;line-height:1.1;font-weight:900;font-stretch:62%;font-variant-numeric:tabular-nums}
+#tip{transition:opacity .4s}
+.ready #load,.ready #tip,.drawn #trace{opacity:0}
 @media (max-width:900px),(max-aspect-ratio:1/1){
 #parts{left:var(--m);bottom:max(8px,env(safe-area-inset-bottom));justify-content:space-between}
 #parts button{padding:0 4px}
@@ -43,6 +49,22 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .copy{max-width:28rem}
 #dare{margin:.8rem 0 .9rem}
 .copy h2{font-size:3.2rem}
+}
+@media (max-width:600px){
+#slogan svg{height:1.8rem}
+#foot,#build{bottom:calc(max(4px,env(safe-area-inset-bottom)) + 46px)}
+#foot::before{top:-1.5rem;background:linear-gradient(rgb(14 14 18/0),rgb(14 14 18/.5) 5rem)}
+#parts{bottom:max(4px,env(safe-area-inset-bottom))}
+#parts button{min-height:44px;font-size:14px}
+.copy h2{font-size:1.9rem;margin-bottom:.25rem}
+.copy p,#dare{font-size:14px;line-height:1.35;text-shadow:0 1px 3px rgb(14 14 18/.7)}
+#dare{margin:.55rem 0 .6rem}
+#dare strong{margin-bottom:.25rem}
+#dare svg{height:1.35rem}
+.main,#build{height:44px;min-height:0}
+.main{padding:0 1.1rem}
+.main svg{height:.95rem}
+#build{padding:0 .9rem;font-size:14px}
 }
 @media (max-height:480px){html{font-size:13px}.copy{max-width:19rem}.copy h2{font-size:2.4rem}}
 @media (prefers-reduced-motion:reduce){.copy,#scene{transition:none}}
