@@ -121,7 +121,7 @@ body.phone .status,body.phone .home{display:none}
 .chip.zero em{color:var(--text-primary-disabled)}
 .chip.on{background:var(--action-primary);color:var(--text-on-action)}
 .chip.on em{color:var(--text-on-action)}
-.chip[data-tag]:not(.zero,.on){box-shadow:0 0 0 .5px var(--glass-line),0 4px 12px rgba(var(--shadow-rgb),.14)}
+.chip:not(.on),.tnow:not(.on){box-shadow:0 0 0 .5px var(--glass-line),0 4px 12px rgba(var(--shadow-rgb),.14)}
 .restitle{font-size:calc(13px * var(--ts));line-height:calc(17px * var(--ts));color:var(--text-secondary)}
 .groups{display:flex;flex-direction:column;gap:10px}
 .group{border-radius:24px;overflow:hidden}
@@ -221,9 +221,10 @@ body.phone .status,body.phone .home{display:none}
 .aclear{flex:none;width:40px;height:40px;display:grid;place-items:center;color:var(--text-tertiary)}
 .when-box{margin-top:16px}
 .tpick{position:relative;display:flex;align-items:center;gap:6px}
-.tnow{display:inline-flex;align-items:center;gap:4px;height:calc(35px * var(--ts));padding:0 10px 0 14px;border-radius:100px;background:var(--surface-secondary);font-size:calc(14px * var(--ts));line-height:calc(17px * var(--ts));font-weight:500;color:var(--text-primary)}
+.tnow{display:inline-flex;align-items:center;gap:4px;height:calc(35px * var(--ts));padding:0 10px 0 14px;border-radius:100px;background:var(--surface-secondary);font-size:calc(14px * var(--ts));line-height:calc(17px * var(--ts));font-weight:500;color:var(--text-primary);transition:background-color .15s,color .15s,box-shadow .15s}
 .tnow svg{flex:none;color:var(--text-tertiary)}
-.tnow.open{color:var(--action-primary)}
+.tnow.on{background:var(--action-primary)}
+.tnow.on,.tnow.on svg{color:var(--text-on-action)}
 .tpop{position:absolute;right:0;top:calc(100% + 8px);z-index:3;display:flex;justify-content:center;gap:4px;width:220px;padding:8px 16px;border-radius:13px;background:var(--surface-popover);box-shadow:0 10px 40px rgba(var(--shadow-rgb),.18),0 0 0 .5px rgba(var(--shadow-rgb),.06);transform-origin:top right;animation:tpop .22s cubic-bezier(.2,.8,.2,1)}
 @keyframes tpop{from{opacity:0;transform:scale(.92)}}
 .tband{position:absolute;left:10px;right:10px;top:76px;height:34px;border-radius:8px;background:var(--fill-tertiary);pointer-events:none}

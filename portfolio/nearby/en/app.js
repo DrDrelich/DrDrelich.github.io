@@ -1430,7 +1430,9 @@
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on);
     }
-    timeTxt.textContent = draft.t || 'Now';
+    const now = draft.k === todayKind();
+    timeTxt.textContent = draft.t || (now ? 'Now' : 'Select');
+    timeBtn.classList.toggle('on', !!draft.t || now);
     timeReset.hidden = !draft.t;
     if (!draft.t) closePop();
   }
@@ -1663,7 +1665,7 @@
       get: () => idx % n
     };
   }
-  const syncTime = () => { draft.t = `${HRS[wH.get()]}:${MINS[wM.get()]}`; timeTxt.textContent = draft.t; timeReset.hidden = false; commitWhen(); };
+  const syncTime = () => { draft.t = `${HRS[wH.get()]}:${MINS[wM.get()]}`; renderWhen(); commitWhen(); };
   const wH = wheel(ap('wheelH'), HRS, 5, syncTime), wM = wheel(ap('wheelM'), MINS, 9, syncTime);
   function openPop() {
     if (!draft.t) {
