@@ -2,12 +2,15 @@ import * as THREE from 'three';
 import { frame, calm, progress, finished, REST } from './frame.js?v=3';
 
 const PARTS = [
-  { id: 'upper', tag: 'nylon', label: 'Nylon', text: 'Thin, shiny and creased like a windbreaker,\nwith three fuzzy black stripes sewn on top.', x: -8.1, y: .35, z: .9, ry: .34, d: 14.6, up: .3 },
-  { id: 'toe', tag: 'suede', label: 'Suede', text: 'Hairy side out. One black whip stitch holds it\nin place, and nobody tried to hide it.', x: -4.05, y: 0, z: 2.2, ry: .3, d: 9, up: .15 },
-  { id: 'shell', tag: 'leather', label: 'Leather', text: 'Smooth and grey. It wraps the heel\nand folds over the padded collar.', x: 0, y: .3, z: 0, ry: -.1, d: 10.4, up: 1.5, dTall: 14.6, upTall: .3 },
-  { id: 'tongue', tag: 'rope', label: 'Rope', text: 'Speckled cord, laced corner to corner across\na tongue with its yellow filling on show.', x: 4.05, y: .2, z: 2, ry: -.32, d: 10.6, up: .25 },
-  { id: 'sole', tag: 'foam', label: 'Foam', text: 'A pale layer on a dark base, low and flat. Everything above it is sewn to fit.', x: 8.1, y: .35, z: .7, ry: -.36, d: 14.6, up: .3 }
+  { id: 'front', tag: 'leather', label: 'Leather', text: 'Smooth and grey. It wraps the toe\nand climbs up to meet the laces.', from: 2, flat: 0, rz: .05, size: 5.3, y: .3, z: .6, ry: -.12, d: 15.6, up: -.75, upTall: .1, side: .1 },
+  { id: 'body', tag: 'nylon', label: 'Nylon', text: 'Thin, shiny and creased like a windbreaker,\nwith grey leather hugging the heel.', from: 0, flat: 1, rz: -.1, size: 7.4, y: .3, z: .9, ry: .2, d: 12.4, up: .1, side: .12 },
+  { id: 'suede', tag: 'suede', label: 'Suede', text: 'Hairy side out. One black whip stitch holds it\nin place, and nobody tried to hide it.', from: 1, flat: 1, rz: -.08, size: 7.6, y: .2, z: 1.4, ry: .16, d: 12.4, up: .1, side: .12 },
+  { id: 'laces', tag: 'rope', label: 'Rope', text: 'Speckled cord, laced corner to corner through\nmetal rings, with both ends left loose.', from: 3, flat: 0, rz: -.05, size: 6, y: .3, z: 1.6, ry: -.14, d: 14.2, up: -.5, upTall: .1, side: .1 },
+  { id: 'base', tag: 'foam', label: 'Foam', text: 'A pale layer on a dark base, low and flat. Everything above it is sewn to fit.', from: 4, flat: 1, rz: -.07, size: 7.6, y: .3, z: .7, ry: -.16, d: 12, up: .1, side: .12 }
 ];
+const COUNT = PARTS.length, GAP = 4.05;
+PARTS.forEach((p, i) => { p.x = (i - (COUNT - 1) / 2) * GAP; p.dTall = [15.6, 16.4, 16.4, 14.8, 16.4][i]; });
+const BODY = [['upper', 1], ['toe', 2], ['shell', 0], ['tongue', 3], ['sole', 4]].map(([id, k]) => ({ id, to: PARTS[k] }));
 const FLOOR = -5.1, WALL = -8.5, U = 200, CX = 620, CY = 1030;
 const $ = id => document.getElementById(id);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -61,11 +64,13 @@ Object.assign(key.shadow.camera, { left: -17, right: 17, top: 13, bottom: -13, n
 const rim = new THREE.DirectionalLight('#cfd6ff', 1.1); rim.position.set(12, 5, -4);
 scene.add(key, key.target, rim); key.layers.enable(1); rim.layers.enable(1);
 
-const wall = new THREE.Mesh(new THREE.PlaneGeometry(46, 26), new THREE.MeshStandardMaterial({ map: tex('wall', 1), normalMap: tex('wall-n'), roughness: .9, envMapIntensity: .6 }));
+const concrete = [tex('wall', 1, 1), tex('wall-n', 0, 1)]; concrete.forEach(t => { t.repeat.set(2, 1); t.offset.set(-.5, 0); });
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(92, 26), new THREE.MeshStandardMaterial({ map: concrete[0], normalMap: concrete[1], roughness: .9, envMapIntensity: .6 }));
 wall.position.set(0, FLOOR + 13, WALL); wall.receiveShadow = true; scene.add(wall);
 
+const grain = tex('wall-n');
 function word(name, color, wait) {
-  const m = new THREE.MeshStandardMaterial({ color, roughness: .55, map: tex(name, 0, 0, wait), normalMap: wall.material.normalMap, alphaTest: .5, alphaToCoverage: true });
+  const m = new THREE.MeshStandardMaterial({ color, roughness: .55, map: tex(name, 0, 0, wait), normalMap: grain, alphaTest: .5, alphaToCoverage: true });
   m.userData.k = { value: 0 };
   m.onBeforeCompile = s => {
     s.uniforms.k = m.userData.k;
@@ -124,6 +129,36 @@ async function makePart(p, meta) {
   shoe.add(g);
 }
 
+const plain = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); plain.needsUpdate = true;
+const pause = () => new Promise(r => requestAnimationFrame(r));
+let turnstile = Promise.resolve(); const ready = async () => { await pause(); await pause(); while (clk < END + .3) await pause(); };
+async function makeLayer(p) {
+  const [W, H, gw, gh] = LAYERS[p.id], n = gw * gh, u = p.size / W;
+  const skin = async (name, srgb) => { const t = new THREE.Texture(await new THREE.ImageLoader().loadAsync(`assets/${name}.webp?v=3`)); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; };
+  const [buf, map, normalMap] = await Promise.all([fetch(`assets/${p.id}.bin?v=3`).then(r => r.arrayBuffer()), skin(p.id, 1), skin(p.id + '-n')]);
+  await (turnstile = turnstile.then(ready)); await pause();
+  const raw = new Uint16Array(buf), mat = p.mat = new THREE.MeshStandardMaterial({ color: '#eef0fa', map, normalMap, roughnessMap: plain, roughness: p.id === 'body' ? .5 : p.id === 'front' ? .6 : .85, alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, envMapIntensity: 1.05 });
+  const spin = p.spin = new THREE.Group(), g = p.mesh = new THREE.Group(); spin.rotation.order = 'ZYX';
+  for (const back of [false, true]) {
+    const id = new Int32Array(n).fill(-1), pos = [], uv = [], idx = [];
+    for (let i = 0; i < n; i++) {
+      const t = raw[n + i] / 40 - 400; if (t < -.5) continue;
+      const x = Math.min(W - 1, i % gw * 8), y = Math.min(H - 1, (i / gw | 0) * 8);
+      id[i] = pos.length / 3; pos.push((x - W / 2) * u, (H / 2 - y) * u, (raw[i] / 40 - 400 - (back ? t + 1 : 0)) * u); uv.push(x / W, 1 - y / H);
+    }
+    for (let y = 0; y < gh - 1; y++) for (let x = 0; x < gw - 1; x++) {
+      const i = y * gw + x, a = id[i], b = id[i + 1], d = id[i + gw], e = id[i + gw + 1];
+      if (a < 0 || b < 0 || d < 0 || e < 0) continue;
+      back ? idx.push(a, b, d, b, e, d) : idx.push(a, d, b, b, d, e);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    const k = new THREE.Mesh(geo, mat); k.castShadow = k.receiveShadow = true; spin.add(k);
+  }
+  await pause(); renderer.initTexture(map); await pause(); renderer.initTexture(normalMap);
+  g.add(spin); g.visible = false; p.long = p.flat ? p.size : p.size * H / W; scene.add(g);
+}
+
 const glassMat = new THREE.MeshPhysicalMaterial({ color: '#f4fbf8', roughness: .03, transmission: 1, thickness: .5, ior: 1.5, attenuationColor: '#bfe4d8', attenuationDistance: 5, envMapIntensity: 1.5, specularIntensity: 1, depthWrite: false });
 const edgeMat = new THREE.MeshStandardMaterial({ color: '#6fb3a0', roughness: .12, metalness: .1, emissive: '#4d9c88', emissiveIntensity: .42, envMapIntensity: 2.4 });
 const GW = 4, GH = 7, GT = .16;
@@ -137,7 +172,7 @@ const sheets = PARTS.map((p, i) => {
   const pm = new THREE.MeshStandardMaterial({ map: tex('tag-' + p.tag, 1, 0, frame().tall === 1), roughness: .42, alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, envMapIntensity: .9 });
   const paint = new THREE.Mesh(new THREE.PlaneGeometry(GW, GH), pm); paint.position.z = GT / 2 + .035; paint.castShadow = true; paint.receiveShadow = true;
   g.add(glass, paint); scene.add(g);
-  const hero = [[-10.2, .4, -1.6, 1.02], [-8.1, .1, -4.6, .8], [8.3, .2, -4.9, -.78], [10.1, .1, -2.2, -.98], [11.4, .3, 1.4, -1.1]][i];
+  const hero = [[8.3, .2, -4.9, -.78], [-10.2, .4, -1.6, 1.02], [-8.1, .1, -4.6, .8], [10.1, .1, -2.2, -.98], [11.4, .3, 1.4, -1.1]][i];
   return Object.assign(g, { hero, pm });
 });
 
@@ -258,11 +293,11 @@ function resize() {
   wall.scale.x = Math.max(1, .4987 * (heroD - WALL) * a * 1.25 / 46);
 }
 
-const STOPS = [.36, .77], SPAN = (STOPS[1] - STOPS[0]) / 5;
+const STOPS = [.36, .77], SPAN = (STOPS[1] - STOPS[0]) / COUNT;
 const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
 if (!calm) addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; });
 const scrollP = () => clamp(scrollY / ($('track').offsetHeight - innerHeight));
-let glide = 0, aim = null, early = false, P = scrollP(), active = -2, foc = 24;
+let complete = false, fresh = 0, glide = 0, aim = null, early = false, P = scrollP(), active = -2, foc = 24;
 const focusW = PARTS.map(() => 0), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E3 = new THREE.Euler(), V = new THREE.Vector3(), SC = new THREE.Vector3(), look = new THREE.Vector3();
 
 function pose(t, dt) {
@@ -272,24 +307,38 @@ function pose(t, dt) {
   const now = Math.max(0, clk - END), burst = Math.max(.001, step(1.1, 2.6, clk)), idle = calm ? 0 : now, open = step(.06, .32, P) * (1 - step(.79, .93, P)), end = step(.86, .97, P);
   if (P > STOPS[0]) early = true; else if (P < .2 || (ahead < -.002 && P < .35)) early = false; else if (ahead > .002) early = true;
   if (aim !== null && !glide && Math.abs(ahead) < .004) aim = null;
-  const f = !early || P >= STOPS[1] ? -1 : aim !== null ? aim : clamp(Math.floor((P - STOPS[0]) / SPAN), 0, 4);
-  setCopy(P < .1 ? -1 : f >= 0 ? f : P > .93 ? 9 : -3); setToggle(P);
+  const f = !early || P >= STOPS[1] ? -1 : aim !== null ? aim : clamp(Math.floor((P - STOPS[0]) / SPAN), 0, COUNT - 1);
+  setCopy(P < .1 ? -1 : f >= 0 ? f : P > .93 ? 99 : -3); setToggle(P);
   const kf = calm ? 1 : 1 - Math.exp(-dt * 3.6); let sum = 0;
   focusW.forEach((v, i) => { focusW[i] += ((i === f ? 1 : 0) - v) * kf; sum += focusW[i]; });
 
   const th = mix(turn, 0, open), sc = mix(REST.s, .8, open);
   shoe.rotation.set(mix(REST.rx, 0, open) + mouse.sy * .1 + Math.sin(idle * .7) * .02, mix(REST.ry, 0, open) + mouse.sx * .3 * (1 - open * .7), th + Math.sin(idle * .55) * .018 * (1 - open));
   shoe.scale.setScalar(sc * Math.max(.001, clk < 1.2 ? 1.06 * (1 - Math.pow(1 - clk / 1.2, 1.7)) : 1.06 - .06 * step(1.2, 1.9, clk))); shoe.position.set(mix(REST.x, 0, open), mix(REST.y, .55, open) + Math.sin(idle * .9) * .1 * (1 - open), mix(REST.z, 0, open));
-  let fx = 0, fy = 0, fz = 0, fd = 0;
+  let fx = 0, fy = 0, fz = 0, fd = 0, fs = 0;
+  PARTS.forEach((p, i) => { fx += p.x * focusW[i]; });
+  const mid = sum > .001 ? fx / sum : 0, push = (p, w) => clamp((p.x - mid) / GAP, -1, 1) * 2.7 * clamp(sum - w);
+  if (complete) fresh = calm ? 1 : Math.min(1, fresh + dt * 1.6);
+  BODY.forEach((b, i) => {
+    const o = b.o = step(.06 + i * .018, .25 + i * .018, P) * (1 - step(.79 + (4 - i) * .012, .88 + (4 - i) * .012, P)), p = b.to;
+    b.swing = -Math.sin(o * Math.PI) * .11 * (i - 2); b.turn = step(.06, .8, o) * Math.PI * step(0, 1, fresh);
+    b.mesh.position.set(mix(b.home.x, p.x / sc, o), mix(b.home.y, p.y / sc, o), (p.z * o + Math.sin(o * Math.PI) * (2.6 - i * .5)) / sc);
+    b.mesh.rotation.set(0, b.turn, b.swing); b.mesh.visible = b.turn < Math.PI / 2;
+  });
+  shoe.updateMatrixWorld();
   PARTS.forEach((p, i) => {
-    const o = step(.06 + i * .018, .25 + i * .018, P) * (1 - step(.79 + (4 - i) * .012, .88 + (4 - i) * .012, P)), w = focusW[i], away = (sum - w) * .9;
-    const lift = Math.sin(o * Math.PI) * (2.6 - i * .5);
-    p.mesh.position.set(mix(p.home.x, p.x / sc, o), mix(p.home.y, p.y / sc, o) + (calm ? 0 : Math.sin(idle * .8 + i * 1.3) * .07 * o), (p.z * o + lift + w * 3.4 - away * .8) / sc);
-    p.mesh.rotation.set(o * (.05 + mouse.sy * .14), o * (p.ry * (1 - w * .35) + mouse.sx * .3 + (calm ? 0 : Math.sin(idle * .6 + i) * .05)) + w * Math.sin(idle * .5) * .16, -Math.sin(o * Math.PI) * .22 * (i - 2) * .5);
-    const tone = 1 + w * .3 - away * .55; p.mat.color.set('#eef0fa').multiplyScalar(tone);
-    fx += p.x * w; fz += (p.z + 3.4) * w; fd += mix(p.d, p.dTall || p.d, tall) * w; fy += mix(p.up, p.upTall || p.up, tall) * w;
-    const g = sheets[i], h = g.hero, so = step(.04 + i * .02, .27 + i * .02, P) * (1 - step(.78 + (4 - i) * .012, .9 + (4 - i) * .012, P));
-    g.position.set(mix(h[0], p.x + .25, so), mix(h[1], .25, so) - .1 * w, mix(h[2], p.z - 1.7, so) + w * 1.6 - away * 1.2);
+    const b = BODY[p.from], o = b.o, w = focusW[i], away = (sum - w) * .9, dir = p.flat || 0, off = push(p, w);
+    fz += (p.z + 2.6) * w; fd += mix(p.d, p.dTall || p.d, tall) * w; fy += mix(p.up, p.upTall || p.up, tall) * w; fs += p.side * w;
+    if (p.mesh) {
+      p.mesh.visible = !b.mesh.visible;
+      const e = step(.5, 1, b.turn / Math.PI), a = b.turn - Math.PI; b.mesh.getWorldPosition(V);
+      p.mesh.position.set(mix(V.x, p.x + off, e), mix(V.y, p.y + (calm ? 0 : Math.sin(idle * .8 + i * 1.3) * .07), e), mix(V.z, p.z + w * 2.6 - away * 1.6, e));
+      p.mesh.rotation.set(e * (.04 + mouse.sy * .14), e * (p.ry * (1 - w * .35) + mouse.sx * .3 + (calm ? 0 : Math.sin(idle * .6 + i) * .05)) + w * Math.sin(idle * .5) * .12, 0);
+      p.spin.rotation.set(dir ? a : 0, dir ? 0 : a, mix(th + b.swing - dir * Math.PI / 2, dir ? mix(-dir * 1.38, mix(p.rz, -dir * 1.12, tall), w) : p.rz, e));
+      p.mesh.scale.setScalar(mix(Math.min(1, b.long * sc / p.long), 1, e)); p.mat.color.set('#eef0fa').multiplyScalar(1 + w * .12 - away * .6);
+    }
+    const g = sheets[i], h = g.hero, so = step(.04 + i * .02, .27 + i * .02, P) * (1 - step(.78 + (COUNT - 1 - i) * .012, .9 + (COUNT - 1 - i) * .012, P));
+    g.position.set(mix(h[0], p.x + .25, so) + off, mix(h[1], .25, so) - .1 * w, mix(h[2], p.z - 1.7, so) + w * .4 - away * 1.6);
     g.pm.color.setScalar(1 - away * .6);
     g.rotation.set(0, mix(h[3], p.ry * .8 + mouse.sx * .1, so) + (calm ? 0 : Math.sin(idle * .5 + i * 2) * .015), mix(0, (i % 2 ? .035 : -.03), so));
   });
@@ -309,14 +358,14 @@ function pose(t, dt) {
   });
 
   wall.material.color.setScalar(1 - sum * .62); scene.environmentIntensity = .62 - sum * .12;
-  const wide = mix(heroD / 24, Math.min(2, Math.max(1, 1.62 / camera.aspect)), open), near = Math.max(close, .8 / camera.aspect);
+  const wide = mix(heroD / 24, Math.min(2, Math.max(1, 2.1 / camera.aspect)), open), near = Math.max(close, .8 / camera.aspect);
   const intro3 = calm ? 0 : (1 - step(.1, 1, clamp(now / 3))) * REST.rise, out = clamp(1 - sum);
   const dist = (24 - end * .4) * wide * out + (fz + fd * near) * (1 - out) + intro3;
   const calmX = calm ? 0 : Math.sin(idle * .35) * .9, calmY = calm ? 0 : Math.sin(idle * .28) * .35;
   fy -= heroD * .4987 * lift * (1 - open);
   fy -= fd * near * .4987 * partLift;
   const px = mix(mouse.sx * 5.2 + calmX, mouse.sx * 1.1, open), py = mix(-mouse.sy * 2.3 + calmY, -mouse.sy * .6, open);
-  const side = camera.aspect > 1.2 ? fd * .4987 * camera.aspect * .06 : 0;
+  const side = camera.aspect > 1.2 ? fd * near * .4987 * camera.aspect * fs : 0;
   camera.position.set(px + fx - side, .45 + py + open * .25 - sum * .25 + fy, dist);
   look.set(fx - side + px * .06, .1 + open * .2 + fy, 0); camera.lookAt(look);
   foc += ((dist - mix(1.6, mix(1.1, 0, sum) + fz, open)) - foc) * (calm ? 1 : 1 - Math.exp(-dt * 6));
@@ -390,8 +439,8 @@ function setToggle(p) {
 function setCopy(i) {
   if (i === active) return; active = i;
   const show = (id, on) => { const e = $(id); e.hidden = false; e.classList.toggle('on', on); };
-  if (i >= 0 && i < 5) { $('name').textContent = PARTS[i].label; $('text').textContent = PARTS[i].text; }
-  show('intro', i === -1); show('part', i >= 0 && i < 5); show('outro', i === 9);
+  if (i >= 0 && i < COUNT) { $('name').textContent = PARTS[i].label; $('text').textContent = PARTS[i].text; }
+  show('intro', i === -1); show('part', i >= 0 && i < COUNT); show('outro', i === 99);
   [...nav.children].forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
 }
 
@@ -408,8 +457,10 @@ function refit() {
 }
 
 const loaded = new Promise(r => { manager.onLoad = r; });
+const LAYERS = { body: [1560, 568, 196, 72], suede: [1632, 616, 205, 78], front: [1536, 1856, 193, 233], laces: [1576, 1536, 198, 193], base: [1560, 296, 196, 38] };
 const meta = {sole:{x:228,y:252,w:392,h:1604,gw:99,gh:402},shell:{x:468,y:176,w:488,h:1620,gw:123,gh:406},tongue:{x:460,y:644,w:552,h:1004,gw:139,gh:252},upper:{x:236,y:180,w:512,h:1668,gw:129,gh:418},toe:{x:232,y:1160,w:504,h:724,gw:127,gh:182}};
-await Promise.all(PARTS.map(p => makePart(p, meta)));
+await Promise.all(BODY.map(p => makePart(p, meta)));
+BODY.forEach(b => { b.long = meta[b.id].h / U; });
 await loaded;
 resize(); pose(0, .016); await renderer.compileAsync(scene, camera); draw();
 await finished();
@@ -418,4 +469,7 @@ document.documentElement.classList.add('ready');
 lastP = scrollP(); requestAnimationFrame(loop);
 new ResizeObserver(refit).observe($('stage'));
 document.fonts.ready.then(refit);
-later.forEach(f => f());
+if (frame().tall === 1) later.splice(0).forEach(f => f());
+ready().then(() => later.forEach(f => f()));
+for (const p of PARTS.map(p => makeLayer(p))) await p;
+complete = true;
