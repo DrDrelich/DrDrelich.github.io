@@ -2036,7 +2036,7 @@
   const HOLES = [
     () => [ringHole(), [8, ui.sheetY + 22, W - 16, 98, 24]],
     () => [[0, ui.sheetY, W, L.H, 32]],
-    () => { const t = box(tagsEl); return [ringHole(), [6, t.y - 8, W - 12, t.h + 16, 26]]; },
+    () => { const t = box(tagsEl), l = tagsEl.classList.contains('line'); return [ringHole(), [6, t.y - (l ? 5 : 8), W - 12, t.h + (l ? 2 : 16), 26]]; },
     () => [ringHole()],
     () => { const b = box(btnAddr), r = b.w / 2 + 9; return [[b.x + b.w / 2 - r, b.y + b.h / 2 - r, 2 * r, 2 * r, r]]; }
   ];
