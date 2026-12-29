@@ -1,9 +1,10 @@
 (async () => {
-  const DB = await fetch('dane/outgo.json?v=4').then(r => r.json());
+  const DB = await fetch('dane/outgo.json?v=5').then(r => r.json());
   const PROGI = [30, 60, 90, 120];
   let LA = 50.0614, LO = 19.9372, KX = 71.46, SRED = {30: 16, 60: 40, 90: 65, 120: 94}, SCIEZKA = {};
   const pamiec = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
-  let jez = pamiec('outgo-jezyk') === 'en' ? 'en' : 'pl';
+  const STRONA = {pl: new URL('./', document.baseURI).pathname, en: new URL('en/', document.baseURI).pathname};
+  let jez = document.documentElement.lang === 'en' || pamiec('outgo-jezyk') === 'en' ? 'en' : 'pl';
   const spokoj = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const bez = s => s.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -35,11 +36,11 @@
     'Galerie handlowe': 'Shopping centres', 'Góry i szczyty': 'Mountains and peaks', 'Jaskinie': 'Caves', 'Jeziora': 'Lakes', 'Klimatyczne miasteczka': 'Charming towns', 'Kolejki turystyczne': 'Tourist railways',
     'Kopalnie': 'Mines', 'Lasy i puszcze': 'Forests', 'Lokalne atrakcje': 'Local sights', 'Muzea': 'Museums', 'Narty i snowboard': 'Skiing and snowboarding', 'Obiekty UNESCO': 'UNESCO sites',
     'Ogrody botaniczne': 'Botanic gardens', 'Outlety': 'Outlets', 'Parki dinozaurów': 'Dinosaur parks', 'Parki miniatur': 'Miniature parks', 'Parki narodowe': 'National parks', 'Parki rozrywki': 'Amusement parks',
-    'Parki tematyczne': 'Theme parks', 'Pałace': 'Palaces', 'Plaże i kąpieliska': 'Beaches and swimming spots', 'Podziemia': 'Undergrounds', 'Punkty widokowe': 'Viewpoints', 'Ruiny': 'Ruins',
+    'Parki tematyczne': 'Theme parks', 'Pałace': 'Palaces', 'Plaże i kąpieliska': 'Beaches and swimming spots', 'Podziemia': 'Underground routes', 'Punkty widokowe': 'Viewpoints', 'Ruiny': 'Ruins',
     'Rzeki i wodospady': 'Rivers and waterfalls', 'Skanseny': 'Open-air museums', 'Skałki i formacje skalne': 'Rock formations', 'Sklepy z rękodziełem': 'Craft shops', 'Sporty wodne': 'Water sports',
     'Starówki': 'Old towns', 'Szlaki piesze': 'Hiking trails', 'Targi i bazary': 'Markets', 'Termy': 'Thermal baths', 'Trasy rowerowe': 'Cycling routes', 'Uzdrowiska': 'Spa towns', 'Warsztaty': 'Workshops',
-    'Winnice': 'Vineyards', 'Zabytki sakralne': 'Sacred monuments', 'Zabytki techniki': 'Technical heritage', 'Zamki': 'Castles', 'Zoo': 'Zoos',
-    'Agroturystyka': 'Farm stays', 'Akwaria': 'Aquariums', 'Arboreta': 'Arboretums', 'Architektura': 'Architecture', 'Degustacje': 'Tastings', 'Escape roomy': 'Escape rooms', 'Farmy edukacyjne': 'Educational farms', 'Festiwale': 'Festivals', 'Filharmonie': 'Philharmonics', 'Galerie sztuki': 'Art galleries', 'Glamping': 'Glamping', 'Gospodarstwa i farmy': 'Farms', 'Imprezy lokalne': 'Local celebrations', 'Jazda konna': 'Horse riding', 'Kawiarnie z klimatem': 'Atmospheric cafés', 'Kina studyjne': 'Arthouse cinemas', 'Koncerty': 'Concerts', 'Kręgielnie': 'Bowling alleys', 'Lokalne manufaktury': 'Local workshops and makers', 'Lokalne produkty': 'Local produce', 'Manufaktury spożywcze': 'Food makers', 'Miejsca filmowe': 'Film locations', 'Miejsca historyczne': 'Historic places', 'Miejsca na piknik': 'Picnic spots', 'Miejsca z legendami': 'Places with legends', 'Murale i street art': 'Murals and street art', 'Muzea interaktywne': 'Interactive museums', 'Parki krajobrazowe': 'Landscape parks', 'Parki linowe': 'Rope parks', 'Place zabaw': 'Playgrounds', 'Restauracje regionalne': 'Regional restaurants', 'Rezerwaty przyrody': 'Nature reserves', 'SPA i wellness': 'Spa and wellness', 'Sauny': 'Saunas', 'Sklepy rzemieślnicze': 'Artisan shops', 'Sklepy z produktami regionalnymi': 'Regional food shops', 'Spływy kajakowe': 'Kayaking trips', 'Teatry': 'Theatres', 'Trasy biegowe': 'Running routes', 'Twierdze i fortyfikacje': 'Forts and fortifications', 'Via ferraty': 'Via ferratas', 'Warsztaty i rękodzieło': 'Handicraft workshops', 'Wspinaczka': 'Climbing', 'Wydarzenia sezonowe': 'Seasonal events', 'Wystawy': 'Exhibitions', 'Zagrody ze zwierzętami': 'Animal farms'
+    'Winnice': 'Vineyards', 'Zabytki sakralne': 'Religious sites', 'Zabytki techniki': 'Technical heritage', 'Zamki': 'Castles', 'Zoo': 'Zoos',
+    'Agroturystyka': 'Farm stays', 'Akwaria': 'Aquariums', 'Arboreta': 'Arboretums', 'Architektura': 'Architecture', 'Degustacje': 'Tastings', 'Escape roomy': 'Escape rooms', 'Farmy edukacyjne': 'Educational farms', 'Festiwale': 'Festivals', 'Filharmonie': 'Philharmonic halls', 'Galerie sztuki': 'Art galleries', 'Glamping': 'Glamping', 'Gospodarstwa i farmy': 'Farms', 'Imprezy lokalne': 'Local celebrations', 'Jazda konna': 'Horse riding', 'Kawiarnie z klimatem': 'Atmospheric cafés', 'Kina studyjne': 'Arthouse cinemas', 'Koncerty': 'Concerts', 'Kręgielnie': 'Bowling alleys', 'Lokalne manufaktury': 'Local makers', 'Lokalne produkty': 'Local produce', 'Manufaktury spożywcze': 'Food makers', 'Miejsca filmowe': 'Film locations', 'Miejsca historyczne': 'Historic places', 'Miejsca na piknik': 'Picnic spots', 'Miejsca z legendami': 'Places of legend', 'Murale i street art': 'Murals and street art', 'Muzea interaktywne': 'Interactive museums', 'Parki krajobrazowe': 'Landscape parks', 'Parki linowe': 'Rope courses', 'Place zabaw': 'Playgrounds', 'Restauracje regionalne': 'Regional restaurants', 'Rezerwaty przyrody': 'Nature reserves', 'SPA i wellness': 'Spa and wellness', 'Sauny': 'Saunas', 'Sklepy rzemieślnicze': 'Artisan shops', 'Sklepy z produktami regionalnymi': 'Regional food shops', 'Spływy kajakowe': 'Kayaking trips', 'Teatry': 'Theatres', 'Trasy biegowe': 'Running routes', 'Twierdze i fortyfikacje': 'Forts and fortifications', 'Via ferraty': 'Via ferratas', 'Warsztaty i rękodzieło': 'Handicraft workshops', 'Wspinaczka': 'Climbing', 'Wydarzenia sezonowe': 'Seasonal events', 'Wystawy': 'Exhibitions', 'Zagrody ze zwierzętami': 'Animal parks'
   };
   const CZAS = {'2–3 godz.': '2–3 hours', 'Pół dnia': 'Half a day', 'Cały dzień': 'Full day', '1–2 dni': '1–2 days'};
   const SLOWA = {
@@ -63,22 +64,22 @@
     en: {
       haslo: 'Step out. Explore.', szukaj: 'Search', ustaw: 'Settings', zasieg: 'Driving range', panel: 'Change panel height', pogoda: 'Weather', trzy: 'Three Ideas for You', kategorie: 'All Categories',
       gps: 'Refresh my location', gpsBrak: 'No location, try again', gpsSzuka: 'Finding your location', sucho: 'Dry', deszcz: 'Rain', upal: 'Heat', zima: 'Winter',
-      do: (m, n) => `up to ${m} minutes, ${n}`, minut: 'minutes', brakKart: 'No places here with these settings yet. Stretch the circle or change the weather.', daleko: 'There are no places from our list within 120 minutes of you yet. For now it covers Kraków and the area around it.',
-      poprz: 'Previous draw', nast: 'Next draw', krok: (n, z) => `Draw ${n} of ${z}`, losuj: 'Show Others', dwa: '2 more draws today', jeden: 'Last draw for today', koniec: 'Next draw in 24h.<br>Pick one of these or search your way.', obok: 'Places at This Point', posw: 'Search Your Way', brak: 'none', zamknij: 'Close',
-      autem: 'by car one way, without traffic', naMiejscu: 'Time there', dobre: 'Good for', w: {s: 'dry days', d: 'rain', u: 'heat', z: 'winter'}, wOkolicy: n => `${n ? 'Sunday' : 'Saturday'} in the area`, nawiguj: 'Navigate', strona: 'Place Website',
+      do: (m, n) => `up to ${m} minutes, ${n}`, minut: 'minutes', brakKart: 'No places match these settings yet. Stretch the circle or change the weather.', daleko: 'There are no places from our list within 120 minutes of you yet. For now it covers Kraków and the area around it.',
+      poprz: 'Previous draw', nast: 'Next draw', krok: (n, z) => `Draw ${n} of ${z}`, losuj: 'Draw Again', dwa: '2 more draws today', jeden: 'Last draw for today', koniec: 'Next draw in 24h.<br>Pick one of these or search your way.', obok: 'Places Here', posw: 'Search Your Way', brak: 'none', zamknij: 'Close',
+      autem: 'by car one way, without traffic', naMiejscu: 'Time there', dobre: 'Good for', w: {s: 'dry days', d: 'rain', u: 'heat', z: 'winter'}, wOkolicy: n => `${n ? 'Sunday' : 'Saturday'} weather`, nawiguj: 'Navigate', strona: 'Place Website',
       np: 'E.g. castle, thermal baths, cave', wyszukiwarka: 'Search', ile: (n, m) => `${n} within ${m} minutes`, nic: m => `Nothing matches within ${m} minutes. Try a shorter word or stretch the circle.`,
       msg0: 'Match your plans to the weather.', aura: {burze: 'storms', sucho: 'dry', snieg: 'snow', mozliwy: 'possible rain', deszcz: 'rain'},
       jezyk: 'Language', polski: 'English', wyglad: 'Appearance', auto: 'Automatic', light: 'Light', dark: 'Dark', dostep: 'Location Access', podczas: 'While Using', bezDostepu: 'None', wIos: 'In iOS Settings', otworz: 'Open iOS Settings', otworzOpis: 'In the iPhone app this row will open the system Settings.',
       stan: {
-        szuka: ['Finding Where You Are', 'We will count driving time from that spot.'],
-        liczy: ['Counting Driving Time', 'Checking the roads around your location.'],
+        szuka: ['Finding Where You Are', 'We measure driving times from there.'],
+        liczy: ['Working Out Driving Times', 'Checking the roads around your location.'],
         odmowa: ['Turn On Location', 'The range always starts from where you are. Allow the browser to use your location and try again.'],
-        brak: ['Your Location Is Not Available', 'Check that GPS is on and try again.'],
-        blad: ['Driving Time Could Not Be Counted', 'Check your internet connection and try again.']
+        brak: ['Can’t Find Your Location', 'Check that GPS is on and try again.'],
+        blad: ['Couldn’t Work Out Driving Times', 'Check your internet connection and try again.']
       }, ponow: 'Try Again'
     }
   };
-  const KATEN = {akt: 'Active and Sports', kul: 'Culture and Art', mia: 'Cities and Towns', nat: 'Nature and Landscapes', rel: 'Relaxation and Wellness', rod: 'Family Attractions', roz: 'Entertainment and Events', sma: 'Food and Drink', zab: 'Monuments and History', zak: 'Shopping'};
+  const KATEN = {akt: 'Sports and Activities', kul: 'Culture and Art', mia: 'Cities and Towns', nat: 'Nature and Landscapes', rel: 'Relaxation and Wellness', rod: 'Family Attractions', roz: 'Entertainment and Events', sma: 'Food and Drink', zab: 'Heritage and History', zak: 'Shopping'};
   const s = k => SLOWA[jez][k], kat = id => jez === 'en' ? KATEN[id] : KAT[id][0];
   const P = DB.poi.map((p, i) => ({...p, i, m: 999, rodz: bez(p.t), pl: bez(p.n)}));
   const napisy = () => P.forEach((p, i) => {
@@ -583,7 +584,7 @@
       else if (b.matches('.gps') || d.g) znajdz();
       else if (d.u === 'ios') this.$('.uwaga').textContent = s('otworzOpis');
       else if (d.u) {
-        if (d.u === 'jezyk') { jez = jez === 'pl' ? 'en' : 'pl'; pamiec('outgo-jezyk', jez); napisy(); this.teksty(); this.trzy = [...st.trzy]; this.pokaz(); }
+        if (d.u === 'jezyk') { jez = jez === 'pl' ? 'en' : 'pl'; pamiec('outgo-jezyk', jez); history.replaceState(null, '', STRONA[jez] + location.search); napisy(); this.teksty(); this.trzy = [...st.trzy]; this.pokaz(); }
         else { if (wymus) wyglad = wymus; wymus = null; wyglad = {auto: 'light', light: 'dark', dark: 'auto'}[wyglad]; pamiec('outgo-wyglad', wyglad); motyw(); }
         const w = this.wroc;
         this.ustawienia();
