@@ -1,0 +1,707 @@
+(async () => {
+  const DB = await fetch('dane/outgo.json?v=4').then(r => r.json());
+  const PROGI = [30, 60, 90, 120];
+  let LA = 50.0614, LO = 19.9372, KX = 71.46, SRED = {30: 16, 60: 40, 90: 65, 120: 94}, SCIEZKA = {};
+  const pamiec = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+  let jez = pamiec('outgo-jezyk') === 'en' ? 'en' : 'pl';
+  const spokoj = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const bez = s => s.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const odm = (n, a, b, c) => n === 1 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? b : c;
+  const miejsc = n => jez === 'en' ? `${n} ${n === 1 ? 'place' : 'places'}` : `${n} ${odm(n, 'miejsce', 'miejsca', 'miejsc')}`;
+  const svg = (d, k = '') => `<svg class="ik ${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+
+  const KAT = {
+    akt: ['Aktywnie i sportowo', '<circle cx="14.5" cy="4.5" r="1.8"/><path d="m8 21 3-6-2-3 2-4.5 3.5 3H18M9 12l-3-1 1.5-3.5L11 7.5M11 15l3 2 .5 4"/>'],
+    kul: ['Kultura i sztuka', '<path d="M3 9.5 12 4l9 5.5M4.5 20h15M6.5 10v7M12 10v7M17.5 10v7"/>'],
+    mia: ['Miasta i miasteczka', '<path d="M3 20h18M5 20v-8l4-3.5 4 3.5v8M13 20V6l3-3 3 3v14M8 20v-4h2v4M16 9v1M16 13v1"/>'],
+    nat: ['Natura i krajobrazy', '<path d="m2.5 19 6.5-12 4 7 2.5-4 6 9ZM7 10.8l2 1.7 2-1.7"/>'],
+    rel: ['Relaks i wellness', '<path d="M3 15c1.5 0 1.500 1.500 3 1.500S7.500 15 9 15s1.500 1.500 3 1.500 1.500-1.500 3-1.500 1.500 1.500 3 1.500 1.500-1.500 3-1.500M3 19.500c1.500 0 1.500 1.500 3 1.500s1.500-1.500 3-1.500 1.500 1.500 3 1.500 1.500-1.500 3-1.500 1.500 1.500 3 1.500 1.500-1.500 3-1.500M8 11c-1.500-2 1.500-3 0-5M12 11c-1.500-2 1.500-4 0-7M16 11c-1.500-2 1.500-3 0-5"/>'],
+    rod: ['Rodzinne atrakcje', '<circle cx="12" cy="10" r="7"/><circle cx="12" cy="10" r="1.500"/><path d="M12 3v14M5 10h14M7 5l10 10M17 5 7 15M9.500 17 7.500 21M14.500 17l2 4M6 21h12"/>'],
+    roz: ['Rozrywka i wydarzenia', '<path d="M3 8a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2.500a1.700 1.700 0 0 0 0 3.300V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.200a1.700 1.700 0 0 0 0-3.300ZM14.500 7v2M14.500 11.200v1.800M14.500 15v2"/>'],
+    sma: ['Smaki i kulinaria', '<path d="M7 3v18M4.500 3v4.500a2.500 2.500 0 0 0 5 0V3M17 21v-7M17 14c-2 0-3-2-3-5.500S15.500 3 17 3Z"/>'],
+    zab: ['Zabytki i historia', '<path d="M4 21V9.500M20 21V9.500M4 9.500V5h2.500v2h3V5h5v2h3V5H20v4.500ZM3 21h18M10 21v-4a2 2 0 0 1 4 0v4"/>'],
+    zak: ['Zakupy', '<path d="M5 8h14l1 13H4ZM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/>']
+  };
+  const POG = {
+    s: ['Sucho', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>'],
+    d: ['Deszcz', '<path d="M7 15a4 4 0 0 1-.3-8 5.500 5.500 0 0 1 10.500 1.200A3.500 3.500 0 0 1 17 15M8.500 18l-1 2.500M12.500 18l-1 2.500M16.500 18l-1 2.500"/>'],
+    u: ['Upał', '<path d="M14 14V5.500a2.500 2.500 0 0 0-5 0V14a4.500 4.500 0 1 0 5 0ZM11.500 9v8M17.500 5H20M17.500 9H20"/>'],
+    z: ['Zima', '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>']
+  };
+  const DROGA = '<path d="M6 18 18 6M9 6h9v9"/>', LUPA = '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>', UST = '<path d="M4 7h9.200M17.800 7H20M4 17h2.700M11.300 17H20"/><circle cx="15.500" cy="7" r="2.300"/><circle cx="9" cy="17" r="2.300"/>', GPS = '<path class="st" d="M20 4 4 11l7 2 2 7Z"/><path class="cut" d="m4 4 16 16"/>', LEWO = '<path d="m14.500 6-6 6 6 6"/>', PRAWO = '<path d="m9.500 6 6 6-6 6"/>', X = '<path d="M6 6l12 12M18 6 6 18"/>', V = '<path d="m6 9.500 6 6 6-6"/>', LOS = '<path d="M20 12a8 8 0 1 1-2.500-5.800M20 3.500V8h-4.500"/>';
+  const TAGI = {
+    'Baseny': 'Swimming pools', 'Browary': 'Breweries', 'Centra nauki': 'Science centres', 'Ciekawe dzielnice': 'Interesting districts', 'Deptaki': 'Promenades', 'Doliny i wąwozy': 'Valleys and gorges',
+    'Galerie handlowe': 'Shopping centres', 'Góry i szczyty': 'Mountains and peaks', 'Jaskinie': 'Caves', 'Jeziora': 'Lakes', 'Klimatyczne miasteczka': 'Charming towns', 'Kolejki turystyczne': 'Tourist railways',
+    'Kopalnie': 'Mines', 'Lasy i puszcze': 'Forests', 'Lokalne atrakcje': 'Local sights', 'Muzea': 'Museums', 'Narty i snowboard': 'Skiing and snowboarding', 'Obiekty UNESCO': 'UNESCO sites',
+    'Ogrody botaniczne': 'Botanic gardens', 'Outlety': 'Outlets', 'Parki dinozaurów': 'Dinosaur parks', 'Parki miniatur': 'Miniature parks', 'Parki narodowe': 'National parks', 'Parki rozrywki': 'Amusement parks',
+    'Parki tematyczne': 'Theme parks', 'Pałace': 'Palaces', 'Plaże i kąpieliska': 'Beaches and swimming spots', 'Podziemia': 'Undergrounds', 'Punkty widokowe': 'Viewpoints', 'Ruiny': 'Ruins',
+    'Rzeki i wodospady': 'Rivers and waterfalls', 'Skanseny': 'Open-air museums', 'Skałki i formacje skalne': 'Rock formations', 'Sklepy z rękodziełem': 'Craft shops', 'Sporty wodne': 'Water sports',
+    'Starówki': 'Old towns', 'Szlaki piesze': 'Hiking trails', 'Targi i bazary': 'Markets', 'Termy': 'Thermal baths', 'Trasy rowerowe': 'Cycling routes', 'Uzdrowiska': 'Spa towns', 'Warsztaty': 'Workshops',
+    'Winnice': 'Vineyards', 'Zabytki sakralne': 'Sacred monuments', 'Zabytki techniki': 'Technical heritage', 'Zamki': 'Castles', 'Zoo': 'Zoos',
+    'Agroturystyka': 'Farm stays', 'Akwaria': 'Aquariums', 'Arboreta': 'Arboretums', 'Architektura': 'Architecture', 'Degustacje': 'Tastings', 'Escape roomy': 'Escape rooms', 'Farmy edukacyjne': 'Educational farms', 'Festiwale': 'Festivals', 'Filharmonie': 'Philharmonics', 'Galerie sztuki': 'Art galleries', 'Glamping': 'Glamping', 'Gospodarstwa i farmy': 'Farms', 'Imprezy lokalne': 'Local celebrations', 'Jazda konna': 'Horse riding', 'Kawiarnie z klimatem': 'Atmospheric cafés', 'Kina studyjne': 'Arthouse cinemas', 'Koncerty': 'Concerts', 'Kręgielnie': 'Bowling alleys', 'Lokalne manufaktury': 'Local workshops and makers', 'Lokalne produkty': 'Local produce', 'Manufaktury spożywcze': 'Food makers', 'Miejsca filmowe': 'Film locations', 'Miejsca historyczne': 'Historic places', 'Miejsca na piknik': 'Picnic spots', 'Miejsca z legendami': 'Places with legends', 'Murale i street art': 'Murals and street art', 'Muzea interaktywne': 'Interactive museums', 'Parki krajobrazowe': 'Landscape parks', 'Parki linowe': 'Rope parks', 'Place zabaw': 'Playgrounds', 'Restauracje regionalne': 'Regional restaurants', 'Rezerwaty przyrody': 'Nature reserves', 'SPA i wellness': 'Spa and wellness', 'Sauny': 'Saunas', 'Sklepy rzemieślnicze': 'Artisan shops', 'Sklepy z produktami regionalnymi': 'Regional food shops', 'Spływy kajakowe': 'Kayaking trips', 'Teatry': 'Theatres', 'Trasy biegowe': 'Running routes', 'Twierdze i fortyfikacje': 'Forts and fortifications', 'Via ferraty': 'Via ferratas', 'Warsztaty i rękodzieło': 'Handicraft workshops', 'Wspinaczka': 'Climbing', 'Wydarzenia sezonowe': 'Seasonal events', 'Wystawy': 'Exhibitions', 'Zagrody ze zwierzętami': 'Animal farms'
+  };
+  const CZAS = {'2–3 godz.': '2–3 hours', 'Pół dnia': 'Half a day', 'Cały dzień': 'Full day', '1–2 dni': '1–2 days'};
+  const SLOWA = {
+    pl: {
+      haslo: 'Wyjdź. Odkrywaj.', szukaj: 'Szukaj', ustaw: 'Ustawienia', zasieg: 'Zasięg dojazdu', panel: 'Zmień wysokość panelu', pogoda: 'Pogoda', trzy: 'Trzy pomysły dla Ciebie', kategorie: 'Wszystkie kategorie',
+      gps: 'Odśwież moją lokalizację', gpsBrak: 'Brak lokalizacji, spróbuj ponownie', gpsSzuka: 'Ustalam lokalizację', sucho: 'Sucho', deszcz: 'Deszcz', upal: 'Upał', zima: 'Zima',
+      do: (m, n) => `do ${m} minut, ${n}`, minut: 'minut', brakKart: 'Przy tych ustawieniach nie ma tu jeszcze miejsc. Rozciągnij okrąg albo zmień pogodę.', daleko: 'W zasięgu 120 minut od Ciebie nie ma jeszcze miejsc z naszej bazy. Na razie obejmuje ona Kraków i okolice.',
+      poprz: 'Poprzednie losowanie', nast: 'Następne losowanie', krok: (n, z) => `Losowanie ${n} z ${z}`, losuj: 'Losuj inne', dwa: 'Jeszcze 2 losowania dziś', jeden: 'Ostatnie losowanie na dziś', koniec: 'Następne losowanie za 24h.<br>Wybierz z propozycji lub szukaj po swojemu.', obok: 'Miejsca w tym punkcie', posw: 'Szukaj po swojemu', brak: 'brak', zamknij: 'Zamknij',
+      autem: 'autem w jedną stronę, bez korków', naMiejscu: 'Na miejscu', dobre: 'Dobre na', w: {s: 'sucho', d: 'deszcz', u: 'upał', z: 'zimę'}, wOkolicy: n => `W ${n ? 'niedzielę' : 'sobotę'} w okolicy`, nawiguj: 'Nawiguj', strona: 'Strona WWW miejsca',
+      np: 'Np. zamek, termy, jaskinia', wyszukiwarka: 'Wyszukiwarka', ile: (n, m) => `${n} do ${m} minut`, nic: m => `Nic nie pasuje w zasięgu ${m} minut. Spróbuj krótszego słowa albo rozciągnij okrąg.`,
+      msg0: 'Dostosuj swoje plany do pogody.', aura: {burze: 'burze', sucho: 'sucho', snieg: 'śnieg', mozliwy: 'możliwy deszcz', deszcz: 'deszcz'},
+      jezyk: 'Język', polski: 'Polski', wyglad: 'Wygląd', auto: 'Automatyczny', light: 'Jasny', dark: 'Ciemny', dostep: 'Dostęp do lokalizacji', podczas: 'Podczas używania', bezDostepu: 'Brak', wIos: 'W Ustawieniach iOS', otworz: 'Otwórz Ustawienia iOS', otworzOpis: 'W aplikacji na iPhonie ten wiersz otworzy Ustawienia systemu.',
+      stan: {
+        szuka: ['Ustalam, gdzie jesteś', 'Od tego miejsca policzymy czas dojazdu.'],
+        liczy: ['Liczę czas dojazdu', 'Sprawdzam drogi wokół Twojej lokalizacji.'],
+        odmowa: ['Włącz lokalizację', 'Zasięg liczymy zawsze od miejsca, w którym jesteś. Zezwól przeglądarce na dostęp do lokalizacji i spróbuj ponownie.'],
+        brak: ['Nie widzę Twojej lokalizacji', 'Sprawdź, czy GPS w telefonie jest włączony, i spróbuj ponownie.'],
+        blad: ['Nie udało się policzyć dojazdu', 'Sprawdź połączenie z internetem i spróbuj ponownie.']
+      }, ponow: 'Spróbuj ponownie'
+    },
+    en: {
+      haslo: 'Step out. Explore.', szukaj: 'Search', ustaw: 'Settings', zasieg: 'Driving range', panel: 'Change panel height', pogoda: 'Weather', trzy: 'Three Ideas for You', kategorie: 'All Categories',
+      gps: 'Refresh my location', gpsBrak: 'No location, try again', gpsSzuka: 'Finding your location', sucho: 'Dry', deszcz: 'Rain', upal: 'Heat', zima: 'Winter',
+      do: (m, n) => `up to ${m} minutes, ${n}`, minut: 'minutes', brakKart: 'No places here with these settings yet. Stretch the circle or change the weather.', daleko: 'There are no places from our list within 120 minutes of you yet. For now it covers Kraków and the area around it.',
+      poprz: 'Previous draw', nast: 'Next draw', krok: (n, z) => `Draw ${n} of ${z}`, losuj: 'Show Others', dwa: '2 more draws today', jeden: 'Last draw for today', koniec: 'Next draw in 24h.<br>Pick one of these or search your way.', obok: 'Places at This Point', posw: 'Search Your Way', brak: 'none', zamknij: 'Close',
+      autem: 'by car one way, without traffic', naMiejscu: 'Time there', dobre: 'Good for', w: {s: 'dry days', d: 'rain', u: 'heat', z: 'winter'}, wOkolicy: n => `${n ? 'Sunday' : 'Saturday'} in the area`, nawiguj: 'Navigate', strona: 'Place Website',
+      np: 'E.g. castle, thermal baths, cave', wyszukiwarka: 'Search', ile: (n, m) => `${n} within ${m} minutes`, nic: m => `Nothing matches within ${m} minutes. Try a shorter word or stretch the circle.`,
+      msg0: 'Match your plans to the weather.', aura: {burze: 'storms', sucho: 'dry', snieg: 'snow', mozliwy: 'possible rain', deszcz: 'rain'},
+      jezyk: 'Language', polski: 'English', wyglad: 'Appearance', auto: 'Automatic', light: 'Light', dark: 'Dark', dostep: 'Location Access', podczas: 'While Using', bezDostepu: 'None', wIos: 'In iOS Settings', otworz: 'Open iOS Settings', otworzOpis: 'In the iPhone app this row will open the system Settings.',
+      stan: {
+        szuka: ['Finding Where You Are', 'We will count driving time from that spot.'],
+        liczy: ['Counting Driving Time', 'Checking the roads around your location.'],
+        odmowa: ['Turn On Location', 'The range always starts from where you are. Allow the browser to use your location and try again.'],
+        brak: ['Your Location Is Not Available', 'Check that GPS is on and try again.'],
+        blad: ['Driving Time Could Not Be Counted', 'Check your internet connection and try again.']
+      }, ponow: 'Try Again'
+    }
+  };
+  const KATEN = {akt: 'Active and Sports', kul: 'Culture and Art', mia: 'Cities and Towns', nat: 'Nature and Landscapes', rel: 'Relaxation and Wellness', rod: 'Family Attractions', roz: 'Entertainment and Events', sma: 'Food and Drink', zab: 'Monuments and History', zak: 'Shopping'};
+  const s = k => SLOWA[jez][k], kat = id => jez === 'en' ? KATEN[id] : KAT[id][0];
+  const P = DB.poi.map((p, i) => ({...p, i, m: 999, rodz: bez(p.t), pl: bez(p.n)}));
+  const napisy = () => P.forEach((p, i) => {
+    const z = DB.poi[i], en = jez === 'en';
+    Object.assign(p, {n: en ? z.e[0] : z.n, k: en ? z.e[1] : z.k, o: en ? z.e[2] : z.o, t: en ? TAGI[z.t] : z.t, d: (en ? CZAS[z.d] : z.d).replace(' ', '\u00a0')});
+    p.tag = bez(p.t);
+    p.naz = bez(p.n);
+  });
+  napisy();
+
+  const TERAZ = new Date();
+  const sobota = new Date(TERAZ);
+  sobota.setDate(TERAZ.getDate() + (TERAZ.getDay() === 0 ? 0 : 6 - TERAZ.getDay()));
+  const NIEDZ = TERAZ.getDay() === 0;
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const STACJE = [[50.06, 19.94], [49.29, 19.95], [49.61, 19.96], [49.62, 19.55], [50.26, 19.02], [50.45, 19.55], [50.01, 20.99], [49.82, 19.04], [49.43, 20.31]];
+  let prognoza = null;
+
+  const sezon = (p, w) => {
+    if (!p.s) return true;
+    const m = w === 'u' ? 7 : w === 'z' ? 1 : TERAZ.getMonth() + 1, [a, b] = p.s;
+    return a <= b ? m >= a && m <= b : m >= a || m <= b;
+  };
+  const st = {prog: 90, pog: 's', trzy: [], byly: new Set(), zostaly: 2, nr: 0, losowania: [], widok: {}, kat: null, stan: 'szuka', gps: false, pogSam: false};
+  const termin = p => /^(festiwale|imprezy lokalne|wydarzenia sezonowe)$/.test(p.rodz);
+  const pasuje = p => !termin(p) && p.m <= st.prog && p.w.includes(st.pog) && sezon(p, st.pog);
+  const blisko = p => STACJE.reduce((n, s, i) => Math.hypot(s[0] - p.la, (s[1] - p.lo) * .64) < Math.hypot(STACJE[n][0] - p.la, (STACJE[n][1] - p.lo) * .64) ? i : n, 0);
+  const burza = p => prognoza && prognoza[blisko(p)].kod >= 95 && /szczyty|ferraty|kapieliska|piesze|splywy|linowe/.test(p.rodz);
+  const daleko = p => p.m >= (st.prog === 30 ? 8 : 20);
+  function losuj(ile, zostaja = []) {
+    const wyn = [...zostaja];
+    const proby = [
+      p => daleko(p) && !st.byly.has(p.i) && !wyn.some(q => q.c === p.c),
+      p => daleko(p) && !st.byly.has(p.i),
+      p => !st.byly.has(p.i) && !wyn.some(q => q.c === p.c),
+      p => !st.byly.has(p.i),
+      () => true
+    ];
+    while (wyn.length < ile) {
+      let pula = [];
+      for (const f of proby) {
+        pula = P.filter(p => pasuje(p) && !burza(p) && !wyn.includes(p) && f(p));
+        if (pula.length) break;
+      }
+      if (!pula.length) break;
+      const kat = [...new Set(pula.map(p => p.c))], k = kat[Math.floor(Math.random() * kat.length)];
+      const z = pula.filter(p => p.c === k), p = z[Math.floor(Math.random() * z.length)];
+      st.byly.add(p.i);
+      wyn.push(p);
+    }
+    return wyn;
+  }
+  function dopasuj(baza = st.trzy) {
+    const k = [st.nr, st.prog, st.pog].join();
+    if (st.widok[k]) { st.trzy = st.widok[k]; return; }
+    const nowe = losuj(3, baza.filter(pasuje)), wolne = nowe.filter(p => !baza.includes(p));
+    st.trzy = baza.map(p => pasuje(p) ? p : wolne.shift()).filter(Boolean).concat(wolne).slice(0, 3);
+    if (!st.trzy.length) st.trzy = nowe;
+    if (st.trzy.length) { st.widok[k] = st.trzy; st.losowania[st.nr] = st.losowania[st.nr] || st.trzy; }
+  }
+
+  const merc = la => Math.asinh(Math.tan(la * Math.PI / 180));
+  const KIER = 36, ODL = [6, 14, 26, 42, 62, 88, 120, 160];
+  let M0, KM;
+  const xy = (la, lo) => [(lo - LO) * KX, -(merc(la) - M0) * KM];
+  function ustawStart(la, lo) {
+    LA = la;
+    LO = lo;
+    KX = 111.32 * Math.cos(la * Math.PI / 180);
+    KM = KX * 180 / Math.PI;
+    M0 = merc(la);
+    P.forEach(p => { [p.x, p.y] = xy(p.la, p.lo); });
+  }
+  ustawStart(LA, LO);
+  const osrm = pkt => fetch(`https://router.project-osrm.org/table/v1/driving/${[[LA, LO], ...pkt].map(p => p[1].toFixed(3) + ',' + p[0].toFixed(3)).join(';')}?sources=0&annotations=duration`, {signal: AbortSignal.timeout(15000)})
+    .then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => j.durations[0].slice(1).map(t => t === null ? 999 : t / 60));
+  async function dojazdy() {
+    const promienie = [];
+    for (let a = 0; a < KIER; a++) for (const d of ODL) {
+      const k = a * 2 * Math.PI / KIER;
+      promienie.push([LA + d * Math.cos(k) / 111.2, LO + d * Math.sin(k) / KX]);
+    }
+    const klucz = LA.toFixed(3) + ',' + LO.toFixed(3) + ',' + P.length, pkt = [...P.map(p => [p.la, p.lo]), ...promienie];
+    let t = null;
+    try { t = JSON.parse(sessionStorage.getItem('outgo-dojazd')); } catch (e) { t = null; }
+    if (!t || t.klucz !== klucz) {
+      t = {klucz, c: []};
+      for (let i = 0; i < pkt.length; i += 95) t.c.push(...(await osrm(pkt.slice(i, i + 95))).map(x => Math.round(x * 10) / 10));
+      try { sessionStorage.setItem('outgo-dojazd', JSON.stringify(t)); } catch (e) { t.c.length; }
+    }
+    P.forEach((p, i) => { p.m = Math.max(1, Math.round(t.c[i])); });
+    const surowe = (a, k) => Math.min(240, t.c[P.length + (a + KIER) % KIER * ODL.length + k]);
+    const pole = (a, k) => (surowe(a - 1, k) + 2 * surowe(a, k) + surowe(a + 1, k)) / 4;
+    for (const prog of PROGI) {
+      const R = Array.from({length: KIER}, (_, a) => {
+        let d0 = 0, t0 = 0;
+        for (let k = 0; k < ODL.length; k++) {
+          const t1 = pole(a, k);
+          if (t1 >= prog) return d0 + (ODL[k] - d0) * (prog - t0) / (t1 - t0);
+          d0 = ODL[k];
+          t0 = t1;
+        }
+        return d0;
+      });
+      SRED[prog] = R.reduce((x, y) => x + y) / KIER;
+      const q = R.map((d, a) => xy(LA + d * Math.cos(a * 2 * Math.PI / KIER) / 111.2, LO + d * Math.sin(a * 2 * Math.PI / KIER) / KX));
+      const w = i => q[(i + KIER) % KIER], f = (x, y) => x.toFixed(1) + ' ' + y.toFixed(1);
+      SCIEZKA[prog] = 'M' + f(...q[0]) + q.map((_, i) => {
+        const [A, B, C, D] = [w(i - 1), w(i), w(i + 1), w(i + 2)];
+        return `C${f(B[0] + (C[0] - A[0]) / 6, B[1] + (C[1] - A[1]) / 6)} ${f(C[0] - (D[0] - B[0]) / 6, C[1] - (D[1] - B[1]) / 6)} ${f(...C)}`;
+      }).join('') + 'Z';
+    }
+  }
+
+  const MAPA = {
+    light: {tlo: '#EEF4F1', las: '#A9DDB2', woda: '#7FAEF2', droga: '#FFFFFF', tekst: '#4B4F5E', halo: '#EEF4F1'},
+    dark: {tlo: '#18201C', las: '#28472F', woda: '#3A5F9C', droga: '#3F4843', tekst: '#AEAEB2', halo: '#18201C'}
+  };
+  const TEL = document.querySelector('#tel'), KOD = document.documentElement;
+  const DOTYK = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const S = {W: 393, H: 852, wys: 396, R: 108, Rmax: 152, cy: 250, GORA: 104, min: 227, duzy: 62, maly: 120};
+  const stylMapy = ({tlo, las, woda, droga, tekst, halo}) => ({
+    version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+    sources: {omt: {type: 'vector', url: 'https://tiles.openfreemap.org/planet'}},
+    layers: [
+      {id: 'tlo', type: 'background', paint: {'background-color': tlo}},
+      {id: 'las', type: 'fill', source: 'omt', 'source-layer': 'landcover', filter: ['==', ['get', 'class'], 'wood'], paint: {'fill-color': las}},
+      {id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', paint: {'fill-color': las, 'fill-opacity': .6}},
+      {id: 'woda', type: 'fill', source: 'omt', 'source-layer': 'water', paint: {'fill-color': woda}},
+      {id: 'rzeka', type: 'line', source: 'omt', 'source-layer': 'waterway', filter: ['==', ['get', 'class'], 'river'], paint: {'line-color': woda, 'line-width': 1.2}},
+      {id: 'droga', type: 'line', source: 'omt', 'source-layer': 'transportation', filter: ['match', ['get', 'class'], ['motorway', 'trunk'], true, false], paint: {'line-color': droga, 'line-width': 1.1}},
+      {id: 'granica', type: 'line', source: 'omt', 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: {'line-color': tekst, 'line-width': 1, 'line-dasharray': [4, 3], 'line-opacity': .55}},
+      {id: 'miasta', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: ['match', ['get', 'name'], ['Katowice', 'Tarnów', 'Zakopane', 'Bielsko-Biała', 'Kielce', 'Nowy Sącz', 'Częstochowa'], true, false], layout: {'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-padding': 6}, paint: {'text-color': tekst, 'text-halo-color': halo, 'text-halo-width': 1.4}}
+    ]
+  });
+
+  const godz = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + m % 60 + ' min' : ''}`;
+  let ekran;
+
+  class Ekran {
+    constructor() {
+      this.R = S.R;
+      this.dy = 0;
+      this.r = this.rp(st.prog);
+      this.sk = this.r / SRED[st.prog];
+      this.odk = 1;
+      this.el = this.tel = TEL;
+      TEL.innerHTML = `<div class="przewin">
+          <div class="mapa">
+            <div class="swiat">
+            <div class="kafle"></div>
+            <svg class="nad" width="393" height="852" aria-hidden="true"><defs><clipPath id="cp"><circle cx="196.5" cy="${S.cy}" r="0"/></clipPath></defs>
+              <g clip-path="url(#cp)"><g class="ob"><path class="ob0"/><path class="ob1"/></g></g>
+              <circle class="okr" cx="196.5" cy="${S.cy}"/><g class="pkt"></g>
+              <g class="dom" transform="translate(196.5 ${S.cy})"><circle r="8"/><circle class="s" r="5"/></g></svg>
+            <div class="znaki"></div>
+            <div class="wybrane"></div>
+            <div class="minuty" aria-hidden="true"><span></span></div>
+            <button class="uchwyt" role="slider" aria-valuemin="30" aria-valuemax="120">${svg('<path d="m9 7-5 5 5 5M15 7l5 5-5 5"/>')}</button>
+            </div>
+            <div class="gora"><b class="logo" aria-label="Out&amp;Go">Out<i>&amp;</i>Go</b><p class="haslo" data-s="haslo"></p><button class="szukaj" data-e="szukaj">${svg(LUPA)}</button><button class="ustaw" data-e="ustaw">${svg(UST)}</button></div>
+          </div>
+          <div class="panel">
+            <button class="gps">${svg(GPS)}</button>
+            <button class="chwyt" data-e="panel"><i></i></button>
+            <div class="start" aria-live="polite"></div>
+            <p class="msg" aria-live="polite"></p>
+            <div class="pogoda" role="radiogroup" data-e="pogoda">${Object.entries(POG).map(([k, v]) => `<button role="radio" data-w="${k}"><span>${svg(v[1])}<em data-s="${{s: 'sucho', d: 'deszcz', u: 'upal', z: 'zima'}[k]}"></em></span></button>`).join('')}</div>
+            <div class="podpowiedz"></div>
+            <div class="tyt"><h2 aria-live="polite"><span></span></h2><div class="kroki"></div></div>
+            <div class="trzy"></div>
+            <div class="losowanie"></div>
+            <h2 class="tyt" data-s="kategorie"></h2>
+            <div class="kategorie"></div>
+          </div>
+        </div>
+        <div class="pasek" aria-hidden="true"><b>9:41</b><svg viewBox="0 0 78 14" width="78" height="14" fill="currentColor"><rect x="0" y="8.500" width="3.200" height="4.500" rx="1"/><rect x="5" y="6" width="3.200" height="7" rx="1"/><rect x="10" y="3.500" width="3.200" height="9.500" rx="1"/><rect x="15" y="1" width="3.200" height="12" rx="1"/><path d="M26 5a10 10 0 0 1 14 0M28.500 7.700a6.400 6.400 0 0 1 9 0M31 10.300a2.900 2.900 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="48.500" y="1.500" width="24" height="11.500" rx="3.500" fill="none" stroke="currentColor" opacity=".4"/><rect x="50.500" y="3.500" width="20" height="7.500" rx="2"/><path d="M74.500 5.500v3.500c1-.3 1.500-1 1.500-1.750S75.500 5.800 74.500 5.500Z" opacity=".5"/></svg></div>
+        <div class="dol" aria-hidden="true"></div>
+        <div class="cien" hidden></div>
+        <div class="arkusz" role="dialog" aria-modal="true" hidden></div>
+        <div class="dom-pasek" aria-hidden="true"></div>`;
+      const $ = q => TEL.querySelector(q);
+      this.$ = $;
+      this.klip = $('clipPath circle');
+      this.mapa();
+      this.uchwyt();
+      this.panel();
+      TEL.addEventListener('click', e => this.klik(e));
+      $('.arkusz').addEventListener('input', e => { if (e.target.matches('input')) { this.q = e.target.value; this.wyniki(); } });
+      TEL.addEventListener('keydown', e => { if (e.key === 'Escape') this.zamknij(); });
+      const m = $('.mapa');
+      m.addEventListener('click', e => {
+        const b = e.target.closest('button'), l = this.podPalcem(e);
+        if (b) {
+          const o = b.getBoundingClientRect(), k = o.width / 28;
+          if (!b.matches('.wybrane button') || !e.detail || !l.length || Math.hypot(e.clientX - o.left - o.width / 2, e.clientY - o.top - o.height / 2) <= 16 * k || l[0].i === +b.dataset.p) return;
+          e.stopPropagation();
+        }
+        if (l.length === 1) this.miejsce(l[0]);
+        else if (l.length) this.obok(l);
+      });
+      m.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') m.style.cursor = this.podPalcem(e).length ? 'pointer' : ''; });
+      this.teksty();
+      this.rys();
+    }
+    podPalcem(e) {
+      if (st.stan !== 'jest' || TEL.classList.contains('odkryta')) return [];
+      const b = TEL.getBoundingClientRect(), k = b.width / TEL.offsetWidth, x = (e.clientX - b.left) / k - 196.5, y = (e.clientY - b.top) / k - S.cy - this.dy;
+      const l = this.pkt.map(([p]) => [p, Math.hypot(p.x * this.sk - x, p.y * this.sk - y)]).filter(([, o]) => o <= 22).sort((a, b) => a[1] - b[1]);
+      const blisko = l.filter(([, o]) => o <= 12);
+      return (blisko.length ? blisko : l.slice(0, 1)).map(([p]) => p);
+    }
+    obok(l) {
+      const w = [...l].sort((a, b) => pasuje(b) - pasuje(a) || a.m - b.m);
+      this.otworz(`<h2>${s('obok')}</h2><p class="ile">${miejsc(l.length)}</p><ul>${w.map(poz).join('')}</ul>`, 's o', s('obok'));
+    }
+    teksty() {
+      KOD.lang = jez;
+      this.el.querySelectorAll('[data-s]').forEach(x => { x.textContent = s(x.dataset.s); });
+      this.el.querySelectorAll('[data-e]').forEach(x => x.setAttribute('aria-label', s(x.dataset.e)));
+      this.$('.uchwyt').setAttribute('aria-label', s('zasieg'));
+    }
+    get stopnie() { return [0, S.H - S.maly - S.wys, S.H - S.maly - S.duzy]; }
+    naStopien(n, plynnie = true) {
+      this.stopien = n;
+      this.$('.przewin').scrollTo({top: this.stopnie[n], behavior: plynnie && !spokoj ? 'smooth' : 'instant'});
+    }
+    panel() {
+      const p = this.$('.przewin'), u = this.$('.chwyt');
+      let t, d = null, ruch = false;
+      const skala = () => p.getBoundingClientRect().width / p.offsetWidth;
+      const osiadz = () => {
+        if (d || p.scrollTop >= this.stopnie[2]) { if (!d) this.stopien = 2; return; }
+        const n = this.stopnie.reduce((a, y, i) => Math.abs(y - p.scrollTop) < Math.abs(this.stopnie[a] - p.scrollTop) ? i : a, 0);
+        if (Math.abs(this.stopnie[n] - p.scrollTop) > 1) this.naStopien(n); else this.stopien = n;
+      };
+      p.addEventListener('scroll', () => {
+        TEL.classList.toggle('wysoko', p.scrollTop > this.stopnie[2] + 4);
+        TEL.classList.toggle('nakryte', p.scrollTop > S.H - S.maly - 124);
+        this.srodkuj();
+        clearTimeout(t);
+        t = setTimeout(osiadz, 160);
+      }, {passive: true});
+      u.addEventListener('pointerdown', e => { d = {y: e.clientY, s: p.scrollTop, k: skala()}; ruch = false; u.setPointerCapture(e.pointerId); });
+      u.addEventListener('pointermove', e => {
+        if (!d) return;
+        const dy = (e.clientY - d.y) / d.k;
+        if (Math.abs(dy) > 4) ruch = true;
+        if (ruch) p.scrollTop = Math.min(d.s, this.stopnie[2]) - dy;
+      });
+      const koniec = () => { if (d) { d = null; if (ruch) osiadz(); } };
+      u.addEventListener('pointerup', koniec);
+      u.addEventListener('pointercancel', koniec);
+      u.addEventListener('click', e => { e.stopPropagation(); if (!ruch) this.naStopien(this.stopien === 1 ? 2 : 1); });
+    }
+    srodkuj() {
+      const y = S.H - S.maly - this.$('.przewin').scrollTop;
+      this.dy = Math.max(S.min, (S.GORA + y) / 2) - S.cy;
+      const R = Math.max(S.R, Math.min(S.Rmax, (y - S.GORA) / 2 - 38)), duza = y > S.wys + 60;
+      this.$('.swiat').style.transform = `translateY(${this.dy}px)`;
+      TEL.classList.toggle('ciasno', y < Math.min(294, S.wys - 40));
+      if (this.wRuchu || R === this.R && duza === TEL.classList.contains('odkryta')) return;
+      TEL.classList.toggle('odkryta', duza);
+      this.R = R;
+      this.r = this.rp(st.prog);
+      this.sk = this.r / SRED[st.prog];
+      this.rys();
+      this.znaki();
+    }
+    znaki() {
+      const el = this.$('.znaki');
+      this.grupy = [];
+      if (!TEL.classList.contains('odkryta') || st.stan !== 'jest') { el.innerHTML = ''; return; }
+      const na = p => [p.x * this.sk, p.y * this.sk];
+      const g = [];
+      P.filter(p => pasuje(p) && !st.trzy.includes(p)).sort((a, b) => a.m - b.m).forEach(p => {
+        const [x, y] = na(p), z = g.map(q => [q, Math.hypot(q.x - x, q.y - y)]).filter(([, o]) => o < 34).sort((a, b) => a[1] - b[1])[0];
+        if (!z) { g.push({x, y, l: [p]}); return; }
+        const q = z[0], n = q.l.push(p);
+        q.x += (x - q.x) / n;
+        q.y += (y - q.y) / n;
+      });
+      const r = this.r, stale = [[0, 0, 28], [r, 0, 42], [-26, -r, 38], [0, -r, 38], [26, -r, 38]];
+      const odsun = (q, x, y, d, ile) => {
+        const dx = q.x - x || .1, dy = q.y - y || .1, o = Math.hypot(dx, dy);
+        if (o < d) { q.x += dx / o * (d - o) * ile; q.y += dy / o * (d - o) * ile; }
+      };
+      const w = this.wyb.map(([p, b]) => { const [x, y] = na(p); return {x, y, b}; });
+      for (let i = 0; i < 80; i++) {
+        w.forEach((a, n) => w.slice(n + 1).forEach(b => { const {x, y} = a; odsun(a, b.x, b.y, 36, .5); odsun(b, x, y, 36, .5); }));
+        w.forEach(q => { stale.forEach(([x, y, d]) => odsun(q, x, y, d, 1)); q.x = Math.max(-174, Math.min(174, q.x)); });
+      }
+      w.forEach(({x, y, b}) => { b.style.transform = `translate(${196.5 + x - 14}px, ${S.cy + y - 14}px)`; stale.push([x, y, 38]); });
+      for (let i = 0; i < 80; i++) {
+        g.forEach((a, n) => g.slice(n + 1).forEach(b => { const {x, y} = a; odsun(a, b.x, b.y, 40, .5); odsun(b, x, y, 40, .5); }));
+        g.forEach(q => { stale.forEach(([x, y, d]) => odsun(q, x, y, d, 1)); odsun(q, 0, 0, 28, 1); q.x = Math.max(-174, Math.min(174, q.x)); });
+      }
+      this.grupy = g.map(q => q.l);
+      el.innerHTML = g.map(({x, y, l}, i) => `<button ${l.length > 1 ? `data-q="${i}" aria-label="${miejsc(l.length)}"` : `data-p="${l[0].i}" aria-label="${esc(l[0].n)}"`} style="transform: translate(${(196.5 + x - 16).toFixed(1)}px, ${(S.cy + y - 16).toFixed(1)}px)">${l.length > 1 ? l.length : svg(KAT[l[0].c][1])}</button>`).join('');
+    }
+    rp(m) {
+      const [a, b] = {30: [.4, .68], 60: [.6, .79], 90: [.8, .9], 120: [1, 1]}[m];
+      return this.R * (a + (b - a) * (this.R - S.R) / (S.Rmax - S.R));
+    }
+    mapa() {
+      const h = 2 * (S.H - 227), k = this.$('.kafle');
+      k.style.height = h + 'px';
+      k.style.top = S.cy - h / 2 + 'px';
+      if (!window.maplibregl) return;
+      try {
+        this.map = new maplibregl.Map({container: k, style: stylMapy(MAPA[KOD.dataset.theme]), interactive: false, attributionControl: false, fadeDuration: 0, center: [LO, LA], zoom: 7});
+        this.map.on('load', () => { this.rys(); if (!this.wRuchu) this.znaki(); });
+      } catch (e) { this.map = null; }
+    }
+    rys() {
+      const {r, sk, odk} = this, $ = this.$, sr = `translate(196.5 ${S.cy}) scale(${sk})`;
+      if (this.map) this.map.jumpTo({center: [LO, LA], zoom: Math.log2(sk * 360 * KX / 512)});
+      $('.ob').setAttribute('transform', sr);
+      this.klip.setAttribute('r', odk <= 0 ? 0 : r + (340 - r) * odk);
+      $('.okr').setAttribute('r', r);
+      $('.okr').style.fillOpacity = 1 - odk;
+      this.tel.classList.toggle('ciagnie', odk < .5);
+      $('.uchwyt').style.transform = `translate(${196.5 + r - 22}px, ${S.cy - 22}px)`;
+      $('.minuty').style.transform = `translate(196.5px, ${S.cy - r}px)`;
+      this.pkt.forEach(([p, c]) => { c.setAttribute('cx', 196.5 + p.x * sk); c.setAttribute('cy', S.cy + p.y * sk); });
+      this.wyb.forEach(([p, b]) => { b.style.transform = `translate(${196.5 + p.x * sk - 14}px, ${S.cy + p.y * sk - 14}px)`; });
+    }
+    get pkt() { return this._pkt || []; }
+    get wyb() { return this._wyb || []; }
+    anim(cel, ms, po) {
+      cancelAnimationFrame(this.raf);
+      this.wRuchu = true;
+      if (spokoj) ms = 1;
+      const a = {r: this.r, sk: this.sk, odk: this.odk}, t0 = performance.now();
+      const krok = t => {
+        const u = Math.min(1, Math.max(0, (t - t0) / ms)), e = 1 - (1 - u) ** 3;
+        for (const k in cel) this[k] = a[k] + (cel[k] - a[k]) * e;
+        this.rys();
+        if (u < 1) this.raf = requestAnimationFrame(krok);
+        else {
+          this.wRuchu = false;
+          if (po) po();
+          else { this.srodkuj(); this.znaki(); }
+        }
+      };
+      this.raf = requestAnimationFrame(krok);
+    }
+    doProgu() {
+      const r = this.rp(st.prog);
+      this.odk = 0;
+      this.anim({r, sk: r / SRED[st.prog]}, 380, () => this.anim({odk: 1}, 620));
+    }
+    uchwyt() {
+      const u = this.$('.uchwyt');
+      let d = null;
+      u.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        u.focus({preventScroll: true});
+        u.setPointerCapture(e.pointerId);
+        const b = this.tel.getBoundingClientRect();
+        cancelAnimationFrame(this.raf);
+        d = {x: e.clientX, r: this.r, k: b.width / this.tel.offsetWidth};
+        this.odk = 0;
+        this.wRuchu = true;
+        this.rys();
+      });
+      u.addEventListener('pointermove', e => {
+        if (!d) return;
+        this.r = Math.max(this.rp(PROGI[0]), Math.min(this.rp(120), d.r + (e.clientX - d.x) / d.k));
+        const n = PROGI.reduce((a, m) => Math.abs(this.rp(m) - this.r) < Math.abs(this.rp(a) - this.r) ? m : a);
+        const g = PROGI.findIndex(m => this.rp(m) >= this.r - .01), h = Math.max(1, g), p0 = PROGI[h - 1], p1 = PROGI[h];
+        const u0 = (this.r - this.rp(p0)) / (this.rp(p1) - this.rp(p0)), s0 = this.rp(p0) / SRED[p0], s1 = this.rp(p1) / SRED[p1];
+        this.sk = s0 * (s1 / s0) ** u0;
+        this.rys();
+        if (n !== st.prog) { st.prog = n; dopasuj(); this.pokaz(); }
+      });
+      const koniec = () => { if (d) { d = null; this.doProgu(); } };
+      u.addEventListener('pointerup', koniec);
+      u.addEventListener('pointercancel', koniec);
+      u.addEventListener('keydown', e => {
+        const k = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key];
+        if (!k) return;
+        e.preventDefault();
+        ustawProg(PROGI[Math.max(0, Math.min(PROGI.length - 1, PROGI.indexOf(st.prog) + k))]);
+      });
+    }
+    pokaz() {
+      const $ = this.$, w = P.filter(pasuje);
+      TEL.classList.toggle('bez', st.stan !== 'jest');
+      const g = $('.gps'), czeka = st.stan === 'szuka' || st.stan === 'liczy';
+      g.className = 'gps' + (czeka ? ' szuka' : st.gps ? '' : ' brak');
+      g.setAttribute('aria-label', s(czeka ? 'gpsSzuka' : st.gps ? 'gps' : 'gpsBrak'));
+      if (st.stan !== 'jest') {
+        const [t, o] = s('stan')[st.stan];
+        $('.start').innerHTML = `<h2>${t}</h2><p>${o}</p>${czeka ? '' : `<button class="los" data-g="1">${s('ponow')}</button>`}`;
+        this.rys();
+        return;
+      }
+      $('.start').innerHTML = '';
+      const mn = $('.minuty span'), nowe = st.prog + ' min';
+      if (mn.textContent !== nowe) {
+        mn.textContent = nowe;
+        if (!spokoj) mn.animate([{transform: 'scale(1)'}, {transform: 'scale(1.1)'}, {transform: 'scale(1)'}], 180);
+      }
+      this.el.querySelectorAll('.pogoda button').forEach(b => b.setAttribute('aria-checked', b.dataset.w === st.pog));
+      $('.uchwyt').setAttribute('aria-valuenow', st.prog);
+      $('.uchwyt').setAttribute('aria-valuetext', s('do')(st.prog, miejsc(w.length)));
+      this.el.querySelectorAll('.ob path').forEach(p => p.setAttribute('d', SCIEZKA[st.prog] || ''));
+      $('.msg').textContent = s('msg0');
+      $('.pkt').innerHTML = P.map(p => `<circle r="${pasuje(p) ? 2.6 : 1.6}" class="${pasuje(p) ? 'tak' : 'nie'}"/>`).join('');
+      this._pkt = [...$('.pkt').children].map((c, i) => [P[i], c]);
+      $('.wybrane').innerHTML = st.trzy.map(p => `<button data-p="${p.i}" aria-label="${esc(p.n)}">${svg(KAT[p.c][1])}</button>`).join('');
+      this._wyb = [...$('.wybrane').children].map((b, i) => [st.trzy[i], b]);
+      const stare = this.trzy || [];
+      $('.trzy').innerHTML = st.trzy.map((p, i) => `<button class="karta${stare.includes(p) ? '' : ' nowy'}" data-p="${p.i}" style="--i:${i}" aria-label="${esc(p.n)}, ${esc(p.t)}, ${p.m} ${s('minut')}"><span class="wn">${svg(KAT[p.c][1], 'duza')}<span class="cz"><b>${p.m}</b> min</span><b class="nz">${esc(p.k)}</b><span class="tg">${esc(p.t)}</span></span></button>`).join('') || `<p class="pusto">${s(P.some(p => p.m <= 120) ? 'brakKart' : 'daleko')}</p>`;
+      this.trzy = [...st.trzy];
+      const po = !st.zostaly;
+      TEL.classList.toggle('po', po);
+      $('.podpowiedz').innerHTML = po ? `<p>${s('koniec')}</p><button class="los szukaj">${svg(LUPA)}<span>${s('posw')}</span></button>` : '';
+      $('.kroki').innerHTML = po ? [[-1, 'poprz', LEWO], [1, 'nast', PRAWO]].map(([o, e, ik]) => `<button data-l="${st.nr + o}" aria-label="${s(e)}" title="${s('krok')(st.nr + 1, st.losowania.length)}" ${st.losowania[st.nr + o] ? '' : 'disabled'}>${svg(ik)}</button>`).join('') : '';
+      $('.tyt span').textContent = s('trzy');
+      $('.losowanie').innerHTML = !st.trzy.length || po ? '' : `<small>${s(st.zostaly === 2 ? 'dwa' : 'jeden')}</small><button class="los">${svg(LOS)}<span>${s('losuj')}</span></button>`;
+      this.kategorie(w);
+      this.rys();
+      if (!this.wRuchu) this.znaki();
+    }
+    kategorie(w) {
+      const g = Object.entries(KAT).map(([id, k]) => ({id, k, l: w.filter(p => p.c === id).sort((a, b) => a.m - b.m)}));
+      this.$('.kategorie').innerHTML = g.map(({id, k, l}) => {
+        const o = st.kat === id && l.length;
+        return `<div class="kat${o ? ' otw' : ''}${l.length ? '' : ' zero'}"><button data-k="${id}" aria-expanded="${!!o}" ${l.length ? '' : 'disabled'}>${svg(k[1])}<span class="n">${kat(id)}</span><span class="il">${l.length ? l.length : s('brak')}</span>${l.length ? svg(V, 'v') : ''}</button>${o ? `<ul>${l.map(poz).join('')}</ul>` : ''}</div>`;
+      }).join('');
+    }
+    otworz(html, klasa, etykieta) {
+      const a = this.$('.arkusz');
+      this.wroc = document.activeElement;
+      a.className = 'arkusz ' + klasa;
+      a.setAttribute('aria-label', etykieta);
+      a.innerHTML = `<div class="chwyt2"><i></i></div><button class="zam" aria-label="${s('zamknij')}"><span>${svg(X)}</span></button>` + html;
+      a.style.transform = a.style.animation = '';
+      this.ciagnij(a);
+      a.hidden = this.$('.cien').hidden = false;
+      this.$('.przewin').inert = true;
+      (a.querySelector('input') || a.querySelector('.zam')).focus({preventScroll: true});
+    }
+    ciagnij(a) {
+      const u = a.querySelector('.chwyt2');
+      let y = null, dy = 0;
+      u.addEventListener('pointerdown', e => { y = e.clientY; dy = 0; u.setPointerCapture(e.pointerId); });
+      u.addEventListener('pointermove', e => { if (y !== null) { dy = Math.max(0, e.clientY - y); a.style.transform = `translateY(${dy}px)`; } });
+      const koniec = () => { if (y === null) return; y = null; if (dy > 90) this.zamknij(); else a.style.transform = ''; };
+      u.addEventListener('pointerup', koniec);
+      u.addEventListener('pointercancel', koniec);
+    }
+    zamknij() {
+      if (this.$('.arkusz').hidden) return;
+      this.$('.arkusz').hidden = this.$('.cien').hidden = true;
+      this.$('.przewin').inert = false;
+      if (this.wroc && this.wroc.isConnected) this.wroc.focus({preventScroll: true});
+    }
+    miejsce(p) {
+      const f = prognoza && prognoza[blisko(p)];
+      this.otworz(`<p class="a-t">${svg(KAT[p.c][1])}${esc(p.t)}</p><h2>${esc(p.n)}</h2>
+        <p class="a-cz"><b>${godz(p.m)}</b> ${s('autem')}</p>
+        <p class="a-o">${esc(p.o)}</p>
+        <dl><div><dt>${s('naMiejscu')}</dt><dd>${p.d}</dd></div><div><dt>${s('dobre')}</dt><dd>${p.w.map(x => s('w')[x]).join(', ')}</dd></div>${f ? `<div><dt>${s('wOkolicy')(NIEDZ)}</dt><dd>${f.t}°C, ${s('aura')[f.slowo]}</dd></div>` : ''}</dl>
+        <div class="a-b"><a class="glowny" target="_blank" rel="noopener" href="${IOS ? `https://maps.apple.com/?daddr=${p.la},${p.lo}&dirflg=d` : `https://www.google.com/maps/dir/?api=1&destination=${p.la},${p.lo}&travelmode=driving`}">${s('nawiguj')}</a>${p.u ? `<a target="_blank" rel="noopener" href="${esc(p.u)}">${s('strona')}${svg(DROGA)}</a>` : ''}</div>`, 'm', p.n);
+    }
+    wyszukaj() {
+      this.q = '';
+      this.otworz(`<h2>${s('posw')}</h2><label class="pole">${svg(LUPA)}<input type="search" autocomplete="off" placeholder="${s('np')}" aria-label="${s('posw')}"></label>
+        <div class="wyniki" aria-live="polite"></div>`, 's', s('wyszukiwarka'));
+      this.wyniki();
+    }
+    wyniki() {
+      const q = bez(this.q.trim()), pula = P.filter(p => p.m <= st.prog);
+      const traf = s => s.split(/[\s-]+/).some((_, i, a) => a.slice(i).join(' ').startsWith(q));
+      let h = '';
+      if (q.length >= 2) {
+        const tagi = [...new Set(pula.filter(p => traf(p.tag)).map(p => p.t))].sort((a, b) => a.localeCompare(b, jez));
+        const l = pula.filter(p => traf(p.tag) || traf(p.naz) || traf(p.pl) || (p.rodz === 'termy' && traf(jez === 'en' ? 'hot springs' : 'gorace zrodla'))).sort((a, b) => a.m - b.m);
+        h = (tagi.length ? `<div class="tagi">${tagi.map(t => `<button data-t="${esc(t)}">${esc(t)} <small>${pula.filter(p => p.t === t).length}</small></button>`).join('')}</div>` : '')
+          + (l.length ? `<p class="ile">${s('ile')(miejsc(l.length), st.prog)}</p><ul>${l.map(poz).join('')}</ul>` : `<p class="pusto">${s('nic')(st.prog)}</p>`);
+      }
+      this.$('.wyniki').innerHTML = h;
+    }
+    ustawienia() {
+      this.otworz(`<h2>${s('ustaw')}</h2><p class="ile">${s('wIos')}</p><div class="wiersze">
+        <button data-u="jezyk"><span>${s('jezyk')}</span><b>${s('polski')}</b></button>
+        <button data-u="wyglad"><span>${s('wyglad')}</span><b>${s(wymus || wyglad)}</b></button>
+        <div><span>${s('dostep')}</span><em>${s(st.gps ? 'podczas' : 'bezDostepu')}</em></div>
+        <button data-u="ios"><strong>${s('otworz')}</strong>${svg(PRAWO)}</button></div><p class="ile uwaga" aria-live="polite"></p>`, 's u', s('ustaw'));
+    }
+    klik(e) {
+      const b = e.target.closest('button, .cien');
+      if (!b || b.matches('.uchwyt')) return;
+      const d = b.dataset;
+      if (b.matches('.cien, .zam')) this.zamknij();
+      else if (b.matches('.szukaj')) this.wyszukaj();
+      else if (b.matches('.ustaw')) this.ustawienia();
+      else if (b.matches('.gps') || d.g) znajdz();
+      else if (d.u === 'ios') this.$('.uwaga').textContent = s('otworzOpis');
+      else if (d.u) {
+        if (d.u === 'jezyk') { jez = jez === 'pl' ? 'en' : 'pl'; pamiec('outgo-jezyk', jez); napisy(); this.teksty(); this.trzy = [...st.trzy]; this.pokaz(); }
+        else { if (wymus) wyglad = wymus; wymus = null; wyglad = {auto: 'light', light: 'dark', dark: 'auto'}[wyglad]; pamiec('outgo-wyglad', wyglad); motyw(); }
+        const w = this.wroc;
+        this.ustawienia();
+        this.wroc = w;
+        this.$('.arkusz').style.animation = 'none';
+        this.$(`[data-u="${d.u}"]`).focus({preventScroll: true});
+      }
+      else if (d.w) { st.pog = d.w; st.pogSam = true; dopasuj(); this.pokaz(); }
+      else if (d.q) this.obok(this.grupy[d.q]);
+      else if (d.p) this.miejsce(P[d.p]);
+      else if (d.k) { st.kat = st.kat === d.k ? null : d.k; this.kategorie(P.filter(pasuje)); this.$(`[data-k="${d.k}"]`).focus({preventScroll: true}); }
+      else if (d.t) { this.q = d.t; this.$('input').value = d.t; this.wyniki(); }
+      else if (b.matches('.los') && st.zostaly) { st.zostaly--; st.nr++; st.trzy = losuj(3); st.losowania[st.nr] = st.widok[[st.nr, st.prog, st.pog].join()] = st.trzy; this.pokaz(); this.$('.los').focus({preventScroll: true}); }
+      else if (d.l) { st.nr = +d.l; dopasuj(st.losowania[st.nr]); this.trzy = []; this.pokaz(); (this.$(`.kroki [aria-label="${b.getAttribute('aria-label')}"]:not(:disabled)`) || this.$('.kroki button:not(:disabled)')).focus({preventScroll: true}); }
+    }
+  }
+  const poz = p => `<li><button data-p="${p.i}"><span>${esc(p.n)}<small>${esc(p.t)}</small></span><b>${p.m} min</b></button></li>`;
+  function ustawProg(m) {
+    if (m === st.prog) return;
+    st.prog = m;
+    dopasuj();
+    ekran.pokaz();
+    ekran.doProgu();
+  }
+  async function pogoda() {
+    STACJE[0] = [+LA.toFixed(2), +LO.toFixed(2)];
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${STACJE.map(s => s[0])}&longitude=${STACJE.map(s => s[1])}&daily=weather_code,temperature_2m_max,precipitation_probability_max,snowfall_sum&timezone=Europe%2FWarsaw&forecast_days=7`;
+    const j = await fetch(u, {signal: AbortSignal.timeout(4000)}).then(r => { if (!r.ok) throw 0; return r.json(); });
+    prognoza = j.map(({daily: d}) => {
+      const i = d.time.indexOf(iso(sobota)), kod = d.weather_code[i], op = d.precipitation_probability_max[i], sn = d.snowfall_sum[i];
+      const slowo = kod >= 95 ? 'burze' : op < 40 ? 'sucho' : sn > .5 ? 'snieg' : op < 60 ? 'mozliwy' : 'deszcz';
+      return {t: Math.round(d.temperature_2m_max[i]), kod, slowo};
+    });
+    const k = prognoza[0];
+    if (!st.pogSam) st.pog = k.t >= 26 ? 'u' : k.slowo === 'snieg' || k.t <= 1 ? 'z' : k.slowo === 'sucho' ? 's' : 'd';
+  }
+  let bieg = 0, kiedy = 0;
+  const pozycja = opcje => new Promise((ok, nie) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(q => ok(q.coords), nie, opcje) : nie({code: 1}));
+  const PROBA = (new URLSearchParams(location.search).get('start') || '').split(',').map(Number);
+  async function znajdz(cicho) {
+    const nr = ++bieg, byl = st.stan === 'jest';
+    const stan = x => { if (nr !== bieg) return; st.stan = x; ekran.pokaz(); };
+    if (!cicho) ekran.$('.gps').classList.add('szuka');
+    if (!byl) stan('szuka');
+    let c;
+    try {
+      if (PROBA.length === 2 && PROBA.every(x => x)) c = {latitude: PROBA[0], longitude: PROBA[1]};
+      else c = await pozycja({enableHighAccuracy: true, timeout: 12000, maximumAge: 60000}).catch(e => e.code === 1 ? Promise.reject(e) : pozycja({enableHighAccuracy: false, timeout: 10000, maximumAge: 300000}));
+    } catch (e) {
+      if (nr !== bieg) return;
+      st.gps = false;
+      stan(e.code === 1 ? 'odmowa' : 'brak');
+      return;
+    }
+    if (nr !== bieg) return;
+    st.gps = true;
+    kiedy = Date.now();
+    if (byl && Math.hypot((c.latitude - LA) * 111.2, (c.longitude - LO) * KX) < .5) { ekran.pokaz(); return; }
+    ustawStart(c.latitude, c.longitude);
+    st.widok = {};
+    stan('liczy');
+    try {
+      await Promise.all([dojazdy(), pogoda().catch(() => { prognoza = null; })]);
+    } catch (e) {
+      stan('blad');
+      return;
+    }
+    if (nr !== bieg) return;
+    dopasuj();
+    stan('jest');
+    ekran.r = ekran.rp(PROGI[0]);
+    ekran.sk = ekran.r / SRED[PROGI[0]];
+    ekran.doProgu();
+  }
+  const skala = () => {
+    const w = KOD.clientWidth, h = KOD.clientHeight, tel = DOTYK || w < 480;
+    document.body.classList.toggle('phone', tel);
+    const k = tel ? w / S.W : Math.min(1, (h - 70) / 860);
+    S.H = tel ? Math.round(h / k) : 852;
+    S.wys = S.H < 640 ? 316 : S.H < 760 ? TEL.classList.contains('duzy-tekst') ? 300 : 370 : 396;
+    S.min = S.wys < 370 ? 227 : 247;
+    TEL.classList.toggle('niski', S.wys < 370);
+    KOD.style.setProperty('--k', k);
+    KOD.style.setProperty('--h', S.H + 'px');
+    if (ekran) { if (ekran.map) ekran.map.resize(); ekran.naStopien(ekran.stopien, false); ekran.srodkuj(); }
+  };
+  const tekst = () => {
+    const p = document.createElement('span');
+    p.style.cssText = 'font:-apple-system-body;position:absolute';
+    document.body.append(p);
+    const px = IOS ? parseFloat(getComputedStyle(p).fontSize) : 17;
+    p.remove();
+    const ts = Math.max(.9, Math.min(1.6, px / 17));
+    KOD.style.setProperty('--ts', ts);
+    TEL.classList.toggle('duzy-tekst', ts > 1.15);
+  };
+  const ciemny = matchMedia('(prefers-color-scheme: dark)');
+  let wymus = new URLSearchParams(location.search).get('theme');
+  let wyglad = ['light', 'dark'].includes(pamiec('outgo-wyglad')) ? pamiec('outgo-wyglad') : 'auto';
+  const motyw = () => {
+    const t = wymus || (wyglad === 'auto' ? ciemny.matches ? 'dark' : 'light' : wyglad);
+    if (KOD.dataset.theme === t && ekran) return;
+    KOD.dataset.theme = t;
+    if (ekran && ekran.map) ekran.map.setStyle(stylMapy(MAPA[t]));
+  };
+  tekst();
+  skala();
+  motyw();
+  ciemny.addEventListener('change', motyw);
+  ekran = new Ekran();
+  ekran.pokaz();
+  ekran.naStopien(1, false);
+  addEventListener('resize', skala);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    tekst();
+    skala();
+    if (st.stan !== 'szuka' && st.stan !== 'liczy' && Date.now() - kiedy > 60000) znajdz(true);
+  });
+  znajdz();
+})();
