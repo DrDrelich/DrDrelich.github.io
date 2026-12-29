@@ -319,7 +319,7 @@
       };
       p.addEventListener('scroll', () => {
         TEL.classList.toggle('wysoko', p.scrollTop > this.stopnie[2] + 4);
-        TEL.classList.toggle('nakryte', p.scrollTop > S.H - S.maly - 124);
+        TEL.classList.toggle('nakryte', p.scrollTop > S.H - S.maly - S.GORA - 20);
         this.srodkuj();
         clearTimeout(t);
         t = setTimeout(osiadz, 160);
@@ -341,7 +341,7 @@
       this.dy = Math.max(S.min, (S.GORA + y) / 2) - S.cy;
       const R = Math.max(S.R, Math.min(S.Rmax, (y - S.GORA) / 2 - 38)), duza = y > S.wys + 60;
       this.$('.swiat').style.transform = `translateY(${this.dy}px)`;
-      TEL.classList.toggle('ciasno', y < Math.min(294, S.wys - 40));
+      TEL.classList.toggle('ciasno', y < Math.min(S.GORA + 190, S.wys - 40));
       if (this.wRuchu || R === this.R && duza === TEL.classList.contains('odkryta')) return;
       TEL.classList.toggle('odkryta', duza);
       this.R = R;
@@ -667,6 +667,11 @@
     S.wys = S.H < 640 ? 316 : S.H < 760 ? TEL.classList.contains('duzy-tekst') ? 300 : 370 : 396;
     S.min = S.wys < 370 ? 227 : 247;
     TEL.classList.toggle('niski', S.wys < 370);
+    const pasek = tel ? 42 : 0;
+    S.wys -= pasek;
+    S.min -= pasek;
+    S.GORA = 104 - pasek;
+    S.duzy = 62 - pasek;
     KOD.style.setProperty('--k', k);
     KOD.style.setProperty('--h', S.H + 'px');
     if (ekran) { if (ekran.map) ekran.map.resize(); ekran.naStopien(ekran.stopien, false); ekran.srodkuj(); }
