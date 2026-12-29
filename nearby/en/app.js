@@ -36,19 +36,19 @@
   const ALPHA = CATS.map(c => c.id).sort((a, b) => CAT[a].name.localeCompare(CAT[b].name, 'en'));
 
   const TAGS = [
-    {name: 'Alcohol', cats: ['kaw', 'mon', 'bar', 'res', 'spo', 'sta'], main: 'mon'},
-    {name: 'Bread', cats: ['kaw', 'pie', 'spo', 'sta'], main: 'pie'},
+    {name: 'Alcohol', cats: ['kaw', 'wyp', 'mon', 'bar', 'res', 'spo', 'sta'], main: 'mon'},
+    {name: 'Bread', cats: ['wyp', 'pie', 'spo', 'sta'], main: 'pie'},
     {name: 'Cash', cats: ['ban'], main: 'ban'},
     {name: 'Cigarettes', cats: ['mon', 'spo', 'sta'], main: 'mon'},
-    {name: 'Coffee', cats: ['kaw', 'pie', 'res', 'spo', 'sta'], main: 'kaw'},
+    {name: 'Coffee', cats: ['kaw', 'wyp', 'pie', 'res', 'spo', 'sta'], main: 'kaw'},
     {name: 'Flowers', cats: ['kwi'], main: 'kwi'},
-    {name: 'Food', cats: ['kaw', 'pie', 'res', 'spo', 'sta'], main: 'res'},
+    {name: 'Food', cats: ['kaw', 'wyp', 'pie', 'res', 'spo', 'sta'], main: 'res'},
     {name: 'Fuel', cats: ['sta'], main: 'sta'},
     {name: 'Groceries', cats: ['mon', 'pie', 'spo', 'sta'], main: 'spo'},
     {name: 'Medicine', cats: ['apt', 'sta'], main: 'apt'},
     {name: 'Parcels', cats: ['pac'], main: 'pac'},
-    {name: 'Restrooms', cats: ['kaw', 'bar', 'res', 'sta'], main: 'sta'},
-    {name: 'Snacks', cats: ['kaw', 'mon', 'pie', 'bar', 'res', 'spo', 'sta'], main: 'spo'}
+    {name: 'Restrooms', cats: ['kaw', 'wyp', 'bar', 'res', 'sta'], main: 'sta'},
+    {name: 'Snacks', cats: ['kaw', 'wyp', 'pie', 'spo', 'sta'], main: 'spo'}
   ];
 
   const DETOUR = 1.3;
@@ -62,9 +62,9 @@
   const rLin = k => W * (0.25 + 0.65 * (k - 1) / 9) / 2;
 
   const esc = v => String(v).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch]));
-  const DATA = await fetch('../dane/miejsca.json?v=4').then(r => r.json());
+  const DATA = await fetch('../dane/miejsca.json?v=5').then(r => r.json());
   const parseH = h => h === 1 ? 'all' : h ? h.split('|').map(d => d === 'x' ? null : d ? d.split(',').map(r => r.split('-').map(Number)) : []) : null;
-  const ALL = DATA.poi.map(([cat, la, ln, name, addr, h, bar]) => ({cat, kind: bar ? 'bar' : cat, lat: la / 1e5, lng: ln / 1e5, name: esc(name), addr: esc(addr), h: parseH(h), x: 0, y: 0, d: 0}));
+  const ALL = DATA.poi.map(([cat, la, ln, name, addr, h, sub]) => ({cat, kind: sub === 1 ? 'bar' : sub === 2 ? 'wyp' : cat, lat: la / 1e5, lng: ln / 1e5, name: esc(name), addr: esc(addr), h: parseH(h), x: 0, y: 0, d: 0}));
   const pt5 = a => ({...a, text: a.label, num: true, label: esc(a.label), lat: a.lat / 1e5, lng: a.lng / 1e5});
   const HOME = pt5(DATA.start);
   const ME = {lat: HOME.lat, lng: HOME.lng, area: HOME.label + ', Kraków'};
