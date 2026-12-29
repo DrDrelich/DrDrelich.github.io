@@ -5,7 +5,7 @@
   const pref = {...DEF};
   try { if (localStorage.getItem('nearby-start-gps') === '0') pref.loc = false; } catch (err) {}
   const org = {x: 0, y: 0, label: ''};
-  const when = {t: '', k: ''};
+  const when = {k: ''};
 
   const ICON = {
     kaw: '<path d="M3.33 6h7.34v3.33a3.33 3.33 0 0 1-3.34 3.34h-.66a3.33 3.33 0 0 1-3.34-3.34V6Z" stroke-width="1.8"/><path d="M10.67 7.33h1a1.67 1.67 0 0 1 0 3.34h-1" stroke-width="1.8"/><path d="M5.67 2.33V4M8 2.33V4" stroke-width="1.8"/>',
@@ -107,7 +107,7 @@
   const params = new URLSearchParams(location.search), STAGE = params.get('stage') === 'map';
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   const DARK_Q = matchMedia('(prefers-color-scheme: dark)');
-  const LOOKS = ['auto', 'jasny', 'ciemny'];
+  const LOOKS = ['auto', 'jasny', 'ciemny'], LOOK_NAME = {auto: 'Automatyczny', jasny: 'Jasny', ciemny: 'Ciemny'};
   let look = 'auto', dark = false;
   try { const v = localStorage.getItem('nearby-wyglad'); if (LOOKS.includes(v)) look = v; } catch (err) {}
   const LOOK_URL = {light: 'jasny', dark: 'ciemny'}[new URLSearchParams(location.search).get('theme')];
@@ -243,7 +243,7 @@
     for (let i = anims.length - 1; i >= 0; i--) if (anims[i].obj === obj) anims.splice(i, 1);
   }
   let away = false, locating = false, noGps = false;
-  const pillOn = () => !!(org.label || when.k || when.t || noGps);
+  const pillOn = () => !!(org.label || when.k || noGps);
   function setAway(v) {
     away = v;
     const off = noGps && !locating;
@@ -872,7 +872,7 @@
     confirmed = false;
     openState.clear();
     moreN.clear();
-    when.t = ''; when.k = '';
+    when.k = '';
     state.k = K0;
     if (!pref.loc) { atHome(); noGps = true; }
     setOrigin(ME.lat, ME.lng, '');
@@ -894,7 +894,7 @@
     if (e.target.closest && e.target.closest('input, textarea, .wheel')) return;
     if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); keyStep(1); }
     else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); keyStep(-1); }
-    else if (e.key === 'Escape') { if (!timePop.hidden) closePop(); else closePanel(); }
+    else if (e.key === 'Escape') closePanel();
   });
 
   const hNum = $('#hNum'), hM = $('#hM'), hCount = $('#hCount');
@@ -1169,13 +1169,13 @@
     const h = p.h, he = p.cat === 'ban' || p.cat === 'pac' ? 'Czynny' : 'Otwarte';
     if (!h) return '<div class="st na">Brak danych o godzinach</div>';
     if (h === 'all') return `<div class="st">${he} całą dobę</div>`;
-    const D = dayIx(), [th, tm] = (when.t || nowHM()).split(':').map(Number), t = th * 60 + tm, day = slots(h, D.i);
+    const D = dayIx(), [th, tm] = nowHM().split(':').map(Number), t = th * 60 + tm, day = slots(h, D.i);
     const open = c => `<div class="st">${he} do ${hm(c)}</div>`;
     for (const [, c] of slots(h, D.p)) if (c > 1440 && t < c - 1440) return open(c);
     for (const [o, c] of day) if (t >= o && t < c) return open(c);
     if (!day.length) return `<div class="st shut${D.i >= 6 ? ' sun' : ''}">${D.today ? 'Dziś zamknięte' : when.k === 'nd' ? 'W niedziele i święta zamknięte' : 'W ' + WD[D.i] + ' zamknięte'}</div>`;
     const nx = day.find(([o]) => o > t) || day[0];
-    return `<div class="st shut">${when.t ? 'Zamknięte o ' + when.t : 'Teraz zamknięte'}<br>Czynne ${hm(nx[0])}–${hm(nx[1])}</div>`;
+    return `<div class="st shut">Teraz zamknięte<br>Czynne ${hm(nx[0])}–${hm(nx[1])}</div>`;
   }
 
   const X_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -1197,10 +1197,9 @@
       <div class="legend"><span><i style="background:var(--surface-accent)"></i><b id="pvLTam"></b></span><span><i style="background:var(--action-primary)"></i><b id="pvLPob"></b></span><span><i style="background:var(--surface-accent)"></i><b id="pvLPow"></b></span><span><i style="background:var(--surface-buffer)"></i><b id="pvLBuf"></b></span></div></div>
     ${PREFS.map(p => `<div class="pgroup"><div class="pg-top"><span>${p.title}</span>${p.key === 'walk' ? '<b id="pvKmh"></b>' : ''}</div><div class="tags">${chipsHTML(p.key, p.opts)}</div></div>`).join('')}
     <div class="prow"><span class="pr-t">Startuj z mojej lokalizacji</span><button class="switch" id="locSwitch" role="switch" aria-label="Startuj z mojej lokalizacji"><i></i></button></div>
-    <div class="pgroup"><div class="pg-top"><span>Wygląd</span></div><div class="tags">${[['auto', 'Automatyczny'], ['jasny', 'Jasny'], ['ciemny', 'Ciemny']].map(([v, t]) => `<button class="chip" data-look="${v}">${t}</button>`).join('')}</div></div>
     <div class="ios-card"><button class="ios-row ios-open" id="gShow" type="button"><span>Pokaż przewodnik</span>${CHEV_R}</button></div>
     <div class="pgroup"><div class="pg-top"><span>W Ustawieniach iOS</span></div>
-      <div class="ios-card"><div class="ios-row"><span>Język</span><a class="ios-lang" href="en/"><b>Polski</b></a></div><div class="ios-row"><span>Dostęp do lokalizacji</span><b>Podczas używania</b></div><button class="ios-row ios-open" type="button">Otwórz Ustawienia iOS${CHEV_R}</button></div></div>
+      <div class="ios-card"><div class="ios-row"><span>Język</span><a class="ios-lang" href="en/"><b>Polski</b></a></div><div class="ios-row"><span>Wygląd</span><button class="ios-lang" id="lookBtn" type="button"><b></b></button></div><div class="ios-row"><span>Dostęp do lokalizacji</span><b>Podczas używania</b></div><button class="ios-row ios-open" type="button">Otwórz Ustawienia iOS${CHEV_R}</button></div></div>
   </div>`;
   const pv = id => setPanel.querySelector('#' + id);
   function renderPrefs() {
@@ -1221,14 +1220,40 @@
     const sw = pv('locSwitch');
     sw.classList.toggle('on', pref.loc);
     sw.setAttribute('aria-checked', pref.loc);
-    for (const b of setPanel.querySelectorAll('[data-look]')) {
-      b.classList.toggle('on', b.dataset.look === look);
-      b.setAttribute('aria-pressed', b.dataset.look === look);
-    }
+    pv('lookBtn').firstElementChild.textContent = LOOK_NAME[look];
+    pv('lookBtn').setAttribute('aria-label', `Wygląd: ${LOOK_NAME[look]}`);
+  }
+  const LANG_KEY = 'nearby-jezyk', tagKey = t => t.main + ':' + [...t.cats].sort();
+  function saveLang() {
+    const {walk, stay, buf} = pref;
+    try { sessionStorage.setItem(LANG_KEY, JSON.stringify({pref: {walk, stay, buf}, k: state.k, day: when.k, tags: [...sel].map(i => tagKey(TAGS[i])), org: org.label ? {lat: O.lat, lng: O.lng, label: org.label} : null, y: setPanel.querySelector('.ps-body').scrollTop})); } catch (err) {}
+  }
+  function restoreLang() {
+    let v = null;
+    try { v = JSON.parse(sessionStorage.getItem(LANG_KEY)); sessionStorage.removeItem(LANG_KEY); } catch (err) {}
+    if (!v) return;
+    Object.assign(pref, v.pref);
+    state.k = v.k;
+    when.k = v.day;
+    TAGS.forEach((t, i) => { if (v.tags.includes(tagKey(t))) sel.add(i); });
+    if (v.org) setOrigin(v.org.lat, v.org.lng, v.org.label);
+    renderPill();
+    place();
+    chipText();
+    updatePanel();
+    setPanel.style.transition = 'none';
+    openPanel('set');
+    setPanel.querySelector('.ps-body').scrollTop = v.y;
+    void setPanel.offsetHeight;
+    setPanel.style.transition = '';
   }
   setPanel.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) { closePanel(); return; }
     if (e.target.closest('#gShow')) { startGuide(); return; }
+    if (e.target.closest('a.ios-lang')) {
+      if (!e.metaKey && !e.ctrlKey && !e.shiftKey) saveLang();
+      return;
+    }
     if (e.target.closest('#locSwitch')) {
       pref.loc = !pref.loc;
       try { localStorage.setItem('nearby-start-gps', pref.loc ? '1' : '0'); } catch (err) {}
@@ -1236,9 +1261,8 @@
       if (pref.loc) startMe();
       return;
     }
-    const lk = e.target.closest('[data-look]');
-    if (lk) {
-      look = lk.dataset.look;
+    if (e.target.closest('#lookBtn')) {
+      look = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length];
       try { localStorage.setItem('nearby-wyglad', look); } catch (err) {}
       applyLook();
       renderPrefs();
@@ -1414,19 +1438,16 @@
   }
 
   addrPanel.innerHTML = headHTML('Punkt startu') + `<div class="ps-body">
-    <div class="mebox" id="meBox"></div>
-    <div class="pgroup"><div class="pg-top"><span>lub inne miejsce</span></div><div class="aerr" id="addrErr" role="status" aria-live="polite"></div><label class="afield"><span class="apin">${PIN_ICON(20)}</span><input id="addrIn" type="text" placeholder="Skąd startujesz? Adres lub miejsce" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Adres lub miejsce startu" aria-describedby="addrErr"><button class="aclear" id="addrClear" type="button" hidden aria-label="Wyczyść">${X_ICON}</button></label></div>
-    <div class="pgroup"><div class="pg-top"><span>Dzień</span></div><div class="tags">${KINDS.map(k => `<button class="chip" data-w="${k[0]}">${k[1]}</button>`).join('')}</div>
-      <div class="when-box">
-        <div class="prow"><span class="pr-l">Godzina</span><span class="tpick"><button class="tnow" id="timeBtn" type="button" aria-haspopup="dialog" aria-expanded="false"><span id="timeTxt">Teraz</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M6 9.5l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="treset" id="timeReset" type="button" hidden aria-label="Wróć do teraz">${X_ICON}</button><div class="tpop" id="timePop" role="dialog" aria-label="Wybór godziny" hidden><div class="tband"></div><div class="wheel" id="wheelH" tabindex="0" role="spinbutton" aria-label="Godzina"></div><div class="wheel" id="wheelM" tabindex="0" role="spinbutton" aria-label="Minuty"></div></div></span></div>
-      </div></div>
+    <div class="pgroup"><div class="aerr" id="addrErr" role="status" aria-live="polite"></div><label class="afield"><span class="apin">${PIN_ICON(20)}</span><input id="addrIn" type="text" placeholder="Skąd startujesz? Adres lub miejsce" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Adres lub miejsce startu" aria-describedby="addrErr"><button class="aclear" id="addrClear" type="button" hidden aria-label="Wyczyść">${X_ICON}</button></label></div>
+    <div class="pgroup"><div class="pg-top"><span>lub</span></div><div class="mebox" id="meBox"></div></div>
+    <div class="pgroup"><div class="pg-top"><span>Dzień</span></div><div class="tags">${KINDS.map(k => `<button class="chip" data-w="${k[0]}">${k[1]}</button>`).join('')}</div></div>
     <div class="alist" id="addrList"></div>
     <div class="attr">Adresy: © OpenStreetMap</div>
   </div>`;
   const ap = id => addrPanel.querySelector('#' + id);
   const addrGroup = ap('addrIn').closest('.pgroup'), dayGroup = addrPanel.querySelector('[data-w]').closest('.pgroup');
-  const meBox = ap('meBox'), addrErr = ap('addrErr'), addrIn = ap('addrIn'), addrClear = ap('addrClear'), addrList = ap('addrList'), timeBtn = ap('timeBtn'), timeTxt = ap('timeTxt'), timeReset = ap('timeReset'), timePop = ap('timePop');
-  const draft = {k: 'pow', t: ''};
+  const meBox = ap('meBox'), addrErr = ap('addrErr'), addrIn = ap('addrIn'), addrClear = ap('addrClear'), addrList = ap('addrList');
+  const draft = {k: 'pow'};
   let shown = [], picked = null;
   let lastCheck = null, ckCls = '';
   const CHECK = () => '<span class="acheck' + ckCls + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh">wybrano</span></span>';
@@ -1437,11 +1458,6 @@
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on);
     }
-    const now = draft.k === todayKind();
-    timeTxt.textContent = draft.t || (now ? 'Teraz' : 'Wybierz');
-    timeBtn.classList.toggle('on', !!draft.t || now);
-    timeReset.hidden = !draft.t;
-    if (!draft.t) closePop();
   }
   function renderAddr() {
     const q = addrIn.value.trim(), typing = q.length >= 2, ck = org.label || '';
@@ -1547,7 +1563,6 @@
   }
   function applyWhen() {
     when.k = draft.k === todayKind() ? '' : draft.k;
-    when.t = draft.t;
   }
   function setMe(c) {
     ME.lat = c.latitude; ME.lng = c.longitude; ME.gps = true;
@@ -1606,109 +1621,24 @@
   addrClear.addEventListener('click', e => { e.preventDefault(); addrIn.value = ''; picked = null; renderAddr(); addrIn.focus(); });
   addrPanel.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) { closePanel(); return; }
-    if (!timePop.hidden && !e.target.closest('.tpick')) { closePop(); return; }
     const w = e.target.closest('[data-w]');
     if (w) { draft.k = w.dataset.w; renderWhen(); commitWhen(); return; }
     if (e.target.closest('#meRow')) { useMe(); return; }
     const r = e.target.closest('.arow');
     if (r) pick(shown[+r.dataset.i]);
   });
-  const ROW = 34, HRS = Array.from({length: 24}, (_, i) => pad(i)), MINS = ['00', '15', '30', '45'];
-  function wheel(el, values, copies, onChange) {
-    const n = values.length, mid = Math.floor(copies / 2) * n, step = 18 * Math.PI / 180, R = ROW / step;
-    el.innerHTML = Array.from({length: n * copies}, (_, i) => `<div class="wi">${values[i % n]}</div>`).join('');
-    const items = [...el.children];
-    let idx = mid, timer = 0, drag = null, moved = false;
-    const paint = () => {
-      const c = el.scrollTop / ROW;
-      for (let i = Math.max(0, Math.floor(c) - 4); i <= Math.min(items.length - 1, Math.ceil(c) + 4); i++) {
-        const d = i - c, a = clamp(d * step, -Math.PI / 2, Math.PI / 2);
-        items[i].style.transform = `translateY(${(R * Math.sin(a) - d * ROW).toFixed(2)}px) rotateX(${(-a * 180 / Math.PI).toFixed(1)}deg)`;
-        items[i].style.opacity = Math.abs(d) > 3 ? 0 : (1 - Math.abs(d) * 0.28).toFixed(2);
-      }
-    };
-    const aria = () => { el.setAttribute('aria-valuetext', values[idx % n]); el.setAttribute('aria-valuenow', idx % n); };
-    const settle = () => {
-      let i = clamp(Math.round(el.scrollTop / ROW), 0, items.length - 1);
-      const j = mid + (i % n);
-      if (j !== i) { el.scrollTop += (j - i) * ROW; i = j; paint(); }
-      if (i !== idx) { idx = i; aria(); onChange(); } else aria();
-    };
-    const go = i => el.scrollTo({top: i * ROW, behavior: 'smooth'});
-    el.addEventListener('scroll', () => { paint(); clearTimeout(timer); timer = setTimeout(settle, 120); }, {passive: true});
-    el.addEventListener('pointerdown', e => {
-      moved = false;
-      if (e.pointerType !== 'mouse') return;
-      drag = {y: e.clientY, top: el.scrollTop};
-      el.setPointerCapture(e.pointerId);
-      el.classList.add('dragging');
-    });
-    el.addEventListener('pointermove', e => {
-      if (!drag) return;
-      const dy = (e.clientY - drag.y) / L.k;
-      if (Math.abs(dy) > 3) moved = true;
-      el.scrollTop = drag.top - dy;
-    });
-    const end = () => {
-      if (!drag) return;
-      drag = null;
-      el.classList.remove('dragging');
-      if (moved) go(Math.round(el.scrollTop / ROW));
-    };
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('click', e => {
-      if (moved) { moved = false; return; }
-      const r = el.getBoundingClientRect(), y = (e.clientY - r.top) / L.k - el.clientHeight / 2;
-      const k = Math.round(y / ROW);
-      if (k) go(clamp(Math.round(el.scrollTop / ROW) + k, 0, items.length - 1));
-    });
-    el.addEventListener('keydown', e => {
-      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); go(clamp(Math.round(el.scrollTop / ROW) + (e.key === 'ArrowDown' ? 1 : -1), 0, items.length - 1)); }
-      else if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); closePop(); timeBtn.focus(); }
-    });
-    return {
-      set(v) { idx = mid + v; el.scrollTop = idx * ROW; paint(); aria(); },
-      get: () => idx % n
-    };
-  }
-  const syncTime = () => { draft.t = `${HRS[wH.get()]}:${MINS[wM.get()]}`; renderWhen(); commitWhen(); };
-  const wH = wheel(ap('wheelH'), HRS, 5, syncTime), wM = wheel(ap('wheelM'), MINS, 9, syncTime);
-  function openPop() {
-    if (!draft.t) {
-      const d = new Date(), m = Math.ceil((d.getHours() * 60 + d.getMinutes() + 1) / 15) * 15 % 1440;
-      draft.t = `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
-      renderWhen();
-      commitWhen();
-    }
-    const [h, m] = draft.t.split(':').map(Number);
-    timePop.hidden = false;
-    timeBtn.classList.add('open');
-    timeBtn.setAttribute('aria-expanded', 'true');
-    wH.set(h);
-    wM.set(Math.round(m / 15) % 4);
-  }
-  function closePop() {
-    if (timePop.hidden) return;
-    timePop.hidden = true;
-    timeBtn.classList.remove('open');
-    timeBtn.setAttribute('aria-expanded', 'false');
-  }
-  timeBtn.addEventListener('click', () => { if (timePop.hidden) openPop(); else closePop(); });
-  timeReset.addEventListener('click', () => { draft.t = ''; renderWhen(); commitWhen(); });
-
   const pill = $('#startPill'), pillTxt = $('#spTxt');
   function renderPill() {
     const on = pillOn();
     pill.hidden = !on;
-    pill.classList.toggle('plain', !(org.label || when.k || when.t));
-    pillTxt.textContent = (org.label || (noGps ? `${HOME.text}, bez GPS` : 'Moja lokalizacja')) + (when.k || when.t ? `, ${when.k ? KINDS[kindIx(when.k)][2] : 'dziś'}${when.t ? ' ' + when.t : ''}` : '');
+    pill.classList.toggle('plain', !(org.label || when.k));
+    pillTxt.textContent = (org.label || (noGps ? `${HOME.text}, bez GPS` : 'Moja lokalizacja')) + (when.k ? `, ${KINDS[kindIx(when.k)][2]}` : '');
     L.FREE = L.ti + 50 + (on ? 44 : 0);
   }
   function commitWhen() {
     const k = draft.k === todayKind() ? '' : draft.k;
-    if (k === when.k && draft.t === when.t) return;
-    when.k = k; when.t = draft.t;
+    if (k === when.k) return;
+    when.k = k;
     renderPill();
     updatePanel();
     dirty = true;
@@ -1729,16 +1659,11 @@
   }
   $('#spOpen').addEventListener('click', () => openPanel('addr'));
   $('#spX').addEventListener('click', () => {
-    when.t = ''; when.k = '';
+    when.k = '';
     flyTo(ME.lat, ME.lng);
     recenter(rule(snapY(ui.st), state.k), 320);
   });
 
-  function ruleAbove(top, k) {
-    const free = Math.max(80, top - L.FREE);
-    const rc = fitGrow(Math.max(28, Math.min(rLin(k), W / 2 - 16, free / 2 - 10)), k, Math.min(W / 2 - 4, free / 2 - 2));
-    return {ox: W / 2, oy: L.FREE + free / 2, rc, ls: Math.log(rc / (k * 100))};
-  }
   let panel = null;
   function openPanel(which) {
     const el = which === 'set' ? setPanel : addrPanel;
@@ -1749,22 +1674,19 @@
     scrim.hidden = false;
     if (which === 'set') {
       renderPrefs();
-      el.style.maxHeight = (L.H - L.FREE - 110) + 'px';
     } else {
       draft.k = when.k || todayKind();
-      draft.t = when.t;
       addrIn.value = '';
       picked = null;
       geoNote = geoBusy ? geoNote : '';
       loadAddr();
       renderWhen();
       renderAddr();
-      el.style.height = (L.H - L.ti - 66) + 'px';
     }
+    el.style.height = (L.H - L.ti - 66) + 'px';
     void el.offsetHeight;
     el.classList.add('open');
     (which === 'set' ? btnSet : btnAddr).setAttribute('aria-expanded', 'true');
-    if (which === 'set') recenter(ruleAbove(L.H - el.offsetHeight, state.k), 320);
   }
   function closePanel(quick) {
     if (!panel) return;
@@ -1772,7 +1694,6 @@
     panel = null;
     if (el === addrPanel) commitAddr();
     el.classList.remove('open');
-    closePop();
     scrim.hidden = true;
     if (el === placePanel) {
       tapSel = null;
@@ -1938,7 +1859,7 @@
     ['Wysuń listę w\u00a0górę', 'Zobaczysz wszystkie kategorie. Dotknij jednej, a\u00a0rozwiną się najbliższe miejsca.'],
     ['Zaznacz, czego potrzebujesz', 'Mapa i\u00a0lista pokażą tylko te miejsca, od najszybszego wypadu.'],
     ['Dotknij ikony na mapie', 'Zobaczysz godziny, czas wypadu i\u00a0przycisk Nawiguj.'],
-    ['Ruszasz z\u00a0innego miejsca?', 'Ustaw adres, dzień i\u00a0godzinę startu. Do\u00a0przewodnika wrócisz w\u00a0Ustawieniach.']
+    ['Ruszasz z\u00a0innego miejsca?', 'Ustaw adres i\u00a0dzień startu. Do\u00a0przewodnika wrócisz w\u00a0Ustawieniach.']
   ];
   const gCard = $('#gCard'), gShield = $('#gShield'), gTip = $('#gTip'), gFinger = $('#gFinger'), gNext = $('#gNext'), gEnd = $('#gEnd'), gNever = $('#gNever');
   const gHoles = [...gShield.querySelectorAll('mask .hole')], gVeil = gShield.querySelector('.gveil');
@@ -2354,6 +2275,7 @@
     return st.state;
   }).catch(() => '') : Promise.resolve('');
   if (navigator.geolocation) autoMe();
+  restoreLang();
   Promise.all([mapReady, geoState]).then(([, st]) => geoReady && (st === 'prompt' || !st ? (TOUCH ? geoReady : Promise.race([geoReady, wait(8000)])) : Promise.race([geoReady, wait(1500)]))).then(() => wait(350)).then(startIntro).then(() => wait(900)).then(offerGuide);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty = true; });
 })();
