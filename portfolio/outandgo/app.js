@@ -45,7 +45,7 @@
   const CZAS = {'2–3 godz.': '2–3 hours', 'Pół dnia': 'Half a day', 'Cały dzień': 'Full day', '1–2 dni': '1–2 days'};
   const SLOWA = {
     pl: {
-      haslo: 'Wyjdź. Odkrywaj.', szukaj: 'Szukaj', ustaw: 'Ustawienia', zasieg: 'Zasięg dojazdu', panel: 'Zmień wysokość panelu', pogoda: 'Pogoda', trzy: 'Trzy pomysły dla Ciebie', kategorie: 'Wszystkie kategorie',
+      haslo: 'Wyjdź. Odkrywaj.', reset: 'Out&Go, zacznij od nowa', szukaj: 'Szukaj', ustaw: 'Ustawienia', zasieg: 'Zasięg dojazdu', panel: 'Zmień wysokość panelu', pogoda: 'Pogoda', trzy: 'Trzy pomysły dla Ciebie', kategorie: 'Wszystkie kategorie',
       gps: 'Odśwież moją lokalizację', gpsBrak: 'Brak lokalizacji, spróbuj ponownie', gpsSzuka: 'Ustalam lokalizację', sucho: 'Sucho', deszcz: 'Deszcz', upal: 'Upał', zima: 'Zima',
       do: (m, n) => `do ${m} minut, ${n}`, minut: 'minut', brakKart: 'Przy tych ustawieniach nie ma tu jeszcze miejsc. Rozciągnij okrąg albo zmień pogodę.', daleko: 'W zasięgu 120 minut od Ciebie nie ma jeszcze miejsc z naszej bazy. Na razie obejmuje ona Kraków i okolice.',
       poprz: 'Poprzednie losowanie', nast: 'Następne losowanie', krok: (n, z) => `Losowanie ${n} z ${z}`, losuj: 'Losuj inne', dwa: 'Jeszcze 2 losowania dziś', jeden: 'Ostatnie losowanie na dziś', koniec: 'Następne losowanie za 24h.<br>Wybierz z propozycji lub szukaj po swojemu.', obok: 'Miejsca w tym punkcie', posw: 'Szukaj po swojemu', brak: 'brak', zamknij: 'Zamknij',
@@ -62,7 +62,7 @@
       }, ponow: 'Spróbuj ponownie'
     },
     en: {
-      haslo: 'Step out. Explore.', szukaj: 'Search', ustaw: 'Settings', zasieg: 'Driving range', panel: 'Change panel height', pogoda: 'Weather', trzy: 'Three Ideas for You', kategorie: 'All Categories',
+      haslo: 'Step out. Explore.', reset: 'Out&Go, start over', szukaj: 'Search', ustaw: 'Settings', zasieg: 'Driving range', panel: 'Change panel height', pogoda: 'Weather', trzy: 'Three Ideas for You', kategorie: 'All Categories',
       gps: 'Refresh my location', gpsBrak: 'No location, try again', gpsSzuka: 'Finding your location', sucho: 'Dry', deszcz: 'Rain', upal: 'Heat', zima: 'Winter',
       do: (m, n) => `up to ${m} minutes, ${n}`, minut: 'minutes', brakKart: 'No places match these settings yet. Stretch the circle or change the weather.', daleko: 'There are no places from our list within 120 minutes of you yet. For now it covers Kraków and the area around it.',
       poprz: 'Previous draw', nast: 'Next draw', krok: (n, z) => `Draw ${n} of ${z}`, losuj: 'Draw Again', dwa: '2 more draws today', jeden: 'Last draw for today', koniec: 'Next draw in 24h.<br>Pick one of these or search your way.', obok: 'Places Here', posw: 'Search Your Way', brak: 'none', zamknij: 'Close',
@@ -241,7 +241,7 @@
             <div class="minuty" aria-hidden="true"><span></span></div>
             <button class="uchwyt" role="slider" aria-valuemin="30" aria-valuemax="120">${svg('<path d="m9 7-5 5 5 5M15 7l5 5-5 5"/>')}</button>
             </div>
-            <div class="gora"><b class="logo" aria-label="Out&amp;Go">Out<i>&amp;</i>Go</b><p class="haslo" data-s="haslo"></p><button class="szukaj" data-e="szukaj">${svg(LUPA)}</button><button class="ustaw" data-e="ustaw">${svg(UST)}</button></div>
+            <div class="gora"><button class="logo" data-e="reset">Out<i>&amp;</i>Go</button><p class="haslo" data-s="haslo"></p><button class="szukaj" data-e="szukaj">${svg(LUPA)}</button><button class="ustaw" data-e="ustaw">${svg(UST)}</button></div>
           </div>
           <div class="panel">
             <button class="gps">${svg(GPS)}</button>
@@ -268,6 +268,7 @@
       this.mapa();
       this.uchwyt();
       this.panel();
+      this.przesun();
       TEL.addEventListener('click', e => this.klik(e));
       $('.arkusz').addEventListener('input', e => { if (e.target.matches('input')) { this.q = e.target.value; this.wyniki(); } });
       TEL.addEventListener('keydown', e => { if (e.key === 'Escape') this.zamknij(); });
@@ -275,8 +276,8 @@
       m.addEventListener('click', e => {
         const b = e.target.closest('button'), l = this.podPalcem(e);
         if (b) {
-          const o = b.getBoundingClientRect(), k = o.width / 28;
-          if (!b.matches('.wybrane button') || !e.detail || !l.length || Math.hypot(e.clientX - o.left - o.width / 2, e.clientY - o.top - o.height / 2) <= 16 * k || l[0].i === +b.dataset.p) return;
+          const o = b.getBoundingClientRect(), k = o.width / 32;
+          if (!b.matches('.wybrane button') || !e.detail || !l.length || Math.hypot(e.clientX - o.left - o.width / 2, e.clientY - o.top - o.height / 2) <= 18 * k || l[0].i === +b.dataset.p) return;
           e.stopPropagation();
         }
         if (l.length === 1) this.miejsce(l[0]);
@@ -307,6 +308,73 @@
     naStopien(n, plynnie = true) {
       this.stopien = n;
       this.$('.przewin').scrollTo({top: this.stopnie[n], behavior: plynnie && !spokoj ? 'smooth' : 'instant'});
+    }
+    odNowa() {
+      if (st.stan !== 'jest') { znajdz(); return; }
+      Object.assign(st, {prog: 90, pog: 's', trzy: [], zostaly: 2, nr: 0, losowania: [], widok: {}, kat: null, pogSam: false});
+      st.byly.clear();
+      this.q = '';
+      this.trzy = [];
+      dobierzPogode();
+      dopasuj();
+      this.pokaz();
+      this.naStopien(1);
+      this.r = this.rp(PROGI[0]);
+      this.sk = this.r / SRED[PROGI[0]];
+      this.doProgu();
+    }
+    doLosowania(n, obrot = true) {
+      st.nr = n;
+      dopasuj(st.losowania[n]);
+      this.trzy = obrot ? [] : [...st.trzy];
+      this.pokaz();
+    }
+    przesun() {
+      const el = this.$('.trzy');
+      let d = null, ruch = false, zajete = false;
+      const jest = dx => st.losowania[st.nr + (dx < 0 ? 1 : -1)];
+      const jedz = (z, na, ms) => {
+        el.style.transform = '';
+        return spokoj ? Promise.resolve() : el.animate([{transform: `translateX(${z}px)`}, {transform: `translateX(${na}px)`}], {duration: ms, easing: na ? 'ease-in' : 'cubic-bezier(.2, .8, .2, 1)', fill: na ? 'forwards' : 'none'}).finished.catch(() => {});
+      };
+      el.addEventListener('pointerdown', e => {
+        ruch = false;
+        if (zajete || st.zostaly || !e.isPrimary || e.button) return;
+        d = {x: e.clientX, y: e.clientY, t: e.timeStamp, k: el.getBoundingClientRect().width / el.offsetWidth, dx: 0};
+      });
+      el.addEventListener('pointermove', e => {
+        if (!d) return;
+        const x = (e.clientX - d.x) / d.k, y = (e.clientY - d.y) / d.k;
+        if (!ruch) {
+          if (Math.hypot(x, y) < 8) return;
+          if (Math.abs(x) <= Math.abs(y)) { d = null; return; }
+          ruch = true;
+          el.setPointerCapture(e.pointerId);
+          el.classList.add('ciag');
+        }
+        d.dx = jest(x) ? x : x * .25;
+        el.style.transform = `translateX(${d.dx}px)`;
+      });
+      const koniec = async e => {
+        if (!d) return;
+        const {dx, t} = d;
+        d = null;
+        if (!ruch) return;
+        el.classList.remove('ciag');
+        const szybko = Math.abs(dx) > 24 && Math.abs(dx) / (e.timeStamp - t) > .4;
+        if (e.type === 'pointercancel' || !jest(dx) || !(szybko || Math.abs(dx) > 90)) { jedz(dx, 0, 260); return; }
+        zajete = true;
+        const kier = dx < 0 ? -1 : 1, n = st.nr - kier;
+        await jedz(dx, kier * S.W, 150);
+        if (st.losowania[n]) this.doLosowania(n, false);
+        el.getAnimations().forEach(x => x.cancel());
+        zajete = false;
+        jedz(-kier * S.W, 0, 320);
+      };
+      el.addEventListener('pointerup', koniec);
+      el.addEventListener('pointercancel', koniec);
+      el.addEventListener('click', e => { if (ruch) { ruch = false; e.stopPropagation(); } }, true);
+      el.addEventListener('dragstart', e => e.preventDefault());
     }
     panel() {
       const p = this.$('.przewin'), u = this.$('.chwyt');
@@ -370,16 +438,24 @@
       };
       const w = this.wyb.map(([p, b]) => { const [x, y] = na(p); return {x, y, b}; });
       for (let i = 0; i < 80; i++) {
-        w.forEach((a, n) => w.slice(n + 1).forEach(b => { const {x, y} = a; odsun(a, b.x, b.y, 36, .5); odsun(b, x, y, 36, .5); }));
+        w.forEach((a, n) => w.slice(n + 1).forEach(b => { const {x, y} = a; odsun(a, b.x, b.y, 40, .5); odsun(b, x, y, 40, .5); }));
         w.forEach(q => { stale.forEach(([x, y, d]) => odsun(q, x, y, d, 1)); q.x = Math.max(-174, Math.min(174, q.x)); });
       }
-      w.forEach(({x, y, b}) => { b.style.transform = `translate(${196.5 + x - 14}px, ${S.cy + y - 14}px)`; stale.push([x, y, 38]); });
+      w.forEach(({x, y, b}) => { b.style.transform = `translate(${196.5 + x - 16}px, ${S.cy + y - 16}px)`; stale.push([x, y, 38]); });
       for (let i = 0; i < 80; i++) {
         g.forEach((a, n) => g.slice(n + 1).forEach(b => { const {x, y} = a; odsun(a, b.x, b.y, 40, .5); odsun(b, x, y, 40, .5); }));
         g.forEach(q => { stale.forEach(([x, y, d]) => odsun(q, x, y, d, 1)); odsun(q, 0, 0, 28, 1); q.x = Math.max(-174, Math.min(174, q.x)); });
       }
+      const wolne = (q, x, y, z) => Math.abs(x) <= 174 && stale.every(([a, b, d]) => Math.hypot(a - x, b - y) >= d - z) && g.every(b => b === q || Math.hypot(b.x - x, b.y - y) >= 36 - z);
+      g.forEach(q => {
+        if (wolne(q, q.x, q.y, 4)) return;
+        for (let o = 4; o <= 120; o += 4) for (let i = 0; i < 24; i++) {
+          const x = q.x + o * Math.cos(i * Math.PI / 12), y = q.y + o * Math.sin(i * Math.PI / 12);
+          if (wolne(q, x, y, 1)) { q.x = x; q.y = y; return; }
+        }
+      });
       this.grupy = g.map(q => q.l);
-      el.innerHTML = g.map(({x, y, l}, i) => `<button ${l.length > 1 ? `data-q="${i}" aria-label="${miejsc(l.length)}"` : `data-p="${l[0].i}" aria-label="${esc(l[0].n)}"`} style="transform: translate(${(196.5 + x - 16).toFixed(1)}px, ${(S.cy + y - 16).toFixed(1)}px)">${l.length > 1 ? l.length : svg(KAT[l[0].c][1])}</button>`).join('');
+      el.innerHTML = g.map(({x, y, l}, i) => `<button ${l.length > 1 ? `data-q="${i}" aria-label="${miejsc(l.length)}"` : `data-p="${l[0].i}" aria-label="${esc(l[0].n)}"`} style="transform: translate(${(196.5 + x - 14).toFixed(1)}px, ${(S.cy + y - 14).toFixed(1)}px)">${l.length > 1 ? l.length : svg(KAT[l[0].c][1])}</button>`).join('');
     }
     rp(m) {
       const [a, b] = {30: [.4, .68], 60: [.6, .79], 90: [.8, .9], 120: [1, 1]}[m];
@@ -406,7 +482,7 @@
       $('.uchwyt').style.transform = `translate(${196.5 + r - 22}px, ${S.cy - 22}px)`;
       $('.minuty').style.transform = `translate(196.5px, ${S.cy - r}px)`;
       this.pkt.forEach(([p, c]) => { c.setAttribute('cx', 196.5 + p.x * sk); c.setAttribute('cy', S.cy + p.y * sk); });
-      this.wyb.forEach(([p, b]) => { b.style.transform = `translate(${196.5 + p.x * sk - 14}px, ${S.cy + p.y * sk - 14}px)`; });
+      this.wyb.forEach(([p, b]) => { b.style.transform = `translate(${196.5 + p.x * sk - 16}px, ${S.cy + p.y * sk - 16}px)`; });
     }
     get pkt() { return this._pkt || []; }
     get wyb() { return this._wyb || []; }
@@ -579,6 +655,7 @@
       if (!b || b.matches('.uchwyt')) return;
       const d = b.dataset;
       if (b.matches('.cien, .zam')) this.zamknij();
+      else if (b.matches('.logo')) this.odNowa();
       else if (b.matches('.szukaj')) this.wyszukaj();
       else if (b.matches('.ustaw')) this.ustawienia();
       else if (b.matches('.gps') || d.g) znajdz();
@@ -598,7 +675,7 @@
       else if (d.k) { st.kat = st.kat === d.k ? null : d.k; this.kategorie(P.filter(pasuje)); this.$(`[data-k="${d.k}"]`).focus({preventScroll: true}); }
       else if (d.t) { this.q = d.t; this.$('input').value = d.t; this.wyniki(); }
       else if (b.matches('.los') && st.zostaly) { st.zostaly--; st.nr++; st.trzy = losuj(3); st.losowania[st.nr] = st.widok[[st.nr, st.prog, st.pog].join()] = st.trzy; this.pokaz(); this.$('.los').focus({preventScroll: true}); }
-      else if (d.l) { st.nr = +d.l; dopasuj(st.losowania[st.nr]); this.trzy = []; this.pokaz(); (this.$(`.kroki [aria-label="${b.getAttribute('aria-label')}"]:not(:disabled)`) || this.$('.kroki button:not(:disabled)')).focus({preventScroll: true}); }
+      else if (d.l) { this.doLosowania(+d.l); (this.$(`.kroki [aria-label="${b.getAttribute('aria-label')}"]:not(:disabled)`) || this.$('.kroki button:not(:disabled)')).focus({preventScroll: true}); }
     }
   }
   const poz = p => `<li><button data-p="${p.i}"><span>${esc(p.n)}<small>${esc(p.t)}</small></span><b>${p.m} min</b></button></li>`;
@@ -609,6 +686,11 @@
     ekran.pokaz();
     ekran.doProgu();
   }
+  function dobierzPogode() {
+    if (!prognoza || st.pogSam) return;
+    const k = prognoza[0];
+    st.pog = k.t >= 26 ? 'u' : k.slowo === 'snieg' || k.t <= 1 ? 'z' : k.slowo === 'sucho' ? 's' : 'd';
+  }
   async function pogoda() {
     STACJE[0] = [+LA.toFixed(2), +LO.toFixed(2)];
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${STACJE.map(s => s[0])}&longitude=${STACJE.map(s => s[1])}&daily=weather_code,temperature_2m_max,precipitation_probability_max,snowfall_sum&timezone=Europe%2FWarsaw&forecast_days=7`;
@@ -618,8 +700,7 @@
       const slowo = kod >= 95 ? 'burze' : op < 40 ? 'sucho' : sn > .5 ? 'snieg' : op < 60 ? 'mozliwy' : 'deszcz';
       return {t: Math.round(d.temperature_2m_max[i]), kod, slowo};
     });
-    const k = prognoza[0];
-    if (!st.pogSam) st.pog = k.t >= 26 ? 'u' : k.slowo === 'snieg' || k.t <= 1 ? 'z' : k.slowo === 'sucho' ? 's' : 'd';
+    dobierzPogode();
   }
   let bieg = 0, kiedy = 0;
   const pozycja = opcje => new Promise((ok, nie) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(q => ok(q.coords), nie, opcje) : nie({code: 1}));
