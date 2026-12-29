@@ -234,10 +234,10 @@
             <div class="kafle"></div>
             <svg class="nad" width="393" height="852" aria-hidden="true"><defs><clipPath id="cp"><circle cx="196.5" cy="${S.cy}" r="0"/></clipPath></defs>
               <g clip-path="url(#cp)"><g class="ob"><path class="ob0"/><path class="ob1"/></g></g>
-              <circle class="okr" cx="196.5" cy="${S.cy}"/><g class="pkt"></g>
-              <g class="dom" transform="translate(196.5 ${S.cy})"><circle r="8"/><circle class="s" r="5"/></g></svg>
+              <circle class="okr" cx="196.5" cy="${S.cy}"/><g class="pkt"></g></svg>
             <div class="znaki"></div>
             <div class="wybrane"></div>
+            <svg class="nad" width="393" height="852" aria-hidden="true"><g class="dom" transform="translate(196.5 ${S.cy})"><circle r="11"/><circle class="s" r="8"/></g></svg>
             <div class="minuty" aria-hidden="true"><span></span></div>
             <button class="uchwyt" role="slider" aria-valuemin="30" aria-valuemax="120">${svg('<path d="m9 7-5 5 5 5M15 7l5 5-5 5"/>')}</button>
             </div>
@@ -431,7 +431,7 @@
         q.x += (x - q.x) / n;
         q.y += (y - q.y) / n;
       });
-      const r = this.r, stale = [[0, 0, 28], [r, 0, 42], [-26, -r, 38], [0, -r, 38], [26, -r, 38]];
+      const r = this.r, stale = [[0, 0, 33], [r, 0, 42], [-26, -r, 38], [0, -r, 38], [26, -r, 38]];
       const odsun = (q, x, y, d, ile) => {
         const dx = q.x - x || .1, dy = q.y - y || .1, o = Math.hypot(dx, dy);
         if (o < d) { q.x += dx / o * (d - o) * ile; q.y += dy / o * (d - o) * ile; }
@@ -444,7 +444,7 @@
       w.forEach(({x, y, b}) => { b.style.transform = `translate(${196.5 + x - 16}px, ${S.cy + y - 16}px)`; stale.push([x, y, 38]); });
       for (let i = 0; i < 80; i++) {
         g.forEach((a, n) => g.slice(n + 1).forEach(b => { const {x, y} = a; odsun(a, b.x, b.y, 40, .5); odsun(b, x, y, 40, .5); }));
-        g.forEach(q => { stale.forEach(([x, y, d]) => odsun(q, x, y, d, 1)); odsun(q, 0, 0, 28, 1); q.x = Math.max(-174, Math.min(174, q.x)); });
+        g.forEach(q => { stale.forEach(([x, y, d]) => odsun(q, x, y, d, 1)); odsun(q, 0, 0, 33, 1); q.x = Math.max(-174, Math.min(174, q.x)); });
       }
       const wolne = (q, x, y, z) => Math.abs(x) <= 174 && stale.every(([a, b, d]) => Math.hypot(a - x, b - y) >= d - z) && g.every(b => b === q || Math.hypot(b.x - x, b.y - y) >= 36 - z);
       g.forEach(q => {

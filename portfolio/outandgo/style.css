@@ -38,7 +38,7 @@ em { font-style: normal; }
 .ob0 { fill: var(--obszar) !important; } .ob1 { stroke: var(--obrys); stroke-width: 1.5; }
 .okr { fill: var(--obszar); stroke: var(--tekst); stroke-width: 1.5; stroke-dasharray: 3 5; }
 .ciagnie .okr { stroke-width: 3; stroke-dasharray: none; }
-.dom circle { fill: #FFFFFF; } .dom .s { fill: var(--akcent); }
+.dom { filter: drop-shadow(0 1px 2px rgba(21, 22, 27, .3)); } .dom circle { fill: #FFFFFF; } .dom .s { fill: var(--akcent); }
 .pkt circle { fill: var(--tekst); } .pkt .nie { opacity: .3; }
 .znaki { transition: opacity .2s; } .ciagnie .znaki { opacity: 0; visibility: hidden; }
 .znaki button { position: absolute; left: 0; top: 0; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--lista); box-shadow: inset 0 0 0 1px var(--kres); font-size: 14px; font-weight: 500; }
