@@ -1241,6 +1241,7 @@
 
   const X_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const PIN_ICON = s => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.8"/></svg>`;
+  const GO_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const ARROW_ICON = '<svg viewBox="0 0 22 22" width="20" height="20" fill="none" aria-hidden="true"><path d="M18.33 3.67 3.67 10.08l6.41 1.84 1.84 6.41 6.41-14.66Z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const chipsHTML = (key, opts) => opts.map(([v, t]) => `<button class="chip" data-p="${key}" data-v="${v}">${t}</button>`).join('');
   const headHTML = t => `<div class="handle"></div><div class="ps-head"><h2>${t}</h2><button class="xbtn" data-close="1" aria-label="Close">${X_ICON}</button></div>`;
@@ -1450,22 +1451,24 @@
         const k = !near ? 0 : name.length >= 8 ? 2 : name.length >= 4 ? 1 : 0, digits = name.match(/\d+/g) || [];
         for (const st of ADDR) {
           const own = kind && st.base.startsWith(kind) ? 0.5 : 0, best = score(st, name, digits, k);
-          if (best && !(st.part && num && best[0])) hits.push(Object.assign([best[0] - own, st, best[1], num], {near}));
+          if (best && !(st.part && num && best[0])) hits.push(Object.assign([best[0] - own, st, best[1], num], {near, name}));
         }
       }
       if (num) continue;
       const name = fold(typed), digits = name.match(/\d+/g) || [], k = name.length >= 8 ? 2 : name.length >= 4 ? 1 : 0;
       for (const st of OBJ) {
         const best = score(st, name, digits, k);
-        if (best) hits.push([best[0] + st.own, st, best[1], '', best[2]]);
+        if (best) hits.push(Object.assign([best[0] + st.own, st, best[1], '', best[2]], {name}));
       }
     }
     hits.sort((a, b) => a[0] - b[0] || (b[1].nums || '').length - (a[1].nums || '').length || a[1].key.localeCompare(b[1].key, 'pl'));
     const out = [];
     const add = a => { if (out.length < 5 && !out.some(o => o.label === a.label && o.area === a.area)) out.push(a); };
-    for (const [, st, full, num, name] of hits) {
+    const sure = h => h[0] < 0.5 ? 2 : h[1].keys.some(k => h.name.split(/[\s-]+/).every(w => k.words.includes(w))) ? 1 : 0;
+    for (const h of hits) {
+      const [, st, full, num, name] = h;
       if (out.length >= 5) break;
-      if (!num) { add(mkA(st, -1, name)); continue; }
+      if (!num) { add({...mkA(st, -1, name), sure: sure(h)}); continue; }
       let exact = -1, range = -1;
       const pre = [];
       for (let i = 0; i < st.nums.length; i += 3) {
@@ -1475,7 +1478,7 @@
         else if (n.startsWith(num)) pre.push(i);
       }
       if (exact < 0) exact = range;
-      if (exact >= 0) add(mkA(st, exact));
+      if (exact >= 0) add({...mkA(st, exact), sure: sure(h)});
       else if (full && !pre.length) add(mkA(st, -1));
       else for (const i of pre.slice(0, 2)) add(mkA(st, i));
     }
@@ -1499,7 +1502,7 @@
   }
 
   addrPanel.innerHTML = headHTML('Starting Point') + `<div class="ps-body">
-    <div class="pgroup"><div class="aerr" id="addrErr" role="status" aria-live="polite"></div><label class="afield"><span class="apin">${PIN_ICON(20)}</span><input id="addrIn" type="text" placeholder="Where do you start? Address or place" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Starting address or place" aria-describedby="addrErr"><button class="aclear" id="addrClear" type="button" hidden aria-label="Clear">${X_ICON}</button></label></div>
+    <div class="pgroup"><div class="aerr" id="addrErr" role="status" aria-live="polite"></div><label class="afield"><span class="apin">${PIN_ICON(20)}</span><input id="addrIn" type="text" placeholder="Where do you start? Address or place" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Starting address or place" aria-describedby="addrErr"><button class="aclear" id="addrClear" type="button" hidden aria-label="Clear">${X_ICON}</button><button class="ago" id="addrGo" type="button" hidden aria-label="Set as starting point">${GO_ICON}</button></label></div>
     <div class="pgroup"><div class="pg-top"><span>or</span></div><div class="mebox" id="meBox"></div></div>
     <div class="pgroup"><div class="pg-top"><span>Day</span></div><div class="tags">${KINDS.map(k => `<button class="chip" data-w="${k[0]}">${k[1]}</button>`).join('')}</div></div>
     <div class="alist" id="addrList"></div>
@@ -1507,7 +1510,7 @@
   </div>`;
   const ap = id => addrPanel.querySelector('#' + id);
   const addrGroup = ap('addrIn').closest('.pgroup'), dayGroup = addrPanel.querySelector('[data-w]').closest('.pgroup');
-  const meBox = ap('meBox'), addrErr = ap('addrErr'), addrIn = ap('addrIn'), addrClear = ap('addrClear'), addrList = ap('addrList');
+  const meBox = ap('meBox'), addrErr = ap('addrErr'), addrIn = ap('addrIn'), addrClear = ap('addrClear'), addrGo = ap('addrGo'), addrList = ap('addrList');
   const draft = {k: 'pow'};
   let shown = [], picked = null;
   let lastCheck = null, ckCls = '';
@@ -1527,6 +1530,9 @@
     addrClear.hidden = !q;
     meBox.innerHTML = `<button class="arow" id="meRow"><span class="adisc me">${ARROW_ICON}</span><span class="atx"><b>My Location</b><span>${ME.area}</span></span>${org.label ? '' : CHECK()}</button>` + (geoNote ? `<div class="aempty geo" role="status">${geoNote}</div>` : '');
     shown = typing ? suggest(q) : recents;
+    const top = shown[0], known = typing && ((!!picked && picked.text === q) || (!!top && (top.sure === 2 || (top.sure === 1 && shown.length === 1))));
+    addrGo.hidden = !q;
+    addrGo.disabled = !known;
     const miss = q.length >= 3 && !!ADDR && !shown.length;
     addrErr.textContent = miss ? 'We can’t find this address or place in Kraków. This version only covers Kraków.' : '';
     addrIn.setAttribute('aria-invalid', miss);
@@ -1680,6 +1686,7 @@
     f.classList.add('shake');
   });
   addrClear.addEventListener('click', e => { e.preventDefault(); addrIn.value = ''; picked = null; renderAddr(); addrIn.focus(); });
+  addrGo.addEventListener('click', e => { e.preventDefault(); closePanel(); });
   addrPanel.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) { closePanel(); return; }
     const w = e.target.closest('[data-w]');
