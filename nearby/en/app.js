@@ -48,7 +48,7 @@
     {name: 'Medicine', cats: ['apt', 'sta'], main: 'apt'},
     {name: 'Parcels', cats: ['pac'], main: 'pac'},
     {name: 'Restrooms', cats: ['kaw', 'wyp', 'bar', 'res', 'sta'], main: 'sta'},
-    {name: 'Snacks', cats: ['kaw', 'wyp', 'pie', 'spo', 'sta'], main: 'spo'}
+    {name: 'Snacks', cats: ['pie', 'spo', 'sta'], main: 'spo'}
   ];
 
   const DETOUR = 1.3;

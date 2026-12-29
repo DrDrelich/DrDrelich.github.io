@@ -46,7 +46,7 @@
     {name: 'Paliwo', cats: ['sta'], main: 'sta'},
     {name: 'Papierosy', cats: ['mon', 'spo', 'sta'], main: 'mon'},
     {name: 'Pieczywo', cats: ['wyp', 'pie', 'spo', 'sta'], main: 'pie'},
-    {name: 'Przekąska', cats: ['kaw', 'wyp', 'pie', 'spo', 'sta'], main: 'spo'},
+    {name: 'Przekąska', cats: ['pie', 'spo', 'sta'], main: 'spo'},
     {name: 'Spożywcze', cats: ['mon', 'pie', 'spo', 'sta'], main: 'spo'},
     {name: 'Toaleta', cats: ['kaw', 'wyp', 'bar', 'res', 'sta'], main: 'sta'}
   ];
