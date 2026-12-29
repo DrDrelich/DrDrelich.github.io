@@ -273,7 +273,7 @@
     const b = 1 - Math.max(pc, pf);
     sheet.style.setProperty('--b', b.toFixed(3));
     sheet.style.setProperty('--pc', pc.toFixed(3));
-    const top = grab.offsetHeight + 16;
+    const top = grab.offsetHeight + 16 - Math.round(11 * b);
     body.style.top = top + 'px';
     body.style.height = Math.max(0, L.H - y - top) + 'px';
     body.style.pointerEvents = pc > 0.5 ? 'none' : '';
