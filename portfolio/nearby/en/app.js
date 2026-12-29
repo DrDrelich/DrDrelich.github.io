@@ -633,6 +633,8 @@
     if (fly) stepFly(now);
     applySheet();
     if (guide) stepGuide(now);
+    odoT.step(now);
+    odoR.step(now);
     if (now - pulseT < 340 || now < fadeEnd || now - sonarT < SON + HOP || now - blinkT < 3 * BLINK || now - tapSelT < 220) dirty = true;
     if (dirty) { dirty = false; draw(now); }
     requestAnimationFrame(frame);
@@ -890,7 +892,7 @@
     else if (e.key === 'Escape') closePanel();
   });
 
-  const hNum = $('#hNum'), hM = $('#hM'), hCount = $('#hCount');
+  const odoT = odometer($('#hNum')), odoR = odometer($('#hM')), hCount = $('#hCount');
   const bTam = $('#bTam'), bPob = $('#bPob'), bPow = $('#bPow'), bBuf = $('#bBuf'), lTam = $('#lTam'), lPow = $('#lPow'), lPob = $('#lPob'), lBuf = $('#lBuf');
   const tagsEl = $('#tags'), miniTags = $('#miniTags'), needsTitle = $('#needsTitle'), clearBtn = $('#clear');
   const resTitle = $('#resTitle'), groupsEl = $('#groups');
@@ -1002,8 +1004,8 @@
   function updatePanel() {
     const R = state.k * 100, T = trip(R), tam = leg(R);
     const inR = POIS.filter(p => p.d <= R);
-    roll(hNum, String(T));
-    roll(hM, String(R));
+    odoT.set(T, rollOn && !RM.matches);
+    odoR.set(R, rollOn && !RM.matches);
     const n0 = hCount.dataset.n === undefined ? null : +hCount.dataset.n;
     if (n0 !== inR.length) {
       hCount.dataset.n = inR.length;
@@ -1059,6 +1061,72 @@
 
     renderPrefs();
     rollOn = true;
+  }
+
+  function odometer(el) {
+    const cols = [], say = document.createElement('span');
+    let val = null, last = 0, live = false;
+    say.className = 'vh';
+    el.textContent = '';
+    el.append(say);
+    const spring = (o, t, w, dt) => {
+      const e = o.x - t, c = o.v + w * e, k = Math.exp(-w * dt);
+      o.x = t + (e + c * dt) * k;
+      o.v = (o.v - w * c * dt) * k;
+      if (Math.abs(o.x - t) < 0.003 && Math.abs(o.v) < 0.03) { o.x = t; o.v = 0; return false; }
+      return true;
+    };
+    const addCol = () => {
+      const c = {el: document.createElement('span'), to: 0, w: 20, dig: {x: 0, v: 0}, show: {x: 0, v: 0}, on: 0, row: null};
+      c.el.className = 'od';
+      c.el.setAttribute('aria-hidden', 'true');
+      c.el.innerHTML = '0<span class="od-win"><span class="od-strip"><i></i><i></i></span></span>';
+      c.strip = c.el.querySelector('.od-strip');
+      el.prepend(c.el);
+      cols.push(c);
+      return c;
+    };
+    const paint = c => {
+      const row = Math.floor(c.dig.x);
+      if (row !== c.row) {
+        c.row = row;
+        c.strip.children[0].textContent = ((row % 10) + 10) % 10;
+        c.strip.children[1].textContent = (((row + 1) % 10) + 10) % 10;
+      }
+      c.strip.style.transform = `translateY(${((row - c.dig.x) * 50).toFixed(2)}%)`;
+      const on = clamp(c.show.x, 0, 1);
+      c.el.style.width = on === 1 ? '' : (on * 0.72).toFixed(3) + 'em';
+      c.el.style.opacity = on === 1 ? '' : on.toFixed(3);
+    };
+    return {
+      set(n, anim) {
+        if (n === val) return;
+        const up = val === null || n > val, txt = String(n);
+        val = n;
+        say.textContent = txt;
+        while (cols.length < txt.length) addCol();
+        cols.forEach((c, i) => {
+          c.on = i < txt.length ? 1 : 0;
+          const d = c.on ? +txt[txt.length - 1 - i] : 0, was = ((c.to % 10) + 10) % 10;
+          const by = up ? (d - was + 10) % 10 : -((was - d + 10) % 10);
+          c.to += by;
+          if (by) c.w = 2 * Math.PI / (0.34 + 0.035 * Math.abs(by));
+          if (!anim) { c.dig = {x: c.to, v: 0}; c.show = {x: c.on, v: 0}; paint(c); }
+        });
+        if (anim && !live) { live = true; last = 0; }
+      },
+      step(now) {
+        if (!live) return;
+        const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+        last = now;
+        live = false;
+        for (const c of cols) {
+          const a = spring(c.dig, c.to, c.w, dt), b = spring(c.show, c.on, 20, dt);
+          if (a || b) live = true;
+          paint(c);
+        }
+      }
+    };
   }
 
   function roll(el, txt, from) {

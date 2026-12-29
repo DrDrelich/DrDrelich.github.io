@@ -63,7 +63,11 @@ body.phone .status,body.phone .home{display:none}
 .grow-pill{translate:0 -6px;transition:opacity .2s,translate .2s ease-out}
 .grow-pill.show{opacity:1;translate:0 0}
 .ad .dist{color:var(--text-primary);white-space:nowrap}
-#hM,.rn{display:inline-block}
+.rn{display:inline-block}
+.od{position:relative;display:inline-block;width:.72em;text-align:center;letter-spacing:0;color:transparent}
+.od-win{position:absolute;inset:0 -.06em;overflow:hidden;color:var(--text-primary);-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+.od-strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.od-strip i{display:block;font-style:normal}
 .roll-up{animation:rollUp .16s ease-out}
 .roll-dn{animation:rollDn .16s ease-out}
 @keyframes rollUp{from{transform:translateY(.4em);opacity:0}to{transform:none;opacity:1}}
