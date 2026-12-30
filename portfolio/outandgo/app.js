@@ -1,5 +1,5 @@
 (async () => {
-  const DB = await fetch('dane/outgo.json?v=5').then(r => r.json());
+  const DB = await fetch('dane/outgo.json?v=9').then(r => r.json());
   const PROGI = [30, 60, 90, 120];
   let LA = 50.0614, LO = 19.9372, KX = 71.46, SRED = {30: 16, 60: 40, 90: 65, 120: 94}, SCIEZKA = {};
   const pamiec = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
@@ -56,10 +56,11 @@
       stan: {
         szuka: ['Ustalam, gdzie jesteś', 'Od tego miejsca policzymy czas dojazdu.'],
         liczy: ['Liczę czas dojazdu', 'Sprawdzam drogi wokół Twojej lokalizacji.'],
-        odmowa: ['Włącz lokalizację', 'Zasięg liczymy zawsze od miejsca, w którym jesteś. Zezwól przeglądarce na dostęp do lokalizacji i spróbuj ponownie.'],
-        brak: ['Nie widzę Twojej lokalizacji', 'Sprawdź, czy GPS w telefonie jest włączony, i spróbuj ponownie.'],
+        odmowa: ['Włącz lokalizację', 'Zezwól na nią w przeglądarce.'],
+        brak: ['Nie widzę Twojej lokalizacji', 'Sprawdź, czy GPS jest włączony.'],
         blad: ['Nie udało się policzyć dojazdu', 'Sprawdź połączenie z internetem i spróbuj ponownie.']
-      }, ponow: 'Spróbuj ponownie'
+      },
+      zapas: 'Na razie liczymy dojazd od środka Krakowa.', ponowKr: 'Ponów', ponow: 'Spróbuj ponownie'
     },
     en: {
       haslo: 'Step out. Explore.', reset: 'Out&Go, start over', szukaj: 'Search', ustaw: 'Settings', zasieg: 'Driving range', panel: 'Change panel height', pogoda: 'Weather', trzy: 'Three Ideas for You', kategorie: 'All Categories',
@@ -73,10 +74,11 @@
       stan: {
         szuka: ['Finding Where You Are', 'We measure driving times from there.'],
         liczy: ['Working Out Driving Times', 'Checking the roads around your location.'],
-        odmowa: ['Turn On Location', 'The range always starts from where you are. Allow the browser to use your location and try again.'],
-        brak: ['Can’t Find Your Location', 'Check that GPS is on and try again.'],
+        odmowa: ['Turn On Location', 'Allow it in your browser.'],
+        brak: ['Can’t Find Your Location', 'Check that GPS is on.'],
         blad: ['Couldn’t Work Out Driving Times', 'Check your internet connection and try again.']
-      }, ponow: 'Try Again'
+      },
+      zapas: 'For now, driving times start from central Kraków.', ponowKr: 'Retry', ponow: 'Try Again'
     }
   };
   const KATEN = {akt: 'Sports and Activities', kul: 'Culture and Art', mia: 'Cities and Towns', nat: 'Nature and Landscapes', rel: 'Relaxation and Wellness', rod: 'Family Attractions', roz: 'Entertainment and Events', sma: 'Food and Drink', zab: 'Heritage and History', zak: 'Shopping'};
@@ -103,7 +105,7 @@
     const m = w === 'u' ? 7 : w === 'z' ? 1 : TERAZ.getMonth() + 1, [a, b] = p.s;
     return a <= b ? m >= a && m <= b : m >= a || m <= b;
   };
-  const st = {prog: 90, pog: 's', trzy: [], byly: new Set(), zostaly: 2, nr: 0, losowania: [], widok: {}, kat: null, stan: 'szuka', gps: false, pogSam: false};
+  const st = {prog: 90, pog: 's', trzy: [], byly: new Set(), zostaly: 2, nr: 0, losowania: [], widok: {}, kat: null, stan: 'szuka', gps: false, zapas: '', pogSam: false};
   const termin = p => /^(festiwale|imprezy lokalne|wydarzenia sezonowe)$/.test(p.rodz);
   const pasuje = p => !termin(p) && p.m <= st.prog && p.w.includes(st.pog) && sezon(p, st.pog);
   const blisko = p => STACJE.reduce((n, s, i) => Math.hypot(s[0] - p.la, (s[1] - p.lo) * .64) < Math.hypot(STACJE[n][0] - p.la, (STACJE[n][1] - p.lo) * .64) ? i : n, 0);
@@ -156,7 +158,7 @@
   ustawStart(LA, LO);
   const osrm = pkt => fetch(`https://router.project-osrm.org/table/v1/driving/${[[LA, LO], ...pkt].map(p => p[1].toFixed(3) + ',' + p[0].toFixed(3)).join(';')}?sources=0&annotations=duration`, {signal: AbortSignal.timeout(15000)})
     .then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => j.durations[0].slice(1).map(t => t === null ? 999 : t / 60));
-  async function dojazdy() {
+  async function dojazdy(aktualne) {
     const promienie = [];
     for (let a = 0; a < KIER; a++) for (const d of ODL) {
       const k = a * 2 * Math.PI / KIER;
@@ -170,6 +172,7 @@
       for (let i = 0; i < pkt.length; i += 95) t.c.push(...(await osrm(pkt.slice(i, i + 95))).map(x => Math.round(x * 10) / 10));
       try { sessionStorage.setItem('outgo-dojazd', JSON.stringify(t)); } catch (e) { t.c.length; }
     }
+    if (!aktualne()) return;
     P.forEach((p, i) => { p.m = Math.max(1, Math.round(t.c[i])); });
     const surowe = (a, k) => Math.min(240, t.c[P.length + (a + KIER) % KIER * ODL.length + k]);
     const pole = (a, k) => (surowe(a - 1, k) + 2 * surowe(a, k) + surowe(a + 1, k)) / 4;
@@ -546,16 +549,20 @@
     pokaz() {
       const $ = this.$, w = P.filter(pasuje);
       TEL.classList.toggle('bez', st.stan !== 'jest');
+      const zapas = st.stan === 'jest' && !!st.zapas;
+      if (TEL.classList.contains('zapas') !== zapas) { TEL.classList.toggle('zapas', zapas); skala(); }
       const g = $('.gps'), czeka = st.stan === 'szuka' || st.stan === 'liczy';
       g.className = 'gps' + (czeka ? ' szuka' : st.gps ? '' : ' brak');
       g.setAttribute('aria-label', s(czeka ? 'gpsSzuka' : st.gps ? 'gps' : 'gpsBrak'));
       if (st.stan !== 'jest') {
         const [t, o] = s('stan')[st.stan];
+        this.info = null;
         $('.start').innerHTML = `<h2>${t}</h2><p>${o}</p>${czeka ? '' : `<button class="los" data-g="1">${s('ponow')}</button>`}`;
         this.rys();
         return;
       }
-      $('.start').innerHTML = '';
+      const info = st.zapas ? `<h2>${s('stan')[st.zapas][0]}</h2><p>${s('stan')[st.zapas][1]} ${s('zapas')}</p><button data-g="1" aria-label="${s('ponow')}">${s('ponowKr')}</button>` : '';
+      if (this.info !== info) $('.start').innerHTML = this.info = info;
       const mn = $('.minuty span'), nowe = st.prog + ' min';
       if (mn.textContent !== nowe) {
         mn.textContent = nowe;
@@ -702,33 +709,17 @@
     });
     dobierzPogode();
   }
-  let bieg = 0, kiedy = 0;
+  const KRAKOW = {latitude: 50.0614, longitude: 19.9372};
+  let proba = 0, bieg = 0, kiedy = 0;
   const pozycja = opcje => new Promise((ok, nie) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(q => ok(q.coords), nie, opcje) : nie({code: 1}));
   const PROBA = (new URLSearchParams(location.search).get('start') || '').split(',').map(Number);
-  async function znajdz(cicho) {
-    const nr = ++bieg, byl = st.stan === 'jest';
-    const stan = x => { if (nr !== bieg) return; st.stan = x; ekran.pokaz(); };
-    if (!cicho) ekran.$('.gps').classList.add('szuka');
-    if (!byl) stan('szuka');
-    let c;
-    try {
-      if (PROBA.length === 2 && PROBA.every(x => x)) c = {latitude: PROBA[0], longitude: PROBA[1]};
-      else c = await pozycja({enableHighAccuracy: true, timeout: 12000, maximumAge: 60000}).catch(e => e.code === 1 ? Promise.reject(e) : pozycja({enableHighAccuracy: false, timeout: 10000, maximumAge: 300000}));
-    } catch (e) {
-      if (nr !== bieg) return;
-      st.gps = false;
-      stan(e.code === 1 ? 'odmowa' : 'brak');
-      return;
-    }
-    if (nr !== bieg) return;
-    st.gps = true;
-    kiedy = Date.now();
-    if (byl && Math.hypot((c.latitude - LA) * 111.2, (c.longitude - LO) * KX) < .5) { ekran.pokaz(); return; }
+  async function policz(c) {
+    const nr = ++bieg, stan = x => { if (nr !== bieg) return; st.stan = x; ekran.pokaz(); };
     ustawStart(c.latitude, c.longitude);
     st.widok = {};
     stan('liczy');
     try {
-      await Promise.all([dojazdy(), pogoda().catch(() => { prognoza = null; })]);
+      await Promise.all([dojazdy(() => nr === bieg), pogoda().catch(() => { prognoza = null; })]);
     } catch (e) {
       stan('blad');
       return;
@@ -740,6 +731,37 @@
     ekran.sk = ekran.r / SRED[PROGI[0]];
     ekran.doProgu();
   }
+  function bezLokalizacji(powod) {
+    const jest = st.stan === 'jest', moja = jest && !st.zapas;
+    st.gps = false;
+    kiedy = Date.now();
+    if (moja && powod === 'brak') { ekran.pokaz(); return; }
+    st.zapas = powod;
+    if (jest && !moja) ekran.pokaz();
+    else if (st.stan !== 'liczy') policz(KRAKOW);
+  }
+  async function znajdz(cicho) {
+    const nr = ++proba;
+    if (!cicho) ekran.$('.gps').classList.add('szuka');
+    if (st.stan !== 'jest') { bieg++; st.stan = 'szuka'; ekran.pokaz(); }
+    const czekaj = setTimeout(() => { if (nr === proba && st.stan === 'szuka') bezLokalizacji('brak'); }, 6000);
+    let c;
+    try {
+      if (PROBA.length === 2 && PROBA.every(x => x)) c = {latitude: PROBA[0], longitude: PROBA[1]};
+      else c = await pozycja({enableHighAccuracy: true, timeout: 12000, maximumAge: 60000}).catch(e => e.code === 1 ? Promise.reject(e) : pozycja({enableHighAccuracy: false, timeout: 10000, maximumAge: 300000}));
+    } catch (e) {
+      clearTimeout(czekaj);
+      if (nr === proba) bezLokalizacji(e.code === 1 ? 'odmowa' : 'brak');
+      return;
+    }
+    clearTimeout(czekaj);
+    if (nr !== proba) return;
+    st.gps = true;
+    st.zapas = '';
+    kiedy = Date.now();
+    if (st.stan === 'jest' && Math.hypot((c.latitude - LA) * 111.2, (c.longitude - LO) * KX) < .5) { ekran.pokaz(); return; }
+    policz(c);
+  }
   const skala = () => {
     const w = KOD.clientWidth, h = KOD.clientHeight, tel = DOTYK || w < 480;
     document.body.classList.toggle('phone', tel);
@@ -748,6 +770,7 @@
     S.wys = S.H < 640 ? 316 : S.H < 760 ? TEL.classList.contains('duzy-tekst') ? 300 : 370 : 396;
     S.min = S.wys < 370 ? 227 : 247;
     TEL.classList.toggle('niski', S.wys < 370);
+    if (S.H >= 760 && TEL.classList.contains('zapas')) S.wys -= 46;
     const pasek = tel ? 42 : 0;
     S.wys -= pasek;
     S.min -= pasek;
