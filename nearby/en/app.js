@@ -42,7 +42,7 @@
     {name: 'Cigarettes', cats: ['mon', 'spo', 'sta'], main: 'mon'},
     {name: 'Coffee', cats: ['kaw', 'wyp', 'pie', 'res', 'spo', 'sta'], main: 'kaw'},
     {name: 'Flowers', cats: ['kwi'], main: 'kwi'},
-    {name: 'Food', cats: ['kaw', 'wyp', 'pie', 'res', 'spo', 'sta'], main: 'res'},
+    {name: 'Food', cats: ['pie', 'res', 'spo', 'sta'], main: 'res'},
     {name: 'Fuel', cats: ['sta'], main: 'sta'},
     {name: 'Groceries', cats: ['mon', 'pie', 'spo', 'sta'], main: 'spo'},
     {name: 'Medicine', cats: ['apt', 'sta'], main: 'apt'},

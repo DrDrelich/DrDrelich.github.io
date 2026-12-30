@@ -38,7 +38,7 @@
   const TAGS = [
     {name: 'Alkohol', cats: ['kaw', 'wyp', 'mon', 'bar', 'res', 'spo', 'sta'], main: 'mon'},
     {name: 'Gotówka', cats: ['ban'], main: 'ban'},
-    {name: 'Jedzenie', cats: ['kaw', 'wyp', 'pie', 'res', 'spo', 'sta'], main: 'res'},
+    {name: 'Jedzenie', cats: ['pie', 'res', 'spo', 'sta'], main: 'res'},
     {name: 'Kawa', cats: ['kaw', 'wyp', 'pie', 'res', 'spo', 'sta'], main: 'kaw'},
     {name: 'Kwiaty', cats: ['kwi'], main: 'kwi'},
     {name: 'Leki', cats: ['apt', 'sta'], main: 'apt'},
