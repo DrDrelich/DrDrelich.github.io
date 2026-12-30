@@ -419,6 +419,7 @@
       this.dy = Math.max(S.min, (S.GORA + y) / 2) - S.cy;
       const R = Math.max(S.R, Math.min(S.Rmax, (y - S.GORA) / 2 - 38)), duza = y > S.wys + 60;
       this.$('.swiat').style.transform = `translateY(${this.dy}px)`;
+      this.tag();
       TEL.classList.toggle('ciasno', y < Math.min(S.GORA + 190, S.wys - 40));
       if (this.wRuchu || R === this.R && duza === TEL.classList.contains('odkryta')) return;
       TEL.classList.toggle('odkryta', duza);
@@ -490,9 +491,13 @@
       $('.okr').style.fillOpacity = 1 - odk;
       this.tel.classList.toggle('ciagnie', odk < .5);
       $('.uchwyt').style.transform = `translate(${196.5 + r - 22}px, ${S.cy - 22}px)`;
-      $('.minuty').style.transform = `translate(196.5px, ${S.cy - r}px)`;
+      this.tag();
       this.pkt.forEach(([p, c]) => { c.setAttribute('cx', 196.5 + p.x * sk); c.setAttribute('cy', S.cy + p.y * sk); });
       this.wyb.forEach(([p, b]) => { b.style.transform = `translate(${196.5 + p.x * sk - 16}px, ${S.cy + p.y * sk - 16}px)`; });
+    }
+    tag() {
+      const pod = S.GORA + (TEL.classList.contains('niski') ? 25 : 44);
+      this.$('.minuty').style.transform = `translate(196.5px, ${Math.max(S.cy - this.r, pod - (this.dy || 0))}px)`;
     }
     get pkt() { return this._pkt || []; }
     get wyb() { return this._wyb || []; }
