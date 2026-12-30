@@ -57,7 +57,7 @@
       gps: 'Odśwież moją lokalizację', gpsBrak: 'Brak lokalizacji, spróbuj ponownie', gpsSzuka: 'Ustalam lokalizację', wszystkie: 'Wszystkie', sucho: 'Sucho', deszcz: 'Deszcz', upal: 'Upał', zima: 'Zima',
       do: (m, n) => `do ${m} minut, ${n}`, minut: 'minut', brakKart: 'Przy tych ustawieniach nie ma tu jeszcze miejsc. Rozciągnij okrąg albo zmień pogodę.', daleko: 'W zasięgu 120 minut od Ciebie nie ma jeszcze miejsc z naszej bazy. Na razie obejmuje ona Kraków i okolice.',
       poprz: 'Poprzednie losowanie', nast: 'Następne losowanie', krok: (n, z) => `Losowanie ${n} z ${z}`, losuj: 'Losuj inne', dwa: 'Jeszcze 2 losowania dziś', jeden: 'Ostatnie losowanie na dziś', koniec: 'Następne losowanie za 24h.<br>Wybierz z propozycji lub szukaj po swojemu.', obok: 'Miejsca w tym punkcie', posw: 'Szukaj po swojemu', brak: 'brak', zamknij: 'Zamknij', czysc: 'Wyczyść pole', pokazWsz: 'Pokaż wszystkie', wybierz: 'Wybierz lub wpisz szukaną frazę', wroc: 'Wróć', litery: 'Litery', glowna: 'Kategoria główna',
-      autem: 'autem w jedną stronę, bez korków', naMiejscu: 'Na miejscu', dobre: 'Dobre na', w: {s: 'sucho', d: 'deszcz', u: 'upał', z: 'zimę'}, wOkolicy: n => `W ${n ? 'niedzielę' : 'sobotę'} w okolicy`, nawiguj: 'Nawiguj', strona: 'Strona WWW miejsca',
+      autem: 'autem w jedną stronę, bez korków', odKrakowa: m => `<b>${m}</b> autem z Krakowa, bez korków`, odPunktu: (m, n) => m ? `<b>${m}</b> autem od poprzedniego punktu: ${n}` : `<b>Tuż obok</b> poprzedniego punktu: ${n}`, odSoboty: (m, n) => `<b>${m}</b> autem od ostatniego punktu w sobotę: ${n}`, naMiejscu: 'Na miejscu', dobre: 'Dobre na', w: {s: 'sucho', d: 'deszcz', u: 'upał', z: 'zimę'}, wOkolicy: n => `W ${n ? 'niedzielę' : 'sobotę'} w okolicy`, nawiguj: 'Nawiguj', strona: 'Strona WWW miejsca',
       sezon: 'Sezon', kiedy: 'Termin', sezonOd: m => `Sezon od ${MIESIACE.od[m - 1]}`, impreza: (a, b) => a === b ? `Impreza w ${MIESIACE.w[a - 1]}` : `Impreza od ${MIESIACE.od[a - 1]}`, okres: (a, b) => a === b ? MIESIACE.pl[a - 1] : `${MIESIACE.pl[a - 1]}–${MIESIACE.pl[b - 1]}`,
       np: 'Np. zamek, termy, jaskinia', wyszukiwarka: 'Wyszukiwarka', ile: (n, m) => `${n} do ${m} minut`, nic: m => `Nic nie pasuje w zasięgu ${m} minut. Spróbuj krótszego albo innego słowa.`,
       msg0: 'Dostosuj swoje plany do pogody.', aura: {burze: 'burze', sucho: 'sucho', snieg: 'śnieg', mozliwy: 'możliwy deszcz', deszcz: 'deszcz'},
@@ -77,7 +77,7 @@
       gps: 'Refresh my location', gpsBrak: 'No location, try again', gpsSzuka: 'Finding your location', wszystkie: 'All', sucho: 'Dry', deszcz: 'Rain', upal: 'Heat', zima: 'Winter',
       do: (m, n) => `up to ${m} minutes, ${n}`, minut: 'minutes', brakKart: 'No places match these settings yet. Stretch the circle or change the weather.', daleko: 'There are no places from our list within 120 minutes of you yet. For now it covers Kraków and the area around it.',
       poprz: 'Previous draw', nast: 'Next draw', krok: (n, z) => `Draw ${n} of ${z}`, losuj: 'Draw Again', dwa: '2 more draws today', jeden: 'Last draw for today', koniec: 'Next draw in 24h.<br>Pick one of these or search your way.', obok: 'Places Here', posw: 'Search Your Way', brak: 'none', zamknij: 'Close', czysc: 'Clear search', pokazWsz: 'Show all', wybierz: 'Pick a tag or type your search', wroc: 'Back', litery: 'Letters', glowna: 'Main category',
-      autem: 'by car one way, without traffic', naMiejscu: 'Time there', dobre: 'Good for', w: {s: 'dry days', d: 'rain', u: 'heat', z: 'winter'}, wOkolicy: n => `${n ? 'Sunday' : 'Saturday'} weather`, nawiguj: 'Navigate', strona: 'Place Website',
+      autem: 'by car one way, without traffic', odKrakowa: m => `<b>${m}</b> by car from Kraków, without traffic`, odPunktu: (m, n) => m ? `<b>${m}</b> by car from the previous stop: ${n}` : `<b>Right next to</b> the previous stop: ${n}`, odSoboty: (m, n) => `<b>${m}</b> by car from the last stop on Saturday: ${n}`, naMiejscu: 'Time there', dobre: 'Good for', w: {s: 'dry days', d: 'rain', u: 'heat', z: 'winter'}, wOkolicy: n => `${n ? 'Sunday' : 'Saturday'} weather`, nawiguj: 'Navigate', strona: 'Place Website',
       sezon: 'Season', kiedy: 'When', sezonOd: m => `Season from ${MIESIACE.en[m - 1]}`, impreza: (a, b) => a === b ? `Event in ${MIESIACE.en[a - 1]}` : `Event from ${MIESIACE.en[a - 1]}`, okres: (a, b) => a === b ? MIESIACE.en[a - 1] : `${MIESIACE.en[a - 1]}–${MIESIACE.en[b - 1]}`,
       np: 'E.g. castle, thermal baths, cave', wyszukiwarka: 'Search', ile: (n, m) => `${n} within ${m} minutes`, nic: m => `Nothing matches within ${m} minutes. Try a shorter or different word.`,
       msg0: 'Match your plans to the weather.', aura: {burze: 'storms', sucho: 'dry', snieg: 'snow', mozliwy: 'possible rain', deszcz: 'rain'},
@@ -108,40 +108,40 @@
       km: 120, ik: KAT.mia[1], sk: ['Miasteczka', 'Small towns'],
       pl: ['Miasteczka i kremówki', 'UNESCO, rynki i kawiarnie', 'Dla osób, które lubią spokojne spacery i dobrą kawę. Dróżki w Kalwarii prowadzą przez wzgórza, więc weź wygodne buty.', 'wyjazd o 9:00'],
       en: ['Small Towns and Cream Cakes', 'UNESCO, market squares and cafés', 'For people who like calm walks and good coffee. The paths in Kalwaria cross the hills, so wear comfortable shoes.', 'leave at 9:00'],
-      dni: [[['9:45', 'Kalwaria Zebrzydowska'], ['12:30', 'Lanckorona'], ['potem', 'Arka Cafe w Lanckoronie'], ['15:00', 'Wadowice']]]
+      dni: [[['9:45', 'Kalwaria Zebrzydowska', 46], ['12:30', 'Lanckorona', 13], ['potem', 'Arka Cafe w Lanckoronie', 0], ['15:00', 'Wadowice', 29]]]
     },
     {
       km: 130, ik: '<path d="M12 2.500v4M10.300 4.200h3.400M5 21v-9l7-5.500 7 5.500v9ZM10 21v-4a2 2 0 0 1 4 0v4"/>', sk: ['Pogórze', 'Foothills'],
       pl: ['Pogórze na jeden dzień', 'Zalew, skały i UNESCO', 'Dla spacerowiczów i fanów drewnianych kościołów. Zamek w Dobczycach zwiedzisz od kwietnia do października.', 'wyjazd o 9:00'],
       en: ['Foothills in a Day', 'Lake, rocks and UNESCO', 'For walkers and fans of wooden churches. Dobczyce Castle is open to visitors from April to October.', 'leave at 9:00'],
-      dni: [[['9:45', 'Dobczyce'], ['12:30', 'Kamienie Brodzińskiego'], ['14:30', 'Lipnica Murowana']]]
+      dni: [[['9:45', 'Dobczyce', 42], ['12:30', 'Kamienie Brodzińskiego', 42], ['14:30', 'Lipnica Murowana', 7]]]
     },
     {
       km: 210, ik: KAT.zab[1], sk: ['Jura', 'Jura'],
       pl: ['Jurajska przygoda', 'Natura, zamki i podziemia', 'Dla rodzin ze starszymi dziećmi, spacerowiczów i fanów fotografii. Najlepiej od kwietnia do października.', 'wyjazd o 8:30', 'wyjazd o 9:00'],
       en: ['Jura Adventure', 'Nature, castles and caves', 'For families with older children, walkers and photography fans. Best from April to October.', 'leave at 8:30', 'leave at 9:00'],
-      dni: [[['9:15', 'Ojców'], ['potem', 'Zamek Pieskowa Skała'], ['12:30', 'Pstrąg Ojcowski'], ['14:30', 'Jaskinia Wierzchowska']], [['9:40', 'Zamek Tenczyn'], ['13:30', 'Pustynia Błędowska'], ['potem', 'Róża Wiatrów']]]
+      dni: [[['9:15', 'Ojców', 42], ['potem', 'Zamek Pieskowa Skała', 13], ['12:30', 'Pstrąg Ojcowski', 22], ['14:30', 'Jaskinia Wierzchowska', 29]], [['9:40', 'Zamek Tenczyn', 36], ['13:30', 'Pustynia Błędowska', 55], ['potem', 'Róża Wiatrów', 13]]]
     },
     {
       km: 220, ik: KAT.rod[1], sk: ['Parki rozrywki', 'Theme parks'],
-      pl: ['Rodzinny świat emocji', 'Parki rozrywki i miniatury', 'Dla rodzin z dziećmi w każdym wieku. Bilety kup wcześniej przez internet.', 'wyjazd o 8:15', 'wyjazd o 9:30'],
-      en: ['Family Thrills', 'Amusement and miniature parks', 'For families with children of any age. Buy tickets online in advance.', 'leave at 8:15', 'leave at 9:30'],
-      dni: [[['9:30', 'Energylandia'], ['lub', 'Zatorland']], [['10:30', 'Park Miniatur w Inwałdzie'], ['potem', 'Baśniowa Warownia'], ['potem', 'Dinolandia']]]
+      pl: ['Rodzinny świat emocji', 'Parki rozrywki i miniatury', 'Dla rodzin z dziećmi w każdym wieku. Bilety kup wcześniej przez internet.', 'wyjazd o 8:15', 'wyjazd o 9:15'],
+      en: ['Family Thrills', 'Amusement and miniature parks', 'For families with children of any age. Buy tickets online in advance.', 'leave at 8:15', 'leave at 9:15'],
+      dni: [[['9:30', 'Energylandia', 58], ['lub', 'Zatorland', 61]], [['10:30', 'Park Miniatur w Inwałdzie', 69], ['potem', 'Baśniowa Warownia', 0], ['potem', 'Dinolandia', 0]]]
     },
     {
-      km: 300, ik: KAT.nat[1], sk: ['Podhale i termy', 'Tatras and spas'],
+      km: 300, nocleg: true, ik: KAT.nat[1], sk: ['Podhale i termy', 'Tatras and spas'],
       pl: ['Górskie krajobrazy i podhalański relaks', 'Pieniny, Tatry i termy', 'Dla osób, które lubią ruch, widoki i ciepłą wodę. Nocleg na Podhalu, bilety na spływ i termy kup wcześniej.', 'wyjazd o 7:30', 'start z noclegu'],
       en: ['Mountain Views and Highland Spas', 'Pieniny, Tatras and thermal baths', 'For people who like moving, views and warm water. Stay overnight in Podhale and book the rafting and baths in advance.', 'leave at 7:30', 'start from your stay'],
-      dni: [[['9:30', 'Spływ przełomem Dunajca'], ['14:30', 'Zamek w Niedzicy'], ['potem', 'Rejsy w Niedzicy'], ['potem', 'Zamek w Czorsztynie']], [['9:00', 'Dolina Kościeliska'], ['lub', 'Dolina Chochołowska'], ['14:30', 'Chochołowskie Termy'], ['lub', 'Terma Bania']]]
+      dni: [[['9:30', 'Spływ przełomem Dunajca', 111], ['14:30', 'Zamek w Niedzicy', 5], ['potem', 'Rejsy w Niedzicy', 9], ['potem', 'Zamek w Czorsztynie', 18]], [['9:00', 'Dolina Kościeliska', 70], ['lub', 'Dolina Chochołowska', 80], ['14:30', 'Chochołowskie Termy', 13], ['lub', 'Terma Bania', 45]]]
     },
     {
       km: 320, ik: '<path d="M8 4.500c6 0 11.500 5 11.500 11.500C17.500 11.500 13 6.500 8 4.500ZM14.500 9.500 4.500 19.500"/>', sk: ['Kopalnia i skały', 'Mine and rocks'],
-      pl: ['Podziemne skarby i skalne miasta', 'UNESCO i historia', 'Dla miłośników zabytków, geologii i spokojnych wycieczek. Bilety do kopalni kup wcześniej.', 'wyjazd o 8:30', 'wyjazd o 8:30'],
-      en: ['Underground Treasures and Rock Towns', 'UNESCO and history', 'For fans of heritage, geology and quiet trips. Book mine tickets in advance.', 'leave at 8:30', 'leave at 8:30'],
-      dni: [[['9:30', 'Kopalnia Soli Bochnia'], ['14:30', 'Zamek w Nowym Wiśniczu']], [['10:00', 'Skamieniałe Miasto'], ['potem', 'Ścieżka w Koronach Drzew'], ['14:30', 'Muzeum Przyrodnicze w Ciężkowicach']]]
+      pl: ['Podziemne skarby i skalne miasta', 'UNESCO i historia', 'Dla miłośników zabytków, geologii i spokojnych wycieczek. Bilety do kopalni kup wcześniej.', 'wyjazd o 8:30', 'wyjazd o 8:15'],
+      en: ['Underground Treasures and Rock Towns', 'UNESCO and history', 'For fans of heritage, geology and quiet trips. Book mine tickets in advance.', 'leave at 8:30', 'leave at 8:15'],
+      dni: [[['9:30', 'Kopalnia Soli Bochnia', 39], ['14:30', 'Zamek w Nowym Wiśniczu', 13]], [['10:00', 'Skamieniałe Miasto', 103], ['potem', 'Ścieżka w Koronach Drzew', 8], ['14:30', 'Muzeum Przyrodnicze w Ciężkowicach', 6]]]
     }
   ];
-  TRASY.forEach(t => { t.dni = t.dni.map(d => d.map(([g, n]) => [g, DB.poi.findIndex(p => p.n === n)]).filter(([, i]) => i >= 0)); });
+  TRASY.forEach(t => { t.dni = t.dni.map(d => d.map(([g, n, m]) => [g, DB.poi.findIndex(p => p.n === n), m]).filter(([, i]) => i >= 0)); });
 
   const TERAZ = new Date();
   const sobota = new Date(TERAZ);
@@ -710,7 +710,7 @@
     }
     zTrasy(p) {
       const w = this.wroc, nr = this.nr, gora = this.$('.arkusz').scrollTop;
-      this.miejsce(p);
+      this.miejsce(p, this.odcinek(p));
       this.wroc = w;
       this.powrot = () => {
         this.trasa(nr);
@@ -719,10 +719,20 @@
         this.$('.arkusz').scrollTop = gora;
       };
     }
-    miejsce(p) {
+    odcinek(p) {
+      let przed = null, od = null;
+      for (const [d, dzien] of TRASY[this.nr].dni.entries()) for (const [j, [g, i, m]] of dzien.entries()) {
+        if (d && !j && !TRASY[this.nr].nocleg) przed = null;
+        if (g !== 'lub') { od = przed; przed = i; }
+        if (i !== p.i) continue;
+        const ile = m && godz(m);
+        return od === null ? s('odKrakowa')(ile) : s(d && (!j || (j === 1 && g === 'lub')) ? 'odSoboty' : 'odPunktu')(ile, esc(P[od].n));
+      }
+    }
+    miejsce(p, dojazd) {
       const f = prognoza && prognoza[blisko(p)];
       this.otworz(`<p class="a-t">${svg(KAT[p.c][1])}${esc(p.t)}</p><h2>${esc(p.n)}</h2>
-        <p class="a-cz"><b>${godz(p.m)}</b> ${s('autem')}</p>
+        <p class="a-cz">${dojazd || `<b>${godz(p.m)}</b> ${s('autem')}`}</p>
         <p class="a-o">${esc(p.o)}</p>
         <dl>${p.s ? `<div><dt>${s(termin(p) ? 'kiedy' : 'sezon')}</dt><dd>${okresy(p).map(([a, b]) => s('okres')(a, b)).join(',<br>')}</dd></div>` : ''}<div><dt>${s('naMiejscu')}</dt><dd>${p.d}</dd></div><div><dt>${s('dobre')}</dt><dd>${p.w.map(x => s('w')[x]).join(', ')}</dd></div>${f ? `<div><dt>${s('wOkolicy')(NIEDZ)}</dt><dd>${f.t}°C, ${s('aura')[f.slowo]}</dd></div>` : ''}</dl>
         <div class="a-b"><a class="glowny" target="_blank" rel="noopener" href="${IOS ? `https://maps.apple.com/?daddr=${p.la},${p.lo}&dirflg=d` : `https://www.google.com/maps/dir/?api=1&destination=${p.la},${p.lo}&travelmode=driving`}">${s('nawiguj')}</a>${p.u ? `<a target="_blank" rel="noopener" href="${esc(p.u)}">${s('strona')}${svg(DROGA)}</a>` : ''}</div>`, 'm', p.n);
