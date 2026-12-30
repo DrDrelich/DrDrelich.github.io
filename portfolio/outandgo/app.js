@@ -1,5 +1,5 @@
 (async () => {
-  const DB = await fetch('dane/outgo.json?v=12').then(r => r.json());
+  const DB = await fetch('dane/outgo.json?v=15').then(r => r.json());
   const PROGI = [30, 60, 90, 120];
   let LA = 50.0614, LO = 19.9372, KX = 71.46, SRED = {30: 16, 60: 40, 90: 65, 120: 94}, SCIEZKA = {};
   const pamiec = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
@@ -781,7 +781,7 @@
     S.wys = S.H < 640 ? 316 : S.H < 760 ? TEL.classList.contains('duzy-tekst') ? 300 : 370 : 386;
     S.min = S.wys < 370 ? 227 : 247;
     TEL.classList.toggle('niski', S.wys < 370);
-    if (S.H >= 760 && TEL.classList.contains('zapas')) S.wys -= 52;
+    if (S.H >= 760 && TEL.classList.contains('zapas')) { S.wys -= 70; S.min -= 8; }
     const pasek = tel ? 42 : 0;
     S.wys -= pasek;
     S.min -= pasek;
