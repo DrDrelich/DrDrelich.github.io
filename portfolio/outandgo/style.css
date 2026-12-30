@@ -30,7 +30,7 @@ em { font-style: normal; }
 .dom-pasek { position: absolute; left: 50%; bottom: 8px; width: 139px; height: 5px; margin-left: -69.5px; border-radius: 3px; background: var(--tekst); pointer-events: none; }
 .przewin { position: absolute; z-index: 0; inset: 0; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; }
 .przewin::-webkit-scrollbar { display: none; }
-.mapa { position: sticky; top: 0; height: calc(var(--h) - 120px); touch-action: none; }
+.mapa { position: sticky; top: 0; height: calc(var(--h) - 132px); touch-action: none; }
 .kafle { position: absolute !important; left: 0; width: 393px; pointer-events: none; }
 .swiat { position: absolute; inset: 0; }
 .nad { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
@@ -91,9 +91,9 @@ em { font-style: normal; }
 .zapas .msg { display: none; }
 .zapas .dom .s { fill: var(--cichy); }
 .msg { margin: 10px 4px 4px; font-size: calc(15px * var(--ts)); line-height: 20px; line-height: calc(20px * var(--ts)); color: var(--cichy); }
-.pogoda { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; }
-.pogoda button { min-height: 44px; display: grid; align-items: center; }
-.pogoda button > span { min-height: 36px; display: flex; align-items: center; gap: 5px; padding: 0 11px 0 9px; border-radius: 18px; font-size: calc(15px * var(--ts)); font-weight: 600; color: var(--cichy); }
+.pogoda { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin: 6px 0; }
+.pogoda button { min-height: 48px; display: grid; }
+.pogoda button > span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 16px; font-size: calc(13px * var(--ts)); line-height: 1.2; font-weight: 600; color: var(--cichy); }
 .pogoda .ik { width: 20px; height: 20px; }
 .pogoda [aria-checked=true] > span { background: var(--lista); color: var(--tekst); }
 .tyt { margin: 6px 4px 10px; font-size: calc(22px * var(--ts)); line-height: 1.2; }
@@ -135,6 +135,7 @@ em { font-style: normal; }
 li button { justify-content: space-between; } .kat li button { padding-left: 52px; }
 li button > span { font-weight: 600; }
 li small { display: block; font-weight: 400; font-size: calc(15px * var(--ts)); color: var(--cichy); }
+li .sez { font-size: calc(13px * var(--ts)); font-weight: 600; color: var(--akcent-t); }
 li b { white-space: nowrap; }
 .wiersze > * { position: relative; width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 16px; text-align: left; font-size: calc(17px * var(--ts)); }
 .wiersze > * + *::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 1px; background: var(--kres); }
@@ -177,7 +178,7 @@ li b { white-space: nowrap; }
 
 .duzy-tekst .trzy { grid-template-columns: 1fr; gap: 8px; } .duzy-tekst .karta { height: auto; min-height: 112px; transform: none; margin: 0; }
 .duzy-tekst .nz { font-size: calc(17px * var(--ts)); padding-top: 12px; } .duzy-tekst .tg { font-size: calc(13px * var(--ts)); }
-.duzy-tekst .pogoda { grid-template-columns: repeat(2, auto); justify-content: start; column-gap: 8px; }
+.duzy-tekst .pogoda { grid-template-columns: repeat(3, 1fr); } .duzy-tekst .pogoda button { min-height: 64px; }
 
 body.phone { display: block; padding: 0; min-height: 0; overflow: hidden; }
 .phone .stopka, .phone .pasek b, .phone .pasek svg, .phone .dom-pasek { display: none; }
