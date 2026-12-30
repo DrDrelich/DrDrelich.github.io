@@ -652,12 +652,14 @@
     }
     wyniki() {
       const q = bez(this.q.trim()), pula = P.filter(p => p.m <= 120);
-      const traf = s => s.split(/[\s-]+/).some((_, i, a) => a.slice(i).join(' ').startsWith(q));
+      const slowa = q.split(/[\s-]+/).filter(Boolean), traf = s => { const a = s.split(/[\s-]+/); return slowa.every(x => a.some(y => y.startsWith(x))); };
       let h = '';
       if (q.length >= 2) {
+        const kats = q.length < 3 ? [] : Object.keys(KAT).filter(id => traf(bez(kat(id))));
         const tagi = [...new Set(pula.filter(p => traf(p.tag)).map(p => p.t))].sort((a, b) => a.localeCompare(b, jez));
-        const l = pula.filter(p => traf(p.tag) || traf(p.naz) || traf(p.pl) || (p.rodz === 'termy' && traf(jez === 'en' ? 'hot springs' : 'gorace zrodla'))).sort((a, b) => a.m - b.m);
-        h = (tagi.length ? `<div class="tagi">${tagi.map(t => `<button data-t="${esc(t)}">${esc(t)} <small>${pula.filter(p => p.t === t).length}</small></button>`).join('')}</div>` : '')
+        const l = pula.filter(p => kats.includes(p.c) || traf(p.tag) || traf(p.naz) || traf(p.pl) || (p.rodz === 'termy' && traf(jez === 'en' ? 'hot springs' : 'gorace zrodla'))).sort((a, b) => a.m - b.m);
+        const pod = [...kats.map(id => [kat(id), pula.filter(p => p.c === id).length]), ...tagi.map(t => [t, pula.filter(p => p.t === t).length])].filter(([, n]) => n);
+        h = (pod.length ? `<div class="tagi">${pod.map(([t, n]) => `<button data-t="${esc(t)}">${esc(t)} <small>${n}</small></button>`).join('')}</div>` : '')
           + (l.length ? `<p class="ile">${s('ile')(miejsc(l.length), 120)}</p><ul>${l.map(poz).join('')}</ul>` : `<p class="pusto">${s('nic')(120)}</p>`);
       }
       this.$('.wyniki').innerHTML = h;
