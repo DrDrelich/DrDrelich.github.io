@@ -105,10 +105,10 @@ div.tyt { margin: 2px 4px 0; } .zapas div.tyt { margin-top: 14px; } .skad { disp
 .kroki button:active { background: var(--ton); } .kroki :disabled { background: var(--wyl); color: var(--wyl-t); }
 .trzy, .stare { display: grid; grid-template-columns: repeat(3, 1fr); padding: 2px 0 8px; perspective: 900px; }
 .trzy { position: relative; touch-action: pan-y; } .stare { position: absolute; z-index: -1; inset: 0; }
-.karta { height: 196px; margin: 0 -1px; text-align: left; border-radius: 22px; transform: rotate(calc((var(--i) - 1) * 2deg)) translateY(calc((var(--i) - 1) * (var(--i) - 1) * 6px)); transition: transform .2s; }
+.karta { height: 196px; margin: 0 -1px; text-align: left; border-radius: 6px; transform: rotate(calc((var(--i) - 1) * 2deg)) translateY(calc((var(--i) - 1) * (var(--i) - 1) * 6px)); transition: transform .2s; }
 .karta:nth-child(2) { z-index: 1; }
 .trzy:not(.ciag) .karta:active { transform: scale(.97); }
-.wn { position: relative; display: flex; flex-direction: column; height: 100%; padding: 13px 10px 14px 14px; overflow: hidden; border-radius: 22px; box-shadow: 0 0 0 3px var(--panel); background: var(--k1); color: #FFFFFF; }
+.wn { position: relative; display: flex; flex-direction: column; height: 100%; padding: 13px 10px 14px 14px; overflow: hidden; border-radius: 6px; box-shadow: 0 0 0 3px var(--panel); background: var(--k1); color: #FFFFFF; }
 .karta:nth-child(2) .wn { background: var(--k2); }
 .karta:nth-child(3) .wn { background: var(--k3); color: var(--k3-t); padding-left: 16px; }
 .duza { position: absolute; right: -18px; top: 40px; width: 84px; height: 84px; stroke-width: 1.1; opacity: .45; }
@@ -130,8 +130,8 @@ div.tyt { margin: 2px 4px 0; } .zapas div.tyt { margin-top: 14px; } .skad { disp
 .los .ik { width: 20px; height: 20px; stroke-width: 2.1; }
 
 .trasy { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 8px; margin-bottom: 24px; padding: 2px 0 8px; }
-.trasy .karta { position: relative; height: 132px; border-radius: 18px; } .trasy .karta:nth-child(3n+2) { z-index: 1; } .trasy .karta:active { transform: scale(.97); }
-.trasy .karta .wn { padding: 11px 10px 11px 13px; border-radius: 18px; background: var(--lista); color: var(--grafit); }
+.trasy .karta { position: relative; height: 132px; } .trasy .karta:nth-child(3n+2) { z-index: 1; } .trasy .karta:active { transform: scale(.97); }
+.trasy .karta .wn { padding: 11px 10px 11px 13px; background: var(--lista); color: var(--grafit); }
 .trasy .duza { right: -10px; top: 34px; width: 50px; height: 50px; stroke-width: 1.4; opacity: 1; color: var(--akcent); }
 .trasy .cz { font-size: 13px; } .trasy .cz b { font-size: 26px; font-weight: 600; } .trasy .nz { font-size: 15px; font-weight: 600; } .trasy .tg { color: var(--cichy); }
 
