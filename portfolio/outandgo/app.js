@@ -52,7 +52,7 @@
   const CZAS = {'2–3 godz.': '2–3 hours', 'Pół dnia': 'Half a day', 'Cały dzień': 'Full day', '1–2 dni': '1–2 days'};
   const SLOWA = {
     pl: {
-      haslo: 'Wyjdź. Odkrywaj.', reset: 'Out&Go, zacznij od nowa', szukaj: 'Szukaj', ustaw: 'Ustawienia', zasieg: 'Zasięg dojazdu', panel: 'Zmień wysokość panelu', pogoda: 'Pogoda', trzy: 'Trzy pomysły dla Ciebie', zKrakowa: 'Wyjazd z Krakowa', zMiejsca: 'Wyjazd z Twojej lokalizacji', kategorie: 'Wszystkie kategorie',
+      haslo: 'Wyjedź. Odkrywaj.', reset: 'Out&Go, zacznij od nowa', szukaj: 'Szukaj', ustaw: 'Ustawienia', zasieg: 'Zasięg dojazdu', panel: 'Zmień wysokość panelu', pogoda: 'Pogoda', trzy: 'Wyjazdowe pomysły', zKrakowa: 'Wyjazd z Krakowa', zMiejsca: 'Wyjazd z Twojej lokalizacji', kategorie: 'Wszystkie kategorie',
       trasy: 'Weekendowe Trasy z Krakowa', trasa: 'Trasa weekendowa', razem: (n, d) => `<b>ok. ${n} km</b> autem ${d === 1 ? 'w jeden dzień' : 'przez dwa dni'}, od środka Krakowa`, ileDni: d => d === 1 ? '1 dzień' : '2 dni', dowolny: 'Sobota lub niedziela', sob: 'Sobota', nd: 'Niedziela', potem: 'potem', lub: 'lub',
       gps: 'Odśwież moją lokalizację', gpsBrak: 'Brak lokalizacji, spróbuj ponownie', gpsSzuka: 'Ustalam lokalizację', wszystkie: 'Wszystkie', sucho: 'Sucho', deszcz: 'Deszcz', upal: 'Upał', zima: 'Zima',
       do: (m, n) => `do ${m} minut, ${n}`, minut: 'minut', brakKart: 'Przy tych ustawieniach nie ma tu jeszcze miejsc. Rozciągnij okrąg albo zmień pogodę.', daleko: 'W zasięgu 120 minut od Ciebie nie ma jeszcze miejsc z naszej bazy. Na razie obejmuje ona Kraków i okolice.',
@@ -72,7 +72,7 @@
       zapas: 'Na razie liczymy dojazd od środka Krakowa.', ponowKr: 'Ponów', ponow: 'Spróbuj ponownie'
     },
     en: {
-      haslo: 'Step out. Explore.', reset: 'Out&Go, start over', szukaj: 'Search', ustaw: 'Settings', zasieg: 'Driving range', panel: 'Change panel height', pogoda: 'Weather', trzy: 'Three Ideas for You', zKrakowa: 'Leaving from Kraków', zMiejsca: 'Leaving from your location', kategorie: 'All Categories',
+      haslo: 'Head out. Explore.', reset: 'Out&Go, start over', szukaj: 'Search', ustaw: 'Settings', zasieg: 'Driving range', panel: 'Change panel height', pogoda: 'Weather', trzy: 'Getaway Ideas', zKrakowa: 'Leaving from Kraków', zMiejsca: 'Leaving from your location', kategorie: 'All Categories',
       trasy: 'Weekend Routes from Kraków', trasa: 'Weekend route', razem: (n, d) => `<b>about ${n} km</b> by car ${d === 1 ? 'in one day' : 'over two days'}, from central Kraków`, ileDni: d => d === 1 ? '1 day' : '2 days', dowolny: 'Saturday or Sunday', sob: 'Saturday', nd: 'Sunday', potem: 'then', lub: 'or',
       gps: 'Refresh my location', gpsBrak: 'No location, try again', gpsSzuka: 'Finding your location', wszystkie: 'All', sucho: 'Dry', deszcz: 'Rain', upal: 'Heat', zima: 'Winter',
       do: (m, n) => `up to ${m} minutes, ${n}`, minut: 'minutes', brakKart: 'No places match these settings yet. Stretch the circle or change the weather.', daleko: 'There are no places from our list within 120 minutes of you yet. For now it covers Kraków and the area around it.',
