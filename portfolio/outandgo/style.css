@@ -73,6 +73,7 @@ em { font-style: normal; }
 @keyframes szuka { 50% { opacity: .3; } }
 .ciasno .gps { opacity: 0; visibility: hidden; }
 .bez :is(.podpowiedz, .nad, .minuty, .uchwyt, .wybrane, .znaki, .msg, .pogoda, .tyt, .skad, .trzy, .losowanie, .trasy, .kategorie) { display: none; }
+.szukam :is(.nad, .minuty) { display: block; } .szukam .pkt { display: none; }
 .bez .gora .szukaj { visibility: hidden; }
 .start:empty { display: none; }
 .start { padding: 18px 4px 0; }
@@ -88,7 +89,7 @@ em { font-style: normal; }
 .zapas .start h2 { align-self: center; font-size: calc(17px * var(--ts)); }
 .zapas .start p { grid-area: 2 / 1 / 3 / 3; margin: -6px 0 0; line-height: calc(19px * var(--ts)); }
 .zapas .start button { min-height: 44px; margin-right: -14px; padding: 0 14px; font-size: calc(15px * var(--ts)); font-weight: 600; color: var(--akcent-t); }
-.zapas .dom .s { fill: var(--cichy); }
+:is(.zapas, .nieznane) .dom .s { fill: var(--cichy); }
 .msg { margin: 10px 4px 4px; font-size: calc(15px * var(--ts)); line-height: 20px; line-height: calc(20px * var(--ts)); color: var(--cichy); }
 .pogoda { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin: 6px 0 14px; }
 .pogoda button { min-height: 48px; display: grid; }

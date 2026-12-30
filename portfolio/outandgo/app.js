@@ -482,7 +482,7 @@
       this.$('.swiat').style.transform = `translateY(${this.dy}px)`;
       this.tag();
       TEL.classList.toggle('ciasno', y < Math.min(S.GORA + 190, S.wys - 40));
-      if (this.wRuchu || R === this.R && duza === TEL.classList.contains('odkryta')) return;
+      if (this.wRuchu && !this.petla || R === this.R && duza === TEL.classList.contains('odkryta')) return;
       TEL.classList.toggle('odkryta', duza);
       this.R = R;
       this.r = this.rp(st.prog);
@@ -580,6 +580,46 @@
       };
       this.raf = requestAnimationFrame(krok);
     }
+    szukanie() {
+      if (this.petla) return;
+      cancelAnimationFrame(this.raf);
+      this.odk = 0;
+      const sr = {...SRED}, mn = this.$('.minuty span');
+      const na = m => {
+        const h = Math.max(1, PROGI.findIndex(p => p >= m - .001)), p0 = PROGI[h - 1], p1 = PROGI[h], u = (m - p0) / (p1 - p0);
+        const r0 = this.rp(p0), r1 = this.rp(p1), s0 = r0 / sr[p0], s1 = r1 / sr[p1];
+        const t = PROGI.reduce((a, p) => Math.abs(p - m) < Math.abs(a - m) ? p : a) + ' min';
+        this.r = r0 + (r1 - r0) * u;
+        this.sk = s0 * (s1 / s0) ** u;
+        if (mn.textContent !== t) {
+          mn.textContent = t;
+          if (!spokoj) mn.animate([{transform: 'scale(1)'}, {transform: 'scale(1.1)'}, {transform: 'scale(1)'}], 180);
+        }
+        this.rys();
+      };
+      if (spokoj) { na(st.prog); return; }
+      this.petla = this.wRuchu = true;
+      const ruchy = [[120, 1100, 250], [90, 750, 350], [30, 650, 200]], calosc = ruchy.reduce((a, [, ms, stop]) => a + ms + stop, 0), t0 = performance.now();
+      const krok = now => {
+        let t = Math.max(0, now - t0) % calosc, z = 30;
+        for (const [cel, ms, stop] of ruchy) {
+          if (t < ms + stop) {
+            const u = Math.min(1, t / ms);
+            na(z + (cel - z) * (u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2));
+            break;
+          }
+          t -= ms + stop;
+          z = cel;
+        }
+        this.raf = requestAnimationFrame(krok);
+      };
+      krok(t0);
+    }
+    dosc() {
+      if (!this.petla) return;
+      cancelAnimationFrame(this.raf);
+      this.petla = this.wRuchu = false;
+    }
     doProgu() {
       const r = this.rp(st.prog);
       this.odk = 0;
@@ -621,17 +661,22 @@
     }
     pokaz() {
       const $ = this.$, w = P.filter(widac);
+      const czeka = st.stan === 'szuka' || st.stan === 'liczy';
       TEL.classList.toggle('bez', st.stan !== 'jest');
+      TEL.classList.toggle('szukam', czeka);
+      TEL.classList.toggle('nieznane', czeka && !st.gps);
+      if (!czeka) this.dosc();
       const zapas = st.stan === 'jest' && !!st.zapas;
       if (TEL.classList.contains('zapas') !== zapas) { TEL.classList.toggle('zapas', zapas); skala(); }
-      const g = $('.gps'), czeka = st.stan === 'szuka' || st.stan === 'liczy';
+      const g = $('.gps');
       g.className = 'gps' + (czeka ? ' szuka' : st.gps ? '' : ' brak');
       g.setAttribute('aria-label', s(czeka ? 'gpsSzuka' : st.gps ? 'gps' : 'gpsBrak'));
       if (st.stan !== 'jest') {
         const [t, o] = s('stan')[st.stan];
         this.info = null;
         $('.start').innerHTML = `<h2>${t}</h2><p>${o}</p>${czeka ? '' : `<button class="los" data-g="1">${s('ponow')}</button>`}`;
-        this.rys();
+        if (czeka) this.szukanie();
+        else this.rys();
         return;
       }
       const info = st.zapas ? `<h2>${s('stan')[st.zapas][0]}</h2><p>${s('stan')[st.zapas][1]} ${s('zapas')}</p><button data-g="1" aria-label="${s('ponow')}">${s('ponowKr')}</button>` : '';
@@ -916,9 +961,9 @@
     }
     if (nr !== bieg) return;
     dopasuj();
+    const {r, sk} = ekran;
     stan('jest');
-    ekran.r = ekran.rp(PROGI[0]);
-    ekran.sk = ekran.r / SRED[PROGI[0]];
+    Object.assign(ekran, {r, sk});
     ekran.doProgu();
   }
   function bezLokalizacji(powod) {
