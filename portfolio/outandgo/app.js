@@ -354,8 +354,8 @@
       if (spokoj) return;
       el.append(stare);
       stare.animate([{transform: `translateX(${dx}px)`}, {transform: `translateX(${kier * droga}px)`}], {duration: 300, easing: 'cubic-bezier(.35, .3, .7, 1)', fill: 'forwards'}).finished.then(() => stare.remove(), () => {});
-      el.querySelectorAll(':scope > .karta').forEach((k, i) => {
-        k.animate([{translate: `${-kier * droga}px 0`, rotate: `${-kier * 8}deg`}, {translate: '0 0', rotate: '0deg'}], {duration: 360, delay: i * 130, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'backwards'});
+      el.querySelectorAll(':scope > .karta').forEach((k, i, w) => {
+        k.animate([{translate: `${-kier * droga}px 0`, rotate: `${-kier * 8}deg`}, {translate: '0 0', rotate: '0deg'}], {duration: 360, delay: (kier > 0 ? w.length - 1 - i : i) * 130, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'backwards'});
         k.animate({rotate: ['0deg', '-1.8deg', '1.5deg', '-.9deg', '.5deg', '0deg']}, {duration: 340, delay: 600, easing: 'ease-in-out'});
       });
     }
