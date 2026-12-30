@@ -52,11 +52,11 @@
   const CZAS = {'2–3 godz.': '2–3 hours', 'Pół dnia': 'Half a day', 'Cały dzień': 'Full day', '1–2 dni': '1–2 days'};
   const SLOWA = {
     pl: {
-      haslo: 'Wyjdź. Odkrywaj.', reset: 'Out&Go, zacznij od nowa', szukaj: 'Szukaj', ustaw: 'Ustawienia', zasieg: 'Zasięg dojazdu', panel: 'Zmień wysokość panelu', pogoda: 'Pogoda', trzy: 'Trzy pomysły dla Ciebie', kategorie: 'Wszystkie kategorie',
+      haslo: 'Wyjdź. Odkrywaj.', reset: 'Out&Go, zacznij od nowa', szukaj: 'Szukaj', ustaw: 'Ustawienia', zasieg: 'Zasięg dojazdu', panel: 'Zmień wysokość panelu', pogoda: 'Pogoda', trzy: 'Trzy pomysły dla Ciebie', zKrakowa: 'Wyjazd z Krakowa', zMiejsca: 'Wyjazd z Twojej lokalizacji', kategorie: 'Wszystkie kategorie',
       trasy: 'Weekendowe Trasy z Krakowa', trasa: 'Trasa weekendowa', razem: (n, d) => `<b>ok. ${n} km</b> autem ${d === 1 ? 'w jeden dzień' : 'przez dwa dni'}, od środka Krakowa`, ileDni: d => d === 1 ? '1 dzień' : '2 dni', dowolny: 'Sobota lub niedziela', sob: 'Sobota', nd: 'Niedziela', potem: 'potem', lub: 'lub',
       gps: 'Odśwież moją lokalizację', gpsBrak: 'Brak lokalizacji, spróbuj ponownie', gpsSzuka: 'Ustalam lokalizację', wszystkie: 'Wszystkie', sucho: 'Sucho', deszcz: 'Deszcz', upal: 'Upał', zima: 'Zima',
       do: (m, n) => `do ${m} minut, ${n}`, minut: 'minut', brakKart: 'Przy tych ustawieniach nie ma tu jeszcze miejsc. Rozciągnij okrąg albo zmień pogodę.', daleko: 'W zasięgu 120 minut od Ciebie nie ma jeszcze miejsc z naszej bazy. Na razie obejmuje ona Kraków i okolice.',
-      poprz: 'Poprzednie losowanie', nast: 'Następne losowanie', krok: (n, z) => `Losowanie ${n} z ${z}`, losuj: 'Losuj inne', dwa: 'Jeszcze 2 losowania dziś', jeden: 'Ostatnie losowanie na dziś', koniec: 'Następne losowanie za 24h.<br>Wybierz z propozycji lub szukaj po swojemu.', obok: 'Miejsca w tym punkcie', posw: 'Szukaj po swojemu', brak: 'brak', zamknij: 'Zamknij', czysc: 'Wyczyść pole', wszystkie: 'Pokaż wszystkie', wybierz: 'Wybierz lub wpisz szukaną frazę', wroc: 'Wróć', litery: 'Litery', glowna: 'Kategoria główna',
+      poprz: 'Poprzednie losowanie', nast: 'Następne losowanie', krok: (n, z) => `Losowanie ${n} z ${z}`, losuj: 'Losuj inne', dwa: 'Jeszcze 2 losowania dziś', jeden: 'Ostatnie losowanie na dziś', koniec: 'Następne losowanie za 24h.<br>Wybierz z propozycji lub szukaj po swojemu.', obok: 'Miejsca w tym punkcie', posw: 'Szukaj po swojemu', brak: 'brak', zamknij: 'Zamknij', czysc: 'Wyczyść pole', pokazWsz: 'Pokaż wszystkie', wybierz: 'Wybierz lub wpisz szukaną frazę', wroc: 'Wróć', litery: 'Litery', glowna: 'Kategoria główna',
       autem: 'autem w jedną stronę, bez korków', naMiejscu: 'Na miejscu', dobre: 'Dobre na', w: {s: 'sucho', d: 'deszcz', u: 'upał', z: 'zimę'}, wOkolicy: n => `W ${n ? 'niedzielę' : 'sobotę'} w okolicy`, nawiguj: 'Nawiguj', strona: 'Strona WWW miejsca',
       sezon: 'Sezon', kiedy: 'Termin', sezonOd: m => `Sezon od ${MIESIACE.od[m - 1]}`, impreza: (a, b) => a === b ? `Impreza w ${MIESIACE.w[a - 1]}` : `Impreza od ${MIESIACE.od[a - 1]}`, okres: (a, b) => a === b ? MIESIACE.pl[a - 1] : `${MIESIACE.pl[a - 1]}–${MIESIACE.pl[b - 1]}`,
       np: 'Np. zamek, termy, jaskinia', wyszukiwarka: 'Wyszukiwarka', ile: (n, m) => `${n} do ${m} minut`, nic: m => `Nic nie pasuje w zasięgu ${m} minut. Spróbuj krótszego albo innego słowa.`,
@@ -72,11 +72,11 @@
       zapas: 'Na razie liczymy dojazd od środka Krakowa.', ponowKr: 'Ponów', ponow: 'Spróbuj ponownie'
     },
     en: {
-      haslo: 'Step out. Explore.', reset: 'Out&Go, start over', szukaj: 'Search', ustaw: 'Settings', zasieg: 'Driving range', panel: 'Change panel height', pogoda: 'Weather', trzy: 'Three Ideas for You', kategorie: 'All Categories',
+      haslo: 'Step out. Explore.', reset: 'Out&Go, start over', szukaj: 'Search', ustaw: 'Settings', zasieg: 'Driving range', panel: 'Change panel height', pogoda: 'Weather', trzy: 'Three Ideas for You', zKrakowa: 'Leaving from Kraków', zMiejsca: 'Leaving from your location', kategorie: 'All Categories',
       trasy: 'Weekend Routes from Kraków', trasa: 'Weekend route', razem: (n, d) => `<b>about ${n} km</b> by car ${d === 1 ? 'in one day' : 'over two days'}, from central Kraków`, ileDni: d => d === 1 ? '1 day' : '2 days', dowolny: 'Saturday or Sunday', sob: 'Saturday', nd: 'Sunday', potem: 'then', lub: 'or',
       gps: 'Refresh my location', gpsBrak: 'No location, try again', gpsSzuka: 'Finding your location', wszystkie: 'All', sucho: 'Dry', deszcz: 'Rain', upal: 'Heat', zima: 'Winter',
       do: (m, n) => `up to ${m} minutes, ${n}`, minut: 'minutes', brakKart: 'No places match these settings yet. Stretch the circle or change the weather.', daleko: 'There are no places from our list within 120 minutes of you yet. For now it covers Kraków and the area around it.',
-      poprz: 'Previous draw', nast: 'Next draw', krok: (n, z) => `Draw ${n} of ${z}`, losuj: 'Draw Again', dwa: '2 more draws today', jeden: 'Last draw for today', koniec: 'Next draw in 24h.<br>Pick one of these or search your way.', obok: 'Places Here', posw: 'Search Your Way', brak: 'none', zamknij: 'Close', czysc: 'Clear search', wszystkie: 'Show all', wybierz: 'Pick a tag or type your search', wroc: 'Back', litery: 'Letters', glowna: 'Main category',
+      poprz: 'Previous draw', nast: 'Next draw', krok: (n, z) => `Draw ${n} of ${z}`, losuj: 'Draw Again', dwa: '2 more draws today', jeden: 'Last draw for today', koniec: 'Next draw in 24h.<br>Pick one of these or search your way.', obok: 'Places Here', posw: 'Search Your Way', brak: 'none', zamknij: 'Close', czysc: 'Clear search', pokazWsz: 'Show all', wybierz: 'Pick a tag or type your search', wroc: 'Back', litery: 'Letters', glowna: 'Main category',
       autem: 'by car one way, without traffic', naMiejscu: 'Time there', dobre: 'Good for', w: {s: 'dry days', d: 'rain', u: 'heat', z: 'winter'}, wOkolicy: n => `${n ? 'Sunday' : 'Saturday'} weather`, nawiguj: 'Navigate', strona: 'Place Website',
       sezon: 'Season', kiedy: 'When', sezonOd: m => `Season from ${MIESIACE.en[m - 1]}`, impreza: (a, b) => a === b ? `Event in ${MIESIACE.en[a - 1]}` : `Event from ${MIESIACE.en[a - 1]}`, okres: (a, b) => a === b ? MIESIACE.en[a - 1] : `${MIESIACE.en[a - 1]}–${MIESIACE.en[b - 1]}`,
       np: 'E.g. castle, thermal baths, cave', wyszukiwarka: 'Search', ile: (n, m) => `${n} within ${m} minutes`, nic: m => `Nothing matches within ${m} minutes. Try a shorter or different word.`,
@@ -305,6 +305,7 @@
             <div class="pogoda" role="radiogroup" data-e="pogoda">${Object.entries(POG).map(([k, v]) => `<button role="radio" data-w="${k}"><span>${svg(v[1])}<em data-s="${{w: 'wszystkie', s: 'sucho', d: 'deszcz', u: 'upal', z: 'zima'}[k]}"></em></span></button>`).join('')}</div>
             <div class="podpowiedz"></div>
             <div class="tyt"><h2 aria-live="polite"><span></span></h2><div class="kroki"></div></div>
+            <p class="skad"></p>
             <div class="trzy"></div>
             <div class="losowanie"></div>
             <h2 class="tyt" data-s="trasy"></h2>
@@ -657,6 +658,7 @@
       $('.podpowiedz').innerHTML = po ? `<p>${s('koniec')}</p><button class="los szukaj">${svg(LUPA)}<span>${s('posw')}</span></button>` : '';
       $('.kroki').innerHTML = po ? [[-1, 'poprz', LEWO], [1, 'nast', PRAWO]].map(([o, e, ik]) => `<button data-l="${st.nr + o}" aria-label="${s(e)}" title="${s('krok')(st.nr + 1, st.losowania.length)}" ${st.losowania[st.nr + o] ? '' : 'disabled'}>${svg(ik)}</button>`).join('') : '';
       $('.tyt span').textContent = s('trzy');
+      $('.skad').textContent = s(Math.hypot((LA - KRAKOW.latitude) * 111.2, (LO - KRAKOW.longitude) * KX) < 12 ? 'zKrakowa' : 'zMiejsca');
       $('.losowanie').innerHTML = !st.trzy.length || po ? '' : `<small>${s(st.zostaly === 2 ? 'dwa' : 'jeden')}</small><button class="los">${svg(LOS)}<span>${s('losuj')}</span></button>`;
       $('.trasy').innerHTML = TRASY.map((t, i) => `<button class="karta" data-r="${i}" style="--i:${i % 3}" aria-label="${t[jez][0]}, ${t.km} km, ${s('ileDni')(t.dni.length)}"><span class="wn">${svg(t.ik, 'duza')}<span class="cz"><b>${t.km}</b> km</span><b class="nz">${t.sk[+(jez === 'en')]}</b><span class="tg">${s('ileDni')(t.dni.length)}</span></span></button>`).join('');
       this.kategorie(w);
@@ -770,7 +772,7 @@
       w.innerHTML = '';
       a.scrollTop = 0;
       for (let n = Math.min(kolej.length, 48); n > 0; n--) {
-        w.innerHTML = `<p class="ile">${s('wybierz')}</p><div class="tagi">${kolej.slice(0, n).sort((x, y) => x.localeCompare(y, jez)).map(t => `<button data-t="${esc(t)}">${esc(t)} <small>${ile.get(t)}</small></button>`).join('')}</div><button class="wszystkie">${s('wszystkie')}</button>`;
+        w.innerHTML = `<p class="ile">${s('wybierz')}</p><div class="tagi">${kolej.slice(0, n).sort((x, y) => x.localeCompare(y, jez)).map(t => `<button data-t="${esc(t)}">${esc(t)} <small>${ile.get(t)}</small></button>`).join('')}</div><button class="wszystkie">${s('pokazWsz')}</button>`;
         if (n <= 6 || a.scrollHeight <= a.clientHeight + 1) break;
       }
     }
@@ -941,6 +943,7 @@
     S.min = S.wys < 362 ? 227 : 247;
     TEL.classList.toggle('niski', S.wys < 362);
     if (S.H >= 760 && TEL.classList.contains('zapas')) { S.wys -= 78; S.min -= 16; }
+    if (S.H >= 760) S.wys -= 18;
     const pasek = tel ? 42 : 0;
     S.wys -= pasek;
     S.min -= pasek;
