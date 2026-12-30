@@ -1,5 +1,5 @@
 (async () => {
-  const DB = await fetch('dane/outgo.json?v=15').then(r => r.json());
+  const DB = await fetch('dane/outgo.json?v=16').then(r => r.json());
   const PROGI = [30, 60, 90, 120];
   let LA = 50.0614, LO = 19.9372, KX = 71.46, SRED = {30: 16, 60: 40, 90: 65, 120: 94}, SCIEZKA = {};
   const pamiec = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
@@ -53,9 +53,10 @@
   const SLOWA = {
     pl: {
       haslo: 'Wyjdź. Odkrywaj.', reset: 'Out&Go, zacznij od nowa', szukaj: 'Szukaj', ustaw: 'Ustawienia', zasieg: 'Zasięg dojazdu', panel: 'Zmień wysokość panelu', pogoda: 'Pogoda', trzy: 'Trzy pomysły dla Ciebie', kategorie: 'Wszystkie kategorie',
+      trasy: 'Weekendowe Trasy z Krakowa', trasa: 'Trasa weekendowa', doTrasy: 'Wróć do trasy', razem: (n, d) => `<b>ok. ${n} km</b> autem ${d === 1 ? 'w jeden dzień' : 'przez dwa dni'}, od środka Krakowa`, ileDni: d => d === 1 ? '1 dzień' : '2 dni', dowolny: 'Sobota lub niedziela', sob: 'Sobota', nd: 'Niedziela', potem: 'potem', lub: 'lub',
       gps: 'Odśwież moją lokalizację', gpsBrak: 'Brak lokalizacji, spróbuj ponownie', gpsSzuka: 'Ustalam lokalizację', wszystkie: 'Wszystkie', sucho: 'Sucho', deszcz: 'Deszcz', upal: 'Upał', zima: 'Zima',
       do: (m, n) => `do ${m} minut, ${n}`, minut: 'minut', brakKart: 'Przy tych ustawieniach nie ma tu jeszcze miejsc. Rozciągnij okrąg albo zmień pogodę.', daleko: 'W zasięgu 120 minut od Ciebie nie ma jeszcze miejsc z naszej bazy. Na razie obejmuje ona Kraków i okolice.',
-      poprz: 'Poprzednie losowanie', nast: 'Następne losowanie', krok: (n, z) => `Losowanie ${n} z ${z}`, losuj: 'Losuj inne', dwa: 'Jeszcze 2 losowania dziś', jeden: 'Ostatnie losowanie na dziś', koniec: 'Następne losowanie za 24h.<br>Wybierz z propozycji lub szukaj po swojemu.', obok: 'Miejsca w tym punkcie', posw: 'Szukaj po swojemu', brak: 'brak', zamknij: 'Zamknij',
+      poprz: 'Poprzednie losowanie', nast: 'Następne losowanie', krok: (n, z) => `Losowanie ${n} z ${z}`, losuj: 'Losuj inne', dwa: 'Jeszcze 2 losowania dziś', jeden: 'Ostatnie losowanie na dziś', koniec: 'Następne losowanie za 24h.<br>Wybierz z propozycji lub szukaj po swojemu.', obok: 'Miejsca w tym punkcie', posw: 'Szukaj po swojemu', brak: 'brak', zamknij: 'Zamknij', czysc: 'Wyczyść pole',
       autem: 'autem w jedną stronę, bez korków', naMiejscu: 'Na miejscu', dobre: 'Dobre na', w: {s: 'sucho', d: 'deszcz', u: 'upał', z: 'zimę'}, wOkolicy: n => `W ${n ? 'niedzielę' : 'sobotę'} w okolicy`, nawiguj: 'Nawiguj', strona: 'Strona WWW miejsca',
       sezon: 'Sezon', kiedy: 'Termin', sezonOd: m => `Sezon od ${MIESIACE.od[m - 1]}`, impreza: (a, b) => a === b ? `Impreza w ${MIESIACE.w[a - 1]}` : `Impreza od ${MIESIACE.od[a - 1]}`, okres: (a, b) => a === b ? MIESIACE.pl[a - 1] : `${MIESIACE.pl[a - 1]}–${MIESIACE.pl[b - 1]}`,
       np: 'Np. zamek, termy, jaskinia', wyszukiwarka: 'Wyszukiwarka', ile: (n, m) => `${n} do ${m} minut`, nic: m => `Nic nie pasuje w zasięgu ${m} minut. Spróbuj krótszego albo innego słowa.`,
@@ -72,9 +73,10 @@
     },
     en: {
       haslo: 'Step out. Explore.', reset: 'Out&Go, start over', szukaj: 'Search', ustaw: 'Settings', zasieg: 'Driving range', panel: 'Change panel height', pogoda: 'Weather', trzy: 'Three Ideas for You', kategorie: 'All Categories',
+      trasy: 'Weekend Routes from Kraków', trasa: 'Weekend route', doTrasy: 'Back to the route', razem: (n, d) => `<b>about ${n} km</b> by car ${d === 1 ? 'in one day' : 'over two days'}, from central Kraków`, ileDni: d => d === 1 ? '1 day' : '2 days', dowolny: 'Saturday or Sunday', sob: 'Saturday', nd: 'Sunday', potem: 'then', lub: 'or',
       gps: 'Refresh my location', gpsBrak: 'No location, try again', gpsSzuka: 'Finding your location', wszystkie: 'All', sucho: 'Dry', deszcz: 'Rain', upal: 'Heat', zima: 'Winter',
       do: (m, n) => `up to ${m} minutes, ${n}`, minut: 'minutes', brakKart: 'No places match these settings yet. Stretch the circle or change the weather.', daleko: 'There are no places from our list within 120 minutes of you yet. For now it covers Kraków and the area around it.',
-      poprz: 'Previous draw', nast: 'Next draw', krok: (n, z) => `Draw ${n} of ${z}`, losuj: 'Draw Again', dwa: '2 more draws today', jeden: 'Last draw for today', koniec: 'Next draw in 24h.<br>Pick one of these or search your way.', obok: 'Places Here', posw: 'Search Your Way', brak: 'none', zamknij: 'Close',
+      poprz: 'Previous draw', nast: 'Next draw', krok: (n, z) => `Draw ${n} of ${z}`, losuj: 'Draw Again', dwa: '2 more draws today', jeden: 'Last draw for today', koniec: 'Next draw in 24h.<br>Pick one of these or search your way.', obok: 'Places Here', posw: 'Search Your Way', brak: 'none', zamknij: 'Close', czysc: 'Clear search',
       autem: 'by car one way, without traffic', naMiejscu: 'Time there', dobre: 'Good for', w: {s: 'dry days', d: 'rain', u: 'heat', z: 'winter'}, wOkolicy: n => `${n ? 'Sunday' : 'Saturday'} weather`, nawiguj: 'Navigate', strona: 'Place Website',
       sezon: 'Season', kiedy: 'When', sezonOd: m => `Season from ${MIESIACE.en[m - 1]}`, impreza: (a, b) => a === b ? `Event in ${MIESIACE.en[a - 1]}` : `Event from ${MIESIACE.en[a - 1]}`, okres: (a, b) => a === b ? MIESIACE.en[a - 1] : `${MIESIACE.en[a - 1]}–${MIESIACE.en[b - 1]}`,
       np: 'E.g. castle, thermal baths, cave', wyszukiwarka: 'Search', ile: (n, m) => `${n} within ${m} minutes`, nic: m => `Nothing matches within ${m} minutes. Try a shorter or different word.`,
@@ -100,6 +102,46 @@
     p.naz = bez(p.n);
   });
   napisy();
+
+  const TRASY = [
+    {
+      km: 120, ik: KAT.mia[1], sk: ['Miasteczka', 'Small towns'],
+      pl: ['Miasteczka i kremówki', 'UNESCO, rynki i kawiarnie', 'Dla osób, które lubią spokojne spacery i dobrą kawę. Dróżki w Kalwarii prowadzą przez wzgórza, więc weź wygodne buty.', 'wyjazd o 9:00'],
+      en: ['Small Towns and Cream Cakes', 'UNESCO, market squares and cafés', 'For people who like calm walks and good coffee. The paths in Kalwaria cross the hills, so wear comfortable shoes.', 'leave at 9:00'],
+      dni: [[['9:45', 'Kalwaria Zebrzydowska'], ['12:30', 'Lanckorona'], ['potem', 'Arka Cafe w Lanckoronie'], ['15:00', 'Wadowice']]]
+    },
+    {
+      km: 130, ik: '<path d="M12 2.500v4M10.300 4.200h3.400M5 21v-9l7-5.500 7 5.500v9ZM10 21v-4a2 2 0 0 1 4 0v4"/>', sk: ['Pogórze', 'Foothills'],
+      pl: ['Pogórze na jeden dzień', 'Zalew, skały i UNESCO', 'Dla spacerowiczów i fanów drewnianych kościołów. Zamek w Dobczycach zwiedzisz od kwietnia do października.', 'wyjazd o 9:00'],
+      en: ['Foothills in a Day', 'Lake, rocks and UNESCO', 'For walkers and fans of wooden churches. Dobczyce Castle is open to visitors from April to October.', 'leave at 9:00'],
+      dni: [[['9:45', 'Dobczyce'], ['12:30', 'Kamienie Brodzińskiego'], ['14:30', 'Lipnica Murowana']]]
+    },
+    {
+      km: 210, ik: KAT.zab[1], sk: ['Jura', 'Jura'],
+      pl: ['Jurajska przygoda', 'Natura, zamki i podziemia', 'Dla rodzin ze starszymi dziećmi, spacerowiczów i fanów fotografii. Najlepiej od kwietnia do października.', 'wyjazd o 8:30', 'wyjazd o 9:00'],
+      en: ['Jura Adventure', 'Nature, castles and caves', 'For families with older children, walkers and photography fans. Best from April to October.', 'leave at 8:30', 'leave at 9:00'],
+      dni: [[['9:15', 'Ojców'], ['potem', 'Zamek Pieskowa Skała'], ['12:30', 'Pstrąg Ojcowski'], ['14:30', 'Jaskinia Wierzchowska']], [['9:40', 'Zamek Tenczyn'], ['13:30', 'Pustynia Błędowska'], ['potem', 'Róża Wiatrów']]]
+    },
+    {
+      km: 220, ik: KAT.rod[1], sk: ['Parki rozrywki', 'Theme parks'],
+      pl: ['Rodzinny świat emocji', 'Parki rozrywki i miniatury', 'Dla rodzin z dziećmi w każdym wieku. Bilety kup wcześniej przez internet.', 'wyjazd o 8:15', 'wyjazd o 9:30'],
+      en: ['Family Thrills', 'Amusement and miniature parks', 'For families with children of any age. Buy tickets online in advance.', 'leave at 8:15', 'leave at 9:30'],
+      dni: [[['9:30', 'Energylandia'], ['lub', 'Zatorland']], [['10:30', 'Park Miniatur w Inwałdzie'], ['potem', 'Baśniowa Warownia'], ['potem', 'Dinolandia']]]
+    },
+    {
+      km: 300, ik: KAT.nat[1], sk: ['Podhale i termy', 'Tatras and spas'],
+      pl: ['Górskie krajobrazy i podhalański relaks', 'Pieniny, Tatry i termy', 'Dla osób, które lubią ruch, widoki i ciepłą wodę. Nocleg na Podhalu, bilety na spływ i termy kup wcześniej.', 'wyjazd o 7:30', 'start z noclegu'],
+      en: ['Mountain Views and Highland Spas', 'Pieniny, Tatras and thermal baths', 'For people who like moving, views and warm water. Stay overnight in Podhale and book the rafting and baths in advance.', 'leave at 7:30', 'start from your stay'],
+      dni: [[['9:30', 'Spływ przełomem Dunajca'], ['14:30', 'Zamek w Niedzicy'], ['potem', 'Rejsy w Niedzicy'], ['potem', 'Zamek w Czorsztynie']], [['9:00', 'Dolina Kościeliska'], ['lub', 'Dolina Chochołowska'], ['14:30', 'Chochołowskie Termy'], ['lub', 'Terma Bania']]]
+    },
+    {
+      km: 320, ik: '<path d="M8 4.500c6 0 11.500 5 11.500 11.500C17.500 11.500 13 6.500 8 4.500ZM14.500 9.500 4.500 19.500"/>', sk: ['Kopalnia i skały', 'Mine and rocks'],
+      pl: ['Podziemne skarby i skalne miasta', 'UNESCO i historia', 'Dla miłośników zabytków, geologii i spokojnych wycieczek. Bilety do kopalni kup wcześniej.', 'wyjazd o 8:30', 'wyjazd o 8:30'],
+      en: ['Underground Treasures and Rock Towns', 'UNESCO and history', 'For fans of heritage, geology and quiet trips. Book mine tickets in advance.', 'leave at 8:30', 'leave at 8:30'],
+      dni: [[['9:30', 'Kopalnia Soli Bochnia'], ['14:30', 'Zamek w Nowym Wiśniczu']], [['10:00', 'Skamieniałe Miasto'], ['potem', 'Ścieżka w Koronach Drzew'], ['14:30', 'Muzeum Przyrodnicze w Ciężkowicach']]]
+    }
+  ];
+  TRASY.forEach(t => { t.dni = t.dni.map(d => d.map(([g, n]) => [g, DB.poi.findIndex(p => p.n === n)]).filter(([, i]) => i >= 0)); });
 
   const TERAZ = new Date();
   const sobota = new Date(TERAZ);
@@ -264,6 +306,8 @@
             <div class="tyt"><h2 aria-live="polite"><span></span></h2><div class="kroki"></div></div>
             <div class="trzy"></div>
             <div class="losowanie"></div>
+            <h2 class="tyt" data-s="trasy"></h2>
+            <div class="trasy"></div>
             <h2 class="tyt" data-s="kategorie"></h2>
             <div class="kategorie"></div>
           </div>
@@ -307,7 +351,7 @@
     }
     obok(l) {
       const w = [...l].sort((a, b) => pasuje(b) - pasuje(a) || a.m - b.m);
-      this.otworz(`<h2>${s('obok')}</h2><p class="ile">${miejsc(l.length)}</p><ul>${w.map(poz).join('')}</ul>`, 's o', s('obok'));
+      this.otworz(`<h2>${s('obok')}</h2><p class="ile">${miejsc(l.length)}</p><ul>${w.map(p => poz(p)).join('')}</ul>`, 's o', s('obok'));
     }
     teksty() {
       KOD.lang = jez;
@@ -613,6 +657,7 @@
       $('.kroki').innerHTML = po ? [[-1, 'poprz', LEWO], [1, 'nast', PRAWO]].map(([o, e, ik]) => `<button data-l="${st.nr + o}" aria-label="${s(e)}" title="${s('krok')(st.nr + 1, st.losowania.length)}" ${st.losowania[st.nr + o] ? '' : 'disabled'}>${svg(ik)}</button>`).join('') : '';
       $('.tyt span').textContent = s('trzy');
       $('.losowanie').innerHTML = !st.trzy.length || po ? '' : `<small>${s(st.zostaly === 2 ? 'dwa' : 'jeden')}</small><button class="los">${svg(LOS)}<span>${s('losuj')}</span></button>`;
+      $('.trasy').innerHTML = TRASY.map((t, i) => `<button class="karta" data-r="${i}" style="--i:${i % 3}" aria-label="${t[jez][0]}, ${t.km} km, ${s('ileDni')(t.dni.length)}"><span class="wn">${svg(t.ik, 'duza')}<span class="cz"><b>${t.km}</b> km</span><b class="nz">${t.sk[+(jez === 'en')]}</b><span class="tg">${s('ileDni')(t.dni.length)}</span></span></button>`).join('');
       this.kategorie(w);
       this.rys();
       if (!this.wRuchu) this.znaki();
@@ -621,7 +666,7 @@
       const g = Object.entries(KAT).map(([id, k]) => ({id, k, l: w.filter(p => p.c === id).sort((a, b) => sezon(b) - sezon(a) || a.m - b.m)}));
       this.$('.kategorie').innerHTML = g.map(({id, k, l}) => {
         const o = st.kat === id && l.length;
-        return `<div class="kat${o ? ' otw' : ''}${l.length ? '' : ' zero'}"><button data-k="${id}" aria-expanded="${!!o}" ${l.length ? '' : 'disabled'}>${svg(k[1])}<span class="n">${kat(id)}</span><span class="il">${l.length ? l.length : s('brak')}</span>${l.length ? svg(V, 'v') : ''}</button>${o ? `<ul>${l.map(poz).join('')}</ul>` : ''}</div>`;
+        return `<div class="kat${o ? ' otw' : ''}${l.length ? '' : ' zero'}"><button data-k="${id}" aria-expanded="${!!o}" ${l.length ? '' : 'disabled'}>${svg(k[1])}<span class="n">${kat(id)}</span><span class="il">${l.length ? l.length : s('brak')}</span>${l.length ? svg(V, 'v') : ''}</button>${o ? `<ul>${l.map(p => poz(p)).join('')}</ul>` : ''}</div>`;
       }).join('');
     }
     otworz(html, klasa, etykieta) {
@@ -651,6 +696,21 @@
       this.$('.przewin').inert = false;
       if (this.wroc && this.wroc.isConnected) this.wroc.focus({preventScroll: true});
     }
+    trasa(nr) {
+      const t = TRASY[nr], [n, o, dla, ...start] = t[jez];
+      this.otworz(`<p class="a-t">${svg(t.ik)}${o}</p><h2>${n}</h2><p class="a-cz">${s('razem')(t.km, t.dni.length)}</p><p class="a-o">${dla}</p>
+        ${t.dni.map((d, i) => `<h3>${s(i ? 'nd' : t.dni[1] ? 'sob' : 'dowolny')} <small>${start[i]}</small></h3><ul>${d.map(([g, i]) => poz(P[i], s(g) ? `<em>${s(g)}</em>` : `<b>${g}</b>`)).join('')}</ul>`).join('')}`, 't', `${s('trasa')}, ${n}`);
+      this.nr = nr;
+      this.$('.arkusz').scrollTop = 0;
+    }
+    zTrasy(p) {
+      const w = this.wroc, a = this.$('.arkusz');
+      this.miejsce(p);
+      this.wroc = w;
+      a.classList.add('zt');
+      a.scrollTop = 0;
+      a.querySelector('.zam').insertAdjacentHTML('beforebegin', `<button class="zam wstecz" data-r="${this.nr}" aria-label="${s('doTrasy')}"><span>${svg(LEWO)}</span></button>`);
+    }
     miejsce(p) {
       const f = prognoza && prognoza[blisko(p)];
       this.otworz(`<p class="a-t">${svg(KAT[p.c][1])}${esc(p.t)}</p><h2>${esc(p.n)}</h2>
@@ -661,7 +721,7 @@
     }
     wyszukaj() {
       this.q = '';
-      this.otworz(`<h2>${s('posw')}</h2><label class="pole">${svg(LUPA)}<input type="search" autocomplete="off" placeholder="${s('np')}" aria-label="${s('posw')}"></label>
+      this.otworz(`<h2>${s('posw')}</h2><label class="pole">${svg(LUPA)}<input type="search" autocomplete="off" placeholder="${s('np')}" aria-label="${s('posw')}"><button class="czysc" aria-label="${s('czysc')}" hidden><span>${svg(X)}</span></button></label>
         <div class="wyniki" aria-live="polite"></div>`, 's', s('wyszukiwarka'));
       this.wyniki();
     }
@@ -669,13 +729,14 @@
       const q = bez(this.q.trim()), pula = P.filter(p => p.m <= 120);
       const slowa = q.split(/[\s-]+/).filter(Boolean), traf = s => { const a = s.split(/[\s-]+/); return slowa.every(x => a.some(y => y.startsWith(x))); };
       let h = '';
+      this.$('.czysc').hidden = q.length < 2;
       if (q.length >= 2) {
         const kats = q.length < 3 ? [] : Object.keys(KAT).filter(id => traf(bez(kat(id))));
         const tagi = [...new Set(pula.filter(p => traf(p.tag)).map(p => p.t))].sort((a, b) => a.localeCompare(b, jez));
         const l = pula.filter(p => kats.includes(p.c) || traf(p.tag) || traf(p.naz) || traf(p.pl) || (p.rodz === 'termy' && traf(jez === 'en' ? 'hot springs' : 'gorace zrodla'))).sort((a, b) => a.m - b.m);
         const pod = [...kats.map(id => [kat(id), pula.filter(p => p.c === id).length]), ...tagi.map(t => [t, pula.filter(p => p.t === t).length])].filter(([, n]) => n);
         h = (pod.length ? `<div class="tagi">${pod.map(([t, n]) => `<button data-t="${esc(t)}">${esc(t)} <small>${n}</small></button>`).join('')}</div>` : '')
-          + (l.length ? `<p class="ile">${s('ile')(miejsc(l.length), 120)}</p><ul>${l.map(poz).join('')}</ul>` : `<p class="pusto">${s('nic')(120)}</p>`);
+          + (l.length ? `<p class="ile">${s('ile')(miejsc(l.length), 120)}</p><ul>${l.map(p => poz(p)).join('')}</ul>` : `<p class="pusto">${s('nic')(120)}</p>`);
       }
       this.$('.wyniki').innerHTML = h;
     }
@@ -690,7 +751,9 @@
       const b = e.target.closest('button, .cien');
       if (!b || b.matches('.uchwyt')) return;
       const d = b.dataset;
-      if (b.matches('.cien, .zam')) this.zamknij();
+      if (d.r) { const w = this.wroc, z = b.matches('.wstecz'); this.trasa(+d.r); if (z) this.wroc = w; }
+      else if (b.matches('.cien, .zam')) this.zamknij();
+      else if (b.matches('.czysc')) { this.q = this.$('input').value = ''; this.wyniki(); this.$('input').focus({preventScroll: true}); }
       else if (b.matches('.logo')) this.odNowa();
       else if (b.matches('.szukaj')) this.wyszukaj();
       else if (b.matches('.ustaw')) this.ustawienia();
@@ -707,6 +770,7 @@
       }
       else if (d.w) { st.pog = d.w; dopasuj(); this.pokaz(); }
       else if (d.q) this.obok(this.grupy[d.q]);
+      else if (d.p && b.closest('.arkusz.t')) this.zTrasy(P[d.p]);
       else if (d.p) this.miejsce(P[d.p]);
       else if (d.k) { st.kat = st.kat === d.k ? null : d.k; this.kategorie(P.filter(widac)); this.$(`[data-k="${d.k}"]`).focus({preventScroll: true}); }
       else if (d.t) { this.q = d.t; this.$('input').value = d.t; this.wyniki(); }
@@ -719,7 +783,7 @@
     const o = okresy(p), m = o.map(x => x[0]).sort((a, b) => (a - MIES + 12) % 12 - (b - MIES + 12) % 12)[0];
     return termin(p) ? s('impreza')(...o[0]) : s('sezonOd')(m);
   };
-  const poz = p => `<li><button data-p="${p.i}"><span>${esc(p.n)}<small>${esc(p.t)}</small>${dopisek(p) ? `<small class="sez">${dopisek(p)}</small>` : ''}</span><b>${p.m} min</b></button></li>`;
+  const poz = (p, g) => `<li><button data-p="${p.i}"><span>${esc(p.n)}<small>${esc(p.t)}</small>${dopisek(p) ? `<small class="sez">${dopisek(p)}</small>` : ''}</span>${g || `<b>${p.m} min</b>`}</button></li>`;
   function ustawProg(m) {
     if (m === st.prog) return;
     st.prog = m;
