@@ -192,7 +192,8 @@ li b { white-space: nowrap; } li em { white-space: nowrap; font-size: calc(15px 
 .tagi button { position: relative; min-height: 36px; padding: 0 14px; border-radius: 18px; font-size: calc(15px * var(--ts)); font-weight: 600; white-space: nowrap; background: var(--lista); }
 .tagi button::after { content: ""; position: absolute; inset: -4px 0; }
 .tagi button:active { background: var(--ton); } .tagi small { font-size: inherit; font-weight: 400; color: var(--cichy); }
-.ile + .tagi { margin-top: 0; }
+.ile + .tagi { margin-top: 0; } .tagi + .tagi { margin-top: 8px; }
+.flaga { width: 21px; height: 14px; margin-right: 7px; vertical-align: -1px; border-radius: 2px; box-shadow: 0 0 0 1px rgb(0 0 0 / .14); }
 .wszystkie { display: block; min-height: 44px; margin: 10px auto 0; padding: 0 16px; font-size: calc(17px * var(--ts)); font-weight: 600; color: var(--akcent-t); }
 .arkusz.szuk h2 { margin: -13px 0 23px; padding: 0 40px; font-size: 22px; text-align: center; white-space: nowrap; pointer-events: none; }
 .arkusz.az { display: flex; flex-direction: column; overflow: hidden; } .arkusz.az > * { flex: none; } .arkusz.az::after { flex: none; margin-top: -40px; }

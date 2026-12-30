@@ -41,7 +41,7 @@
   const TAGI = {
     'Baseny': 'Swimming pools', 'Browary': 'Breweries', 'Centra nauki': 'Science centres', 'Ciekawe dzielnice': 'Interesting districts', 'Deptaki': 'Promenades', 'Doliny i wąwozy': 'Valleys and gorges',
     'Galerie handlowe': 'Shopping centres', 'Góry i szczyty': 'Mountains and peaks', 'Jaskinie': 'Caves', 'Jeziora': 'Lakes', 'Klimatyczne miasteczka': 'Charming towns', 'Kolejki turystyczne': 'Tourist railways',
-    'Kopalnie': 'Mines', 'Lasy i puszcze': 'Forests', 'Lokalne atrakcje': 'Local sights', 'Muzea': 'Museums', 'Narty i snowboard': 'Skiing and snowboarding', 'Obiekty UNESCO': 'UNESCO sites',
+    'Kopalnie': 'Mines', 'Lasy i puszcze': 'Forests', 'Lokalne atrakcje': 'Local sights', 'Muzea': 'Museums', 'Narty i snowboard': 'Skiing, snowboarding', 'Obiekty UNESCO': 'UNESCO sites',
     'Ogrody botaniczne': 'Botanic gardens', 'Outlety': 'Outlets', 'Parki dinozaurów': 'Dinosaur parks', 'Parki miniatur': 'Miniature parks', 'Parki narodowe': 'National parks', 'Parki rozrywki': 'Amusement parks',
     'Parki tematyczne': 'Theme parks', 'Pałace': 'Palaces', 'Plaże i kąpieliska': 'Beaches and swimming spots', 'Podziemia': 'Underground routes', 'Punkty widokowe': 'Viewpoints', 'Ruiny': 'Ruins',
     'Rzeki i wodospady': 'Rivers and waterfalls', 'Skanseny': 'Open-air museums', 'Skałki i formacje skalne': 'Rock formations', 'Sklepy z rękodziełem': 'Craft shops', 'Sporty wodne': 'Water sports',
@@ -827,10 +827,11 @@
       const wg = Object.keys(KAT).map(id => [...new Set(pula.filter(p => p.c === id).map(p => p.t))].sort((x, y) => teraz.get(y) - teraz.get(x) || ile.get(y) - ile.get(x) || x.localeCompare(y, jez)));
       for (let i = 0; wg.some(l => l[i]); i++) wg.forEach(l => { const t = l[i], k = teraz.get(t) ? kolej : reszta; if (t && !k.includes(t)) k.push(t); });
       kolej.push(...reszta);
+      const kraje = Object.keys(FLAGI).map(k => [k, s('kraje')[k], pula.filter(p => p.kr === k).length]).filter(([, , n]) => n).map(([k, t, n]) => `<button data-t="${esc(t)}">${flaga(k)}${esc(t)} <small>${n}</small></button>`).join('');
       w.innerHTML = '';
       a.scrollTop = 0;
       for (let n = Math.min(kolej.length, 48); n > 0; n--) {
-        w.innerHTML = `<p class="ile">${s('wybierz')}</p><div class="tagi">${kolej.slice(0, n).sort((x, y) => x.localeCompare(y, jez)).map(t => `<button data-t="${esc(t)}">${esc(t)} <small>${ile.get(t)}</small></button>`).join('')}</div><button class="wszystkie">${s('pokazWsz')}</button>`;
+        w.innerHTML = `<p class="ile">${s('wybierz')}</p>${kraje && `<div class="tagi">${kraje}</div>`}<div class="tagi">${kolej.slice(0, n).sort((x, y) => x.localeCompare(y, jez)).map(t => `<button data-t="${esc(t)}">${esc(t)} <small>${ile.get(t)}</small></button>`).join('')}</div><button class="wszystkie">${s('pokazWsz')}</button>`;
         if (n <= 6 || a.scrollHeight <= a.clientHeight + 1) break;
       }
     }
@@ -929,6 +930,11 @@
     return termin(p) ? s('impreza')(...o[0]) : s('sezonOd')(m);
   };
   const WSTECZ = () => `<button class="zam wstecz" aria-label="${s('wroc')}"><span>${svg(LEWO)}</span></button>`;
+  const FLAGI = {
+    cz: '<path fill="#fff" d="M0 0h21v7H0z"/><path fill="#d7141a" d="M0 7h21v7H0z"/><path fill="#11457e" d="m0 0 10.500 7L0 14z"/>',
+    sk: '<path fill="#fff" d="M0 0h21v4.670H0z"/><path fill="#0b4ea2" d="M0 4.670h21v4.660H0z"/><path fill="#ee1c25" d="M0 9.330h21V14H0z"/><path fill="#ee1c25" stroke="#fff" stroke-width=".8" d="M3 3h7v4.300c0 2-1.300 3.200-3.500 4.200C4.300 10.500 3 9.300 3 7.300z"/><path fill="#0b4ea2" d="M4 8.600c.7-.8 1.600-.8 2.500 0 .9-.8 1.800-.8 2.500 0-.5.9-1.300 1.600-2.500 2.200C5.300 10.200 4.500 9.500 4 8.600z"/><path fill="none" stroke="#fff" stroke-width=".9" d="M6.500 4v4.600M5.300 5.300h2.400M4.800 6.700h3.400"/>'
+  };
+  const flaga = k => `<svg class="flaga" viewBox="0 0 21 14" aria-hidden="true">${FLAGI[k]}</svg>`;
   const poz = (p, g) => `<li><button data-p="${p.i}"><span>${esc(p.n)}<small>${esc(p.tk)}</small>${dopisek(p) ? `<small class="sez">${dopisek(p)}</small>` : ''}</span>${g || `<b>${p.m} min</b>`}</button></li>`;
   function ustawProg(m) {
     if (m === st.prog) return;
