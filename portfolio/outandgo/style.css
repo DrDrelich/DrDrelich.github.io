@@ -117,6 +117,12 @@ em { font-style: normal; }
 .tg { position: relative; margin-top: 4px; font-size: 13px; line-height: 1.15; font-weight: 500; }
 .karta.nowy .wn { animation: karta .5s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 110ms) backwards; }
 @keyframes karta { from { transform: rotateY(-100deg); } }
+@keyframes ruch { 25% { rotate: -1.4deg; } 55% { rotate: 1deg; } 80% { rotate: -.4deg; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .karta .wn { transition: translate .25s cubic-bezier(.2, .8, .2, 1); }
+  :is(.trzy:not(.ciag), .trasy) > .karta:hover { animation: ruch .5s ease-in-out; }
+  :is(.trzy:not(.ciag), .trasy) > .karta:hover .wn { translate: 0 -4px; }
+}
 .losowanie { margin: 2px 0 24px; text-align: center; }
 .losowanie small { display: block; margin-bottom: 8px; font-size: calc(13px * var(--ts)); color: var(--cichy); }
 .los { width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 25px; background: var(--glowny); color: var(--glowny-t); font-size: calc(17px * var(--ts)); font-weight: 600; }
