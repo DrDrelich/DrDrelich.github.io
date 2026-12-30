@@ -795,10 +795,10 @@
     document.body.classList.toggle('phone', tel);
     const k = tel ? w / S.W : Math.min(1, (h - 70) / 860);
     S.H = tel ? Math.round(h / k) : 852;
-    S.wys = S.H < 640 ? 316 : S.H < 760 ? TEL.classList.contains('duzy-tekst') ? 300 : 370 : 386;
-    S.min = S.wys < 370 ? 227 : 247;
-    TEL.classList.toggle('niski', S.wys < 370);
-    if (S.H >= 760 && TEL.classList.contains('zapas')) { S.wys -= 70; S.min -= 8; }
+    S.wys = S.H < 640 ? 316 : S.H < 760 ? TEL.classList.contains('duzy-tekst') ? 300 : 362 : 378;
+    S.min = S.wys < 362 ? 227 : 247;
+    TEL.classList.toggle('niski', S.wys < 362);
+    if (S.H >= 760 && TEL.classList.contains('zapas')) { S.wys -= 78; S.min -= 16; }
     const pasek = tel ? 42 : 0;
     S.wys -= pasek;
     S.min -= pasek;
