@@ -22,7 +22,7 @@ em { font-style: normal; }
 :focus-visible { outline: 3px solid var(--akcent); outline-offset: 2px; }
 .stopka { font-size: 12px; color: var(--cichy); } .stopka a { color: inherit; }
 
-.tel { --od-gory: 62px; position: relative; zoom: var(--k); width: 393px; height: var(--h); overflow: hidden; border-radius: 50px; background: var(--mapa); box-shadow: 0 0 0 8px #15161B, 0 0 0 9px #585C6B; isolation: isolate; user-select: none; -webkit-user-select: none; }
+.tel { --od-gory: 62px; position: relative; zoom: var(--k); width: 393px; height: var(--h); overflow: hidden; border-radius: 50px; background: var(--mapa); isolation: isolate; user-select: none; -webkit-user-select: none; }
 .pasek { position: absolute; z-index: 0; inset: 0 0 auto; height: 54px; padding: 20px 27px 0 44px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
 .pasek b { font-size: 17px; line-height: 22px; font-weight: 600; } .pasek svg { margin-top: 5px; }
 .pasek::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--panel); opacity: 0; transition: opacity .2s; }
@@ -103,11 +103,11 @@ em { font-style: normal; }
 .kroki { display: flex; gap: 10px; margin-right: -4px; }
 .kroki button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--lista); }
 .kroki button:active { background: var(--ton); } .kroki :disabled { background: var(--wyl); color: var(--wyl-t); }
-.trzy { display: grid; grid-template-columns: repeat(3, 1fr); padding: 2px 0 8px; perspective: 900px; }
+.trzy, .stare { display: grid; grid-template-columns: repeat(3, 1fr); padding: 2px 0 8px; perspective: 900px; }
+.trzy { position: relative; touch-action: pan-y; } .stare { position: absolute; z-index: -1; inset: 0; }
 .karta { height: 196px; margin: 0 -1px; text-align: left; border-radius: 22px; transform: rotate(calc((var(--i) - 1) * 2deg)) translateY(calc((var(--i) - 1) * (var(--i) - 1) * 6px)); transition: transform .2s; }
 .karta:nth-child(2) { z-index: 1; }
 .trzy:not(.ciag) .karta:active { transform: scale(.97); }
-.po .trzy { touch-action: pan-y; }
 .wn { position: relative; display: flex; flex-direction: column; height: 100%; padding: 13px 10px 14px 14px; overflow: hidden; border-radius: 22px; box-shadow: 0 0 0 3px var(--panel); background: var(--k1); color: #FFFFFF; }
 .karta:nth-child(2) .wn { background: var(--k2); }
 .karta:nth-child(3) .wn { background: var(--k3); color: var(--k3-t); padding-left: 16px; }
@@ -176,13 +176,13 @@ li b { white-space: nowrap; }
 .ile { margin: 18px 4px 8px; font-size: calc(15px * var(--ts)); color: var(--cichy); }
 .arkusz li button::before { left: 16px; } .arkusz li:first-child button::before { display: none; }
 
-.duzy-tekst .trzy { grid-template-columns: 1fr; gap: 8px; } .duzy-tekst .karta { height: auto; min-height: 112px; transform: none; margin: 0; }
+.duzy-tekst :is(.trzy, .stare) { grid-template-columns: 1fr; gap: 8px; } .duzy-tekst .karta { height: auto; min-height: 112px; transform: none; margin: 0; }
 .duzy-tekst .nz { font-size: calc(17px * var(--ts)); padding-top: 12px; } .duzy-tekst .tg { font-size: calc(13px * var(--ts)); }
 .duzy-tekst .pogoda { grid-template-columns: repeat(3, 1fr); } .duzy-tekst .pogoda button { min-height: 64px; }
 
 body.phone { display: block; padding: 0; min-height: 0; overflow: hidden; }
 .phone .stopka, .phone .pasek b, .phone .pasek svg, .phone .dom-pasek { display: none; }
-.phone .tel { --od-gory: 20px; border-radius: 0; box-shadow: none; }
+.phone .tel { --od-gory: 20px; border-radius: 0; }
 .phone .gora { top: 14px; } .phone .pasek { height: 12px; padding-block: 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (prefers-contrast: more) { :root { --cichy: #3B3E4A; } :root[data-theme=dark] { --cichy: #D1D1D6; } .znaki button { box-shadow: inset 0 0 0 1px var(--tekst); } }

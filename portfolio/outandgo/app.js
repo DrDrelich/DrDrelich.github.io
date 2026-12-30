@@ -333,23 +333,43 @@
       this.sk = this.r / SRED[PROGI[0]];
       this.doProgu();
     }
-    doLosowania(n, obrot = true) {
-      st.nr = n;
-      dopasuj(st.losowania[n]);
-      this.trzy = obrot ? [] : [...st.trzy];
+    doLosowania(n, dx = 0) {
+      this.wpadnij(n > st.nr ? -1 : 1, dx, () => { st.nr = n; dopasuj(st.losowania[n]); });
+    }
+    losujInne() {
+      st.zostaly--;
+      st.nr++;
+      st.trzy = losuj(3);
+      st.losowania[st.nr] = st.widok[[st.nr, st.prog, st.pog].join()] = st.trzy;
+    }
+    wpadnij(kier, dx, zmien) {
+      const el = this.$('.trzy'), stare = document.createElement('div'), droga = el.offsetWidth + 12;
+      stare.className = 'stare';
+      stare.inert = true;
+      stare.append(...[...el.children].filter(x => !x.matches('.stare')));
+      zmien();
+      this.trzy = [...st.trzy];
       this.pokaz();
+      el.style.transform = '';
+      if (spokoj) return;
+      el.append(stare);
+      stare.animate([{transform: `translateX(${dx}px)`}, {transform: `translateX(${kier * droga}px)`}], {duration: 300, easing: 'cubic-bezier(.35, .3, .7, 1)', fill: 'forwards'}).finished.then(() => stare.remove(), () => {});
+      el.querySelectorAll(':scope > .karta').forEach((k, i) => {
+        k.animate([{translate: `${-kier * droga}px 0`, rotate: `${-kier * 8}deg`}, {translate: '0 0', rotate: '0deg'}], {duration: 360, delay: i * 130, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'backwards'});
+        k.animate({rotate: ['0deg', '-1.8deg', '1.5deg', '-.9deg', '.5deg', '0deg']}, {duration: 340, delay: 600, easing: 'ease-in-out'});
+      });
     }
     przesun() {
       const el = this.$('.trzy');
-      let d = null, ruch = false, zajete = false;
-      const jest = dx => st.losowania[st.nr + (dx < 0 ? 1 : -1)];
-      const jedz = (z, na, ms) => {
+      let d = null, ruch = false;
+      const jest = dx => st.zostaly ? dx < 0 && st.trzy.length : st.losowania[st.nr + (dx < 0 ? 1 : -1)];
+      const wroc = z => {
         el.style.transform = '';
-        return spokoj ? Promise.resolve() : el.animate([{transform: `translateX(${z}px)`}, {transform: `translateX(${na}px)`}], {duration: ms, easing: na ? 'ease-in' : 'cubic-bezier(.2, .8, .2, 1)', fill: na ? 'forwards' : 'none'}).finished.catch(() => {});
+        if (!spokoj) el.animate([{transform: `translateX(${z}px)`}, {transform: 'none'}], {duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)'});
       };
       el.addEventListener('pointerdown', e => {
         ruch = false;
-        if (zajete || st.zostaly || !e.isPrimary || e.button) return;
+        if (!e.isPrimary || e.button) return;
         d = {x: e.clientX, y: e.clientY, t: e.timeStamp, k: el.getBoundingClientRect().width / el.offsetWidth, dx: 0};
       });
       el.addEventListener('pointermove', e => {
@@ -365,21 +385,16 @@
         d.dx = jest(x) ? x : x * .25;
         el.style.transform = `translateX(${d.dx}px)`;
       });
-      const koniec = async e => {
+      const koniec = e => {
         if (!d) return;
         const {dx, t} = d;
         d = null;
         if (!ruch) return;
         el.classList.remove('ciag');
         const szybko = Math.abs(dx) > 24 && Math.abs(dx) / (e.timeStamp - t) > .4;
-        if (e.type === 'pointercancel' || !jest(dx) || !(szybko || Math.abs(dx) > 90)) { jedz(dx, 0, 260); return; }
-        zajete = true;
-        const kier = dx < 0 ? -1 : 1, n = st.nr - kier;
-        await jedz(dx, kier * S.W, 150);
-        if (st.losowania[n]) this.doLosowania(n, false);
-        el.getAnimations().forEach(x => x.cancel());
-        zajete = false;
-        jedz(-kier * S.W, 0, 320);
+        if (e.type === 'pointercancel' || !jest(dx) || !(szybko || Math.abs(dx) > 90)) { wroc(dx); return; }
+        if (st.zostaly) this.wpadnij(-1, dx, () => this.losujInne());
+        else this.doLosowania(st.nr + (dx < 0 ? 1 : -1), dx);
       };
       el.addEventListener('pointerup', koniec);
       el.addEventListener('pointercancel', koniec);
@@ -695,7 +710,7 @@
       else if (d.p) this.miejsce(P[d.p]);
       else if (d.k) { st.kat = st.kat === d.k ? null : d.k; this.kategorie(P.filter(widac)); this.$(`[data-k="${d.k}"]`).focus({preventScroll: true}); }
       else if (d.t) { this.q = d.t; this.$('input').value = d.t; this.wyniki(); }
-      else if (b.matches('.los') && st.zostaly) { st.zostaly--; st.nr++; st.trzy = losuj(3); st.losowania[st.nr] = st.widok[[st.nr, st.prog, st.pog].join()] = st.trzy; this.pokaz(); this.$('.los').focus({preventScroll: true}); }
+      else if (b.matches('.los') && st.zostaly) { this.losujInne(); this.pokaz(); this.$('.los').focus({preventScroll: true}); }
       else if (d.l) { this.doLosowania(+d.l); (this.$(`.kroki [aria-label="${b.getAttribute('aria-label')}"]:not(:disabled)`) || this.$('.kroki button:not(:disabled)')).focus({preventScroll: true}); }
     }
   }
