@@ -255,7 +255,7 @@
   const TEL = document.querySelector('#tel'), KOD = document.documentElement;
   const DOTYK = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
   const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  const S = {W: 393, H: 852, wys: 386, R: 108, Rmax: 152, cy: 250, GORA: 104, min: 227, duzy: 62, maly: 132};
+  const S = {W: 393, H: 852, wys: 386, R: 108, Rmax: 152, cy: 250, GORA: 104, min: 227, duzy: 62, maly: 160};
   const stylMapy = ({tlo, las, woda, droga, tekst, halo}) => ({
     version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources: {omt: {type: 'vector', url: 'https://tiles.openfreemap.org/planet'}},
@@ -301,11 +301,11 @@
             <button class="gps">${svg(GPS)}</button>
             <button class="chwyt" data-e="panel"><i></i></button>
             <div class="start" aria-live="polite"></div>
+            <div class="tyt"><h2 aria-live="polite"><span></span></h2></div>
             <p class="msg" aria-live="polite"></p>
             <div class="pogoda" role="radiogroup" data-e="pogoda">${Object.entries(POG).map(([k, v]) => `<button role="radio" data-w="${k}"><span>${svg(v[1])}<em data-s="${{w: 'wszystkie', s: 'sucho', d: 'deszcz', u: 'upal', z: 'zima'}[k]}"></em></span></button>`).join('')}</div>
             <div class="podpowiedz"></div>
-            <div class="tyt"><h2 aria-live="polite"><span></span></h2><div class="kroki"></div></div>
-            <p class="skad"></p>
+            <div class="skad"><p></p><div class="kroki"></div></div>
             <div class="trzy"></div>
             <div class="losowanie"></div>
             <h2 class="tyt" data-s="trasy"></h2>
@@ -658,7 +658,7 @@
       $('.podpowiedz').innerHTML = po ? `<p>${s('koniec')}</p><button class="los szukaj">${svg(LUPA)}<span>${s('posw')}</span></button>` : '';
       $('.kroki').innerHTML = po ? [[-1, 'poprz', LEWO], [1, 'nast', PRAWO]].map(([o, e, ik]) => `<button data-l="${st.nr + o}" aria-label="${s(e)}" title="${s('krok')(st.nr + 1, st.losowania.length)}" ${st.losowania[st.nr + o] ? '' : 'disabled'}>${svg(ik)}</button>`).join('') : '';
       $('.tyt span').textContent = s('trzy');
-      $('.skad').textContent = s(Math.hypot((LA - KRAKOW.latitude) * 111.2, (LO - KRAKOW.longitude) * KX) < 12 ? 'zKrakowa' : 'zMiejsca');
+      $('.skad p').textContent = s(Math.hypot((LA - KRAKOW.latitude) * 111.2, (LO - KRAKOW.longitude) * KX) < 12 ? 'zKrakowa' : 'zMiejsca');
       $('.losowanie').innerHTML = !st.trzy.length || po ? '' : `<small>${s(st.zostaly === 2 ? 'dwa' : 'jeden')}</small><button class="los">${svg(LOS)}<span>${s('losuj')}</span></button>`;
       $('.trasy').innerHTML = TRASY.map((t, i) => `<button class="karta" data-r="${i}" style="--i:${i % 3}" aria-label="${t[jez][0]}, ${t.km} km, ${s('ileDni')(t.dni.length)}"><span class="wn">${svg(t.ik, 'duza')}<span class="cz"><b>${t.km}</b> km</span><b class="nz">${t.sk[+(jez === 'en')]}</b><span class="tg">${s('ileDni')(t.dni.length)}</span></span></button>`).join('');
       this.kategorie(w);
@@ -960,7 +960,7 @@
     S.wys = S.H < 640 ? 316 : S.H < 760 ? TEL.classList.contains('duzy-tekst') ? 300 : 362 : 378;
     S.min = S.wys < 362 ? 227 : 247;
     TEL.classList.toggle('niski', S.wys < 362);
-    if (S.H >= 760 && TEL.classList.contains('zapas')) { S.wys -= 78; S.min -= 16; }
+    if (S.H >= 760 && TEL.classList.contains('zapas')) { S.wys -= 86; S.min -= 16; }
     if (S.H >= 760) S.wys -= 18;
     const pasek = tel ? 42 : 0;
     S.wys -= pasek;
