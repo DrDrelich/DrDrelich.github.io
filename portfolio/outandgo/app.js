@@ -53,10 +53,10 @@
   const SLOWA = {
     pl: {
       haslo: 'Wyjdź. Odkrywaj.', reset: 'Out&Go, zacznij od nowa', szukaj: 'Szukaj', ustaw: 'Ustawienia', zasieg: 'Zasięg dojazdu', panel: 'Zmień wysokość panelu', pogoda: 'Pogoda', trzy: 'Trzy pomysły dla Ciebie', kategorie: 'Wszystkie kategorie',
-      trasy: 'Weekendowe Trasy z Krakowa', trasa: 'Trasa weekendowa', doTrasy: 'Wróć do trasy', razem: (n, d) => `<b>ok. ${n} km</b> autem ${d === 1 ? 'w jeden dzień' : 'przez dwa dni'}, od środka Krakowa`, ileDni: d => d === 1 ? '1 dzień' : '2 dni', dowolny: 'Sobota lub niedziela', sob: 'Sobota', nd: 'Niedziela', potem: 'potem', lub: 'lub',
+      trasy: 'Weekendowe Trasy z Krakowa', trasa: 'Trasa weekendowa', razem: (n, d) => `<b>ok. ${n} km</b> autem ${d === 1 ? 'w jeden dzień' : 'przez dwa dni'}, od środka Krakowa`, ileDni: d => d === 1 ? '1 dzień' : '2 dni', dowolny: 'Sobota lub niedziela', sob: 'Sobota', nd: 'Niedziela', potem: 'potem', lub: 'lub',
       gps: 'Odśwież moją lokalizację', gpsBrak: 'Brak lokalizacji, spróbuj ponownie', gpsSzuka: 'Ustalam lokalizację', wszystkie: 'Wszystkie', sucho: 'Sucho', deszcz: 'Deszcz', upal: 'Upał', zima: 'Zima',
       do: (m, n) => `do ${m} minut, ${n}`, minut: 'minut', brakKart: 'Przy tych ustawieniach nie ma tu jeszcze miejsc. Rozciągnij okrąg albo zmień pogodę.', daleko: 'W zasięgu 120 minut od Ciebie nie ma jeszcze miejsc z naszej bazy. Na razie obejmuje ona Kraków i okolice.',
-      poprz: 'Poprzednie losowanie', nast: 'Następne losowanie', krok: (n, z) => `Losowanie ${n} z ${z}`, losuj: 'Losuj inne', dwa: 'Jeszcze 2 losowania dziś', jeden: 'Ostatnie losowanie na dziś', koniec: 'Następne losowanie za 24h.<br>Wybierz z propozycji lub szukaj po swojemu.', obok: 'Miejsca w tym punkcie', posw: 'Szukaj po swojemu', brak: 'brak', zamknij: 'Zamknij', czysc: 'Wyczyść pole',
+      poprz: 'Poprzednie losowanie', nast: 'Następne losowanie', krok: (n, z) => `Losowanie ${n} z ${z}`, losuj: 'Losuj inne', dwa: 'Jeszcze 2 losowania dziś', jeden: 'Ostatnie losowanie na dziś', koniec: 'Następne losowanie za 24h.<br>Wybierz z propozycji lub szukaj po swojemu.', obok: 'Miejsca w tym punkcie', posw: 'Szukaj po swojemu', brak: 'brak', zamknij: 'Zamknij', czysc: 'Wyczyść pole', wszystkie: 'Pokaż wszystkie', wybierz: 'Wybierz lub wpisz szukaną frazę', wroc: 'Wróć', litery: 'Litery', glowna: 'Kategoria główna',
       autem: 'autem w jedną stronę, bez korków', naMiejscu: 'Na miejscu', dobre: 'Dobre na', w: {s: 'sucho', d: 'deszcz', u: 'upał', z: 'zimę'}, wOkolicy: n => `W ${n ? 'niedzielę' : 'sobotę'} w okolicy`, nawiguj: 'Nawiguj', strona: 'Strona WWW miejsca',
       sezon: 'Sezon', kiedy: 'Termin', sezonOd: m => `Sezon od ${MIESIACE.od[m - 1]}`, impreza: (a, b) => a === b ? `Impreza w ${MIESIACE.w[a - 1]}` : `Impreza od ${MIESIACE.od[a - 1]}`, okres: (a, b) => a === b ? MIESIACE.pl[a - 1] : `${MIESIACE.pl[a - 1]}–${MIESIACE.pl[b - 1]}`,
       np: 'Np. zamek, termy, jaskinia', wyszukiwarka: 'Wyszukiwarka', ile: (n, m) => `${n} do ${m} minut`, nic: m => `Nic nie pasuje w zasięgu ${m} minut. Spróbuj krótszego albo innego słowa.`,
@@ -73,10 +73,10 @@
     },
     en: {
       haslo: 'Step out. Explore.', reset: 'Out&Go, start over', szukaj: 'Search', ustaw: 'Settings', zasieg: 'Driving range', panel: 'Change panel height', pogoda: 'Weather', trzy: 'Three Ideas for You', kategorie: 'All Categories',
-      trasy: 'Weekend Routes from Kraków', trasa: 'Weekend route', doTrasy: 'Back to the route', razem: (n, d) => `<b>about ${n} km</b> by car ${d === 1 ? 'in one day' : 'over two days'}, from central Kraków`, ileDni: d => d === 1 ? '1 day' : '2 days', dowolny: 'Saturday or Sunday', sob: 'Saturday', nd: 'Sunday', potem: 'then', lub: 'or',
+      trasy: 'Weekend Routes from Kraków', trasa: 'Weekend route', razem: (n, d) => `<b>about ${n} km</b> by car ${d === 1 ? 'in one day' : 'over two days'}, from central Kraków`, ileDni: d => d === 1 ? '1 day' : '2 days', dowolny: 'Saturday or Sunday', sob: 'Saturday', nd: 'Sunday', potem: 'then', lub: 'or',
       gps: 'Refresh my location', gpsBrak: 'No location, try again', gpsSzuka: 'Finding your location', wszystkie: 'All', sucho: 'Dry', deszcz: 'Rain', upal: 'Heat', zima: 'Winter',
       do: (m, n) => `up to ${m} minutes, ${n}`, minut: 'minutes', brakKart: 'No places match these settings yet. Stretch the circle or change the weather.', daleko: 'There are no places from our list within 120 minutes of you yet. For now it covers Kraków and the area around it.',
-      poprz: 'Previous draw', nast: 'Next draw', krok: (n, z) => `Draw ${n} of ${z}`, losuj: 'Draw Again', dwa: '2 more draws today', jeden: 'Last draw for today', koniec: 'Next draw in 24h.<br>Pick one of these or search your way.', obok: 'Places Here', posw: 'Search Your Way', brak: 'none', zamknij: 'Close', czysc: 'Clear search',
+      poprz: 'Previous draw', nast: 'Next draw', krok: (n, z) => `Draw ${n} of ${z}`, losuj: 'Draw Again', dwa: '2 more draws today', jeden: 'Last draw for today', koniec: 'Next draw in 24h.<br>Pick one of these or search your way.', obok: 'Places Here', posw: 'Search Your Way', brak: 'none', zamknij: 'Close', czysc: 'Clear search', wszystkie: 'Show all', wybierz: 'Pick a tag or type your search', wroc: 'Back', litery: 'Letters', glowna: 'Main category',
       autem: 'by car one way, without traffic', naMiejscu: 'Time there', dobre: 'Good for', w: {s: 'dry days', d: 'rain', u: 'heat', z: 'winter'}, wOkolicy: n => `${n ? 'Sunday' : 'Saturday'} weather`, nawiguj: 'Navigate', strona: 'Place Website',
       sezon: 'Season', kiedy: 'When', sezonOd: m => `Season from ${MIESIACE.en[m - 1]}`, impreza: (a, b) => a === b ? `Event in ${MIESIACE.en[a - 1]}` : `Event from ${MIESIACE.en[a - 1]}`, okres: (a, b) => a === b ? MIESIACE.en[a - 1] : `${MIESIACE.en[a - 1]}–${MIESIACE.en[b - 1]}`,
       np: 'E.g. castle, thermal baths, cave', wyszukiwarka: 'Search', ile: (n, m) => `${n} within ${m} minutes`, nic: m => `Nothing matches within ${m} minutes. Try a shorter or different word.`,
@@ -156,6 +156,7 @@
   const sezon = p => !p.s || okresy(p).some(([a, b]) => a <= b ? MIES >= a && MIES <= b : MIES >= a || MIES <= b);
   const st = {prog: 90, pog: 'w', trzy: [], byly: new Set(), zostaly: 2, nr: 0, losowania: [], widok: {}, kat: null, stan: 'szuka', gps: false, zapas: ''};
   const termin = p => /^(festiwale|imprezy lokalne|wydarzenia sezonowe)$/.test(p.rodz);
+  const ZIMA = [12, 1, 2].includes(MIES), naTeraz = p => sezon(p) && (!ZIMA || p.w.includes('z'));
   const widac = p => p.m <= st.prog && (st.pog === 'w' || p.w.includes(st.pog));
   const pasuje = p => widac(p) && !termin(p) && sezon(p);
   const blisko = p => STACJE.reduce((n, s, i) => Math.hypot(s[0] - p.la, (s[1] - p.lo) * .64) < Math.hypot(STACJE[n][0] - p.la, (STACJE[n][1] - p.lo) * .64) ? i : n, 0);
@@ -325,7 +326,7 @@
       this.panel();
       this.przesun();
       TEL.addEventListener('click', e => this.klik(e));
-      $('.arkusz').addEventListener('input', e => { if (e.target.matches('input')) { this.q = e.target.value; this.wyniki(); } });
+      $('.arkusz').addEventListener('input', e => { if (e.target.matches('input')) { this.pisze = true; this.q = e.target.value; this.wyniki(); } });
       TEL.addEventListener('keydown', e => { if (e.key === 'Escape') this.zamknij(); });
       const m = $('.mapa');
       m.addEventListener('click', e => {
@@ -672,6 +673,7 @@
     otworz(html, klasa, etykieta) {
       const a = this.$('.arkusz');
       this.wroc = document.activeElement;
+      this.powrot = null;
       a.className = 'arkusz ' + klasa;
       a.setAttribute('aria-label', etykieta);
       a.innerHTML = `<div class="chwyt2"><i></i></div><button class="zam" aria-label="${s('zamknij')}"><span>${svg(X)}</span></button>` + html;
@@ -679,7 +681,7 @@
       this.ciagnij(a);
       a.hidden = this.$('.cien').hidden = false;
       this.$('.przewin').inert = true;
-      (a.querySelector('input') || a.querySelector('.zam')).focus({preventScroll: true});
+      a.querySelector('.zam').focus({preventScroll: true});
     }
     ciagnij(a) {
       const u = a.querySelector('.chwyt2');
@@ -692,6 +694,7 @@
     }
     zamknij() {
       if (this.$('.arkusz').hidden) return;
+      if (this.powrot) return this.powrot();
       this.$('.arkusz').hidden = this.$('.cien').hidden = true;
       this.$('.przewin').inert = false;
       if (this.wroc && this.wroc.isConnected) this.wroc.focus({preventScroll: true});
@@ -704,12 +707,15 @@
       this.$('.arkusz').scrollTop = 0;
     }
     zTrasy(p) {
-      const w = this.wroc, a = this.$('.arkusz');
+      const w = this.wroc, nr = this.nr, gora = this.$('.arkusz').scrollTop;
       this.miejsce(p);
       this.wroc = w;
-      a.classList.add('zt');
-      a.scrollTop = 0;
-      a.querySelector('.zam').insertAdjacentHTML('beforebegin', `<button class="zam wstecz" data-r="${this.nr}" aria-label="${s('doTrasy')}"><span>${svg(LEWO)}</span></button>`);
+      this.powrot = () => {
+        this.trasa(nr);
+        this.wroc = w;
+        this.$('.arkusz').style.animation = 'none';
+        this.$('.arkusz').scrollTop = gora;
+      };
     }
     miejsce(p) {
       const f = prognoza && prognoza[blisko(p)];
@@ -719,26 +725,93 @@
         <dl>${p.s ? `<div><dt>${s(termin(p) ? 'kiedy' : 'sezon')}</dt><dd>${okresy(p).map(([a, b]) => s('okres')(a, b)).join(',<br>')}</dd></div>` : ''}<div><dt>${s('naMiejscu')}</dt><dd>${p.d}</dd></div><div><dt>${s('dobre')}</dt><dd>${p.w.map(x => s('w')[x]).join(', ')}</dd></div>${f ? `<div><dt>${s('wOkolicy')(NIEDZ)}</dt><dd>${f.t}°C, ${s('aura')[f.slowo]}</dd></div>` : ''}</dl>
         <div class="a-b"><a class="glowny" target="_blank" rel="noopener" href="${IOS ? `https://maps.apple.com/?daddr=${p.la},${p.lo}&dirflg=d` : `https://www.google.com/maps/dir/?api=1&destination=${p.la},${p.lo}&travelmode=driving`}">${s('nawiguj')}</a>${p.u ? `<a target="_blank" rel="noopener" href="${esc(p.u)}">${s('strona')}${svg(DROGA)}</a>` : ''}</div>`, 'm', p.n);
     }
-    wyszukaj() {
-      this.q = '';
+    wyszukaj(q = '', az = false) {
+      this.q = q;
+      this.az = az;
+      if (!az) this.azGora = 0;
       this.otworz(`<h2>${s('posw')}</h2><label class="pole">${svg(LUPA)}<input type="search" autocomplete="off" placeholder="${s('np')}" aria-label="${s('posw')}"><button class="czysc" aria-label="${s('czysc')}" hidden><span>${svg(X)}</span></button></label>
-        <div class="wyniki" aria-live="polite"></div>`, 's', s('wyszukiwarka'));
+        <div class="wyniki" aria-live="polite"></div>`, 's szuk', s('wyszukiwarka'));
+      this.$('.arkusz input').value = q;
       this.wyniki();
+    }
+    trafienia(q, pula) {
+      const slowa = q.split(/[\s-]+/).filter(Boolean), traf = s => { const a = s.split(/[\s-]+/); return slowa.every(x => a.some(y => y.startsWith(x))); };
+      const kats = q.length < 3 ? [] : Object.keys(KAT).filter(id => traf(bez(kat(id))));
+      return {kats, traf, l: pula.filter(p => kats.includes(p.c) || traf(p.tag) || traf(p.naz) || traf(p.pl) || (p.rodz === 'termy' && traf(jez === 'en' ? 'hot springs' : 'gorace zrodla')))};
     }
     wyniki() {
       const q = bez(this.q.trim()), pula = P.filter(p => p.m <= 120);
-      const slowa = q.split(/[\s-]+/).filter(Boolean), traf = s => { const a = s.split(/[\s-]+/); return slowa.every(x => a.some(y => y.startsWith(x))); };
       let h = '';
+      const a = this.$('.arkusz'), lista = this.az && q.length < 2;
       this.$('.czysc').hidden = q.length < 2;
+      this.$('.wyniki').setAttribute('aria-live', q.length < 2 ? 'off' : 'polite');
+      a.classList.toggle('az', lista);
+      a.classList.toggle('cofa', this.az);
+      if (this.az && !this.$('.wstecz')) this.$('.zam').insertAdjacentHTML('beforebegin', WSTECZ());
+      if (!this.az && this.$('.wstecz')) this.$('.wstecz').remove();
+      if (lista) return this.alfabet(pula);
+      if (q.length < 2) return this.tagiNaStart(pula);
       if (q.length >= 2) {
-        const kats = q.length < 3 ? [] : Object.keys(KAT).filter(id => traf(bez(kat(id))));
+        const {kats, traf, l} = this.trafienia(q, pula);
         const tagi = [...new Set(pula.filter(p => traf(p.tag)).map(p => p.t))].sort((a, b) => a.localeCompare(b, jez));
-        const l = pula.filter(p => kats.includes(p.c) || traf(p.tag) || traf(p.naz) || traf(p.pl) || (p.rodz === 'termy' && traf(jez === 'en' ? 'hot springs' : 'gorace zrodla'))).sort((a, b) => a.m - b.m);
+        l.sort((a, b) => a.m - b.m);
         const pod = [...kats.map(id => [kat(id), pula.filter(p => p.c === id).length]), ...tagi.map(t => [t, pula.filter(p => p.t === t).length])].filter(([, n]) => n);
         h = (pod.length ? `<div class="tagi">${pod.map(([t, n]) => `<button data-t="${esc(t)}">${esc(t)} <small>${n}</small></button>`).join('')}</div>` : '')
           + (l.length ? `<p class="ile">${s('ile')(miejsc(l.length), 120)}</p><ul>${l.map(p => poz(p)).join('')}</ul>` : `<p class="pusto">${s('nic')(120)}</p>`);
       }
       this.$('.wyniki').innerHTML = h;
+    }
+    tagiNaStart(pula) {
+      const w = this.$('.wyniki'), a = this.$('.arkusz'), ile = new Map(), teraz = new Map(), kolej = [], reszta = [];
+      pula.forEach(p => { if (!ile.has(p.t)) { const l = pula.filter(x => x.t === p.t), n = l.filter(naTeraz).length; ile.set(p.t, this.trafienia(bez(p.t), pula).l.length); teraz.set(p.t, n * 2 >= l.length ? n : 0); } });
+      const wg = Object.keys(KAT).map(id => [...new Set(pula.filter(p => p.c === id).map(p => p.t))].sort((x, y) => teraz.get(y) - teraz.get(x) || ile.get(y) - ile.get(x) || x.localeCompare(y, jez)));
+      for (let i = 0; wg.some(l => l[i]); i++) wg.forEach(l => { const t = l[i], k = teraz.get(t) ? kolej : reszta; if (t && !k.includes(t)) k.push(t); });
+      kolej.push(...reszta);
+      w.innerHTML = '';
+      a.scrollTop = 0;
+      for (let n = Math.min(kolej.length, 48); n > 0; n--) {
+        w.innerHTML = `<p class="ile">${s('wybierz')}</p><div class="tagi">${kolej.slice(0, n).sort((x, y) => x.localeCompare(y, jez)).map(t => `<button data-t="${esc(t)}">${esc(t)} <small>${ile.get(t)}</small></button>`).join('')}</div><button class="wszystkie">${s('wszystkie')}</button>`;
+        if (n <= 6 || a.scrollHeight <= a.clientHeight + 1) break;
+      }
+    }
+    alfabet(pula) {
+      const ile = new Map(), g = new Map(), w = this.$('.wyniki');
+      pula.forEach(p => { if (!ile.has(p.t)) ile.set(p.t, [this.trafienia(bez(p.t), pula).l.length, kat(p.c)]); });
+      const wiersz = (n, pod, l) => `<li><button data-t="${esc(n)}"><span>${esc(n)}<small>${esc(pod)}</small></span><em>${miejsc(l)}</em></button></li>`;
+      const l = [...Object.keys(KAT).map(id => [kat(id), this.trafienia(bez(kat(id)), pula).l.length]).filter(([, n]) => n).map(([n, i]) => [n, wiersz(n, s('glowna'), i)]),
+        ...[...ile].map(([t, [i, k]]) => [t, wiersz(t, k, i)]), ...pula.map(p => [p.n, poz(p)])].sort((x, y) => x[0].localeCompare(y[0], jez));
+      l.forEach(([n, h]) => { const c = bez(n)[0].toUpperCase(), z = /[A-Z]/.test(c) ? c : '#'; g.set(z, (g.get(z) || '') + h); });
+      const lit = [...g.keys()].sort((x, y) => (x === '#') - (y === '#') || (x < y ? -1 : 1));
+      w.innerHTML = `<div class="az-l">${lit.map(z => `<section data-z="${z}"><h3>${z}</h3><ul>${g.get(z)}</ul></section>`).join('')}</div><div class="litery" role="group" aria-label="${s('litery')}">${lit.map(z => `<button data-lit="${z}">${z}</button>`).join('')}</div>`;
+      const lista = w.querySelector('.az-l'), szyna = w.querySelector('.litery');
+      lista.scrollTop = this.azGora;
+      lista.addEventListener('scroll', () => { this.azGora = lista.scrollTop; }, {passive: true});
+      const tu = e => { const b = szyna.getRootNode().elementFromPoint(e.clientX, e.clientY); if (b && b.dataset && b.dataset.lit) this.doLitery(b.dataset.lit); };
+      szyna.addEventListener('pointerdown', e => { szyna.setPointerCapture(e.pointerId); tu(e); });
+      szyna.addEventListener('pointermove', e => { if (szyna.hasPointerCapture(e.pointerId)) tu(e); });
+    }
+    doLitery(z) {
+      const l = this.$('.az-l');
+      l.scrollTop = l.querySelector(`[data-z="${z}"]`).offsetTop;
+    }
+    zSzukania(p) {
+      const w = this.wroc, z = {q: this.q, az: this.az, gora: this.$('.arkusz').scrollTop, w};
+      this.miejsce(p);
+      this.wroc = w;
+      this.powrot = () => this.doSzukania(z);
+    }
+    doSzukania({q, az, gora, w}) {
+      this.wyszukaj(q, az);
+      this.wroc = w;
+      const a = this.$('.arkusz');
+      a.style.animation = 'none';
+      a.scrollTop = gora;
+    }
+    wstecz() {
+      if (this.q.trim().length < 2) this.az = false;
+      this.q = this.$('.arkusz input').value = '';
+      this.wyniki();
+      this.$('.zam').focus({preventScroll: true});
     }
     ustawienia() {
       this.otworz(`<h2>${s('ustaw')}</h2><p class="ile">${s('wIos')}</p><div class="wiersze">
@@ -751,9 +824,12 @@
       const b = e.target.closest('button, .cien');
       if (!b || b.matches('.uchwyt')) return;
       const d = b.dataset;
-      if (d.r) { const w = this.wroc, z = b.matches('.wstecz'); this.trasa(+d.r); if (z) this.wroc = w; }
+      if (d.r) this.trasa(+d.r);
+      else if (b.matches('.wstecz')) this.wstecz();
       else if (b.matches('.cien, .zam')) this.zamknij();
-      else if (b.matches('.czysc')) { this.q = this.$('input').value = ''; this.wyniki(); this.$('input').focus({preventScroll: true}); }
+      else if (b.matches('.wszystkie')) { this.az = true; this.azGora = 0; this.wyniki(); this.$('.wstecz').focus({preventScroll: true}); }
+      else if (d.lit) this.doLitery(d.lit);
+      else if (b.matches('.czysc')) { this.q = this.$('input').value = ''; this.wyniki(); this.$(this.pisze ? 'input' : '.zam').focus({preventScroll: true}); }
       else if (b.matches('.logo')) this.odNowa();
       else if (b.matches('.szukaj')) this.wyszukaj();
       else if (b.matches('.ustaw')) this.ustawienia();
@@ -771,9 +847,10 @@
       else if (d.w) { st.pog = d.w; dopasuj(); this.pokaz(); }
       else if (d.q) this.obok(this.grupy[d.q]);
       else if (d.p && b.closest('.arkusz.t')) this.zTrasy(P[d.p]);
+      else if (d.p && b.closest('.arkusz.szuk')) this.zSzukania(P[d.p]);
       else if (d.p) this.miejsce(P[d.p]);
       else if (d.k) { st.kat = st.kat === d.k ? null : d.k; this.kategorie(P.filter(widac)); this.$(`[data-k="${d.k}"]`).focus({preventScroll: true}); }
-      else if (d.t) { this.q = d.t; this.$('input').value = d.t; this.wyniki(); }
+      else if (d.t) { this.pisze = false; this.q = d.t; this.$('input').value = d.t; this.wyniki(); this.$('.arkusz').scrollTop = 0; }
       else if (b.matches('.los') && st.zostaly) { this.losujInne(); this.pokaz(); this.$('.los').focus({preventScroll: true}); }
       else if (d.l) { this.doLosowania(+d.l); (this.$(`.kroki [aria-label="${b.getAttribute('aria-label')}"]:not(:disabled)`) || this.$('.kroki button:not(:disabled)')).focus({preventScroll: true}); }
     }
@@ -783,6 +860,7 @@
     const o = okresy(p), m = o.map(x => x[0]).sort((a, b) => (a - MIES + 12) % 12 - (b - MIES + 12) % 12)[0];
     return termin(p) ? s('impreza')(...o[0]) : s('sezonOd')(m);
   };
+  const WSTECZ = () => `<button class="zam wstecz" aria-label="${s('wroc')}"><span>${svg(LEWO)}</span></button>`;
   const poz = (p, g) => `<li><button data-p="${p.i}"><span>${esc(p.n)}<small>${esc(p.t)}</small>${dopisek(p) ? `<small class="sez">${dopisek(p)}</small>` : ''}</span>${g || `<b>${p.m} min</b>`}</button></li>`;
   function ustawProg(m) {
     if (m === st.prog) return;

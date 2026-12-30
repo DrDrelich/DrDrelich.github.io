@@ -148,7 +148,7 @@ li button { justify-content: space-between; } .kat li button { padding-left: 52p
 li button > span { font-weight: 600; }
 li small { display: block; font-weight: 400; font-size: calc(15px * var(--ts)); color: var(--cichy); }
 li .sez { font-size: calc(13px * var(--ts)); font-weight: 600; color: var(--akcent-t); }
-li b { white-space: nowrap; } li em { font-size: calc(15px * var(--ts)); color: var(--cichy); }
+li b { white-space: nowrap; } li em { white-space: nowrap; font-size: calc(15px * var(--ts)); color: var(--cichy); }
 .wiersze > * { position: relative; width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 16px; text-align: left; font-size: calc(17px * var(--ts)); }
 .wiersze > * + *::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 1px; background: var(--kres); }
 .wiersze b { font-weight: 500; color: var(--akcent-t); } .wiersze em { color: var(--cichy); } .wiersze strong { font-weight: 600; } .wiersze .ik { width: 20px; height: 20px; color: var(--cichy); }
@@ -174,7 +174,7 @@ li b { white-space: nowrap; } li em { font-size: calc(15px * var(--ts)); color: 
 .arkusz dl div + div { border-top: 1px solid var(--kres); }
 .arkusz dd { color: var(--cichy); text-align: right; }
 .arkusz h3 { margin: 20px 0 8px; font-size: calc(17px * var(--ts)); font-weight: 600; } .arkusz h3 small { font-size: calc(15px * var(--ts)); font-weight: 400; color: var(--cichy); }
-.zam.wstecz { right: auto; left: 12px; } .zt .a-t { min-height: 28px; margin-top: -13px; padding-left: 40px; }
+.zam.wstecz { right: auto; left: 12px; }
 .a-b { display: grid; gap: 10px; margin-top: 18px; }
 .a-b a { min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 25px; font-size: calc(17px * var(--ts)); font-weight: 600; text-decoration: none; background: var(--lista); box-shadow: inset 0 0 0 1px var(--tekst); color: inherit; }
 .a-b .glowny { box-shadow: none; background: var(--glowny); color: var(--glowny-t); } .a-b .ik { width: 18px; height: 18px; stroke-width: 2.2; }
@@ -191,6 +191,15 @@ li b { white-space: nowrap; } li em { font-size: calc(15px * var(--ts)); color: 
 .tagi button { position: relative; min-height: 36px; padding: 0 14px; border-radius: 18px; font-size: calc(15px * var(--ts)); font-weight: 600; white-space: nowrap; background: var(--lista); }
 .tagi button::after { content: ""; position: absolute; inset: -4px 0; }
 .tagi button:active { background: var(--ton); } .tagi small { font-size: inherit; font-weight: 400; color: var(--cichy); }
+.ile + .tagi { margin-top: 0; }
+.wszystkie { display: block; min-height: 44px; margin: 10px auto 0; padding: 0 16px; font-size: calc(17px * var(--ts)); font-weight: 600; color: var(--akcent-t); }
+.arkusz.szuk h2 { margin: -13px 0 23px; padding: 0 40px; font-size: 22px; text-align: center; white-space: nowrap; pointer-events: none; }
+.arkusz.az { display: flex; flex-direction: column; overflow: hidden; } .arkusz.az > * { flex: none; } .arkusz.az::after { flex: none; margin-top: -40px; }
+.arkusz.az .wyniki { position: relative; flex: 1; min-height: 0; margin: 10px -16px 0; }
+.az-l { position: relative; height: 100%; overflow: auto; scrollbar-width: none; overscroll-behavior: contain; padding: 0 34px 40px 16px; }
+.az-l h3 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 8px 4px; background: var(--panel); }
+.litery { position: absolute; top: 0; right: 0; bottom: 34px; width: 34px; display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; }
+.litery button { flex: 1; min-height: 0; display: grid; place-items: center; font-size: 12px; line-height: 1; font-weight: 600; color: var(--akcent-t); }
 .ile { margin: 18px 4px 8px; font-size: calc(15px * var(--ts)); color: var(--cichy); }
 .arkusz li button::before { left: 16px; } .arkusz li:first-child button::before { display: none; }
 
