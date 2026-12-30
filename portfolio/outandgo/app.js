@@ -56,7 +56,7 @@
       trasy: 'Weekendowe Trasy z Krakowa', trasa: 'Trasa weekendowa', razem: (n, d) => `<b>ok. ${n} km</b> autem ${d === 1 ? 'w jeden dzień' : 'przez dwa dni'}, od środka Krakowa`, ileDni: d => d === 1 ? '1 dzień' : '2 dni', dowolny: 'Sobota lub niedziela', sob: 'Sobota', nd: 'Niedziela', potem: 'potem', lub: 'lub',
       gps: 'Odśwież moją lokalizację', gpsBrak: 'Brak lokalizacji, spróbuj ponownie', gpsSzuka: 'Ustalam lokalizację', wszystkie: 'Wszystkie', sucho: 'Sucho', deszcz: 'Deszcz', upal: 'Upał', zima: 'Zima',
       do: (m, n) => `do ${m} minut, ${n}`, minut: 'minut', brakKart: 'Przy tych ustawieniach nie ma tu jeszcze miejsc. Rozciągnij okrąg albo zmień pogodę.', daleko: 'W zasięgu 120 minut od Ciebie nie ma jeszcze miejsc z naszej bazy. Na razie obejmuje ona Kraków i okolice.',
-      poprz: 'Poprzednie losowanie', nast: 'Następne losowanie', krok: (n, z) => `Losowanie ${n} z ${z}`, losuj: 'Losuj inne', dwa: 'Jeszcze 2 losowania dziś', jeden: 'Ostatnie losowanie na dziś', koniec: 'Następne losowanie za 24h.<br>Wybierz z propozycji lub szukaj po swojemu.', obok: 'Miejsca w tym punkcie', posw: 'Szukaj po swojemu', brak: 'brak', zamknij: 'Zamknij', czysc: 'Wyczyść pole', pokazWsz: 'Pokaż wszystkie', wybierz: 'Wybierz lub wpisz szukaną frazę', wroc: 'Wróć', litery: 'Litery', glowna: 'Kategoria główna',
+      poprz: 'Poprzednie losowanie', nast: 'Następne losowanie', krok: (n, z) => `Losowanie ${n} z ${z}`, losuj: 'Losuj inne', dwa: 'Jeszcze 2 losowania dziś', jeden: 'Ostatnie losowanie na dziś', koniec: 'Następne losowanie za 24h.<br>Wybierz z propozycji lub szukaj po swojemu.', obok: 'Miejsca w tym punkcie', posw: 'Szukaj po swojemu', brak: 'brak', zamknij: 'Zamknij', czysc: 'Wyczyść pole', pokazWsz: 'Pokaż wszystkie', wybierz: 'Wybierz lub wpisz szukaną frazę', wroc: 'Wróć', litery: 'Litery', doLit: z => z === '#' ? 'Przejdź do cyfr' : `Przejdź do litery ${z}`, cyfry: 'Cyfry', glowna: 'Kategoria główna',
       autem: 'autem w jedną stronę, bez korków', odKrakowa: m => `<b>${m}</b> autem z Krakowa, bez korków`, odPunktu: (m, n) => m ? `<b>${m}</b> autem od poprzedniego punktu: ${n}` : `<b>Tuż obok</b> poprzedniego punktu: ${n}`, odSoboty: (m, n) => `<b>${m}</b> autem od ostatniego punktu w sobotę: ${n}`, naMiejscu: 'Na miejscu', dobre: 'Dobre na', w: {s: 'sucho', d: 'deszcz', u: 'upał', z: 'zimę'}, wOkolicy: n => `W ${n ? 'niedzielę' : 'sobotę'} w okolicy`, nawiguj: 'Nawiguj', strona: 'Strona WWW miejsca',
       sezon: 'Sezon', kiedy: 'Termin', sezonOd: m => `Sezon od ${MIESIACE.od[m - 1]}`, impreza: (a, b) => a === b ? `Impreza w ${MIESIACE.w[a - 1]}` : `Impreza od ${MIESIACE.od[a - 1]}`, okres: (a, b) => a === b ? MIESIACE.pl[a - 1] : `${MIESIACE.pl[a - 1]}–${MIESIACE.pl[b - 1]}`,
       np: 'Np. zamek, termy, jaskinia', wyszukiwarka: 'Wyszukiwarka', ile: (n, m) => `${n} do ${m} minut`, nic: m => `Nic nie pasuje w zasięgu ${m} minut. Spróbuj krótszego albo innego słowa.`,
@@ -76,7 +76,7 @@
       trasy: 'Weekend Routes from Kraków', trasa: 'Weekend route', razem: (n, d) => `<b>about ${n} km</b> by car ${d === 1 ? 'in one day' : 'over two days'}, from central Kraków`, ileDni: d => d === 1 ? '1 day' : '2 days', dowolny: 'Saturday or Sunday', sob: 'Saturday', nd: 'Sunday', potem: 'then', lub: 'or',
       gps: 'Refresh my location', gpsBrak: 'No location, try again', gpsSzuka: 'Finding your location', wszystkie: 'All', sucho: 'Dry', deszcz: 'Rain', upal: 'Heat', zima: 'Winter',
       do: (m, n) => `up to ${m} minutes, ${n}`, minut: 'minutes', brakKart: 'No places match these settings yet. Stretch the circle or change the weather.', daleko: 'There are no places from our list within 120 minutes of you yet. For now it covers Kraków and the area around it.',
-      poprz: 'Previous draw', nast: 'Next draw', krok: (n, z) => `Draw ${n} of ${z}`, losuj: 'Draw Again', dwa: '2 more draws today', jeden: 'Last draw for today', koniec: 'Next draw in 24h.<br>Pick one of these or search your way.', obok: 'Places Here', posw: 'Search Your Way', brak: 'none', zamknij: 'Close', czysc: 'Clear search', pokazWsz: 'Show all', wybierz: 'Pick a tag or type your search', wroc: 'Back', litery: 'Letters', glowna: 'Main category',
+      poprz: 'Previous draw', nast: 'Next draw', krok: (n, z) => `Draw ${n} of ${z}`, losuj: 'Draw Again', dwa: '2 more draws today', jeden: 'Last draw for today', koniec: 'Next draw in 24h.<br>Pick one of these or search your way.', obok: 'Places Here', posw: 'Search Your Way', brak: 'none', zamknij: 'Close', czysc: 'Clear search', pokazWsz: 'Show all', wybierz: 'Pick a tag or type your search', wroc: 'Back', litery: 'Letters', doLit: z => z === '#' ? 'Go to numbers' : `Go to letter ${z}`, cyfry: 'Numbers', glowna: 'Main category',
       autem: 'by car one way, without traffic', odKrakowa: m => `<b>${m}</b> by car from Kraków, without traffic`, odPunktu: (m, n) => m ? `<b>${m}</b> by car from the previous stop: ${n}` : `<b>Right next to</b> the previous stop: ${n}`, odSoboty: (m, n) => `<b>${m}</b> by car from the last stop on Saturday: ${n}`, naMiejscu: 'Time there', dobre: 'Good for', w: {s: 'dry days', d: 'rain', u: 'heat', z: 'winter'}, wOkolicy: n => `${n ? 'Sunday' : 'Saturday'} weather`, nawiguj: 'Navigate', strona: 'Place Website',
       sezon: 'Season', kiedy: 'When', sezonOd: m => `Season from ${MIESIACE.en[m - 1]}`, impreza: (a, b) => a === b ? `Event in ${MIESIACE.en[a - 1]}` : `Event from ${MIESIACE.en[a - 1]}`, okres: (a, b) => a === b ? MIESIACE.en[a - 1] : `${MIESIACE.en[a - 1]}–${MIESIACE.en[b - 1]}`,
       np: 'E.g. castle, thermal baths, cave', wyszukiwarka: 'Search', ile: (n, m) => `${n} within ${m} minutes`, nic: m => `Nothing matches within ${m} minutes. Try a shorter or different word.`,
@@ -794,13 +794,22 @@
         ...[...ile].map(([t, [i, k]]) => [t, wiersz(t, k, i)]), ...pula.map(p => [p.n, poz(p)])].sort((x, y) => x[0].localeCompare(y[0], jez));
       l.forEach(([n, h]) => { const c = bez(n)[0].toUpperCase(), z = /[A-Z]/.test(c) ? c : '#'; g.set(z, (g.get(z) || '') + h); });
       const lit = [...g.keys()].sort((x, y) => (x === '#') - (y === '#') || (x < y ? -1 : 1));
-      w.innerHTML = `<div class="az-l">${lit.map(z => `<section data-z="${z}"><h3>${z}</h3><ul>${g.get(z)}</ul></section>`).join('')}</div><div class="litery" role="group" aria-label="${s('litery')}">${lit.map(z => `<button data-lit="${z}">${z}</button>`).join('')}</div>`;
+      w.innerHTML = `<div class="litery" role="group" aria-label="${s('litery')}">${lit.map(z => `<button data-lit="${z}" aria-label="${s('doLit')(z)}">${z}</button>`).join('')}</div><div class="az-l">${lit.map(z => `<section data-z="${z}"><h3 tabindex="-1"${z === '#' ? ` aria-label="${s('cyfry')}"` : ''}>${z}</h3><ul>${g.get(z)}</ul></section>`).join('')}</div>`;
       const lista = w.querySelector('.az-l'), szyna = w.querySelector('.litery');
       lista.scrollTop = this.azGora;
       lista.addEventListener('scroll', () => { this.azGora = lista.scrollTop; }, {passive: true});
-      const tu = e => { const b = szyna.getRootNode().elementFromPoint(e.clientX, e.clientY); if (b && b.dataset && b.dataset.lit) this.doLitery(b.dataset.lit); };
+      let ost = '';
+      const tu = e => { const b = szyna.getRootNode().elementFromPoint(e.clientX, e.clientY); if (b && b.dataset && b.dataset.lit) this.doLitery(ost = b.dataset.lit); };
       szyna.addEventListener('pointerdown', e => { szyna.setPointerCapture(e.pointerId); tu(e); });
       szyna.addEventListener('pointermove', e => { if (szyna.hasPointerCapture(e.pointerId)) tu(e); });
+      szyna.addEventListener('click', e => {
+        const z = e.detail && ost || e.target.dataset.lit;
+        if (!z) return;
+        e.stopPropagation();
+        ost = '';
+        this.doLitery(z);
+        lista.querySelector(`[data-z="${z}"] h3`).focus({preventScroll: true});
+      });
     }
     doLitery(z) {
       const l = this.$('.az-l');
@@ -840,7 +849,6 @@
       else if (b.matches('.wstecz')) this.wstecz();
       else if (b.matches('.cien, .zam')) this.zamknij();
       else if (b.matches('.wszystkie')) { this.az = true; this.azGora = 0; this.wyniki(); this.$('.wstecz').focus({preventScroll: true}); }
-      else if (d.lit) this.doLitery(d.lit);
       else if (b.matches('.czysc')) { this.q = this.$('input').value = ''; this.wyniki(); this.$(this.pisze ? 'input' : '.zam').focus({preventScroll: true}); }
       else if (b.matches('.logo')) this.odNowa();
       else if (b.matches('.szukaj')) this.wyszukaj();

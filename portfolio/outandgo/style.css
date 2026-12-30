@@ -199,7 +199,8 @@ li b { white-space: nowrap; } li em { white-space: nowrap; font-size: calc(15px 
 .arkusz.az .wyniki { position: relative; flex: 1; min-height: 0; margin: 10px -16px 0; }
 .az-l { position: relative; height: 100%; overflow: auto; scrollbar-width: none; overscroll-behavior: contain; padding: 0 34px 40px 16px; }
 .az-l h3 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 8px 4px; background: var(--panel); }
-.litery { position: absolute; top: 0; right: 0; bottom: 34px; width: 34px; display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; }
+.az-l h3:focus { outline: none; }
+.litery { position: absolute; z-index: 2; top: 0; right: 0; bottom: 34px; width: 34px; display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; }
 .litery button { flex: 1; min-height: 0; display: grid; place-items: center; font-size: 12px; line-height: 1; font-weight: 600; color: var(--akcent-t); }
 .ile { margin: 18px 4px 8px; font-size: calc(15px * var(--ts)); color: var(--cichy); }
 .arkusz li button::before { left: 16px; } .arkusz li:first-child button::before { display: none; }
