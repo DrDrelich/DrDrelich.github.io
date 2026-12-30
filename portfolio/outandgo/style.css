@@ -169,7 +169,7 @@ li b { white-space: nowrap; } li em { white-space: nowrap; font-size: calc(15px 
 .arkusz.o { max-height: calc(var(--h) - var(--od-gory)); } .arkusz:is(.u, .o) .ile { margin-top: 0; } .arkusz.u .uwaga { margin: 12px 4px 0; }
 .arkusz.s h2 { margin: -4px 4px 14px; font-size: calc(22px * var(--ts)); }
 .a-cz { margin-top: 8px; font-size: calc(15px * var(--ts)); color: var(--cichy); } .a-cz b { color: var(--tekst); font-size: calc(17px * var(--ts)); }
-.a-o { margin-top: 14px; font-size: calc(15px * var(--ts)); }
+.a-o { margin-top: 14px; font-size: calc(15px * var(--ts)); } .a-g { margin-top: 8px; font-weight: 600; }
 .arkusz dl { margin-top: 16px; padding: 0 16px; border-radius: 26px; background: var(--lista); }
 .arkusz dl div { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; font-size: calc(17px * var(--ts)); }
 .arkusz dl div + div { border-top: 1px solid var(--kres); }
