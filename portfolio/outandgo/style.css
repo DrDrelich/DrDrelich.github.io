@@ -57,6 +57,7 @@ em { font-style: normal; }
 .wybrane button::after { content: ""; position: absolute; inset: -6px; }
 .wybrane .ik { width: 20px; height: 20px; }
 .uchwyt { position: absolute; left: 0; top: 0; width: 44px; height: 44px; display: grid; place-items: center; touch-action: none; cursor: ew-resize; border-radius: 50%; }
+.uchwyt.palcem { outline: none; }
 .uchwyt::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #AFDAF5; box-shadow: 0 0 0 2px #15161B; }
 .uchwyt .ik { position: relative; width: 20px; height: 20px; color: #15161B; stroke-width: 2.4; }
 .gora { position: absolute; left: 20px; right: 16px; top: 56px; display: flex; align-items: center; justify-content: space-between; }

@@ -52,7 +52,7 @@
   const CZAS = {'2–3 godz.': '2–3 hours', 'Pół dnia': 'Half a day', 'Cały dzień': 'Full day', '1–2 dni': '1–2 days'};
   const SLOWA = {
     pl: {
-      haslo: 'Wyjedź. Odkrywaj.', reset: 'Out&Go, zacznij od nowa', szukaj: 'Szukaj', ustaw: 'Ustawienia', zasieg: 'Zasięg dojazdu', panel: 'Zmień wysokość panelu', pogoda: 'Pogoda', trzy: 'Wyjazdowe pomysły', zKrakowa: 'Wyjazd z Krakowa', zMiejsca: 'Wyjazd z Twojej lokalizacji', kategorie: 'Wszystkie kategorie',
+      haslo: 'Wyjedź. Odkrywaj.', reset: 'Out&Go, zacznij od nowa', szukaj: 'Szukaj', ustaw: 'Ustawienia', zasieg: 'Zasięg dojazdu', panel: 'Zmień wysokość panelu', pogoda: 'Pogoda', trzy: 'Odjazdowe pomysły', zKrakowa: 'Wyjazd z Krakowa', zMiejsca: 'Wyjazd z Twojej lokalizacji', kategorie: 'Wszystkie kategorie',
       trasy: 'Weekendowe Trasy z Krakowa', trasa: 'Trasa weekendowa', razem: (n, d) => `<b>ok. ${n} km</b> autem ${d === 1 ? 'w jeden dzień' : 'przez dwa dni'}, od środka Krakowa`, ileDni: d => d === 1 ? '1 dzień' : '2 dni', dowolny: 'Sobota lub niedziela', sob: 'Sobota', nd: 'Niedziela', potem: 'potem', lub: 'lub',
       gps: 'Odśwież moją lokalizację', gpsBrak: 'Brak lokalizacji, spróbuj ponownie', gpsSzuka: 'Ustalam lokalizację', wszystkie: 'Wszystkie', sucho: 'Sucho', deszcz: 'Deszcz', upal: 'Upał', zima: 'Zima',
       do: (m, n) => `do ${m} minut, ${n}`, minut: 'minut', brakKart: 'Przy tych ustawieniach nie ma tu jeszcze miejsc. Rozciągnij okrąg albo zmień pogodę.', daleko: 'W zasięgu 120 minut od Ciebie nie ma jeszcze miejsc z naszej bazy. Na razie obejmuje ona Kraków i okolice.',
@@ -156,7 +156,7 @@
   const MIES = TERAZ.getMonth() + 1;
   const okresy = p => p.s ? p.s.flatMap((a, i) => i % 2 ? [] : [[a, p.s[i + 1]]]) : [];
   const sezon = p => !p.s || okresy(p).some(([a, b]) => a <= b ? MIES >= a && MIES <= b : MIES >= a || MIES <= b);
-  const st = {prog: 90, pog: 'w', trzy: [], byly: new Set(), zostaly: 2, nr: 0, losowania: [], widok: {}, kat: null, stan: 'szuka', gps: false, zapas: ''};
+  const st = {prog: 120, pog: 'w', trzy: [], byly: new Set(), zostaly: 2, nr: 0, losowania: [], widok: {}, kat: null, stan: 'szuka', gps: false, zapas: ''};
   const termin = p => /^(festiwale|imprezy lokalne|wydarzenia sezonowe)$/.test(p.rodz);
   const ZIMA = [12, 1, 2].includes(MIES), naTeraz = p => sezon(p) && (!ZIMA || p.w.includes('z'));
   const wZasiegu = (p, m) => p.m <= (m === 120 ? 130 : m);
@@ -372,7 +372,7 @@
     }
     odNowa() {
       if (st.stan !== 'jest') { znajdz(); return; }
-      Object.assign(st, {prog: 90, pog: 'w', trzy: [], zostaly: 2, nr: 0, losowania: [], widok: {}, kat: null});
+      Object.assign(st, {prog: 120, pog: 'w', trzy: [], zostaly: 2, nr: 0, losowania: [], widok: {}, kat: null});
       st.byly.clear();
       this.q = '';
       this.trzy = [];
@@ -652,6 +652,7 @@
       let d = null;
       u.addEventListener('pointerdown', e => {
         e.preventDefault();
+        u.classList.add('palcem');
         u.focus({preventScroll: true});
         u.setPointerCapture(e.pointerId);
         const b = this.tel.getBoundingClientRect();
@@ -674,7 +675,9 @@
       const koniec = () => { if (d) { d = null; this.doProgu(); } };
       u.addEventListener('pointerup', koniec);
       u.addEventListener('pointercancel', koniec);
+      u.addEventListener('blur', () => u.classList.remove('palcem'));
       u.addEventListener('keydown', e => {
+        u.classList.remove('palcem');
         const k = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key];
         if (!k) return;
         e.preventDefault();
@@ -1043,14 +1046,10 @@
     const k = tel ? w / S.W : Math.min(1, (h - 48) / 852);
     S.k = k;
     S.H = tel ? Math.round(h / k) : 852;
-    S.wys = S.H < 640 ? 316 : S.H < 760 ? TEL.classList.contains('duzy-tekst') ? 300 : 362 : 378;
-    S.min = S.wys < 362 ? 227 : 247;
-    TEL.classList.toggle('niski', S.wys < 362);
-    if (S.H >= 760 && TEL.classList.contains('zapas')) { S.wys -= 86; S.min -= 16; }
-    if (S.H >= 760) S.wys -= 18;
-    const pasek = tel ? 42 : 0;
-    S.wys -= pasek;
-    S.min -= pasek;
+    const niski = S.H < 640 || (S.H < 760 && TEL.classList.contains('duzy-tekst')), pasek = tel ? 42 : 0;
+    TEL.classList.toggle('niski', niski);
+    S.wys = Math.max(316 - pasek, S.H - Math.min(447, Math.round(S.H * .525)));
+    S.min = (niski ? 227 : 247) - pasek;
     S.GORA = 104 - pasek;
     S.duzy = 62 - pasek;
     KOD.style.setProperty('--k', k);
