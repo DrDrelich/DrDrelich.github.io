@@ -1,5 +1,5 @@
 (async () => {
-  const DB = await fetch('dane/outgo.json?v=17').then(r => r.json());
+  const DB = await fetch('dane/outgo.json?v=18').then(r => r.json());
   const PROGI = [30, 60, 90, 120];
   let LA = 50.0614, LO = 19.9372, KX = 71.46, SRED = {30: 16, 60: 40, 90: 65, 120: 94}, SCIEZKA = {};
   const pamiec = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
@@ -53,7 +53,7 @@
   const SLOWA = {
     pl: {
       haslo: 'Wyjedź. Odkrywaj.', reset: 'Out&Go, zacznij od nowa', szukaj: 'Szukaj', ustaw: 'Ustawienia', zasieg: 'Zasięg dojazdu', panel: 'Zmień wysokość panelu', pogoda: 'Pogoda', trzy: 'Odjazdowe pomysły', zKrakowa: 'Wyjazd z Krakowa', zMiejsca: 'Wyjazd z Twojej lokalizacji', kategorie: 'Wszystkie kategorie',
-      trasy: 'Weekendowe Trasy z Krakowa', trasa: 'Trasa weekendowa', razem: (n, d) => `<b>ok. ${n} km</b> autem ${d === 1 ? 'w jeden dzień' : 'przez dwa dni'}, od środka Krakowa`, ileDni: d => d === 1 ? '1 dzień' : '2 dni', dowolny: 'Sobota lub niedziela', sob: 'Sobota', nd: 'Niedziela', potem: 'potem', lub: 'lub',
+      trasy: 'Weekendowe trasy z Krakowa', trasa: 'Trasa weekendowa', razem: (n, d) => `<b>ok. ${n} km</b> autem ${d === 1 ? 'w jeden dzień' : 'przez dwa dni'}, od środka Krakowa`, ileDni: d => d === 1 ? '1 dzień' : '2 dni', dowolny: 'Sobota lub niedziela', sob: 'Sobota', nd: 'Niedziela', potem: 'potem', lub: 'lub',
       gps: 'Odśwież moją lokalizację', gpsBrak: 'Brak lokalizacji, spróbuj ponownie', gpsSzuka: 'Ustalam lokalizację', wszystkie: 'Wszystkie', sucho: 'Sucho', deszcz: 'Deszcz', upal: 'Upał', zima: 'Zima',
       do: (m, n) => `do ${m} minut, ${n}`, minut: 'minut', brakKart: 'Przy tych ustawieniach nie ma tu jeszcze miejsc. Rozciągnij okrąg albo zmień pogodę.', daleko: 'W zasięgu 120 minut od Ciebie nie ma jeszcze miejsc z naszej bazy. Na razie obejmuje ona Kraków i okolice.',
       poprz: 'Poprzednie losowanie', nast: 'Następne losowanie', krok: (n, z) => `Losowanie ${n} z ${z}`, losuj: 'Losuj inne', dwa: 'Jeszcze 2 losowania dziś', jeden: 'Ostatnie losowanie na dziś', koniec: 'Następne losowanie za 24h.<br>Wybierz z propozycji lub szukaj po swojemu.', obok: 'Miejsca w tym punkcie', posw: 'Szukaj po swojemu', brak: 'brak', zamknij: 'Zamknij', czysc: 'Wyczyść pole', pokazWsz: 'Pokaż wszystkie', wybierz: 'Wybierz lub wpisz szukaną frazę', wroc: 'Wróć', litery: 'Litery', doLit: z => z === '#' ? 'Przejdź do cyfr' : `Przejdź do litery ${z}`, cyfry: 'Cyfry', glowna: 'Kategoria główna',
@@ -141,9 +141,88 @@
       pl: ['Podziemne skarby i skalne miasta', 'UNESCO i historia', 'Dla miłośników zabytków, geologii i spokojnych wycieczek. Bilety do kopalni kup wcześniej.', 'wyjazd o 8:30', 'wyjazd o 8:15'],
       en: ['Underground Treasures and Rock Towns', 'UNESCO and history', 'For fans of heritage, geology and quiet trips. Book mine tickets in advance.', 'leave at 8:30', 'leave at 8:15'],
       dni: [[['9:30', 'Kopalnia Soli Bochnia', 39], ['14:30', 'Zamek w Nowym Wiśniczu', 13]], [['10:00', 'Skamieniałe Miasto', 103], ['potem', 'Ścieżka w Koronach Drzew', 8], ['14:30', 'Muzeum Przyrodnicze w Ciężkowicach', 6]]]
+    },
+    {
+      km: 60, ik: '<path d="m10.400 3.500 7.900 4.400v8.800l-7.900 4.400-7.900-4.400V7.900ZM2.500 7.900l7.900 4.400 7.900-4.400M10.400 12.300v8.800"/>', sk: ['Sól i zamek', 'Salt and castle'],
+      pl: ['Sól i królewski zamek', 'Podziemia, tężnia i Niepołomice', 'Dla rodzin i na każdą pogodę, przez cały rok. Bilety do kopalni kup wcześniej.', 'wyjazd o 9:00'],
+      en: ['Salt and a Royal Castle', 'Underground halls, salt tower and Niepołomice', 'For families, in any weather and all year round. Book mine tickets in advance.', 'leave at 9:00'],
+      dni: [[['9:30', 'Kopalnia Soli Wieliczka', 21], ['potem', 'Karczma Halit', 3], ['potem', 'Tężnia w Wieliczce', 2], ['15:00', 'Zamek w Niepołomicach', 21]]]
+    },
+    {
+      km: 70, ik: KAT.akt[1], sk: ['Dolinki i Tyniec', 'Valleys and Tyniec'],
+      pl: ['Dolinki i klasztor nad Wisłą', 'Skały, łatwe spacery i zabytki', 'Dla spacerowiczów, którzy nie chcą długo jechać. Po deszczu na ścieżkach bywa błoto, weź pełne buty.', 'wyjazd o 9:15'],
+      en: ['Valleys and a Riverside Abbey', 'Rocks, easy walks and heritage', 'For walkers who prefer a short drive. Paths get muddy after rain, so wear closed shoes.', 'leave at 9:15'],
+      dni: [[['10:00', 'Dolina Będkowska', 38], ['12:30', 'Dolina Kobylańska', 13], ['15:00', 'Opactwo w Tyńcu', 25]]]
+    },
+    {
+      km: 140, ik: '<path d="M4 17V9h9v8M13 12h5.500a1.500 1.500 0 0 1 1.500 1.500V17M3 9h11M16.500 12V7.500M5 5h7v4M2.500 17h19"/><circle cx="7" cy="18.500" r="2"/><circle cx="16" cy="18.500" r="2"/>', sk: ['Rabka i parowozy', 'Rabka and trains'],
+      pl: ['Parowozy i wesołe miasteczko', 'Kolej, park rozrywki i uzdrowisko', 'Dla rodzin z młodszymi dziećmi. Rabkoland działa od kwietnia do października, przed wyjazdem sprawdź jego kalendarz.', 'wyjazd o 8:45'],
+      en: ['Steam Engines and Funfair Rides', 'Railway, amusement park and spa town', 'For families with younger children. Rabkoland is open from April to October, so check its calendar before you go.', 'leave at 8:45'],
+      dni: [[['10:00', 'Skansen w Chabówce', 63], ['11:30', 'Rabkoland', 9], ['potem', 'Park Zdrojowy w Rabce', 4]]]
+    },
+    {
+      km: 160, ik: '<path d="M3 5h5v4M21 5h-5v4M8 5c0 5-1 7-1 11M12 5v11M16 5c0 5 1 7 1 11M3 19.500c1.500 0 1.500 1.500 3 1.500s1.500-1.500 3-1.500 1.500 1.500 3 1.500 1.500-1.500 3-1.500 1.500 1.500 3 1.500 1.500-1.500 3-1.500"/>', sk: ['Zamek i wodospad', 'Castle and falls'],
+      pl: ['Mały Wawel i wodospad', 'Zamek, karczma i Beskidy', 'Dla osób, które lubią zabytki, dobrą kuchnię i krótki spacer w lesie. Zimą przy wodospadzie bywa ślisko.', 'wyjazd o 9:00'],
+      en: ['Little Wawel and a Waterfall', 'Castle, inn and the Beskids', 'For people who like heritage, good food and a short forest walk. It can be slippery by the waterfall in winter.', 'leave at 9:00'],
+      dni: [[['10:15', 'Zamek w Suchej Beskidzkiej', 66], ['potem', 'Karczma Rzym', 2], ['14:00', 'Wodospad na Mosornym Potoku', 38]]]
+    },
+    {
+      km: 160, ik: '<path d="M7 21V10H5.500V6H8v2h2.500V6h3v2H16V6h2.500v4H17v11ZM12 6V2.500l4 1.250L12 5M10 21v-4a2 2 0 0 1 4 0v4"/>', sk: ['Orle Gniazda', 'Eagles’ Nests'],
+      pl: ['Szlakiem Orlich Gniazd', 'Ruiny zamków i wapienne skały', 'Dla rodzin i fanów średniowiecza. Najlepiej od kwietnia do października, bo wtedy działa też park miniatur.', 'wyjazd o 8:30'],
+      en: ['On the Eagles’ Nests Trail', 'Castle ruins and limestone rocks', 'For families and fans of the Middle Ages. Best from April to October, when the miniature park is open too.', 'leave at 8:30'],
+      dni: [[['10:00', 'Zamek Ogrodzieniec', 85], ['potem', 'Miniatury w Ogrodzieńcu', 1], ['13:00', 'Okiennik Wielki', 16], ['15:00', 'Zamek Rabsztyn', 55]]]
+    },
+    {
+      km: 160, ik: '<path d="M8 21 11 7h2l3 14M9.500 14h5M8.800 18h6.400M13 9l7 12M4 21h17"/><circle cx="12" cy="5" r="2.500"/>', sk: ['Katowice', 'Katowice'],
+      pl: ['Czerwona cegła i nowe Katowice', 'Nikiszowiec, sztuka i architektura', 'Dla osób, które lubią miasta, zdjęcia i dobrą kawę. Dobra trasa na cały rok, także na deszcz.', 'wyjazd o 8:45'],
+      en: ['Red Brick and New Katowice', 'Nikiszowiec, art and architecture', 'For people who like cities, photos and good coffee. A good route all year, also in the rain.', 'leave at 8:45'],
+      dni: [[['10:00', 'Nikiszowiec', 59], ['potem', 'Cafe Byfyj', 0], ['12:30', 'Muzeum Śląskie', 8], ['potem', 'Strefa Kultury', 4]]]
+    },
+    {
+      km: 220, ik: '<path d="M12 21v-8M12 13c-4 0-6.500-2.500-6.500-5.500S8 2.500 12 2.500s6.500 2 6.500 5-2.500 5.500-6.500 5.500ZM12 16.500l3-2M5 21h14"/>', sk: ['Pszczyna i ogrody', 'Pszczyna, gardens'],
+      pl: ['Pałac, żubry i ogrody', 'Pszczyna i Goczałkowice', 'Dla rodzin i miłośników ogrodów. Zamek ma przerwę od grudnia do połowy stycznia, żubry są czynne cały rok.', 'wyjazd o 8:45'],
+      en: ['Palace, Bison and Gardens', 'Pszczyna and Goczałkowice', 'For families and garden lovers. The castle closes from December to mid-January, the bison park is open all year.', 'leave at 8:45'],
+      dni: [[['10:15', 'Zamek w Pszczynie', 81], ['potem', 'Pokazowa Zagroda Żubrów', 3], ['14:30', 'Ogrody Kapias', 11]]]
+    },
+    {
+      km: 230, ik: '<circle cx="12" cy="9" r="2"/><path d="M12 7c-2-3 0-4.500 0-4.500S14 4 12 7M14 9c3-2 4.500 0 4.500 0S17 11 14 9M12 11c2 3 0 4.500 0 4.500S10 14 12 11M10 9c-3 2-4.500 0-4.500 0S7 7 10 9M12 15.500V21M12 20c3 0 4.500-1.500 5-3.500"/>', sk: ['Malowana wieś', 'Painted village'],
+      pl: ['Malowana wieś i renesansowy rynek', 'Zalipie i Tarnów', 'Dla fanów folkloru, zdjęć i spokojnych starówek. Kwiaty na domach najładniej wyglądają od maja do września.', 'wyjazd o 8:45'],
+      en: ['Painted Village and Renaissance Square', 'Zalipie and Tarnów', 'For fans of folk art, photos and quiet old towns. The painted houses look best from May to September.', 'leave at 8:45'],
+      dni: [[['10:30', 'Zalipie', 88], ['13:30', 'Tarnów', 44]]]
+    },
+    {
+      km: 250, nocleg: true, ik: KAT.mia[1], sk: ['Sądecczyzna', 'Sącz region'],
+      pl: ['Sądeckie miasteczka i jezioro', 'Skansen, stare rynki i widoki', 'Dla rodzin i spacerowiczów. Nocleg w Nowym Sączu. Wnętrza chat w skansenie obejrzysz od maja do połowy października.', 'wyjazd o 8:30', 'start z noclegu'],
+      en: ['Sącz Towns and a Lake', 'Open-air museum, old squares and views', 'For families and walkers. Stay overnight in Nowy Sącz. Cottage interiors in the museum are open from May to mid-October.', 'leave at 8:30', 'start from your stay'],
+      dni: [[['10:30', 'Sądecki Park Etnograficzny', 105], ['potem', 'Miasteczko Galicyjskie', 4], ['15:00', 'Nowy Sącz', 7]], [['9:30', 'Stary Sącz', 14], ['13:00', 'Jezioro Rożnowskie', 39]]]
+    },
+    {
+      km: 300, nocleg: true, ik: '<path d="M9.500 21 10.500 11h3l1 10ZM12 10 5 3M12 10l7-7M12 10l-6 6M12 10l6 6M5 3 3.500 5.500M19 3l1.500 2.500M6 16l-2-1.500M18 16l2-1.500M7 21h10"/>', sk: ['Świętokrzyskie', 'Świętokrzyskie'],
+      pl: ['Zamek, jaskinia i wiatraki', 'Chęciny, Kielce i Ponidzie', 'Dla rodzin i fanów geologii. Nocleg w Kielcach. Jaskinię Raj zarezerwuj wcześniej, w grudniu i styczniu jest nieczynna.', 'wyjazd o 8:30', 'start z noclegu'],
+      en: ['Castle, Cave and Windmills', 'Chęciny, Kielce and Ponidzie', 'For families and geology fans. Stay overnight in Kielce. Book Raj Cave in advance, it closes in December and January.', 'leave at 8:30', 'start from your stay'],
+      dni: [[['10:00', 'Zamek w Chęcinach', 80], ['potem', 'Chęciny', 9], ['13:00', 'Jaskinia Raj', 10], ['15:30', 'Kielce', 24]], [['10:00', 'Skansen w Tokarni', 30], ['14:00', 'Busko-Zdrój', 63]]]
+    },
+    {
+      km: 330, nocleg: true, ik: '<path d="M2.500 6.500 21.500 3.500M12 5v4M6 9h12a1 1 0 0 1 1 1v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-6a1 1 0 0 1 1-1ZM5 14h14M12 9v5"/>', sk: ['Beskid Śląski', 'Silesian Beskids'],
+      pl: ['Beskidy bez zadyszki', 'Kolej górska, Wisła i koronki', 'Dla osób, które chcą widoków bez długiego podejścia. Nocleg w Wiśle. Przed wyjazdem sprawdź, czy kolej na Czantorię działa.', 'wyjazd o 8:00', 'start z noclegu'],
+      en: ['The Beskids Without the Climb', 'Chairlift, Wisła and lace', 'For people who want views without a long climb. Stay overnight in Wisła. Check that the Czantoria chairlift is running before you go.', 'leave at 8:00', 'start from your stay'],
+      dni: [[['10:15', 'Kolej na Czantorię', 118], ['potem', 'Leśny Park Niespodzianek', 9], ['15:30', 'Centrum Wisły', 18]], [['10:30', 'Centrum Koronki w Koniakowie', 29], ['13:00', 'Żywiec', 30], ['potem', 'Jezioro Żywieckie', 9]]]
+    },
+    {
+      km: 360, nocleg: true, ik: '<path d="M3 21V11l5 3.500V11l5 3.500V11h2l.500-8h3l.500 8h2v10ZM7 18h2M12 18h2"/>', sk: ['Cieszyn i Ostrawa', 'Cieszyn, Ostrava'],
+      pl: ['Dwa Cieszyny i Ostrawa', 'Granica na rzece, dawna huta i zoo', 'Dla ciekawych Czech. Nocleg w Cieszynie. Weź dowód osobisty i sprawdź, czy na Twojej drodze potrzebna jest czeska winieta.', 'wyjazd o 8:00', 'start z noclegu'],
+      en: ['Two Cieszyns and Ostrava', 'A river border, old ironworks and a zoo', 'For people curious about Czechia. Stay overnight in Cieszyn. Take your ID and check if your road needs a Czech vignette.', 'leave at 8:00', 'start from your stay'],
+      dni: [[['10:15', 'Cieszyn', 118], ['potem', 'Czeski Cieszyn', 5]], [['10:00', 'Dolní Vítkovice, Ostrawa', 36], ['13:30', 'Zoo Ostrawa', 15]]]
     }
   ];
   TRASY.forEach(t => { t.dni = t.dni.map(d => d.map(([g, n, m]) => [g, DB.poi.findIndex(p => p.n === n), m]).filter(([, i]) => i >= 0)); });
+  let naDzis = [];
+  const losujTrasy = () => {
+    const nr = TRASY.map((_, i) => i);
+    for (let i = nr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [nr[i], nr[j]] = [nr[j], nr[i]]; }
+    naDzis = nr.slice(0, 6).sort((a, b) => TRASY[a].km - TRASY[b].km);
+  };
+  losujTrasy();
 
   const TERAZ = new Date();
   const sobota = new Date(TERAZ);
@@ -374,6 +453,7 @@
       if (st.stan !== 'jest') { znajdz(); return; }
       Object.assign(st, {prog: 120, pog: 'w', trzy: [], zostaly: 2, nr: 0, losowania: [], widok: {}, kat: null});
       st.byly.clear();
+      losujTrasy();
       this.q = '';
       this.trzy = [];
       dopasuj();
@@ -730,7 +810,7 @@
       $('.tyt span').textContent = s('trzy');
       $('.skad p').textContent = s(Math.hypot((LA - KRAKOW.latitude) * 111.2, (LO - KRAKOW.longitude) * KX) < 12 ? 'zKrakowa' : 'zMiejsca');
       $('.losowanie').innerHTML = !st.trzy.length || po ? '' : `<small>${s(st.zostaly === 2 ? 'dwa' : 'jeden')}</small><button class="los">${svg(LOS)}<span>${s('losuj')}</span></button>`;
-      $('.trasy').innerHTML = TRASY.map((t, i) => `<button class="karta" data-r="${i}" style="--i:${i % 3}" aria-label="${t[jez][0]}, ${t.km} km, ${s('ileDni')(t.dni.length)}"><span class="wn">${svg(t.ik, 'duza')}<span class="cz"><b>${t.km}</b> km</span><b class="nz">${t.sk[+(jez === 'en')]}</b><span class="tg">${s('ileDni')(t.dni.length)}</span></span></button>`).join('');
+      $('.trasy').innerHTML = naDzis.map((nr, i) => [TRASY[nr], nr, i]).map(([t, nr, i]) => `<button class="karta" data-r="${nr}" style="--i:${i % 3}" aria-label="${t[jez][0]}, ${t.km} km, ${s('ileDni')(t.dni.length)}"><span class="wn">${svg(t.ik, 'duza')}<span class="cz"><b>${t.km}</b> km</span><b class="nz">${t.sk[+(jez === 'en')]}</b><span class="tg">${s('ileDni')(t.dni.length)}</span></span></button>`).join('');
       this.kategorie(w);
       this.rys();
       if (!this.wRuchu) this.znaki();
