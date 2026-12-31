@@ -5,6 +5,7 @@
       { name: '90 Days', kind: 'Gamified 90&#8209;day<br />onboarding process', href: '90days-rooms/', thumb: 'days.jpg', thumbDark: 'days-dark.jpg', desk: 1280 },
       { name: 'Urban', kind: 'SaaS Traffic dashboard', href: 'urban/', thumb: 'urban.jpg', thumbDark: 'urban-dark.jpg', theme: true },
       { name: 'Crystal Ball', kind: 'WebGL Q&amp;A tool', href: 'crystalball/', thumb: 'crystal.jpg' },
+      { name: 'Out&Go', kind: 'Weekend getaway<br />ideas app', href: 'outandgo/en/', thumb: 'outandgo.jpg', thumbDark: 'outandgo-dark.jpg', theme: true },
       { name: 'Starboard', kind: 'Space project<br />management deck', href: 'https://drdrelich.github.io/command-deck-space-project-management/starboard-index.html', thumb: 'starboard.jpg?v=4', desk: 1280 },
       { name: 'Your Destiny', kind: 'Slot-machine story', href: '../your-destiny/', thumb: 'destiny.jpg', backdrop: 'destiny-bg.jpg', ratio: 402 / 874, info: true }
     ],
