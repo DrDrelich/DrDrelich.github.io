@@ -817,7 +817,7 @@
       if (!this.wRuchu) this.znaki();
     }
     kategorie(w) {
-      const g = Object.entries(KAT).map(([id, k]) => ({id, k, l: w.filter(p => p.c === id).sort((a, b) => sezon(b) - sezon(a) || a.m - b.m)}));
+      const g = Object.entries(KAT).sort(([a], [b]) => kat(a).localeCompare(kat(b), jez)).map(([id, k]) => ({id, k, l: w.filter(p => p.c === id).sort((a, b) => sezon(b) - sezon(a) || a.m - b.m)}));
       this.$('.kategorie').innerHTML = g.map(({id, k, l}) => {
         const o = st.kat === id && l.length;
         return `<div class="kat${o ? ' otw' : ''}${l.length ? '' : ' zero'}"><button data-k="${id}" aria-expanded="${!!o}" ${l.length ? '' : 'disabled'}>${svg(k[1])}<span class="n">${kat(id)}</span><span class="il">${l.length ? l.length : s('brak')}</span>${l.length ? svg(V, 'v') : ''}</button>${o ? `<ul>${l.map(p => poz(p)).join('')}</ul>` : ''}</div>`;
