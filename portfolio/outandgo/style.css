@@ -88,7 +88,8 @@ em { font-style: normal; }
 .start p { margin: 15px 0 24px; font-size: calc(15px * var(--ts)); line-height: calc(22px * var(--ts)); color: var(--cichy); }
 
 .panel { position: relative; min-height: calc(var(--h) - var(--od-gory)); padding: 0 16px 48px; background: var(--panel); border-radius: 34px 34px 0 0; }
-.chwyt { position: sticky; top: calc(var(--od-gory) - 8px); z-index: 5; display: block; width: calc(100% + 32px); height: 22px; margin: 0 -16px; background: var(--panel); border-radius: 34px 34px 0 0; touch-action: none; cursor: grab; }
+.chwyt { position: sticky; top: calc(var(--od-gory) - 8px); z-index: 5; display: block; width: calc(100% + 32px); height: 22px; margin: 0 -16px; background: var(--panel); border-radius: 34px 34px 0 0; transition: border-radius .2s; touch-action: none; cursor: grab; }
+.wysoko .chwyt { border-radius: 0; }
 .chwyt::after { content: ""; position: absolute; inset: -14px 0 -8px; }
 .chwyt i, .chwyt2 i { display: block; width: 36px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--chwyt); }
 .chwyt i { transform: translateY(-3px); }
