@@ -698,6 +698,16 @@
     }
     .ua img{ display:block; width:402px; height:894.74px; max-width:none; }
 
+    .live-slot--og{ aspect-ratio:923 / 1801; }
+    .og{
+      width:402px; height:784.4px;
+      transform-origin:top left;
+      border-radius:32px; overflow:hidden;
+      background:#F2F2F2;
+      box-shadow:0 0 0 1px #dadada, 0 6px 22px -5px rgba(0,0,0,.13);
+    }
+    .og img{ display:block; width:402px; height:784.4px; max-width:none; }
+
     .gallery__tiles{ display:none; }
     @media (max-width:759px){
       .gallery__head{ flex-direction:column; align-items:stretch; gap:14px; padding:16px 16px 6px; }
@@ -1439,6 +1449,19 @@
     <div class="sm"><img src="./NATIVE MOBILE APPS/rta-dubai/4.webp?v=3" width="402" height="874" alt="" decoding="async" /></div>
   </template>
 
+  <template id="tpl-og-start">
+    <div class="og"><img src="./NATIVE MOBILE APPS/outandgo/1.webp" width="402" height="784" alt="" decoding="async" /></div>
+  </template>
+  <template id="tpl-og-routes">
+    <div class="og"><img src="./NATIVE MOBILE APPS/outandgo/2.webp" width="402" height="784" alt="" decoding="async" /></div>
+  </template>
+  <template id="tpl-og-map">
+    <div class="og"><img src="./NATIVE MOBILE APPS/outandgo/3.webp" width="402" height="784" alt="" decoding="async" /></div>
+  </template>
+  <template id="tpl-og-search">
+    <div class="og"><img src="./NATIVE MOBILE APPS/outandgo/4.webp" width="402" height="784" alt="" decoding="async" /></div>
+  </template>
+
   <template id="tpl-ua-patrol">
     <div class="ua"><img src="./NATIVE MOBILE APPS/urban/1.webp?v=3" width="402" height="895" alt="" decoding="async" /></div>
   </template>
@@ -1473,6 +1496,14 @@
          {"template": "tpl-duel",              "left": 75.4}
        ]},
       {"file": "1.webp", "w": 2000, "h": 1062, "title": "Native iOS application", "phones": true, "alt": "Native iOS fitness coaching game: notifications, avatar configuration and two My player screens with food, training and energy levels"},
+      {"title": "Native iOS application", "prototype": {"href": "https://drdrelich.github.io/portfolio/outandgo/en/", "label": "View Interactive Prototype of Out&Go, opens in a new tab"}, "alt": "Out&Go, a trip ideas app for getaways by car from Kraków: the start screen with a 120-minute driving range on the map and three trip cards, weekend routes with their length in kilometres and days, the map in dark mode with a 60-minute range and grouped places, and search with tags such as castles, thermal baths and hiking trails",
+       "layout": {"aspect": "2000 / 955.5", "top": 2.512, "width": 22.95, "slot": "live-slot--og"},
+       "overlays": [
+         {"template": "tpl-og-start",  "left": 1.6},
+         {"template": "tpl-og-routes", "left": 26.2},
+         {"template": "tpl-og-map",    "left": 50.75},
+         {"template": "tpl-og-search", "left": 75.4}
+       ]},
       {"title": "Native Android application", "prototype": {"href": "https://drdrelich.github.io/portfolio/urban/mobile/", "label": "View Interactive Prototype of the Urban Android app, opens in a new tab"}, "alt": "Native Android traffic patrol app for Kraków's road authority, in Polish: the ul. Opolska corridor with travel times in both directions, the route axis with nodes W0 to W6 and the patrol's position, field interventions to confirm, and a Where are you? sheet to set the position by GPS or by node, in light and dark mode",
        "layout": {"aspect": "2000 / 1081.6", "top": 2.219, "width": 22.95, "slot": "live-slot--ua"},
        "overlays": [
