@@ -2,25 +2,30 @@
   color-scheme: light; --k: 1; --h: 852px; --ts: 1;
   --stol: #F1F1FD; --panel: #F2F2F2; --lista: #FFFFFF; --tekst: #15161B; --cichy: #585C6B; --kres: #DDE3FA;
   --akcent: #3567EC; --akcent-t: #2D5AD6; --mapa: #EEF4F1; --obszar: rgb(255 255 255 / .7); --obrys: #8FCCF3; --pole: #F6F7FE; --wyl: rgb(226 226 226 / .5); --wyl-t: #A3A8AD; --szary: rgb(110 120 170 / .16); --kciuk: #FFFFFF;
-  --glowny: #15161B; --glowny-t: #FFFFFF; --ton: #DDE6FD; --k1: #3567EC; --k2: #15161B; --k3: #B9EDB2; --k3-t: #15161B; --szklo: rgb(255 255 255 / .9); --chwyt: #B9BFD6; --grafit: #4B4F5E;
+  --glowny: #15161B; --glowny-t: #FFFFFF; --ton: #DDE6FD; --k1: #3567EC; --k2: #15161B; --k3: #B9EDB2; --k3-t: #15161B; --szklo: rgb(255 255 255 / .9); --chwyt: #B9BFD6; --grafit: #4B4F5E; --welon: rgb(21 22 27 / .05); --ramka: transparent; --rzut: rgb(21 22 27 / .3);
 }
 :root[data-theme=dark] {
   color-scheme: dark;
   --stol: #000000; --panel: #1C1C1E; --lista: #2C2C2E; --tekst: #FFFFFF; --cichy: #AEAEB2; --kres: #3F3F43;
   --akcent: #5685F3; --akcent-t: #8DACF8; --mapa: #18201C; --obszar: rgb(255 255 255 / .13); --pole: #2C2C2E; --wyl: rgb(118 118 128 / .18); --wyl-t: #6E6E73; --szary: rgb(118 118 128 / .28); --kciuk: #636366;
-  --glowny: #F2F2F2; --glowny-t: #15161B; --ton: #2A3A66; --k2: #48484A; --szklo: rgb(44 44 46 / .92); --chwyt: #636366; --grafit: #D1D1D6;
+  --glowny: #F2F2F2; --glowny-t: #15161B; --ton: #2A3A66; --k2: #48484A; --szklo: rgb(44 44 46 / .92); --chwyt: #636366; --grafit: #D1D1D6; --welon: rgb(255 255 255 / .055); --ramka: #3A3A3C; --rzut: rgb(0 0 0 / .08);
 }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 html { background: var(--stol); -webkit-text-size-adjust: 100%; }
-body { min-height: 100vh; display: grid; justify-items: center; align-content: center; gap: 12px; padding: 12px; font: 400 17px/1.3 "Familjen Grotesk", -apple-system, system-ui, sans-serif; color: var(--tekst); -webkit-font-smoothing: antialiased; }
+body { position: fixed; inset: 0; display: grid; place-content: center; overflow: hidden; font: 400 17px/1.3 "Familjen Grotesk", -apple-system, system-ui, sans-serif; color: var(--tekst); -webkit-font-smoothing: antialiased; }
 button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 ul { list-style: none; padding: 0; }
 em { font-style: normal; }
 .ik { width: 24px; height: 24px; flex: none; display: block; }
 :focus-visible { outline: 3px solid var(--akcent); outline-offset: 2px; }
-.stopka { font-size: 12px; color: var(--cichy); } .stopka a { color: inherit; }
+.tlo { position: absolute; inset: 0; z-index: -1; background: var(--mapa); opacity: 0; transition: opacity .4s; pointer-events: none; }
+.tlo div { width: 100%; height: 100%; } .tlo::after { content: ""; position: absolute; inset: 0; background: var(--welon); }
+.stopka { position: absolute; left: 14px; top: 10px; display: none; }
+.stopka, .zrodla { font-size: 11px; line-height: 16px; font-weight: 500; color: var(--grafit); } .stopka a, .zrodla a { color: inherit; text-decoration: none; }
+.mapped .tlo { opacity: 1; } .mapped .stopka { display: block; }
+.mapped .tel { box-shadow: 0 0 0 1px var(--ramka), 0 24px 60px var(--rzut); }
 
 .tel { --od-gory: 62px; position: relative; zoom: var(--k); width: 393px; height: var(--h); overflow: hidden; border-radius: 50px; background: var(--mapa); isolation: isolate; user-select: none; -webkit-user-select: none; }
 .pasek { position: absolute; z-index: 0; inset: 0 0 auto; height: 54px; padding: 20px 27px 0 44px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
@@ -71,7 +76,8 @@ em { font-style: normal; }
 [data-theme="dark"] .gps { background: var(--akcent); color: #FFFFFF; }
 .gps.szuka .ik { animation: szuka 1.1s ease-in-out infinite; }
 @keyframes szuka { 50% { opacity: .3; } }
-.ciasno .gps { opacity: 0; visibility: hidden; }
+.zrodla { position: absolute; left: 16px; top: -20px; transition: opacity .2s; }
+.ciasno :is(.gps, .zrodla) { opacity: 0; visibility: hidden; }
 .bez :is(.podpowiedz, .nad, .minuty, .uchwyt, .wybrane, .znaki, .msg, .pogoda, .tyt, .skad, .trzy, .losowanie, .trasy, .kategorie) { display: none; }
 .szukam :is(.nad, .minuty) { display: block; } .szukam .pkt { display: none; }
 .bez .gora .szukaj { visibility: hidden; }
@@ -210,8 +216,8 @@ li b { white-space: nowrap; } li em { white-space: nowrap; font-size: calc(15px 
 .duzy-tekst .nz { font-size: calc(17px * var(--ts)); padding-top: 12px; } .duzy-tekst .tg { font-size: calc(13px * var(--ts)); }
 .duzy-tekst .trasy { grid-template-columns: 1fr; } .duzy-tekst .pogoda { grid-template-columns: repeat(3, 1fr); } .duzy-tekst .pogoda button { min-height: 64px; }
 
-body.phone { display: block; padding: 0; min-height: 0; overflow: hidden; }
-.phone .stopka, .phone .pasek b, .phone .pasek svg, .phone .dom-pasek { display: none; }
+body.phone { position: static; display: block; }
+.phone :is(.stopka, .tlo), .phone .pasek b, .phone .pasek svg, .phone .dom-pasek { display: none; }
 .phone .tel { --od-gory: 20px; border-radius: 0; }
 .phone .gora { top: 14px; } .phone .pasek { height: 12px; padding-block: 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

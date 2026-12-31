@@ -301,6 +301,7 @@
             <div class="gora"><button class="logo" data-e="reset">Out<i>&amp;</i>Go</button><p class="haslo" data-s="haslo"></p><button class="szukaj" data-e="szukaj">${svg(LUPA)}</button><button class="ustaw" data-e="ustaw">${svg(UST)}</button></div>
           </div>
           <div class="panel">
+            <p class="zrodla"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, OSRM</p>
             <button class="gps">${svg(GPS)}</button>
             <button class="chwyt" data-e="panel"><i></i></button>
             <div class="start" aria-live="polite"></div>
@@ -483,6 +484,7 @@
       this.dy = Math.max(S.min, (S.GORA + y) / 2) - S.cy;
       const R = Math.max(S.R, Math.min(S.Rmax, (y - S.GORA) / 2 - 38)), duza = y > S.wys + 60;
       this.$('.swiat').style.transform = `translateY(${this.dy}px)`;
+      this.tlo();
       this.tag();
       TEL.classList.toggle('ciasno', y < Math.min(S.GORA + 190, S.wys - 40));
       if (this.wRuchu && !this.petla || R === this.R && duza === TEL.classList.contains('odkryta')) return;
@@ -543,12 +545,29 @@
       if (!window.maplibregl) return;
       try {
         this.map = new maplibregl.Map({container: k, style: stylMapy(MAPA[KOD.dataset.theme]), interactive: false, attributionControl: false, fadeDuration: 0, center: [LO, LA], zoom: 7});
-        this.map.on('load', () => { this.rys(); if (!this.wRuchu) this.znaki(); });
+        this.map.on('load', () => { this.gotowa = true; this.rys(); if (!this.wRuchu) this.znaki(); });
       } catch (e) { this.map = null; }
+    }
+    tlo() {
+      if (!this.gotowa) return;
+      const tel = document.body.classList.contains('phone');
+      document.body.classList.toggle('mapped', !tel && !!this.tloGotowe);
+      if (tel) return;
+      const h = KOD.clientHeight, zoom = Math.log2(this.sk * S.k * 360 * KX / 512), y = (h - S.H * S.k) / 2 + (S.cy + this.dy) * S.k;
+      const m = Math.asinh(Math.tan(LA * Math.PI / 180)) + (y - h / 2) / (512 * 2 ** zoom) * 2 * Math.PI;
+      const widok = {center: [LO, Math.atan(Math.sinh(m)) * 180 / Math.PI], zoom}, klucz = [LO, m, zoom, h, KOD.clientWidth].join();
+      if (klucz === this.tloKlucz) return;
+      this.tloKlucz = klucz;
+      if (this.mapaTla) { this.mapaTla.jumpTo(widok); return; }
+      try {
+        this.mapaTla = new maplibregl.Map({container: document.querySelector('#tlo div'), style: stylMapy(MAPA[KOD.dataset.theme]), interactive: false, attributionControl: false, pixelRatio: Math.min(2, devicePixelRatio), fadeDuration: 0, ...widok});
+        this.mapaTla.once('load', () => { this.tloGotowe = true; this.tlo(); });
+      } catch (e) { this.gotowa = false; }
     }
     rys() {
       const {r, sk, odk} = this, $ = this.$, sr = `translate(196.5 ${S.cy}) scale(${sk})`;
       if (this.map) this.map.jumpTo({center: [LO, LA], zoom: Math.log2(sk * 360 * KX / 512)});
+      this.tlo();
       $('.ob').setAttribute('transform', sr);
       this.klip.setAttribute('r', odk <= 0 ? 0 : r + (340 - r) * odk);
       $('.okr').setAttribute('r', r);
@@ -825,8 +844,20 @@
       const w = this.$('.wyniki'), a = this.$('.arkusz'), ile = new Map(), teraz = new Map(), kolej = [], reszta = [];
       pula.forEach(p => { if (!ile.has(p.t)) { const l = pula.filter(x => x.t === p.t), n = l.filter(naTeraz).length; ile.set(p.t, this.trafienia(bez(p.t), pula).l.length); teraz.set(p.t, n * 2 >= l.length ? n : 0); } });
       const wg = Object.keys(KAT).map(id => [...new Set(pula.filter(p => p.c === id).map(p => p.t))].sort((x, y) => teraz.get(y) - teraz.get(x) || ile.get(y) - ile.get(x) || x.localeCompare(y, jez)));
+      const miej = t => { for (const l of wg) { const i = l.indexOf(jez === 'en' ? TAGI[t] : t); if (i >= 0) return [l, i]; } };
+      for (const [id, t] of [['zak', 'Galerie handlowe'], ['rod'], ['akt', 'Browary'], ['nat', 'Escape roomy']]) {
+        const z = kat(id), l = pula.filter(p => p.c === id), m = t && miej(t);
+        if (m) m[0].splice(m[1], 1);
+        if (!l.length) continue;
+        if (m && id !== 'zak') m[0].splice(m[1], 0, z);
+        else wg[Object.keys(KAT).indexOf(id)].unshift(z);
+        ile.set(z, this.trafienia(bez(z), pula).l.length);
+        teraz.set(z, l.filter(naTeraz).length);
+      }
       for (let i = 0; wg.some(l => l[i]); i++) wg.forEach(l => { const t = l[i], k = teraz.get(t) ? kolej : reszta; if (t && !k.includes(t)) k.push(t); });
       kolej.push(...reszta);
+      const pewne = [...['akt', 'nat', 'rod', 'zak'].map(kat), ...(jez === 'pl' ? ['Zoo'] : [])];
+      kolej.sort((x, y) => pewne.includes(y) - pewne.includes(x));
       const kraje = Object.keys(FLAGI).map(k => [k, s('kraje')[k], pula.filter(p => p.kr === k).length]).filter(([, , n]) => n).map(([k, t, n]) => `<button data-t="${esc(t)}">${flaga(k)}${esc(t)} <small>${n}</small></button>`).join('');
       w.innerHTML = '';
       a.scrollTop = 0;
@@ -1009,7 +1040,8 @@
   const skala = () => {
     const w = KOD.clientWidth, h = KOD.clientHeight, tel = DOTYK || w < 480;
     document.body.classList.toggle('phone', tel);
-    const k = tel ? w / S.W : Math.min(1, (h - 70) / 860);
+    const k = tel ? w / S.W : Math.min(1, (h - 48) / 852);
+    S.k = k;
     S.H = tel ? Math.round(h / k) : 852;
     S.wys = S.H < 640 ? 316 : S.H < 760 ? TEL.classList.contains('duzy-tekst') ? 300 : 362 : 378;
     S.min = S.wys < 362 ? 227 : 247;
@@ -1023,7 +1055,7 @@
     S.duzy = 62 - pasek;
     KOD.style.setProperty('--k', k);
     KOD.style.setProperty('--h', S.H + 'px');
-    if (ekran) { if (ekran.map) ekran.map.resize(); ekran.naStopien(ekran.stopien, false); ekran.srodkuj(); }
+    if (ekran) { if (ekran.map) ekran.map.resize(); if (ekran.mapaTla) ekran.mapaTla.resize(); ekran.naStopien(ekran.stopien, false); ekran.srodkuj(); }
   };
   const tekst = () => {
     const p = document.createElement('span');
@@ -1042,7 +1074,7 @@
     const t = wymus || (wyglad === 'auto' ? ciemny.matches ? 'dark' : 'light' : wyglad);
     if (KOD.dataset.theme === t && ekran) return;
     KOD.dataset.theme = t;
-    if (ekran && ekran.map) ekran.map.setStyle(stylMapy(MAPA[t]));
+    if (ekran) for (const m of [ekran.map, ekran.mapaTla]) if (m) m.setStyle(stylMapy(MAPA[t]));
   };
   tekst();
   skala();
