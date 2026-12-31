@@ -745,11 +745,14 @@
       });
       u.addEventListener('pointermove', e => {
         if (!d) return;
-        this.r = Math.max(this.rp(PROGI[0]), Math.min(this.rp(120), d.r + (e.clientX - d.x) / d.k));
+        const chce = d.r + (e.clientX - d.x) / d.k, lo = this.rp(PROGI[0]), hi = this.rp(120);
+        this.r = Math.max(lo, Math.min(hi, chce));
         const n = PROGI.reduce((a, m) => Math.abs(this.rp(m) - this.r) < Math.abs(this.rp(a) - this.r) ? m : a);
         const g = PROGI.findIndex(m => this.rp(m) >= this.r - .01), h = Math.max(1, g), p0 = PROGI[h - 1], p1 = PROGI[h];
         const u0 = (this.r - this.rp(p0)) / (this.rp(p1) - this.rp(p0)), s0 = this.rp(p0) / SRED[p0], s1 = this.rp(p1) / SRED[p1];
         this.sk = s0 * (s1 / s0) ** u0;
+        const o = chce - this.r, luz = o > 0 ? S.W / 2 - 20 - hi : Math.min(20, lo - 28);
+        if (o && !spokoj) this.r += luz * Math.tanh(o / luz);
         this.rys();
         if (n !== st.prog) { st.prog = n; dopasuj(); this.pokaz(); }
       });
