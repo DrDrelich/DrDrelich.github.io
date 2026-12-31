@@ -220,7 +220,8 @@
   const losujTrasy = () => {
     const nr = TRASY.map((_, i) => i);
     for (let i = nr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [nr[i], nr[j]] = [nr[j], nr[i]]; }
-    naDzis = nr.slice(0, 6).sort((a, b) => TRASY[a].km - TRASY[b].km);
+    let dwa = 0;
+    naDzis = nr.filter(n => TRASY[n].dni.length < 2 || ++dwa <= 3).slice(0, 6).sort((a, b) => TRASY[a].km - TRASY[b].km);
   };
   losujTrasy();
 
