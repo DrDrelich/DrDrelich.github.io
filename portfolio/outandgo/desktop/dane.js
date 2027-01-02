@@ -26,15 +26,15 @@ const WLASNE = {
     pomysly: 'Pomysły', zakKat: 'Kategorie', wszKat: 'Wszystkie kategorie', od: 'od najbliższego', caly: 'Pokaż cały zasięg', cala: 'Pokaż całą trasę', jazdy: m => `${m} min jazdy`, przejazd: (a, b, m) => `${a}, ${b}: ${m} min autem`, start: 'Start', ciagnij: 'Przeciągnij, aby zmienić zasięg', 
     wiecej: (m, n) => `Rozciągnij okrąg na mapie do ${m} min, a lista urośnie o ${miejsc(n)}.`, pusto: 'W tym zasięgu nie ma miejsc. Rozciągnij okrąg na mapie albo zmień pogodę.', poza: m => `Poza wybranym zasięgiem ${m} min`, pozaSez: 'poza sezonem',
     otwarte: (n, m) => `Otwarte karty: ${n} z ${m}`, zamWsz: 'Zamknij wszystkie', zamK: n => `Zamknij kartę: ${n}`, limitT: m => `Masz otwarte ${m} kart`, limitO: n => `To maksimum. Zamknij jedną z kart poniżej, a w jej miejsce otworzymy: <b>${n}</b>.`, limitA: 'Zostaw te karty', limitW: 'Zamknij wszystkie',
-    telefon: 'Zabierz na telefon.', telefonO: 'Zeskanuj aparatem, nawigacja otworzy obiekt jako cel lub podzielisz się celem z innymi.', strona: 'Strona WWW miejsca', opady: 'opady', opadyK: 'Opady', koniecL: 'Następne losowanie za 24h.<br>Wybierz z propozycji lub z kategorii<br>albo użyj wyszukiwarki.', prognoza: 'Prognoza dla Krakowa', taka: 'Pokaż miejsca na taką pogodę', dzien: 'Prognoza na mapie', odd: 'od', doo: 'do',
-    dni: ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'], opis: {slonce: 'słońce', chmury: 'chmury', deszcz: 'deszcz', snieg: 'śnieg', burza: 'burze'}, pl: 'Polski', en: 'English', gpsNie: 'Nie użyto', znalazl: 'Liczę z Twojej lokalizacji', miesD: MIESIACE.od
+    telefon: 'Zabierz na telefon.', telefonO: 'Zeskanuj aparatem, nawigacja otworzy obiekt jako cel lub podzielisz się celem z innymi.', strona: 'Strona WWW miejsca', opady: 'opady', opadyK: 'Opady', koniecL: 'Następne losowanie za 24h.<br>Wybierz z pomysłów lub z kategorii<br>albo użyj wyszukiwarki.', prognoza: 'Prognoza dla Krakowa', taka: 'Pokaż miejsca na taką pogodę', dzien: 'Prognoza na mapie', odd: 'od', doo: 'do',
+    dni: ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Dziś'], opis: {slonce: 'słońce', chmury: 'chmury', deszcz: 'deszcz', snieg: 'śnieg', burza: 'burze'}, pl: 'Polski', en: 'English', gpsNie: 'Nie użyto', znalazl: 'Liczę z Twojej lokalizacji', miesD: MIESIACE.od
   },
   en: {
     pomysly: 'Ideas', zakKat: 'Categories', wszKat: 'All categories', od: 'nearest first', caly: 'Show the whole range', cala: 'Show the whole route', jazdy: m => `${m} min drive`, przejazd: (a, b, m) => `${a} to ${b}: ${m} min by car`, start: 'Start', ciagnij: 'Drag to change the range',
     wiecej: (m, n) => `Stretch the circle on the map to ${m} min to add ${miejsc(n)} to the list.`, pusto: 'No places in this range. Stretch the circle on the map or change the weather.', poza: m => `Outside the selected ${m} min range`, pozaSez: 'out of season',
     otwarte: (n, m) => `Open cards: ${n} of ${m}`, zamWsz: 'Close all', zamK: n => `Close card: ${n}`, limitT: m => `You have ${m} cards open`, limitO: n => `That is the maximum. Close one of the cards below and we will open <b>${n}</b> in its place.`, limitA: 'Keep these cards', limitW: 'Close all',
     telefon: 'Take it with you.', telefonO: 'Scan with your camera to open navigation to this place or share it with others.', strona: 'Place website', opady: 'rain', opadyK: 'Rain', koniecL: 'Next draw in 24h.<br>Pick one of these or a category<br>or use the search.', prognoza: 'Forecast for Kraków', taka: 'Show places for this weather', dzien: 'Forecast on the map', odd: 'from', doo: 'to',
-    dni: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opis: {slonce: 'sunny', chmury: 'cloudy', deszcz: 'rain', snieg: 'snow', burza: 'storms'}, pl: 'Polski', en: 'English', gpsNie: 'Not used', znalazl: 'Measuring from your location', miesD: MIESIACE.en
+    dni: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Today'], opis: {slonce: 'sunny', chmury: 'cloudy', deszcz: 'rain', snieg: 'snow', burza: 'storms'}, pl: 'Polski', en: 'English', gpsNie: 'Not used', znalazl: 'Measuring from your location', miesD: MIESIACE.en
   }
 };
 export const s = k => WLASNE[stan.jez][k] ?? SLOWA[stan.jez][k];
@@ -56,8 +56,8 @@ TRASY.forEach(t => { t.dni = t.dni.map(d => d.map(([g, n, m]) => [g, P[baza.poi.
 const TERAZ = new Date(), MIES = TERAZ.getMonth() + 1, ZIMA = [12, 1, 2].includes(MIES);
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const DNI = (() => {
-  const dz = TERAZ.getDay(), od = dz === 0 || dz === 6 ? 0 : 5 - dz, ile = dz === 0 ? 1 : dz === 6 ? 2 : 3;
-  return Array.from({length: ile}, (_, i) => { const d = new Date(TERAZ); d.setDate(TERAZ.getDate() + od + i); return {iso: iso(d), nr: d.getDay()}; });
+  const dz = TERAZ.getDay(), za = dz === 0 || dz === 6 ? [0, 1, 2] : [0, 6 - dz, 7 - dz];
+  return za.map(n => { const d = new Date(TERAZ); d.setDate(TERAZ.getDate() + n); return {iso: iso(d), nr: n ? d.getDay() : 7}; });
 })();
 stan.dzien = Math.max(0, DNI.findIndex(d => d.nr === 6));
 export const okresy = p => p.s ? p.s.flatMap((a, i) => i % 2 ? [] : [[a, p.s[i + 1]]]) : [];
