@@ -31,7 +31,7 @@
     u: ['Upał', '<path d="M14 14V5.500a2.500 2.500 0 0 0-5 0V14a4.500 4.500 0 1 0 5 0ZM11.500 9v8M17.500 5H20M17.500 9H20"/>'],
     z: ['Zima', '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>']
   };
-  const DROGA = '<path d="M6 18 18 6M9 6h9v9"/>', LUPA = '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>', UST = '<path d="M4 7h9.200M17.800 7H20M4 17h2.700M11.300 17H20"/><circle cx="15.500" cy="7" r="2.300"/><circle cx="9" cy="17" r="2.300"/>', GPS = '<path class="st" d="M20 4 4 11l7 2 2 7Z"/><path class="cut" d="m4 4 16 16"/>', LEWO = '<path d="m14.500 6-6 6 6 6"/>', PRAWO = '<path d="m9.500 6 6 6-6 6"/>', X = '<path d="M6 6l12 12M18 6 6 18"/>', V = '<path d="m6 9.500 6 6 6-6"/>', LOS = '<path d="M20 12a8 8 0 1 1-2.500-5.800M20 3.500V8h-4.500"/>';
+  const DROGA = '<path d="M6 18 18 6M9 6h9v9"/>', UDO = '<path d="M12 14.500V3.500M8 7.300l4-3.800 4 3.800M8.500 10.500H6v10h12v-10h-2.500"/>', PTAK = '<path d="m5 12.500 4.500 4.500L19 7.500"/>', LUPA = '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>', UST = '<path d="M4 7h9.200M17.800 7H20M4 17h2.700M11.300 17H20"/><circle cx="15.500" cy="7" r="2.300"/><circle cx="9" cy="17" r="2.300"/>', GPS = '<path class="st" d="M20 4 4 11l7 2 2 7Z"/><path class="cut" d="m4 4 16 16"/>', LEWO = '<path d="m14.500 6-6 6 6 6"/>', PRAWO = '<path d="m9.500 6 6 6-6 6"/>', X = '<path d="M6 6l12 12M18 6 6 18"/>', V = '<path d="m6 9.500 6 6 6-6"/>', LOS = '<path d="M20 12a8 8 0 1 1-2.500-5.800M20 3.500V8h-4.500"/>';
   const MIESIACE = {
     pl: ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'],
     od: ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'],
@@ -57,7 +57,7 @@
       gps: 'Odśwież moją lokalizację', gpsBrak: 'Brak lokalizacji, spróbuj ponownie', gpsSzuka: 'Ustalam lokalizację', wszystkie: 'Wszystkie', sucho: 'Sucho', deszcz: 'Deszcz', upal: 'Upał', zima: 'Zima',
       do: (m, n) => `do ${m} minut, ${n}`, minut: 'minut', brakKart: 'Przy tych ustawieniach nie ma tu jeszcze miejsc. Rozciągnij okrąg albo zmień pogodę.', daleko: 'W zasięgu 120 minut od Ciebie nie ma jeszcze miejsc z naszej bazy. Na razie obejmuje ona Kraków i okolice.',
       poprz: 'Poprzednie losowanie', nast: 'Następne losowanie', krok: (n, z) => `Losowanie ${n} z ${z}`, losuj: 'Losuj inne', dwa: 'Jeszcze 2 losowania dziś', jeden: 'Ostatnie losowanie na dziś', koniec: 'Następne losowanie za 24h.<br>Wybierz z propozycji lub szukaj po swojemu.', obok: 'Miejsca w tym punkcie', posw: 'Szukaj po swojemu', brak: 'brak', zamknij: 'Zamknij', czysc: 'Wyczyść pole', pokazWsz: 'Pokaż wszystkie', wybierz: 'Wybierz lub wpisz szukaną frazę', wroc: 'Wróć', litery: 'Litery', doLit: z => z === '#' ? 'Przejdź do cyfr' : `Przejdź do litery ${z}`, cyfry: 'Cyfry', glowna: 'Kategoria główna',
-      autem: 'autem w jedną stronę, bez korków', odKrakowa: m => `<b>${m}</b> autem z Krakowa, bez korków`, odPunktu: (m, n) => m ? `<b>${m}</b> autem od poprzedniego punktu: ${n}` : `<b>Tuż obok</b> poprzedniego punktu: ${n}`, odSoboty: (m, n) => `<b>${m}</b> autem od ostatniego punktu w sobotę: ${n}`, naMiejscu: 'Na miejscu', dobre: 'Dobre na', w: {s: 'sucho', d: 'deszcz', u: 'upał', z: 'zimę'}, wOkolicy: n => `W ${n ? 'niedzielę' : 'sobotę'} w okolicy`, kraj: 'Kraj', kraje: {cz: 'Czechy', sk: 'Słowacja'}, zabierz: 'Zabierz', bierz: {cz: 'dowód lub paszport, korony', sk: 'dowód lub paszport, euro'}, winieta: 'Winieta', gdzieWin: 'na płatnych autostradach', godziny: 'Przed wyjazdem sprawdź godziny otwarcia na stronie miejsca.', nawiguj: 'Nawiguj', strona: 'Strona WWW miejsca',
+      autem: 'autem w jedną stronę, bez korków', odKrakowa: m => `<b>${m}</b> autem z Krakowa, bez korków`, odPunktu: (m, n) => m ? `<b>${m}</b> autem od poprzedniego punktu: ${n}` : `<b>Tuż obok</b> poprzedniego punktu: ${n}`, odSoboty: (m, n) => `<b>${m}</b> autem od ostatniego punktu w sobotę: ${n}`, naMiejscu: 'Na miejscu', dobre: 'Dobre na', w: {s: 'sucho', d: 'deszcz', u: 'upał', z: 'zimę'}, wOkolicy: n => `W ${n ? 'niedzielę' : 'sobotę'} w okolicy`, kraj: 'Kraj', kraje: {cz: 'Czechy', sk: 'Słowacja'}, zabierz: 'Zabierz', bierz: {cz: 'dowód lub paszport, korony', sk: 'dowód lub paszport, euro'}, winieta: 'Winieta', gdzieWin: 'na płatnych autostradach', godziny: 'Przed wyjazdem sprawdź godziny otwarcia na stronie miejsca.', nawiguj: 'Nawiguj', strona: 'Strona WWW', udo: 'Udostępnij', skop: 'Skopiowano link',
       sezon: 'Sezon', kiedy: 'Termin', sezonOd: m => `Sezon od ${MIESIACE.od[m - 1]}`, impreza: (a, b) => a === b ? `Impreza w ${MIESIACE.w[a - 1]}` : `Impreza od ${MIESIACE.od[a - 1]}`, okres: (a, b) => a === b ? MIESIACE.pl[a - 1] : `${MIESIACE.pl[a - 1]}–${MIESIACE.pl[b - 1]}`,
       np: 'Np. zamek, termy, jaskinia', wyszukiwarka: 'Wyszukiwarka', ile: (n, m) => `${n} do ${m} minut`, nic: m => `Nic nie pasuje w zasięgu ${m} minut. Spróbuj krótszego albo innego słowa.`,
       msg0: 'Dostosuj swoje plany do pogody.', aura: {burze: 'burze', sucho: 'sucho', snieg: 'śnieg', mozliwy: 'możliwy deszcz', deszcz: 'deszcz'},
@@ -77,7 +77,7 @@
       gps: 'Refresh my location', gpsBrak: 'No location, try again', gpsSzuka: 'Finding your location', wszystkie: 'All', sucho: 'Dry', deszcz: 'Rain', upal: 'Heat', zima: 'Winter',
       do: (m, n) => `up to ${m} minutes, ${n}`, minut: 'minutes', brakKart: 'No places match these settings yet. Stretch the circle or change the weather.', daleko: 'There are no places from our list within 120 minutes of you yet. For now it covers Kraków and the area around it.',
       poprz: 'Previous draw', nast: 'Next draw', krok: (n, z) => `Draw ${n} of ${z}`, losuj: 'Draw Again', dwa: '2 more draws today', jeden: 'Last draw for today', koniec: 'Next draw in 24h.<br>Pick one of these or search your way.', obok: 'Places Here', posw: 'Search Your Way', brak: 'none', zamknij: 'Close', czysc: 'Clear search', pokazWsz: 'Show all', wybierz: 'Pick a tag or type your search', wroc: 'Back', litery: 'Letters', doLit: z => z === '#' ? 'Go to numbers' : `Go to letter ${z}`, cyfry: 'Numbers', glowna: 'Main category',
-      autem: 'by car one way, without traffic', odKrakowa: m => `<b>${m}</b> by car from Kraków, without traffic`, odPunktu: (m, n) => m ? `<b>${m}</b> by car from the previous stop: ${n}` : `<b>Right next to</b> the previous stop: ${n}`, odSoboty: (m, n) => `<b>${m}</b> by car from the last stop on Saturday: ${n}`, naMiejscu: 'Time there', dobre: 'Good for', w: {s: 'dry days', d: 'rain', u: 'heat', z: 'winter'}, wOkolicy: n => `${n ? 'Sunday' : 'Saturday'} weather`, kraj: 'Country', kraje: {cz: 'Czechia', sk: 'Slovakia'}, zabierz: 'Bring', bierz: {cz: 'ID card or passport, koruna', sk: 'ID card or passport, euros'}, winieta: 'Vignette', gdzieWin: 'on toll motorways', godziny: 'Check the opening hours on the place website before you go.', nawiguj: 'Navigate', strona: 'Place Website',
+      autem: 'by car one way, without traffic', odKrakowa: m => `<b>${m}</b> by car from Kraków, without traffic`, odPunktu: (m, n) => m ? `<b>${m}</b> by car from the previous stop: ${n}` : `<b>Right next to</b> the previous stop: ${n}`, odSoboty: (m, n) => `<b>${m}</b> by car from the last stop on Saturday: ${n}`, naMiejscu: 'Time there', dobre: 'Good for', w: {s: 'dry days', d: 'rain', u: 'heat', z: 'winter'}, wOkolicy: n => `${n ? 'Sunday' : 'Saturday'} weather`, kraj: 'Country', kraje: {cz: 'Czechia', sk: 'Slovakia'}, zabierz: 'Bring', bierz: {cz: 'ID card or passport, koruna', sk: 'ID card or passport, euros'}, winieta: 'Vignette', gdzieWin: 'on toll motorways', godziny: 'Check the opening hours on the place website before you go.', nawiguj: 'Navigate', strona: 'Website', udo: 'Share', skop: 'Link copied',
       sezon: 'Season', kiedy: 'When', sezonOd: m => `Season from ${MIESIACE.en[m - 1]}`, impreza: (a, b) => a === b ? `Event in ${MIESIACE.en[a - 1]}` : `Event from ${MIESIACE.en[a - 1]}`, okres: (a, b) => a === b ? MIESIACE.en[a - 1] : `${MIESIACE.en[a - 1]}–${MIESIACE.en[b - 1]}`,
       np: 'E.g. castle, thermal baths, cave', wyszukiwarka: 'Search', ile: (n, m) => `${n} within ${m} minutes`, nic: m => `Nothing matches within ${m} minutes. Try a shorter or different word.`,
       msg0: 'Match your plans to the weather.', aura: {burze: 'storms', sucho: 'dry', snieg: 'snow', mozliwy: 'possible rain', deszcz: 'rain'},
@@ -889,7 +889,7 @@
         <p class="a-cz">${dojazd || `<b>${godz(p.m)}</b> ${s('autem')}`}</p>
         <p class="a-o">${esc(p.o)}</p>${p.g ? `<p class="a-o a-g">${s('godziny')}</p>` : ''}
         <dl>${p.kr ? `<div><dt>${s('kraj')}</dt><dd>${s('kraje')[p.kr]}</dd></div><div><dt>${s('zabierz')}</dt><dd>${s('bierz')[p.kr]}</dd></div><div><dt>${s('winieta')}</dt><dd>${s('gdzieWin')}</dd></div>` : ''}${p.s ? `<div><dt>${s(termin(p) ? 'kiedy' : 'sezon')}</dt><dd>${okresy(p).map(([a, b]) => s('okres')(a, b)).join(',<br>')}</dd></div>` : ''}<div><dt>${s('naMiejscu')}</dt><dd>${p.d}</dd></div><div><dt>${s('dobre')}</dt><dd>${p.w.map(x => s('w')[x]).join(', ')}</dd></div>${f ? `<div><dt>${s('wOkolicy')(NIEDZ)}</dt><dd>${f.t}°C, ${s('aura')[f.slowo]}</dd></div>` : ''}</dl>
-        <div class="a-b"><a class="glowny" target="_blank" rel="noopener" href="${IOS ? `https://maps.apple.com/?daddr=${p.la},${p.lo}&dirflg=d` : `https://www.google.com/maps/dir/?api=1&destination=${p.la},${p.lo}&travelmode=driving`}">${s('nawiguj')}</a>${p.u ? `<a target="_blank" rel="noopener" href="${esc(p.u)}">${s('strona')}${svg(DROGA)}</a>` : ''}</div>`, 'm', p.n);
+        <div class="a-b"><a class="glowny" target="_blank" rel="noopener" href="${IOS ? `https://maps.apple.com/?daddr=${p.la},${p.lo}&dirflg=d` : `https://www.google.com/maps/dir/?api=1&destination=${p.la},${p.lo}&travelmode=driving`}">${s('nawiguj')}</a><div class="a-r">${p.u ? `<a target="_blank" rel="noopener" href="${esc(p.u)}">${s('strona')}${svg(DROGA)}</a><button class="kolo" data-udo="${p.i}" aria-label="${s('udo')}">${svg(UDO)}</button>` : `<button data-udo="${p.i}"><span>${s('udo')}</span>${svg(UDO)}</button>`}</div><p class="ukryte" role="status"></p></div>`, 'm', p.n);
     }
     wyszukaj(q = '', az = false) {
       this.q = q;
@@ -1008,12 +1008,23 @@
         <div><span>${s('dostep')}</span><em>${s(st.gps ? 'podczas' : 'bezDostepu')}</em></div>
         <button data-u="ios"><strong>${s('otworz')}</strong>${svg(PRAWO)}</button></div><p class="ile uwaga" aria-live="polite"></p>`, 's u', s('ustaw'));
     }
+    async udostepnij(p, b) {
+      const url = `https://www.google.com/maps/search/?api=1&query=${p.la},${p.lo}`;
+      if (navigator.share) return navigator.share({title: p.n, text: `${p.n}. ${p.o}`, url}).catch(() => {});
+      try { await navigator.clipboard.writeText(`${p.n}\n${url}`); } catch (e) { return; }
+      const n = b.querySelector('span'), ust = (ik, t) => { b.querySelector('.ik').outerHTML = svg(ik); if (n) n.textContent = t; else b.setAttribute('aria-label', t); };
+      ust(PTAK, s('skop'));
+      b.closest('.a-b').querySelector('[role=status]').textContent = s('skop');
+      clearTimeout(b.czas);
+      b.czas = setTimeout(() => { ust(UDO, s('udo')); }, 2000);
+    }
     klik(e) {
       const b = e.target.closest('button, .cien');
       if (!b || b.matches('.uchwyt')) return;
       const d = b.dataset;
       if (d.r) this.trasa(+d.r);
       else if (b.matches('.wstecz')) this.wstecz();
+      else if (d.udo) this.udostepnij(P[d.udo], b);
       else if (b.matches('.cien, .zam')) this.zamknij();
       else if (b.matches('.wszystkie')) { this.az = true; this.azGora = 0; this.wyniki(); this.$('.wstecz').focus({preventScroll: true}); }
       else if (b.matches('.czysc')) { this.q = this.$('input').value = ''; this.wyniki(); this.$(this.pisze ? 'input' : '.zam').focus({preventScroll: true}); }
