@@ -884,12 +884,12 @@
       }
     }
     miejsce(p, dojazd) {
-      const f = prognoza && prognoza[blisko(p)];
+      const f = prognoza && prognoza[blisko(p)], nawiguj = `<a class="glowny" target="_blank" rel="noopener" href="${IOS ? `https://maps.apple.com/?daddr=${p.la},${p.lo}&dirflg=d` : `https://www.google.com/maps/dir/?api=1&destination=${p.la},${p.lo}&travelmode=driving`}">${s('nawiguj')}</a>`;
       this.otworz(`<p class="a-t">${svg(KAT[p.c][1])}${esc(p.t)}</p><h2>${esc(p.n)}</h2>
         <p class="a-cz">${dojazd || `<b>${godz(p.m)}</b> ${s('autem')}`}</p>
         <p class="a-o">${esc(p.o)}</p>${p.g ? `<p class="a-o a-g">${s('godziny')}</p>` : ''}
         <dl>${p.kr ? `<div><dt>${s('kraj')}</dt><dd>${s('kraje')[p.kr]}</dd></div><div><dt>${s('zabierz')}</dt><dd>${s('bierz')[p.kr]}</dd></div><div><dt>${s('winieta')}</dt><dd>${s('gdzieWin')}</dd></div>` : ''}${p.s ? `<div><dt>${s(termin(p) ? 'kiedy' : 'sezon')}</dt><dd>${okresy(p).map(([a, b]) => s('okres')(a, b)).join(',<br>')}</dd></div>` : ''}<div><dt>${s('naMiejscu')}</dt><dd>${p.d}</dd></div><div><dt>${s('dobre')}</dt><dd>${p.w.map(x => s('w')[x]).join(', ')}</dd></div>${f ? `<div><dt>${s('wOkolicy')(NIEDZ)}</dt><dd>${f.t}°C, ${s('aura')[f.slowo]}</dd></div>` : ''}</dl>
-        <div class="a-b"><a class="glowny" target="_blank" rel="noopener" href="${IOS ? `https://maps.apple.com/?daddr=${p.la},${p.lo}&dirflg=d` : `https://www.google.com/maps/dir/?api=1&destination=${p.la},${p.lo}&travelmode=driving`}">${s('nawiguj')}</a><div class="a-r">${p.u ? `<a target="_blank" rel="noopener" href="${esc(p.u)}">${s('strona')}${svg(DROGA)}</a><button class="kolo" data-udo="${p.i}" aria-label="${s('udo')}">${svg(UDO)}</button>` : `<button data-udo="${p.i}"><span>${s('udo')}</span>${svg(UDO)}</button>`}</div><p class="ukryte" role="status"></p></div>`, 'm', p.n);
+        <div class="a-b">${p.u ? nawiguj : ''}<div class="a-r">${p.u ? `<a target="_blank" rel="noopener" href="${esc(p.u)}">${s('strona')}${svg(DROGA)}</a>` : nawiguj}<button class="kolo" data-udo="${p.i}" aria-label="${s('udo')}">${svg(UDO)}</button></div><p class="ukryte" role="status"></p></div>`, 'm', p.n);
     }
     wyszukaj(q = '', az = false) {
       this.q = q;
@@ -1012,7 +1012,7 @@
       const url = `https://www.google.com/maps/search/?api=1&query=${p.la},${p.lo}`;
       if (navigator.share) return navigator.share({title: p.n, text: `${p.n}. ${p.o}`, url}).catch(() => {});
       try { await navigator.clipboard.writeText(`${p.n}\n${url}`); } catch (e) { return; }
-      const n = b.querySelector('span'), ust = (ik, t) => { b.querySelector('.ik').outerHTML = svg(ik); if (n) n.textContent = t; else b.setAttribute('aria-label', t); };
+      const ust = (ik, t) => { b.querySelector('.ik').outerHTML = svg(ik); b.setAttribute('aria-label', t); };
       ust(PTAK, s('skop'));
       b.closest('.a-b').querySelector('[role=status]').textContent = s('skop');
       clearTimeout(b.czas);
